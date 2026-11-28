@@ -1003,6 +1003,14 @@ class VillaWeightTest(unittest.TestCase):
         self.assertLess(once, 72)
         self.assertEqual(scanner.reweight(other, CFG)["score"], once)
 
+    def test_a_core_term_only_in_the_summary_does_not_exempt_a_merged_pr(self):
+        it = self.it("github:scrollprize/villa#904", "pr", 80, "VC3D on macOS: build against Homebrew", "merged")
+        it["summary"] = "Fixes the build so tifxyz segments open again."
+        self.assertLess(scanner.reweight(it, CFG)["score"], 80)
+        lab = self.it("github:scrollprize/villa#905", "pr", 80, "Speed up the reader", "merged")
+        lab["labels"] = ["tifxyz"]
+        self.assertEqual(scanner.reweight(lab, CFG)["score"], 80)
+
     @unittest.skipIf(app is None, "fastapi not installed")
     def test_the_store_ranks_the_release_above_the_routine_villa_pr(self):
         saved = dict(app.STORE["items"])

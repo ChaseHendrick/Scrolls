@@ -439,7 +439,7 @@ def apply_scroll_floor(cfg: dict, item: dict) -> dict:
 def villa_weight(i: dict, cfg: dict) -> float:
     """The factor on an item's score from radar.json villa_weight: villa pull requests and issues are common and would
     look more important than they are, so they rank lower (still listed). A merged pull request that touches our core areas
-    (core_terms in its title, summary or labels) keeps merged_core_weight. Every other item: 1."""
+    (core_terms in its title or labels) keeps merged_core_weight. Every other item: 1."""
     vw = cfg.get("villa_weight") or {}
     repos = {r.lower() for r in vw.get("repos", [])}
     if i.get("source") != "github" or i.get("kind") not in vw.get("kinds", ("pr", "issue")) or not repos:
@@ -448,7 +448,8 @@ def villa_weight(i: dict, cfg: dict) -> float:
     if not rid.startswith("github:") or rid[7:].split("#", 1)[0] not in repos:
         return 1.0
     if i.get("kind") == "pr" and i.get("state") == "merged":
-        text = " ".join([str(i.get("title") or ""), str(i.get("summary") or "")] + [str(x) for x in i.get("labels") or []])
+        text = " ".join([str(i.get("title") or "")] + [str(x) for x in i.get("labels") or []])  # not the summary: long
+        # descriptions name core terms in passing (a build fix that mentions tifxyz), which let routine changes through
         if any(t in text.lower() for t in vw.get("core_terms", [])):
             return float(vw.get("merged_core_weight", 1.0))
     return float(vw.get("weight", 1.0))
