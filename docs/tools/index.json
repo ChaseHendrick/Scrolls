@@ -6895,67 +6895,67 @@
     {
      "name": "Commands and options",
      "start_line": 81,
-     "end_line": 105,
+     "end_line": 112,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 106,
-     "end_line": 131,
+     "start_line": 113,
+     "end_line": 145,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 132,
-     "end_line": 139,
+     "start_line": 146,
+     "end_line": 153,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 140,
-     "end_line": 166,
+     "start_line": 154,
+     "end_line": 180,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 167,
-     "end_line": 181,
+     "start_line": 181,
+     "end_line": 198,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 182,
-     "end_line": 193,
+     "start_line": 199,
+     "end_line": 210,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 194,
-     "end_line": 206,
+     "start_line": 211,
+     "end_line": 223,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 207,
-     "end_line": 216,
+     "start_line": 224,
+     "end_line": 233,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 217,
-     "end_line": 225,
+     "start_line": 234,
+     "end_line": 242,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 226,
-     "end_line": 232,
+     "start_line": 243,
+     "end_line": 249,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 233,
-     "end_line": 241,
+     "start_line": 250,
+     "end_line": 258,
      "applicable": true
     }
    ]
@@ -16495,6 +16495,190 @@
      "name": "Related",
      "start_line": 305,
      "end_line": 310,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "selflabel",
+   "name": "selflabel",
+   "tagline": "a Greek letter model corrects the letter classifier's reads, which retrain it",
+   "summary": "A self-label loop for the letter classifier on a scroll's placed letter boxes: a Greek letter language model corrects each line's read, the confident corrected letters retrain the classifier, three rounds; with sham, no-label and true-label arms.",
+   "status": "Experimental",
+   "kind": [
+    "script folder",
+    "kit module"
+   ],
+   "area": "Letters and titles",
+   "commands": [
+    "python scripts/letters/selflabel/loop.py prep",
+    "python scripts/letters/selflabel/loop.py loop",
+    "python scripts/letters/selflabel/loop.py score",
+    "python scripts/letters/selflabel/loop.py table",
+    "python scripts/letters/selflabel/loop.py priors",
+    "python scripts/letters/selflabel/loop.py synth",
+    "python scripts/letters/selflabel/pherc1667.py foldunits",
+    "python scripts/letters/selflabel/pherc1667.py merge",
+    "python scripts/letters/selflabel/pherc1667.py score",
+    "python scripts/letters/selflabel/crops.py",
+    "python scripts/letters/maplook.py read",
+    "python scripts/letters/maplook.py report",
+    "python scripts/letters/maplook_train.py train",
+    "python scripts/letters/maplook_train.py smoke"
+   ],
+   "imports": [
+    "from kit import selflabel"
+   ],
+   "code": [
+    {
+     "path": "kit/selflabel.py",
+     "symbols": []
+    },
+    {
+     "path": "scripts/letters/selflabel/loop.py",
+     "symbols": []
+    },
+    {
+     "path": "scripts/letters/selflabel/pherc1667.py",
+     "symbols": []
+    },
+    {
+     "path": "scripts/letters/selflabel/crops.py",
+     "symbols": []
+    },
+    {
+     "path": "scripts/letters/maplook.py",
+     "symbols": []
+    },
+    {
+     "path": "scripts/letters/maplook_train.py",
+     "symbols": []
+    },
+    {
+     "path": "scripts/letters/maplook_looks.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_selflabel.py",
+    "tests/test_sl1667.py",
+    "tests/test_maplook.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed for CPU steps on public data. The loop rents a GPU (a Hugging Face Job); posting reads, numbers or weights follows the go-ahead rule (hard rule 8)"
+   },
+   "checked": {
+    "date": "2026-11-29",
+    "commit": "6b7c277"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`selflabel`",
+    "Status": "Experimental",
+    "Kind": "script folder, kit module",
+    "Area": "Letters and titles",
+    "Run": "`python scripts/letters/selflabel/loop.py prep`, `python scripts/letters/selflabel/loop.py loop`, `python scripts/letters/selflabel/loop.py score`, `python scripts/letters/selflabel/loop.py table`, `python scripts/letters/selflabel/loop.py priors`, `python scripts/letters/selflabel/loop.py synth`, `python scripts/letters/selflabel/pherc1667.py foldunits`, `python scripts/letters/selflabel/pherc1667.py merge`, `python scripts/letters/selflabel/pherc1667.py score`, `python scripts/letters/selflabel/crops.py`, `python scripts/letters/maplook.py read`, `python scripts/letters/maplook.py report`, `python scripts/letters/maplook_train.py train`, `python scripts/letters/maplook_train.py smoke`, `from kit import selflabel`",
+    "Code": "`kit/selflabel.py`, `scripts/letters/selflabel/loop.py`, `scripts/letters/selflabel/pherc1667.py`, `scripts/letters/selflabel/crops.py`, `scripts/letters/maplook.py`, `scripts/letters/maplook_train.py`, `scripts/letters/maplook_looks.py`",
+    "Tests": "`tests/test_selflabel.py`, `tests/test_sl1667.py`, `tests/test_maplook.py`",
+    "Needs": "Python 3.10 or newer and numpy; torch, timm 1.0.30 and opencv-python-headless for reads and fine-tunes; tifffile and zarr to cut the maps (`eval_p1667_text.cut_whole`). Data you fetch: the letterclass-v1 weights (`python scripts/letters/reader_api.py fetch`, [letterclass](letterclass.md)), the Hell-Char clone at commit aeef8466, the Socratos data release v2026.10.28 `greek.zip` (Zenodo 23771348) to build `socratos-kn`, and for PHerc. 1667 the two public ink maps, plus the placed boxes and the edition text, which are not public yet (Inputs)",
+    "Runs on": "A GPU for the loop: the PHerc. 1667 run took 1,591 s (look, lm and oracle arms) and 1,030 s (sham arm) as two parallel Hugging Face Jobs on RTX Pro 6000 GPUs (25 Nov 2026, the run's logs). `prep`, `foldunits`, `crops`, `merge` and `score` run on any CPU in seconds (the synthetic Quick start took under 2 s on an M5 Pro, 29 Nov 2026)",
+    "Network": "None. Every input is a local file you fetched",
+    "Writes": "`prep`: `RUN/lines.json`, `folds.json`, `prep.json`, `unlab.npz`, `unlab-between.npz`. `loop`: `RUN/state.json`, `RUN/r0/`, `RUN/ARM/rN/` (reads, decodes, pseudo-label crop files, run configs and train logs; weights are deleted after each read). `score`, `table`, `priors`: the `--out` JSON. `foldunits`, `crops`: the `--out` file. `merge`: copies `RUN_B/sham` into `RUN_A` and writes `RUN_A/r0/jobs-agree.json`. `maplook_train.py train`: `OUT/model.pt`, `config.json`, `train.json`",
+    "Go-ahead": "Not needed for CPU steps on public data. The loop rents a GPU (a Hugging Face Job); posting reads, numbers or weights follows the go-ahead rule (hard rule 8)",
+    "Released": "Not yet: a package branch for review, not on `main`",
+    "Checked": "2026-11-29 against commit `6b7c277`"
+   },
+   "page": "docs/tools/selflabel.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 43,
+     "end_line": 87,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 88,
+     "end_line": 121,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 122,
+     "end_line": 347,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 348,
+     "end_line": 370,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 371,
+     "end_line": 380,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 381,
+     "end_line": 402,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 403,
+     "end_line": 414,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 415,
+     "end_line": 426,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 427,
+     "end_line": 430,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 431,
+     "end_line": 440,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 441,
+     "end_line": 444,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 445,
+     "end_line": 448,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 449,
+     "end_line": 453,
      "applicable": true
     }
    ]
