@@ -26,6 +26,10 @@ Headless VC3D for agents 1.1.1 serves 46 tools over MCP (stdio) and a shell comm
 
 *Concept illustration: a scan cube and a traced surface leaving it as a copper grid, with calls and results passing along a line above. No scan data.*
 
+## Looking for desktop ink painting?
+
+The headless package and the desktop ink-label tools have separate installation requirements. Installing this package does not add a label panel to an existing VC3D app. For the required branch, first-session steps and common errors, see [Paint ink labels in VC3D](../vc3d-ink-labels.md).
+
 ## What it does
 
 VC3D is villa's surface tracing and rendering software for the Herculaneum scroll scans. Its command line tools need no display, but an agent driving them by hand trips over conventions that fail silently: which way the rendered layers stack, which scan's frame a segment is in, and whether a blank render means a missing chunk. This package wraps the tools as typed tools with those checks built in, and serves them to MCP clients (Claude Code, Claude Desktop, the official MCP Python SDK, others) as newline-delimited JSON-RPC 2.0 on stdio, protocol versions 2024-11-05 to 2025-11-25, with progress, cancellation, preview images and the guides as resources. A shell route (`vc3d-agent vc3d call`) runs the same tools with JSON in and out.
