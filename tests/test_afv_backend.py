@@ -6,7 +6,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover
+    np = None
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "fibrs"))
 import afv_backend as B  # noqa: E402
@@ -53,6 +56,7 @@ class TestCommands(unittest.TestCase):
             B.tracer_cmd("other", "o", "w", [])
 
 
+@unittest.skipIf(np is None, "needs numpy")
 class TestCompare(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
