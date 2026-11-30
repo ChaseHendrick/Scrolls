@@ -44,7 +44,7 @@
 
   /* ------------------------------------------------------------ state */
   const defaults = () => ({ view: "all", since: "1d", by: "date", q: "", meaning: false, sort: "date", min: 20, sources: [], bands: [], topics: [],
-    code: false, starred: false, showHidden: false, newOnly: false });
+    code: false, starred: false, showHidden: false, newOnly: false, noVilla: false });
   // Saved filters from before version 2 kept "Most relevant" as the sort; the default is now Newest, so drop the old sort.
   const saved = store.get("filters", {});
   if (saved.v !== 2) delete saved.sort;
@@ -63,7 +63,7 @@
     // Hugging Face opens the Space with parameters of its own (__theme, and __sign on a private Space). Only a link that
     // names a filter replaces the saved filters, and a link without "min" keeps the saved minimum score.
     if (!["view", "since", "by", "q", "meaning", "sort", "min", "sources", "bands", "topics", "code", "per"].some((k) => p.has(k))) return;
-    const f = Object.assign(defaults(), { min: S.f.min });
+    const f = Object.assign(defaults(), { min: S.f.min, noVilla: S.f.noVilla });
     if (p.get("view")) f.view = p.get("view");
     if (p.get("since")) f.since = p.get("since");
     if (p.get("by")) f.by = p.get("by");
@@ -86,6 +86,7 @@
     if (f.bands.length) p.set("bands", f.bands.join(","));
     if (f.topics.length) p.set("topics", f.topics.join(","));
     if (f.code) p.set("has_code", "true");
+    if (f.noVilla) p.set("hide_villa", "true");
     if (f.starred) p.set("ids", Array.from(S.stars).join(",") || "none");
     for (const k in extra || {}) { if (extra[k] == null) p.delete(k); else p.set(k, extra[k]); }
     return p;
@@ -541,7 +542,8 @@
     const on = group === "toggle" ? S.f[value] : S.f[group].includes(value);
     return `<button type="button" class="fchip opt" role="checkbox" aria-checked="${on}" aria-pressed="${on}" data-g="${group}" data-v="${esc(value)}"${title ? ` title="${esc(title)}"` : ""}><i class="box" aria-hidden="true"></i>${extra || ""}<span class="ol">${esc(label)}</span>${n != null ? `<span class="n">${fmtN(n)}</span>` : ""}</button>`;
   }
-  const TOGGLES = { code: "Links code", starred: "Starred", showHidden: "Show hidden", newOnly: "New since your visit" };
+  const TOGGLES = { code: "Links code", noVilla: "Hide villa PRs and issues", starred: "Starred", showHidden: "Show hidden", newOnly: "New since your visit" };
+  const SERVER_TOGGLES = ["code", "noVilla", "starred"];  // these change what the server sends; the rest filter the page
   function summary(sel, all, label) {
     if (!sel.length) return "";
     return sel.length === 1 ? label(sel[0]) : `${sel.length} of ${all}`;
@@ -557,6 +559,7 @@
     $("#fTopics").innerHTML = topics.map((t) => opt("topics", t, t, b.by_topic[t] || 0)).join("") || '<p class="note">Nothing in this window.</p>';
     $("#fBands").innerHTML = BANDS.map((x) => opt("bands", x, BAND_LABEL[x] + (x === "high" ? " (60+)" : x === "medium" ? " (35 to 59)" : " (under 35)"), b.by_band[x] || 0, `<i class="dot" style="background:var(--b-${x})"></i>`)).join("");
     $("#fToggles").innerHTML = opt("toggle", "code", TOGGLES.code, null, "", "Only items that link code, models or data") +
+      opt("toggle", "noVilla", TOGGLES.noVilla, null, "", "Leave out ScrollPrize/villa pull requests and issues. Remembered in this browser") +
       opt("toggle", "starred", TOGGLES.starred, S.stars.size, "", "Stars live in this browser") +
       opt("toggle", "showHidden", TOGGLES.showHidden, S.hide.size, "", "Hidden items live in this browser") +
       (S.lastVisit ? opt("toggle", "newOnly", TOGGLES.newOnly, null, "", "First seen by the radar after " + stamp(S.lastVisit)) : "");
@@ -593,7 +596,7 @@
     else if (g === "min") S.f.min = defaults().min;
     else if (g === "toggle") S.f[v] = false;
     else S.f[g] = S.f[g].filter((x) => x !== v);
-    if (g === "toggle" && v !== "code" && v !== "starred") { renderFilters(); renderList(); } else reload();
+    if (g === "toggle" && !SERVER_TOGGLES.includes(v)) { renderFilters(); renderList(); } else reload();
   });
   function toggle(group, v) {
     const a = S.f[group], k = a.indexOf(v);
@@ -606,7 +609,7 @@
     const g = b.dataset.g, v = b.dataset.v;
     if (g === "toggle") {
       S.f[v] = !S.f[v];
-      if (v === "starred" || v === "code") reload(); else { renderFilters(); renderList(); }
+      if (SERVER_TOGGLES.includes(v)) reload(); else { renderFilters(); renderList(); }
     } else toggle(g, v);
   });
   // Dropdowns: one open at a time, closed by a click elsewhere or Escape, and kept inside the screen on a phone.
