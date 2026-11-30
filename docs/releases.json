@@ -1315,6 +1315,22 @@
       "summary": "Two opt-in settings for villa's beam fiber tracer, both off by default. The stop score ([villa #2377](https://github.com/ScrollPrize/villa/pull/2377)) ends a trace before a step where fiber presence, how well the fiber direction matches the step, and a stronger fiber just to the side say it is about to leave the fiber; the sheet-plane penalty ([villa #2265](https://github.com/ScrollPrize/villa/pull/2265)) charges each step for leaving the lasagna sheet plane. Settings were fixed on PHerc0139 development fibers, then each test ran once under rules written beforehand (Model output scored against the annotators' public fibers). On 84 PHerc1451 fibers drawn in VC3D's shared fiber store from 1 to 3 November 2026, the stop score left the annotated fiber 0.73 times as often per voxel kept as a presence cutoff that stops about as often (95 % interval 0.64 to 0.86), at the same traced length, as on 193 earlier PHerc1451 fibers (0.73); from fixed seeds its length precision was 0.914 against 0.839 for the stock beam settings, 0.93 of villa's fiber_tracer_large, which reached about a quarter as many annotated control points (175 against 713). Shuffled and random stops at the same kept length did worse (0.865, 0.824). Limits: new fibers on a scroll the public fiber prediction trained on, not a new scroll; the sheet-plane penalty's own gain resolved on PHerc0139 only. Model output, not a reading.",
       "details": "Page: [docs/tools/fiber-stop-score.md](docs/tools/fiber-stop-score.md). The code is in the two villa draft PRs (villa's license, MIT), not in this repository; merge both branches and use the beam backend. Fiber predictions, normals and annotations: Vesuvius Challenge open data, CC BY-NC 4.0.",
       "where": "main"
+    },
+    {
+      "id": "fibrs-backend",
+      "title": "fibrs backend (faster AFV fiber tracing, checked to match Qual's)",
+      "line": "Switches AFV fiber tracing between Qual's AVF_SPLINE_GENERATOR and praveenperera's fibrs with the same flags, and checks two .afv files for identical fibers.",
+      "area": "Surfaces and tracing",
+      "page": "docs/tools/fibrs-backend.md",
+      "released": "2026-11-29",
+      "summary": "A switch between two fiber tracers for AFV V2 predictions, Qual's [AVF_SPLINE_GENERATOR](https://github.com/Qualzz/AVF_SPLINE_GENERATOR) and praveenperera's Rust reimplementation [fibrs](https://github.com/praveenperera/fibrs), with identical flags, plus a check that two .afv files hold the same fibers whatever their per-run uuid. On a dense 1,280 voxel PHerc0139 region (21 November 2026, rules written before any output), fibrs 0.4.2 and the generator at 0.2.0 wrote the same 72,236 fibers and 4,015,089 points bit for bit, with a control that could fail (the pipeline behind the public PHerc0139 fiber set rebuilt its own file for this region bit for bit). On the same 8 CPU host fibrs was 14.2 and 16.3 times faster in two runs (about 2 minutes against 30) and used 17 % less peak memory. Limits: one region of one scan, one CPU type; tracing only, since fibrs's own predictor follows villa's tiling and gives a different probability volume from our blocks. Model output, not a reading.",
+      "commands": [
+        "pip install fibrs==0.4.2 numpy scipy",
+        "python3 scripts/fibrs/afv_backend.py trace --backend fibrs --out run/fibrs.afv --work run/work -- TRACER FLAGS",
+        "python3 scripts/fibrs/afv_backend.py compare run/original.afv run/fibrs.afv"
+      ],
+      "details": "Page: [docs/tools/fibrs-backend.md](docs/tools/fibrs-backend.md); record: [docs/evidence/fibrs-backend/trace-parity.json](docs/evidence/fibrs-backend/trace-parity.json). fibrs: praveenperera, Apache 2.0. AVF_SPLINE_GENERATOR and the .afv format: Qual, Apache 2.0. Scans: Vesuvius Challenge open data, CC BY-NC 4.0.",
+      "where": "main"
     }
   ]
 }

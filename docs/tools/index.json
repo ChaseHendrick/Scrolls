@@ -5418,6 +5418,157 @@
    ]
   },
   {
+   "id": "fibrs-backend",
+   "name": "fibrs-backend",
+   "tagline": "trace AFV fibers with fibrs or Qual's generator, and check that both write the same file",
+   "summary": "Picks the fiber tracer for an AFV V2 prediction, Qual's AVF_SPLINE_GENERATOR or praveenperera's fibrs, with the same flags, and checks that two `.afv` files hold the same fibers. On a dense PHerc0139 region both wrote the same 72,236 fibers, and fibrs was 14 to 16 times faster.",
+   "status": "Current",
+   "kind": [
+    "script"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python3 scripts/fibrs/afv_backend.py pins",
+    "python3 scripts/fibrs/afv_backend.py trace",
+    "python3 scripts/fibrs/afv_backend.py compare",
+    "python3 scripts/fibrs/afv_backend.py bench",
+    "python3 scripts/fibrs/afv_compare.py"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "scripts/fibrs/afv_backend.py",
+     "symbols": []
+    },
+    {
+     "path": "scripts/fibrs/afv_compare.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_afv_backend.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed to run"
+   },
+   "checked": {
+    "date": "2026-11-29",
+    "commit": "6b7c277"
+   },
+   "license": "This code: Apache 2.0 ([LICENSE](../../LICENSE)). fibrs: Apache 2.0 (praveenperera). AVF_SPLINE_GENERATOR and the `.afv` format: Apache 2.0 (Qual). Scans: Vesuvius Challenge open data, CC BY-NC 4.0",
+   "fields": {
+    "Id": "`fibrs-backend`",
+    "Status": "Current",
+    "Kind": "script",
+    "Area": "Surfaces and tracing",
+    "Run": "`python3 scripts/fibrs/afv_backend.py pins`, `python3 scripts/fibrs/afv_backend.py trace`, `python3 scripts/fibrs/afv_backend.py compare`, `python3 scripts/fibrs/afv_backend.py bench`, `python3 scripts/fibrs/afv_compare.py`",
+    "Code": "`scripts/fibrs/afv_backend.py` (backend choice, runs with wall time and peak memory, logical and exact AFV comparison), `scripts/fibrs/afv_compare.py` (length-weighted recall and precision of two AFV files inside a box)",
+    "Tests": "`tests/test_afv_backend.py` (identical flags for both backends, the uuid ignored, any other metadata difference counted, a 3 voxel shift caught at 1 voxel and not at 4, fiber statistics, measured child runs)",
+    "Needs": "Python 3.10 or newer with NumPy; SciPy for `afv_compare.py` and for `compare` on files that differ. One tracer: `pip install fibrs==0.4.2`, or Qual's generator installed with `pip install --target DIR git+https://github.com/Qualzz/AVF_SPLINE_GENERATOR@bee798f72751169065fe020d4ad02c52519c2d2b`",
+    "Runs on": "Any machine the tracer runs on. The check below: a Hugging Face `cpu-upgrade` Job (8 vCPU AMD EPYC 7R13, 8 tracer threads). Only fibrs's Linux x86_64 wheel was tested here",
+    "Network": "None of its own. `pip` reaches PyPI or GitHub when you install a tracer",
+    "Writes": "`trace`: OUT.afv, `OUT.afv.log` and `OUT.afv.run.json`, plus the tracer's own files in `--work`. `bench`: one AFV, log and run record per backend and thread count, and `bench.json`, in `--out`. `compare --json` and `afv_compare.py --json`: the given file",
+    "Go-ahead": "Not needed to run",
+    "Released": "Public `main` (this page)",
+    "License": "This code: Apache 2.0 ([LICENSE](../../LICENSE)). fibrs: Apache 2.0 (praveenperera). AVF_SPLINE_GENERATOR and the `.afv` format: Apache 2.0 (Qual). Scans: Vesuvius Challenge open data, CC BY-NC 4.0",
+    "Checked": "2026-11-29 against commit `6b7c277`"
+   },
+   "page": "docs/tools/fibrs-backend.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 23,
+     "end_line": 30,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 31,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 43,
+     "end_line": 55,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 56,
+     "end_line": 75,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 76,
+     "end_line": 142,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 143,
+     "end_line": 152,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 153,
+     "end_line": 157,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 158,
+     "end_line": 170,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 171,
+     "end_line": 180,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 181,
+     "end_line": 187,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 188,
+     "end_line": 191,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 192,
+     "end_line": 201,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 202,
+     "end_line": 205,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 206,
+     "end_line": 210,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 211,
+     "end_line": 215,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "find",
    "name": "find",
    "tagline": "everything public for one scroll, and how to credit it",
