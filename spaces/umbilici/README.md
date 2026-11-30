@@ -126,6 +126,8 @@ gray), in the Data tables (`role` per line, `best line` per scan), in the `lines
 `umbilici.json` downloads, and in `lines()`, `at()` and `best()` for agents. Best means first in that order, not
 checked against the CT: no person has compared the lines on a scan.
 
+Version 1.14.1 binds scan summaries, traffic lights, hover labels, exports and the API to that best line. Scan exports and `scans()` identify it with `best_file` and `best_sha256`. A line without a CT-center end grade is `UNVERIFIED`, with a caution light; model cards show that status explicitly. Historical flags stay on their original line cards. Mask containment is a separate check and does not establish CT-center accuracy. This change adds no new CT checks or public grades.
+
 ## Ends outside the scroll
 
 Since 1.13.0 each line is drawn from its first to its last point inside the scroll. `tools/build_lines.py` tests
@@ -166,7 +168,7 @@ The page is driven from the console or a headless browser through `window.umbili
 
 | Call | Returns or does |
 | --- | --- |
-| `scans()` | every scan: scroll, scan id, volume, voxel size, shape, prize lists, sources, best (the source of its best line), end grade |
+| `scans()` | every scan: scroll, scan id, volume, voxel size, shape, prize lists, sources, best (the source of its best line), best_file, best_sha256, best-line end grade (UNVERIFIED if absent) |
 | `lines(scroll)` | that scan's lines with control points `[x, y, z]` in level-0 voxels, every point of the file, `role` (`best`, `alternate` or `unused`) and `outside` (points hidden at each end, or null with `outside_why`) |
 | `at(scroll, z)` | each line's `[x, y]` at height `z` (linear between control points) and its `role` |
 | `best(scroll)` | that scan's best line (the glowing one, the line kit takes by default) with its points, or null |
