@@ -630,6 +630,10 @@
      "symbols": []
     },
     {
+     "path": "kit/atlasfig.py",
+     "symbols": []
+    },
+    {
      "path": "kit/cli.py",
      "symbols": [
       "build_parser"
@@ -648,8 +652,8 @@
     "text": "Not needed for `build` and `show` (public data, local files). The dataset is public, published after the leak check (AGENTS.md rule 8; Chase asked for it on 24 Oct 2026)"
    },
    "checked": {
-    "date": "2026-10-24",
-    "commit": "cc03099"
+    "date": "2026-11-26",
+    "commit": "51a17e6"
    },
    "license": "Code Apache-2.0; the dataset's numbers and preview grids CC BY-NC 4.0, as the meshes they come from (Vesuvius Challenge open data, CC BY-NC 4.0)",
    "fields": {
@@ -658,107 +662,255 @@
     "Kind": "kit command, kit module, script, data",
     "Area": "Surfaces and tracing",
     "Run": "`python -m kit atlas build`, `python -m kit atlas show`, `python -m kit.atlas`, `from kit import atlas`, `python scripts/atlas/hf_atlas.py`",
-    "Code": "`kit/atlas.py`, `kit/cli.py` (`build_parser`), `scripts/atlas/hf_atlas.py`",
+    "Code": "`kit/atlas.py`, `kit/atlasfig.py` (the card's figures), `kit/cli.py` (`build_parser`), `scripts/atlas/hf_atlas.py`",
     "Tests": "`tests/test_atlas.py`",
-    "Needs": "Python 3.10 or newer, numpy and tifffile (imagecodecs for the LZW-compressed meshes, about a fifth of them); scipy when installed. `huggingface_hub` only for `scripts/atlas/hf_atlas.py`",
+    "Needs": "Python 3.10 or newer, numpy and tifffile (imagecodecs for the LZW-compressed meshes, about a fifth of them); scipy when installed; matplotlib for the card's figures (skipped without it). `huggingface_hub` only for `scripts/atlas/hf_atlas.py`",
     "Runs on": "Any CPU, but the whole bucket is large: 908 meshes, 69.4 GB of x, y and z files (listed 24 Oct 2026), 50.6 GB of them PHerc. Paris 4's. Per mesh on a 4-core cloud container (24 Oct 2026, download included): 1.2 to 1.5 s at 9.362 um, 7.6 to 8.4 s at 2.4 um, 23.5 s at 1.129 um. The largest mesh (about 116 million nodes) needs about 3 GB of memory, so the daily build runs as a Hugging Face Job on `cpu-upgrade` (8 vCPU, 32 GB)",
     "Network": "`vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` (metadata.json, ListObjectsV2 listings, each mesh's four files); `show` reads the published `atlas.jsonl` from `huggingface.co` unless `--atlas` names a file",
-    "Writes": "`build`: OUT/`atlas.jsonl`, `atlas.csv`, `summary.json`, `README.md` and, with `--lens`, `lens/*.slg.gz`; each mesh is fetched into a temporary folder that is deleted after it is measured. `show`: nothing. `hf_atlas.py job`: the public dataset",
+    "Writes": "`build`: OUT/`atlas.jsonl`, `atlas.csv`, `segments.csv`, `scrolls.csv`, `summary.json`, `README.md`, `provenance.json`, `assets/*.png` (with matplotlib) and, with `--lens`, `lens/*.slg.gz`; each mesh is fetched into a temporary folder that is deleted after it is measured. `show`: nothing. `hf_atlas.py job`: the public dataset, with `SHA256SUMS` written last over every file but the card (`atlas.seal`)",
     "License": "Code Apache-2.0; the dataset's numbers and preview grids CC BY-NC 4.0, as the meshes they come from (Vesuvius Challenge open data, CC BY-NC 4.0)",
     "Go-ahead": "Not needed for `build` and `show` (public data, local files). The dataset is public, published after the leak check (AGENTS.md rule 8; Chase asked for it on 24 Oct 2026)",
     "Released": "Public `main` from the change that adds it (24 Oct 2026)",
-    "Checked": "2026-10-24 against commit `cc03099`"
+    "Checked": "2026-11-26 against commit `51a17e6`"
    },
    "page": "docs/tools/atlas.md",
    "sections": [
     {
      "name": "What it does",
      "start_line": 23,
-     "end_line": 36,
+     "end_line": 38,
      "applicable": true
     },
     {
      "name": "When to use it",
-     "start_line": 37,
-     "end_line": 47,
+     "start_line": 39,
+     "end_line": 49,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 48,
-     "end_line": 57,
+     "start_line": 50,
+     "end_line": 59,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 58,
-     "end_line": 67,
+     "start_line": 60,
+     "end_line": 73,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 68,
-     "end_line": 123,
+     "start_line": 74,
+     "end_line": 129,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 124,
-     "end_line": 150,
+     "start_line": 130,
+     "end_line": 158,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 151,
-     "end_line": 154,
+     "start_line": 159,
+     "end_line": 162,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 155,
-     "end_line": 185,
+     "start_line": 163,
+     "end_line": 195,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 186,
-     "end_line": 200,
+     "start_line": 196,
+     "end_line": 210,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 201,
-     "end_line": 209,
+     "start_line": 211,
+     "end_line": 219,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 210,
-     "end_line": 213,
-     "applicable": true
-    },
-    {
-     "name": "For agents",
-     "start_line": 214,
+     "start_line": 220,
      "end_line": 223,
      "applicable": true
     },
     {
-     "name": "Tests",
+     "name": "For agents",
      "start_line": 224,
-     "end_line": 227,
+     "end_line": 233,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 234,
+     "end_line": 237,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 228,
-     "end_line": 231,
+     "start_line": 238,
+     "end_line": 242,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 232,
-     "end_line": 235,
+     "start_line": 243,
+     "end_line": 246,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "atlascomm",
+   "name": "atlascomm",
+   "tagline": "Segment Atlas numbers for ATLAS-15k's community surface patches",
+   "summary": "Reads Qual's ATLAS-15k recto surface patches shard by shard and writes one Segment Atlas row per patch: the dataset's metadata for every patch and, for the scrolls you name, the same area, isometry, hole, fold and stretch numbers `kit atlas` gives published meshes.",
+   "status": "Current",
+   "kind": [
+    "kit command"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit atlascomm"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "kit/atlascomm.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/cli.py",
+     "symbols": [
+      "build_parser"
+     ]
+    }
+   ],
+   "tests": [
+    "tests/test_atlascomm.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed for `build` (public data, local files). Publishing the table to the Segment Atlas dataset is an upload and needs Chase's yes on its content (AGENTS.md rule 8)"
+   },
+   "checked": {
+    "date": "2026-11-27",
+    "commit": "5f7edb7"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`atlascomm`",
+    "Status": "Current",
+    "Kind": "kit command",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit atlascomm`",
+    "Code": "`kit/atlascomm.py`, `kit/cli.py` (`build_parser`)",
+    "Tests": "`tests/test_atlascomm.py`",
+    "Needs": "Python 3.10 or later, numpy, pyarrow and huggingface_hub (the last two only for `build`)",
+    "Runs on": "Any CPU. On 27 Nov 2026 a 4-core cloud container read all 18 shards (8.6 GB) and measured 3,412 patches in 253 s; one shard on disk at a time",
+    "Network": "`huggingface.co` (the dataset's 18 parquet shards, 8.6 GB in all, one at a time)",
+    "Writes": "OUT/`atlas-15k.csv`, OUT/`atlas-15k.jsonl`, OUT/`atlas-15k-scrolls.json`; each shard goes to a temporary folder (or `--workdir`) that is deleted once read",
+    "Go-ahead": "Not needed for `build` (public data, local files). Publishing the table to the Segment Atlas dataset is an upload and needs Chase's yes on its content (AGENTS.md rule 8)",
+    "Released": "Public `main` once merged",
+    "Checked": "2026-11-27 against commit `5f7edb7`"
+   },
+   "page": "docs/tools/atlascomm.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 30,
+     "end_line": 38,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 39,
+     "end_line": 46,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 47,
+     "end_line": 57,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 58,
+     "end_line": 77,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 78,
+     "end_line": 94,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 95,
+     "end_line": 98,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 99,
+     "end_line": 108,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 109,
+     "end_line": 117,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 118,
+     "end_line": 124,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 125,
+     "end_line": 128,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 129,
+     "end_line": 138,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 139,
+     "end_line": 142,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 143,
+     "end_line": 146,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 147,
+     "end_line": 150,
      "applicable": true
     }
    ]
@@ -2016,67 +2168,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 216,
+     "end_line": 218,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 217,
-     "end_line": 245,
+     "start_line": 219,
+     "end_line": 247,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 246,
-     "end_line": 249,
+     "start_line": 248,
+     "end_line": 251,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 250,
-     "end_line": 260,
+     "start_line": 252,
+     "end_line": 262,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 261,
-     "end_line": 274,
+     "start_line": 263,
+     "end_line": 276,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 275,
-     "end_line": 284,
+     "start_line": 277,
+     "end_line": 286,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 285,
-     "end_line": 288,
+     "start_line": 287,
+     "end_line": 290,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 289,
-     "end_line": 298,
+     "start_line": 291,
+     "end_line": 300,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 299,
-     "end_line": 306,
+     "start_line": 301,
+     "end_line": 308,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 307,
-     "end_line": 318,
+     "start_line": 309,
+     "end_line": 320,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 319,
-     "end_line": 325,
+     "start_line": 321,
+     "end_line": 327,
      "applicable": true
     }
    ]
@@ -3104,6 +3256,314 @@
    ]
   },
   {
+   "id": "datacard",
+   "name": "datacard",
+   "tagline": "check a scroll dataset's card, checksums, provenance and spent list",
+   "summary": "Checks a Hugging Face dataset, or a folder about to become one, against the scroll dataset card standard: per-file SHA-256 sums, a provenance record with sources, licenses and code commit, caveats, and a list of the seeds and truth the release has used up.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Records and provenance",
+   "commands": [
+    "python -m kit.datacard check DIR_OR_OWNER/NAME [--revision R] [--overlay DIR] [--max-download-mb N] [--json]",
+    "python -m kit.datacard sums DIR_OR_OWNER/NAME [--overlay DIR] [--write]",
+    "python -m kit.datacard template OUT [--synthetic]"
+   ],
+   "imports": [
+    "from kit import datacard"
+   ],
+   "code": [
+    {
+     "path": "kit/datacard.py",
+     "symbols": []
+    },
+    {
+     "path": "tests/test_datacard.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_datacard.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed to check. Uploading a card or dataset that it passes still needs the owner's yes for each upload"
+   },
+   "checked": {
+    "date": "2026-11-26",
+    "commit": "95d731b"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`datacard`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Records and provenance",
+    "Run": "`python -m kit.datacard check DIR_OR_OWNER/NAME [--revision R] [--overlay DIR] [--max-download-mb N] [--json]`; `python -m kit.datacard sums DIR_OR_OWNER/NAME [--overlay DIR] [--write]`; `python -m kit.datacard template OUT [--synthetic]`; `from kit import datacard`",
+    "Code": "`kit/datacard.py`, `tests/test_datacard.py`",
+    "Tests": "`tests/test_datacard.py`",
+    "Needs": "Python 3.10 or newer, standard library only",
+    "Runs on": "Any CPU. A Hub check of SharpMeow/scrollsim-tiles (1,570 listed files, 1.8 GB) took 22 s with `--max-download-mb 200`, cloud container, 26 November 2026; a local check reads every listed file once",
+    "Network": "For `OWNER/NAME` only: huggingface.co (the repository tree API and file downloads, no token). None for a folder",
+    "Writes": "`check`: nothing. `sums --write`: `DIR/SHA256SUMS`. `template`: `OUT/README.md` and `OUT/provenance.json`, never over an existing file",
+    "Go-ahead": "Not needed to check. Uploading a card or dataset that it passes still needs the owner's yes for each upload",
+    "Released": "Public `main` from the PR that adds this page (2026-11-26)",
+    "Checked": "2026-11-26 against commit `95d731b`"
+   },
+   "page": "docs/tools/datacard.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 41,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 42,
+     "end_line": 53,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 54,
+     "end_line": 77,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 78,
+     "end_line": 96,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 97,
+     "end_line": 125,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 126,
+     "end_line": 146,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 147,
+     "end_line": 152,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 153,
+     "end_line": 174,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 175,
+     "end_line": 192,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 193,
+     "end_line": 208,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 209,
+     "end_line": 213,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 214,
+     "end_line": 223,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 224,
+     "end_line": 229,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 230,
+     "end_line": 233,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 234,
+     "end_line": 238,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "defectbench",
+   "name": "defectbench",
+   "tagline": "a dev bench of meshes with planted defects and known answers",
+   "summary": "Builds synthetic tifxyz meshes with planted sheet switches, rough tracing, folds and bridges, sized like spiral-fit columns of public PHerc0343, with per-vertex truth, and scores switch alarms and mesh repairs on them.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python3 -m kit.defectbench cases",
+    "make",
+    "check",
+    "baseline",
+    "score"
+   ],
+   "imports": [
+    "from kit import defectbench"
+   ],
+   "code": [
+    {
+     "path": "kit/defectbench.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/stagereg_ext_defectbench.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_defectbench.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-11-27",
+    "commit": "8b97285"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`defectbench`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python3 -m kit.defectbench cases`, `make`, `check`, `baseline`, `score`; `from kit import defectbench`",
+    "Code": "`kit/defectbench.py`, `kit/stagereg_ext_defectbench.py`",
+    "Tests": "`tests/test_defectbench.py`",
+    "Needs": "Python 3.9 or newer, numpy, scipy, tifffile; zarr 3 and numcodecs for the mini track's prediction. No scan data, villa, VC3D or GPU.",
+    "Runs on": "CPU anywhere. `make --seeds 3` (78 cases, both tracks) took 1 min 43 s and 168 MB; `check` 1 s; one baseline plus its score about 1 min (measured 2026-11-27, 4-core cloud container)",
+    "Network": "None",
+    "Writes": "`make`: OUT/manifest.json and OUT/TRACK/CASE-sSEED/ (x.tif, y.tif, z.tif, meta.json, truth.npz, defects.json; mini adds pred.zarr and umbilicus.json); `baseline`: DIR/TRACK/CASE-sSEED.npy or DIR/TRACK/CASE-sSEED/ tifxyz; `score --out-file`: one JSON file",
+    "Go-ahead": "Not needed",
+    "Released": "Not yet",
+    "Checked": "2026-11-27 against commit `8b97285`"
+   },
+   "page": "docs/tools/defectbench.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 52,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 53,
+     "end_line": 69,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 70,
+     "end_line": 85,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 86,
+     "end_line": 106,
+     "applicable": true
+    },
+    {
+     "name": "Result so far (Model output, synthetic data only)",
+     "start_line": 107,
+     "end_line": 130,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 131,
+     "end_line": 208,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 209,
+     "end_line": 241,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 242,
+     "end_line": 251,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 252,
+     "end_line": 286,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 287,
+     "end_line": 302,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 303,
+     "end_line": 319,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 320,
+     "end_line": 324,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 325,
+     "end_line": 338,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 339,
+     "end_line": 345,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 346,
+     "end_line": 350,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 351,
+     "end_line": 354,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "dinovol-embeddings",
    "name": "dinovol-embeddings",
    "tagline": "precomputed dinovol features of the whole PHerc0841 scan, readable by URL",
@@ -3315,87 +3775,93 @@
      "applicable": true
     },
     {
-     "name": "When to use it",
+     "name": "Desktop annotation is a separate check",
      "start_line": 39,
-     "end_line": 52,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 43,
+     "end_line": 56,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 53,
-     "end_line": 96,
+     "start_line": 57,
+     "end_line": 100,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 97,
-     "end_line": 106,
+     "start_line": 101,
+     "end_line": 110,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 107,
-     "end_line": 130,
+     "start_line": 111,
+     "end_line": 134,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 131,
-     "end_line": 166,
+     "start_line": 135,
+     "end_line": 170,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 167,
-     "end_line": 179,
+     "start_line": 171,
+     "end_line": 183,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 180,
-     "end_line": 205,
+     "start_line": 184,
+     "end_line": 209,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 206,
-     "end_line": 238,
+     "start_line": 210,
+     "end_line": 242,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 239,
-     "end_line": 249,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 250,
+     "start_line": 243,
      "end_line": 253,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "Cost and time",
      "start_line": 254,
-     "end_line": 263,
+     "end_line": 257,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 258,
+     "end_line": 267,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 264,
-     "end_line": 274,
+     "start_line": 268,
+     "end_line": 278,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 275,
-     "end_line": 282,
+     "start_line": 279,
+     "end_line": 286,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 283,
-     "end_line": 292,
+     "start_line": 287,
+     "end_line": 296,
      "applicable": true
     }
    ]
@@ -4958,6 +5424,157 @@
    ]
   },
   {
+   "id": "fibrs-backend",
+   "name": "fibrs-backend",
+   "tagline": "trace AFV fibers with fibrs or Qual's generator, and check that both write the same file",
+   "summary": "Picks the fiber tracer for an AFV V2 prediction, Qual's AVF_SPLINE_GENERATOR or praveenperera's fibrs, with the same flags, and checks that two `.afv` files hold the same fibers. On a dense PHerc0139 region both wrote the same 72,236 fibers, and fibrs was 14 to 16 times faster.",
+   "status": "Current",
+   "kind": [
+    "script"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python3 scripts/fibrs/afv_backend.py pins",
+    "python3 scripts/fibrs/afv_backend.py trace",
+    "python3 scripts/fibrs/afv_backend.py compare",
+    "python3 scripts/fibrs/afv_backend.py bench",
+    "python3 scripts/fibrs/afv_compare.py"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "scripts/fibrs/afv_backend.py",
+     "symbols": []
+    },
+    {
+     "path": "scripts/fibrs/afv_compare.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_afv_backend.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed to run"
+   },
+   "checked": {
+    "date": "2026-11-29",
+    "commit": "6b7c277"
+   },
+   "license": "This code: Apache 2.0 ([LICENSE](../../LICENSE)). fibrs: Apache 2.0 (praveenperera). AVF_SPLINE_GENERATOR and the `.afv` format: Apache 2.0 (Qual). Scans: Vesuvius Challenge open data, CC BY-NC 4.0",
+   "fields": {
+    "Id": "`fibrs-backend`",
+    "Status": "Current",
+    "Kind": "script",
+    "Area": "Surfaces and tracing",
+    "Run": "`python3 scripts/fibrs/afv_backend.py pins`, `python3 scripts/fibrs/afv_backend.py trace`, `python3 scripts/fibrs/afv_backend.py compare`, `python3 scripts/fibrs/afv_backend.py bench`, `python3 scripts/fibrs/afv_compare.py`",
+    "Code": "`scripts/fibrs/afv_backend.py` (backend choice, runs with wall time and peak memory, logical and exact AFV comparison), `scripts/fibrs/afv_compare.py` (length-weighted recall and precision of two AFV files inside a box)",
+    "Tests": "`tests/test_afv_backend.py` (identical flags for both backends, the uuid ignored, any other metadata difference counted, a 3 voxel shift caught at 1 voxel and not at 4, fiber statistics, measured child runs)",
+    "Needs": "Python 3.10 or newer with NumPy; SciPy for `afv_compare.py` and for `compare` on files that differ. One tracer: `pip install fibrs==0.4.2`, or Qual's generator installed with `pip install --target DIR git+https://github.com/Qualzz/AVF_SPLINE_GENERATOR@bee798f72751169065fe020d4ad02c52519c2d2b`",
+    "Runs on": "Any machine the tracer runs on. The check below: a Hugging Face `cpu-upgrade` Job (8 vCPU AMD EPYC 7R13, 8 tracer threads). Only fibrs's Linux x86_64 wheel was tested here",
+    "Network": "None of its own. `pip` reaches PyPI or GitHub when you install a tracer",
+    "Writes": "`trace`: OUT.afv, `OUT.afv.log` and `OUT.afv.run.json`, plus the tracer's own files in `--work`. `bench`: one AFV, log and run record per backend and thread count, and `bench.json`, in `--out`. `compare --json` and `afv_compare.py --json`: the given file",
+    "Go-ahead": "Not needed to run",
+    "Released": "Public `main` (this page)",
+    "License": "This code: Apache 2.0 ([LICENSE](../../LICENSE)). fibrs: Apache 2.0 (praveenperera). AVF_SPLINE_GENERATOR and the `.afv` format: Apache 2.0 (Qual). Scans: Vesuvius Challenge open data, CC BY-NC 4.0",
+    "Checked": "2026-11-29 against commit `6b7c277`"
+   },
+   "page": "docs/tools/fibrs-backend.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 23,
+     "end_line": 30,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 31,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 43,
+     "end_line": 55,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 56,
+     "end_line": 75,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 76,
+     "end_line": 142,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 143,
+     "end_line": 152,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 153,
+     "end_line": 157,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 158,
+     "end_line": 170,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 171,
+     "end_line": 180,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 181,
+     "end_line": 187,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 188,
+     "end_line": 191,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 192,
+     "end_line": 201,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 202,
+     "end_line": 205,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 206,
+     "end_line": 210,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 211,
+     "end_line": 215,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "find",
    "name": "find",
    "tagline": "everything public for one scroll, and how to credit it",
@@ -5420,6 +6037,149 @@
    ]
   },
   {
+   "id": "framecheck",
+   "name": "framecheck",
+   "tagline": "is a render in the frame of its mesh and its CT",
+   "summary": "Checks that a rendered surface volume matches the CT sampled at its own mesh positions (Pearson r of at least 0.95) and that its empty pixels lie only in villa's unrendered edge band: gpchain's frame check, ported to numpy.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Scoring and controls",
+   "commands": [
+    "python -m kit.framecheck PIECE LAYERS --volume VOLUME [--window 768] [--json]"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "kit/framecheck.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_framecheck.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed: it reads only, and launches and sends nothing"
+   },
+   "checked": {
+    "date": "2026-11-27",
+    "commit": "de415de"
+   },
+   "license": "Apache 2.0 (this repository). The rule comes from gpchain (MIT)",
+   "fields": {
+    "Id": "`framecheck`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Scoring and controls",
+    "Run": "`python -m kit.framecheck PIECE LAYERS --volume VOLUME [--window 768] [--json]`",
+    "Code": "`kit/framecheck.py`",
+    "Tests": "`tests/test_framecheck.py`",
+    "Needs": "Python 3.9 or later, numpy; tifffile to read the tifxyz quickly (else kit's own TIFF reader in `kit/vc3d_io.py`); zarr to read a `layers.zarr` render (a `.npy` stack needs nothing more); numcodecs for compressed CT chunks (zlib and gzip need nothing). No villa, no VC3D, no GPU",
+    "Runs on": "Any CPU. One 28 by 2,640 by 3,340 render of public PHerc0343, 100,000 pixels, chunks already local: 3.7 s; a 768 px window read 71 chunks against 464 for the whole render (cloud container, 4 cores, 27 Nov 2026). Over the network the whole render's 411 chunks (0.82 GB) took about 2 min 20 s",
+    "Network": "The CT volume's host, for the chunks under the sampled pixels (the open-data bucket for an open-data URL or key); none for a local folder",
+    "Writes": "Nothing, unless `--out FILE` (the result JSON)",
+    "Go-ahead": "Not needed: it reads only, and launches and sends nothing",
+    "Released": "Not yet (planned with the November 2026 Progress Prize entry)",
+    "License": "Apache 2.0 (this repository). The rule comes from gpchain (MIT)",
+    "Checked": "2026-11-27 against commit `de415de`"
+   },
+   "page": "docs/tools/framecheck.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 23,
+     "end_line": 30,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 31,
+     "end_line": 40,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 41,
+     "end_line": 54,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 55,
+     "end_line": 64,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 65,
+     "end_line": 93,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 94,
+     "end_line": 114,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 115,
+     "end_line": 120,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 121,
+     "end_line": 141,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 142,
+     "end_line": 167,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 168,
+     "end_line": 177,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 178,
+     "end_line": 181,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 182,
+     "end_line": 191,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 192,
+     "end_line": 195,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 196,
+     "end_line": 199,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 200,
+     "end_line": 203,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "freeze",
    "name": "freeze",
    "tagline": "freeze a run by hash, guard what it loads, and keep review pins honest",
@@ -5592,6 +6352,152 @@
      "name": "Related",
      "start_line": 563,
      "end_line": 568,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "freshmap",
+   "name": "freshmap",
+   "tagline": "where a scroll's papyrus is still unread",
+   "summary": "Maps where a scroll's public m7 papyrus prediction lies away from every surface already read or traced, by band, angle and radius, ranks targets and measures new meshes against it, so tracing and unrolls aim at new papyrus.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit.freshmap build",
+    "python -m kit.freshmap query",
+    "python -m kit.freshmap show",
+    "python -m kit.freshmap summarise",
+    "python -m kit.freshmap index"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "kit/freshmap.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_freshmap.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed (free CPU, geometry and a public prediction only)"
+   },
+   "checked": {
+    "date": "2026-11-25",
+    "commit": "859fc14"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`freshmap`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit.freshmap build`, `python -m kit.freshmap query`, `python -m kit.freshmap show`, `python -m kit.freshmap summarise`, `python -m kit.freshmap index`",
+    "Code": "`kit/freshmap.py`",
+    "Tests": "`tests/test_freshmap.py`",
+    "Needs": "Python 3.10 or newer with numpy, scipy, tifffile and numcodecs; the scroll's m7 surface prediction (public for many scrolls) and your meshes as tifxyz folders or tars",
+    "Runs on": "CPU. Public PHerc0343, z 9,500 to 11,000 (432 chunks, one mesh): 50 s with 8 jobs on a 4-core cloud container (measured 2026-11-25). A whole scroll with about 4,000 meshes: about 25 minutes with 4 jobs, peak about 3 GB",
+    "Network": "The Vesuvius Challenge open data bucket on S3 (m7 chunks, and the volume listing for the voxel size; anonymous), unless `--volume` is a local folder and `--voxel-um` is given",
+    "Writes": "`build`: `OUT/` (summary.json, grid.npz, occ-read.bits, occ-traced.bits, meshes.json, unrolled.png, side.png) and the mesh cache (default `OUT/cache`)",
+    "Go-ahead": "Not needed (free CPU, geometry and a public prediction only)",
+    "Released": "Public, with the November 2026 Progress Prize entry (pending)",
+    "Checked": "2026-11-25 against commit `859fc14`"
+   },
+   "page": "docs/tools/freshmap.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 38,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 39,
+     "end_line": 50,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 51,
+     "end_line": 80,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 81,
+     "end_line": 94,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 95,
+     "end_line": 181,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 182,
+     "end_line": 218,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 219,
+     "end_line": 225,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 226,
+     "end_line": 256,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 257,
+     "end_line": 272,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 273,
+     "end_line": 278,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 279,
+     "end_line": 282,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 283,
+     "end_line": 292,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 293,
+     "end_line": 296,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 297,
+     "end_line": 300,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 301,
+     "end_line": 304,
      "applicable": true
     }
    ]
@@ -5989,67 +6895,358 @@
     {
      "name": "Commands and options",
      "start_line": 81,
-     "end_line": 105,
+     "end_line": 112,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 106,
-     "end_line": 131,
+     "start_line": 113,
+     "end_line": 145,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 132,
-     "end_line": 139,
+     "start_line": 146,
+     "end_line": 153,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 140,
-     "end_line": 166,
+     "start_line": 154,
+     "end_line": 180,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 167,
-     "end_line": 181,
+     "start_line": 181,
+     "end_line": 198,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 182,
-     "end_line": 193,
+     "start_line": 199,
+     "end_line": 210,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 194,
-     "end_line": 206,
+     "start_line": 211,
+     "end_line": 223,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 207,
-     "end_line": 216,
+     "start_line": 224,
+     "end_line": 233,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 217,
-     "end_line": 225,
+     "start_line": 234,
+     "end_line": 242,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 226,
-     "end_line": 232,
+     "start_line": 243,
+     "end_line": 249,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 233,
-     "end_line": 241,
+     "start_line": 250,
+     "end_line": 258,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "greekpages",
+   "name": "greekpages",
+   "tagline": "synthetic Greek book-hand pages for training letter readers",
+   "summary": "Synthetic pages of Greek majuscule text drawn as a reader's ink map would show them, with exact letter labels.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Letters and titles",
+   "commands": [
+    "python -m kit.greekpages gen OUT --text TEXT",
+    "python -m kit.greekpages preview PAGE.npz OUT.png",
+    "python -m kit.greekpages style",
+    "python -m kit.greekpages info"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "kit/greekpages.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_greekpages.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-11-25",
+    "commit": "bd011dc"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`greekpages`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Letters and titles",
+    "Run": "`python -m kit.greekpages gen OUT --text TEXT`, `python -m kit.greekpages preview PAGE.npz OUT.png`, `python -m kit.greekpages style`, `python -m kit.greekpages info`",
+    "Code": "`kit/greekpages.py`",
+    "Tests": "`tests/test_greekpages.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy; Pillow for `preview`; a Greek text (UTF-8 .txt) of your choice",
+    "Runs on": "CPU: about 2 s for one 512 px page on one core of a 4-core cloud container (measured 2026-11-25)",
+    "Network": "None",
+    "Writes": "`gen`: `OUT/page-SEED-I.npz`; `preview`: one PNG",
+    "Go-ahead": "Not needed",
+    "Released": "Public, with the November 2026 Progress Prize entry (pending)",
+    "Checked": "2026-11-25 against commit `bd011dc`"
+   },
+   "page": "docs/tools/greekpages.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 33,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 34,
+     "end_line": 44,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 45,
+     "end_line": 54,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 55,
+     "end_line": 62,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 63,
+     "end_line": 80,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 81,
+     "end_line": 104,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 105,
+     "end_line": 108,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 109,
+     "end_line": 118,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 119,
+     "end_line": 135,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 136,
+     "end_line": 144,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 145,
+     "end_line": 148,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 149,
+     "end_line": 158,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 159,
+     "end_line": 162,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 163,
+     "end_line": 166,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 167,
+     "end_line": 169,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "hardcases",
+   "name": "ScrollSim Hard Cases",
+   "tagline": "exact 3D hard-case sheet layouts",
+   "summary": "Makes exact 3D papyrus sheet layouts of the hard cases (hairpins, U folds, bends, accordions, crushed mush, delamination, cracks, frayed edges, contact, spiral centers) as continuous fields, with a physics CT render and training tiles in the Synthetic-Slices format.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit hardcases tiles OUT.npz --n N --seed S",
+    "python -m kit hardcases volume OUT.npz --kind K --seed S --shape Z,Y,X",
+    "python -m kit hardcases info"
+   ],
+   "imports": [
+    "from kit import hardcases"
+   ],
+   "code": [
+    {
+     "path": "kit/hardcases.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_hardcases.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-11-25",
+    "commit": "4536292"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`hardcases`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit hardcases tiles OUT.npz --n N --seed S`, `python -m kit hardcases volume OUT.npz --kind K --seed S --shape Z,Y,X`, `python -m kit hardcases info`; library `from kit import hardcases`",
+    "Code": "`kit/hardcases.py`",
+    "Tests": "`tests/test_hardcases.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy (ndimage). No scroll data",
+    "Runs on": "CPU. One 256 px tile (layout, raster, render) 0.15 to 0.4 s in a 4-core cloud container (24 Nov 2026); 2,000 tiles about 2 minutes on 4 workers",
+    "Network": "None",
+    "Writes": "`tiles`: one `.npz` shard; `volume`: one `.npz` with `ct`, `sheet`, `lines`, `air`, `crack`, `zone`",
+    "Go-ahead": "Not needed",
+    "Released": "Scrolls kit, with ScrollSim (25 Nov 2026)",
+    "Checked": "2026-11-25 against commit `4536292` plus this module (14 tests, 4 s; the quick start's output below)"
+   },
+   "page": "docs/tools/hardcases.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 33,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 34,
+     "end_line": 45,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 46,
+     "end_line": 54,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 55,
+     "end_line": 62,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 63,
+     "end_line": 106,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 107,
+     "end_line": 127,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 128,
+     "end_line": 131,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 132,
+     "end_line": 140,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 141,
+     "end_line": 153,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 154,
+     "end_line": 157,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 158,
+     "end_line": 161,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 162,
+     "end_line": 171,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 172,
+     "end_line": 175,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 176,
+     "end_line": 180,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 181,
+     "end_line": 187,
      "applicable": true
     }
    ]
@@ -7270,13 +8467,13 @@
     {
      "name": "History",
      "start_line": 217,
-     "end_line": 223,
+     "end_line": 224,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 224,
-     "end_line": 229,
+     "start_line": 225,
+     "end_line": 230,
      "applicable": true
     }
    ]
@@ -7998,87 +9195,93 @@
      "applicable": true
     },
     {
-     "name": "When to use it",
+     "name": "Paint or correct labels",
      "start_line": 32,
-     "end_line": 43,
+     "end_line": 35,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 36,
+     "end_line": 47,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 44,
-     "end_line": 75,
+     "start_line": 48,
+     "end_line": 79,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 76,
-     "end_line": 84,
+     "start_line": 80,
+     "end_line": 88,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 85,
-     "end_line": 100,
+     "start_line": 89,
+     "end_line": 104,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 101,
-     "end_line": 119,
-     "applicable": true
-    },
-    {
-     "name": "Inputs",
-     "start_line": 120,
+     "start_line": 105,
      "end_line": 123,
      "applicable": true
     },
     {
-     "name": "Outputs",
+     "name": "Inputs",
      "start_line": 124,
-     "end_line": 144,
+     "end_line": 127,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 128,
+     "end_line": 148,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 145,
-     "end_line": 154,
+     "start_line": 149,
+     "end_line": 158,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 155,
-     "end_line": 160,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 161,
+     "start_line": 159,
      "end_line": 164,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "Cost and time",
      "start_line": 165,
-     "end_line": 174,
+     "end_line": 168,
      "applicable": true
     },
     {
-     "name": "Tests",
-     "start_line": 175,
+     "name": "For agents",
+     "start_line": 169,
      "end_line": 178,
      "applicable": true
     },
     {
-     "name": "History",
+     "name": "Tests",
      "start_line": 179,
      "end_line": 182,
      "applicable": true
     },
     {
-     "name": "Related",
+     "name": "History",
      "start_line": 183,
-     "end_line": 188,
+     "end_line": 186,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 187,
+     "end_line": 192,
      "applicable": true
     }
    ]
@@ -12761,6 +13964,160 @@
    ]
   },
   {
+   "id": "readerseen",
+   "name": "readerseen",
+   "tagline": "which public surfaces Reader V3 trained on, and whether a site is fresh for it",
+   "summary": "Resolves Reader V3's published training list (99 keys) to 91 public segments on 8 scrolls, adds the units its author scored before release, and checks any scroll and segment: TRAINED, SELECTED, SAME-SCROLL, SAME-ROLL or FRESH-BY-LIST.",
+   "status": "Current",
+   "kind": [
+    "kit module",
+    "data"
+   ],
+   "area": "Scoring and controls",
+   "commands": [
+    "python -m kit.readerseen check --reader READER --scroll SCROLL [--segment NAME ...] [--json]",
+    "python -m kit.readerseen list",
+    "python -m kit.readerseen readers",
+    "python -m kit.readerseen verify",
+    "python -m kit.readerseen build"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "kit/readerseen.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_readerseen.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-11-27",
+    "commit": "999a4ad"
+   },
+   "license": "Code: Apache 2.0 (this repository's). The pinned copies keep their own terms: Reader V3's and Reader v2's `train_config.json` come from their authors' repositories (Reader V3 is MIT); the ink_9um README is the organizers' (`scrollprize/datasets` bucket)",
+   "fields": {
+    "Id": "`readerseen`",
+    "Status": "Current",
+    "Kind": "kit module,data",
+    "Area": "Scoring and controls",
+    "Run": "`python -m kit.readerseen check --reader READER --scroll SCROLL [--segment NAME ...] [--json]`, `python -m kit.readerseen list`, `python -m kit.readerseen readers`, `python -m kit.readerseen verify`, `python -m kit.readerseen build`",
+    "Code": "`kit/readerseen.py`",
+    "Tests": "`tests/test_readerseen.py`",
+    "Needs": "Python 3.10 or newer, standard library only. The three pinned source copies in `docs/evidence/readerseen/` for `build` and `verify`",
+    "Runs on": "Any CPU; under 0.1 s for a check (measured 2026-11-27, 4-core cloud container, including Python start-up)",
+    "Network": "None. The source files were fetched once on 2026-11-27 and are pinned by sha256",
+    "Writes": "`check`, `list`, `readers`, `verify`: nothing (prints only). `build`: `kit/data/readerseen.json` (or `--out`), replacing it",
+    "Go-ahead": "Not needed",
+    "Released": "Not yet (pending public merge)",
+    "License": "Code: Apache 2.0 (this repository's). The pinned copies keep their own terms: Reader V3's and Reader v2's `train_config.json` come from their authors' repositories (Reader V3 is MIT); the ink_9um README is the organizers' (`scrollprize/datasets` bucket)",
+    "Checked": "2026-11-27 against commit `999a4ad`"
+   },
+   "page": "docs/tools/readerseen.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 23,
+     "end_line": 32,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 33,
+     "end_line": 43,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 44,
+     "end_line": 59,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 60,
+     "end_line": 67,
+     "applicable": true
+    },
+    {
+     "name": "Verdicts",
+     "start_line": 68,
+     "end_line": 81,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 82,
+     "end_line": 117,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 118,
+     "end_line": 127,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 128,
+     "end_line": 131,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 132,
+     "end_line": 144,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 145,
+     "end_line": 153,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 154,
+     "end_line": 157,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 158,
+     "end_line": 161,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 162,
+     "end_line": 171,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 172,
+     "end_line": 175,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 176,
+     "end_line": 179,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 180,
+     "end_line": 182,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "releases",
    "name": "releases",
    "tagline": "keep the README's Released tools section in step with the release list",
@@ -14678,8 +16035,8 @@
     "text": "Not needed on a local CPU. A rented run follows hard rule 11"
    },
    "checked": {
-    "date": "2026-11-18",
-    "commit": "424fb42"
+    "date": "2026-11-30",
+    "commit": "fcfe266"
    },
    "license": null,
    "fields": {
@@ -14696,110 +16053,110 @@
     "Writes": "`make OUT`: `OUT/ct.zarr`, `OUT/truth/labels.zarr` (levels as the CT), `OUT/truth.json`, `OUT/truth/make-key.json`, `OUT/truth/done.txt`, with `--truth contact,uvw` `OUT/truth/contact.zarr` and `OUT/truth/uvw.zarr`, and with `--surfaces` `OUT/truth/surfaces/spiral-center/` and `spiral-recto/`; with ink on, `OUT/truth/ink.zarr` and an `ink.tif` in each surface folder. `publish SRC DST`: a copy in `DST`. `pyramid OUT`: rewrites CT and label levels 1 and up. `vc3d SIM OUT`: `OUT/scrollsim2.volpkg.json`, `OUT/volumes/` (links, or copies with `--copy`), `OUT/paths/`",
     "Go-ahead": "Not needed on a local CPU. A rented run follows hard rule 11",
     "Released": "Public `main` since 2026-11-18",
-    "Checked": "2026-11-18 against commit `424fb42`"
+    "Checked": "2026-11-30 against commit `fcfe266` (72 tests pass, about 8 minutes on the M5 Pro)"
    },
    "page": "docs/tools/scrollsim2.md",
    "sections": [
     {
      "name": "What it does",
      "start_line": 22,
-     "end_line": 114,
+     "end_line": 120,
      "applicable": true
     },
     {
      "name": "Realism: in progress",
-     "start_line": 115,
-     "end_line": 123,
+     "start_line": 121,
+     "end_line": 144,
      "applicable": true
     },
     {
      "name": "When to use it",
-     "start_line": 124,
-     "end_line": 136,
+     "start_line": 145,
+     "end_line": 157,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 137,
-     "end_line": 147,
+     "start_line": 158,
+     "end_line": 168,
      "applicable": true
     },
     {
      "name": "Tutorials",
-     "start_line": 148,
-     "end_line": 337,
+     "start_line": 169,
+     "end_line": 358,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 338,
-     "end_line": 371,
+     "start_line": 359,
+     "end_line": 392,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 372,
-     "end_line": 555,
+     "start_line": 393,
+     "end_line": 576,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 556,
-     "end_line": 595,
+     "start_line": 577,
+     "end_line": 617,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 596,
-     "end_line": 652,
+     "start_line": 618,
+     "end_line": 676,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 653,
-     "end_line": 686,
+     "start_line": 677,
+     "end_line": 710,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 687,
-     "end_line": 757,
-     "applicable": true
-    },
-    {
-     "name": "How it works",
-     "start_line": 758,
-     "end_line": 784,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 785,
+     "start_line": 711,
      "end_line": 791,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "How it works",
      "start_line": 792,
-     "end_line": 804,
+     "end_line": 818,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 819,
+     "end_line": 825,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 826,
+     "end_line": 838,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 805,
-     "end_line": 808,
+     "start_line": 839,
+     "end_line": 842,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 809,
-     "end_line": 820,
+     "start_line": 843,
+     "end_line": 856,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 821,
-     "end_line": 824,
+     "start_line": 857,
+     "end_line": 862,
      "applicable": true
     }
    ]
@@ -15290,6 +16647,190 @@
    ]
   },
   {
+   "id": "selflabel",
+   "name": "selflabel",
+   "tagline": "a Greek letter model corrects the letter classifier's reads, which retrain it",
+   "summary": "A self-label loop for the letter classifier on a scroll's placed letter boxes: a Greek letter language model corrects each line's read, the confident corrected letters retrain the classifier, three rounds; with sham, no-label and true-label arms.",
+   "status": "Experimental",
+   "kind": [
+    "script folder",
+    "kit module"
+   ],
+   "area": "Letters and titles",
+   "commands": [
+    "python scripts/letters/selflabel/loop.py prep",
+    "python scripts/letters/selflabel/loop.py loop",
+    "python scripts/letters/selflabel/loop.py score",
+    "python scripts/letters/selflabel/loop.py table",
+    "python scripts/letters/selflabel/loop.py priors",
+    "python scripts/letters/selflabel/loop.py synth",
+    "python scripts/letters/selflabel/pherc1667.py foldunits",
+    "python scripts/letters/selflabel/pherc1667.py merge",
+    "python scripts/letters/selflabel/pherc1667.py score",
+    "python scripts/letters/selflabel/crops.py",
+    "python scripts/letters/maplook.py read",
+    "python scripts/letters/maplook.py report",
+    "python scripts/letters/maplook_train.py train",
+    "python scripts/letters/maplook_train.py smoke"
+   ],
+   "imports": [
+    "from kit import selflabel"
+   ],
+   "code": [
+    {
+     "path": "kit/selflabel.py",
+     "symbols": []
+    },
+    {
+     "path": "scripts/letters/selflabel/loop.py",
+     "symbols": []
+    },
+    {
+     "path": "scripts/letters/selflabel/pherc1667.py",
+     "symbols": []
+    },
+    {
+     "path": "scripts/letters/selflabel/crops.py",
+     "symbols": []
+    },
+    {
+     "path": "scripts/letters/maplook.py",
+     "symbols": []
+    },
+    {
+     "path": "scripts/letters/maplook_train.py",
+     "symbols": []
+    },
+    {
+     "path": "scripts/letters/maplook_looks.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_selflabel.py",
+    "tests/test_sl1667.py",
+    "tests/test_maplook.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed for CPU steps on public data. The loop rents a GPU (a Hugging Face Job); posting reads, numbers or weights follows the go-ahead rule (hard rule 8)"
+   },
+   "checked": {
+    "date": "2026-11-29",
+    "commit": "6b7c277"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`selflabel`",
+    "Status": "Experimental",
+    "Kind": "script folder, kit module",
+    "Area": "Letters and titles",
+    "Run": "`python scripts/letters/selflabel/loop.py prep`, `python scripts/letters/selflabel/loop.py loop`, `python scripts/letters/selflabel/loop.py score`, `python scripts/letters/selflabel/loop.py table`, `python scripts/letters/selflabel/loop.py priors`, `python scripts/letters/selflabel/loop.py synth`, `python scripts/letters/selflabel/pherc1667.py foldunits`, `python scripts/letters/selflabel/pherc1667.py merge`, `python scripts/letters/selflabel/pherc1667.py score`, `python scripts/letters/selflabel/crops.py`, `python scripts/letters/maplook.py read`, `python scripts/letters/maplook.py report`, `python scripts/letters/maplook_train.py train`, `python scripts/letters/maplook_train.py smoke`, `from kit import selflabel`",
+    "Code": "`kit/selflabel.py`, `scripts/letters/selflabel/loop.py`, `scripts/letters/selflabel/pherc1667.py`, `scripts/letters/selflabel/crops.py`, `scripts/letters/maplook.py`, `scripts/letters/maplook_train.py`, `scripts/letters/maplook_looks.py`",
+    "Tests": "`tests/test_selflabel.py`, `tests/test_sl1667.py`, `tests/test_maplook.py`",
+    "Needs": "Python 3.10 or newer and numpy; torch, timm 1.0.30 and opencv-python-headless for reads and fine-tunes; tifffile and zarr to cut the maps (`eval_p1667_text.cut_whole`). Data you fetch: the letterclass-v1 weights (`python scripts/letters/reader_api.py fetch`, [letterclass](letterclass.md)), the Hell-Char clone at commit aeef8466, the Socratos data release v2026.10.28 `greek.zip` (Zenodo 23771348) to build `socratos-kn`, and for PHerc. 1667 the two public ink maps, plus the placed boxes and the edition text, which are not public yet (Inputs)",
+    "Runs on": "A GPU for the loop: the PHerc. 1667 run took 1,591 s (look, lm and oracle arms) and 1,030 s (sham arm) as two parallel Hugging Face Jobs on RTX Pro 6000 GPUs (25 Nov 2026, the run's logs). `prep`, `foldunits`, `crops`, `merge` and `score` run on any CPU in seconds (the synthetic Quick start took under 2 s on an M5 Pro, 29 Nov 2026)",
+    "Network": "None. Every input is a local file you fetched",
+    "Writes": "`prep`: `RUN/lines.json`, `folds.json`, `prep.json`, `unlab.npz`, `unlab-between.npz`. `loop`: `RUN/state.json`, `RUN/r0/`, `RUN/ARM/rN/` (reads, decodes, pseudo-label crop files, run configs and train logs; weights are deleted after each read). `score`, `table`, `priors`: the `--out` JSON. `foldunits`, `crops`: the `--out` file. `merge`: copies `RUN_B/sham` into `RUN_A` and writes `RUN_A/r0/jobs-agree.json`. `maplook_train.py train`: `OUT/model.pt`, `config.json`, `train.json`",
+    "Go-ahead": "Not needed for CPU steps on public data. The loop rents a GPU (a Hugging Face Job); posting reads, numbers or weights follows the go-ahead rule (hard rule 8)",
+    "Released": "Not yet: a package branch for review, not on `main`",
+    "Checked": "2026-11-29 against commit `6b7c277`"
+   },
+   "page": "docs/tools/selflabel.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 43,
+     "end_line": 87,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 88,
+     "end_line": 121,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 122,
+     "end_line": 347,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 348,
+     "end_line": 370,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 371,
+     "end_line": 380,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 381,
+     "end_line": 402,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 403,
+     "end_line": 414,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 415,
+     "end_line": 426,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 427,
+     "end_line": 430,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 431,
+     "end_line": 440,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 441,
+     "end_line": 444,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 445,
+     "end_line": 448,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 449,
+     "end_line": 453,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "sentinel",
    "name": "sentinel",
    "tagline": "Bucket Sentinel, standing checks on the organizers' public uploads",
@@ -15601,6 +17142,158 @@
    ]
   },
   {
+   "id": "sheethug",
+   "name": "sheethug",
+   "tagline": "sheet surfaces through pressed and touching sheets",
+   "summary": "Makes synthetic 3D sheet stacks whose contacts are fused islands like real pressed sheets, trains a two-scale 3D net on them, and scores sheet lines inside contact zones with a merge-sensitive split recall.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit.sheethug block OUT.npz --seed S",
+    "python -m kit.sheethug bank DIR --n N --seed S --workers W",
+    "python -m kit.sheethug train DIR OUT.pt --arm ARM --seed S",
+    "python -m kit.sheethug gate DIR --weights W.pt ... --out F.json",
+    "python -m kit.sheethug info"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "kit/sheethug.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_sheethug.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-11-25",
+    "commit": "bd011dc"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`sheethug`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit.sheethug block OUT.npz --seed S`, `python -m kit.sheethug bank DIR --n N --seed S --workers W`, `python -m kit.sheethug train DIR OUT.pt --arm ARM --seed S` (ARM wide or local), `python -m kit.sheethug gate DIR --weights W.pt ... --out F.json`, `python -m kit.sheethug info`",
+    "Code": "`kit/sheethug.py`",
+    "Tests": "`tests/test_sheethug.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy; scikit-image for scoring; torch for the net; the `synthetic_slices` package at commit `bf8d26f502ed38c188c409d7f3011a7a11c4cf89` (`--no-deps`) for NMS 2. No scroll data",
+    "Runs on": "CPU for blocks: about 12 s for one 192^3 block on one core of a 4-core cloud container (25 Nov 2026). Training on a GPU (about 0.55 s a step at batch 8 on an RTX Pro 6000; CPU about 2 s a step at batch 2)",
+    "Network": "None",
+    "Writes": "`block`: one `.npz`; `bank`: `DIR/block-SEED-I.npz`; `train`: one `.pt` (state and meta); `gate --out`: JSON",
+    "Go-ahead": "Not needed",
+    "Released": "Public, with the November 2026 Progress Prize entry (pending)",
+    "Checked": "2026-11-25 against commit `bd011dc`"
+   },
+   "page": "docs/tools/sheethug.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 33,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 34,
+     "end_line": 45,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 46,
+     "end_line": 58,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 59,
+     "end_line": 66,
+     "applicable": true
+    },
+    {
+     "name": "Result so far (Model output, synthetic data only)",
+     "start_line": 67,
+     "end_line": 80,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 81,
+     "end_line": 103,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 104,
+     "end_line": 140,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 141,
+     "end_line": 144,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 145,
+     "end_line": 154,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 155,
+     "end_line": 167,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 168,
+     "end_line": 176,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 177,
+     "end_line": 180,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 181,
+     "end_line": 190,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 191,
+     "end_line": 194,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 195,
+     "end_line": 198,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 199,
+     "end_line": 201,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "sheetview",
    "name": "sheetview",
    "tagline": "show a volume on a sheet's surface in Neuroglancer",
@@ -15752,6 +17445,607 @@
      "name": "Related",
      "start_line": 271,
      "end_line": 277,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "simcritic",
+   "name": "simcritic",
+   "tagline": "judge how real simulated CT looks",
+   "summary": "Asks fresh critics, never used in training, to tell real CT windows from simulated tiles, with a real-against-real control and views that say what gives the simulation away.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Scoring and controls",
+   "commands": [],
+   "imports": [
+    "from kit import simcritic"
+   ],
+   "code": [
+    {
+     "path": "kit/simcritic.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_simcritic.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-11-26",
+    "commit": "9cadb40"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`simcritic`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Scoring and controls",
+    "Run": "None (library): `from kit import simcritic`",
+    "Code": "`kit/simcritic.py`",
+    "Tests": "`tests/test_simcritic.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy, torch (CPU or CUDA) for the CNN critics, scikit-image for the ridge view; real CT gray values and simulated tiles as 2D arrays; no labels",
+    "Runs on": "CPU for the feature critic and small checks (planted checks, 2 critics at 400 steps: about 12 minutes in a 4-core cloud container, 25 Nov 2026); a full judge of several sets with every view is best split over many CPU workers or run on a GPU",
+    "Network": "None",
+    "Writes": "Nothing (it returns dicts; `dumps` gives JSON text)",
+    "Go-ahead": "Not needed",
+    "Released": "Scrolls kit (26 Nov 2026)",
+    "Checked": "2026-11-26 against commit `9cadb40` plus this module (10 tests, about 5 s)"
+   },
+   "page": "docs/tools/simcritic.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 43,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 44,
+     "end_line": 62,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 63,
+     "end_line": 72,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 73,
+     "end_line": 76,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 77,
+     "end_line": 98,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 99,
+     "end_line": 104,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 105,
+     "end_line": 108,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 109,
+     "end_line": 121,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 122,
+     "end_line": 129,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 130,
+     "end_line": 133,
+     "applicable": true
+    },
+    {
+     "name": "Results",
+     "start_line": 134,
+     "end_line": 147,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 148,
+     "end_line": 157,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 158,
+     "end_line": 161,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 162,
+     "end_line": 166,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 167,
+     "end_line": 171,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "simgan",
+   "name": "simgan",
+   "tagline": "learn a real CT look for simulated sheet tiles",
+   "summary": "Trains a small generator that repaints ScrollSim Hard Cases physics tiles with the texture of real CT, while keeping every sheet where the layout put it, so the exact sheet labels still hold.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Training",
+   "commands": [
+    "python -m kit.simgan real|tiles|train|realize|linekeep"
+   ],
+   "imports": [
+    "from kit import simgan"
+   ],
+   "code": [
+    {
+     "path": "kit/simgan.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_simgan.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-11-27",
+    "commit": "de415de"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`simgan`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Training",
+    "Run": "`python -m kit.simgan real|tiles|train|realize|linekeep`; library: `from kit import simgan`",
+    "Code": "`kit/simgan.py`",
+    "Tests": "`tests/test_simgan.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy, scikit-image, torch, safetensors; for `linekeep` also `opencv-python-headless` and Synthetic-Slices at `bf8d26f5` (`pip install --no-deps git+https://github.com/vincentl065/Synthetic-Slices@bf8d26f502ed38c188c409d7f3011a7a11c4cf89`); real CT gray values as 2D slices (the R343-v1 reference from [simscore](simscore.md) is the tested one)",
+    "Runs on": "A GPU for training (0.064 s a step on an NVIDIA RTX PRO 6000, so about 6.5 minutes for 6,000 steps, measured 27 Nov 2026); CPU only for tiny runs (about 13 s a step in a 4-core cloud container); `tiles`, `realize` and `linekeep` run on CPU",
+    "Network": "None (fetch the reference first with `python -m kit.simscore reference R343.npz`)",
+    "Writes": "The npz or safetensors file named on the command line, and `G.safetensors.json` beside a trained generator",
+    "Go-ahead": "Not needed",
+    "Released": "Scrolls kit (27 Nov 2026)",
+    "Checked": "2026-11-27 against commit `de415de` plus this module (15 tests, about 4 s on CPU)"
+   },
+   "page": "docs/tools/simgan.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 30,
+     "end_line": 40,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 41,
+     "end_line": 65,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 66,
+     "end_line": 73,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 74,
+     "end_line": 149,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 150,
+     "end_line": 168,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 169,
+     "end_line": 173,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 174,
+     "end_line": 191,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 192,
+     "end_line": 205,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 206,
+     "end_line": 213,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 214,
+     "end_line": 217,
+     "applicable": true
+    },
+    {
+     "name": "Results",
+     "start_line": 218,
+     "end_line": 236,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 237,
+     "end_line": 246,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 247,
+     "end_line": 250,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 251,
+     "end_line": 254,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 255,
+     "end_line": 261,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "simreal",
+   "name": "simreal",
+   "tagline": "measure how real CT looks and fit the Hard Cases render to it",
+   "summary": "Gray-value statistics of real CT windows (brightness, noise, grain, sheet width, pitch, contrast), a linear realism test that can fail, and a fit of [hardcases](hardcases.md) render bounds to a scan; with ctmatch, a training augmentation that matches a tile's histogram and noise to real CT.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Training",
+   "commands": [
+    "python -m kit.simreal measure SLICES.npz OUT.json",
+    "python -m kit.simreal fit OUT.json NAME=SUMMARY.json ..."
+   ],
+   "imports": [
+    "from kit import simreal, ctmatch"
+   ],
+   "code": [
+    {
+     "path": "kit/simreal.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/ctmatch.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_simreal.py",
+    "tests/test_ctmatch.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-11-26",
+    "commit": "9cadb40"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`simreal`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Training",
+    "Run": "`python -m kit.simreal measure SLICES.npz OUT.json`, `python -m kit.simreal fit OUT.json NAME=SUMMARY.json ...`; library `from kit import simreal, ctmatch`",
+    "Code": "`kit/simreal.py`, `kit/ctmatch.py`",
+    "Tests": "`tests/test_simreal.py`, `tests/test_ctmatch.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy, scikit-image (Sato ridge filter); torch for `ctmatch.apply`",
+    "Runs on": "CPU. `measure` of 40 windows about 7 s in a 4-core cloud container (26 Nov 2026); a `fit` over the default grid of 108 points at 96 tiles each takes about 30 s a point on one core (measured at 16 tiles, scaled), so about an hour on one core: use `--workers`",
+    "Network": "None",
+    "Writes": "`measure`: one JSON summary; `fit`: one JSON of the ranked points; the library writes nothing (`ctmatch.save` writes a reference `.npz` when asked)",
+    "Go-ahead": "Not needed",
+    "Released": "Scrolls kit (26 Nov 2026)",
+    "Checked": "2026-11-26 against commit `9cadb40` plus this module (13 tests, about 10 s; the quick start's output below)"
+   },
+   "page": "docs/tools/simreal.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 34,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 35,
+     "end_line": 45,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 46,
+     "end_line": 53,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 54,
+     "end_line": 64,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 65,
+     "end_line": 85,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 86,
+     "end_line": 116,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 117,
+     "end_line": 120,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 121,
+     "end_line": 129,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 130,
+     "end_line": 141,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 142,
+     "end_line": 145,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 146,
+     "end_line": 149,
+     "applicable": true
+    },
+    {
+     "name": "Results",
+     "start_line": 150,
+     "end_line": 153,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 154,
+     "end_line": 163,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 164,
+     "end_line": 167,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 168,
+     "end_line": 171,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 172,
+     "end_line": 176,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "simscore",
+   "name": "simscore",
+   "tagline": "score simulated CT under the Sim Realism Standard",
+   "summary": "Reference scorer of SRS-1: runs the released simcritic judge with every setting fixed, gates it on planted checks and a real-against-real control, applies the fixed bar and the calibrated sample-size rule, and writes a JSON record anyone can check.",
+   "status": "Experimental",
+   "kind": [
+    "kit entry point"
+   ],
+   "area": "Scoring and controls",
+   "commands": [
+    "python -m kit.simscore reference",
+    "score",
+    "check",
+    "calibrate"
+   ],
+   "imports": [
+    "from kit import simscore"
+   ],
+   "code": [
+    {
+     "path": "kit/simscore.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_simscore.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed to run; publishing a record is the scorer's owner's choice"
+   },
+   "checked": {
+    "date": "2026-11-26",
+    "commit": "51e816f"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`simscore`",
+    "Status": "Experimental",
+    "Kind": "kit entry point",
+    "Area": "Scoring and controls",
+    "Run": "`python -m kit.simscore reference`, `score`, `check`, `calibrate`; `from kit import simscore`",
+    "Code": "`kit/simscore.py`",
+    "Tests": "`tests/test_simscore.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy, torch (CPU or CUDA) and scikit-image for the critics (as [simcritic](simcritic.md)); `check` needs only the standard library; a reference npz (R343-v1 from `reference`, or your own slices) and an npz of at least 240 simulated tiles of 256 px or more",
+    "Runs on": "CPU or GPU. `reference`: 14 s; a `--smoke --steps 2` score: 25 s; `calibrate`: 290 s (all in a 4-core cloud container, 26 Nov 2026). A full score: about 5 hours on one CPU worker at simcritic's 25 Nov rate (not timed end to end); a GPU is faster",
+    "Network": "`reference` only: `vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` (PHerc0343P CT) and `huggingface.co` (the organizers' public surface labels, for the gray-value scale); the rest is offline",
+    "Writes": "`reference`: the npz named; `score`: the record named by `--out`; `calibrate`: the JSON named by `--out`; `check`: nothing",
+    "Go-ahead": "Not needed to run; publishing a record is the scorer's owner's choice",
+    "Released": "Not yet: draft PR, waiting for the owner's yes",
+    "Checked": "2026-11-26 against commit `51e816f`"
+   },
+   "page": "docs/tools/simscore.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 43,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 44,
+     "end_line": 61,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 62,
+     "end_line": 72,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 73,
+     "end_line": 116,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 117,
+     "end_line": 139,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 140,
+     "end_line": 144,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 145,
+     "end_line": 154,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 155,
+     "end_line": 168,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 169,
+     "end_line": 178,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 179,
+     "end_line": 182,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 183,
+     "end_line": 192,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 193,
+     "end_line": 196,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 197,
+     "end_line": 200,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 201,
+     "end_line": 206,
      "applicable": true
     }
    ]
@@ -16155,79 +18449,79 @@
     {
      "name": "Quick start",
      "start_line": 49,
-     "end_line": 58,
+     "end_line": 60,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 59,
-     "end_line": 68,
+     "start_line": 61,
+     "end_line": 70,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 69,
-     "end_line": 117,
+     "start_line": 71,
+     "end_line": 119,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 118,
-     "end_line": 133,
+     "start_line": 120,
+     "end_line": 135,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 134,
-     "end_line": 137,
+     "start_line": 136,
+     "end_line": 139,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 138,
-     "end_line": 159,
+     "start_line": 140,
+     "end_line": 163,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 160,
-     "end_line": 172,
-     "applicable": true
-    },
-    {
-     "name": "How it works",
-     "start_line": 173,
+     "start_line": 164,
      "end_line": 176,
      "applicable": true
     },
     {
-     "name": "Cost and time",
+     "name": "How it works",
      "start_line": 177,
      "end_line": 180,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "Cost and time",
      "start_line": 181,
-     "end_line": 191,
+     "end_line": 184,
      "applicable": true
     },
     {
-     "name": "Tests",
-     "start_line": 192,
+     "name": "For agents",
+     "start_line": 185,
      "end_line": 195,
      "applicable": true
     },
     {
-     "name": "History",
+     "name": "Tests",
      "start_line": 196,
-     "end_line": 203,
+     "end_line": 199,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 200,
+     "end_line": 208,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 204,
-     "end_line": 208,
+     "start_line": 209,
+     "end_line": 213,
      "applicable": true
     }
    ]
@@ -18377,93 +20671,99 @@
    "page": "docs/tools/umbilici.md",
    "sections": [
     {
-     "name": "What it does",
+     "name": "Local 1.14.1 correction (not deployed)",
      "start_line": 23,
-     "end_line": 36,
+     "end_line": 26,
+     "applicable": true
+    },
+    {
+     "name": "What it does",
+     "start_line": 27,
+     "end_line": 40,
      "applicable": true
     },
     {
      "name": "When to use it",
-     "start_line": 37,
-     "end_line": 51,
+     "start_line": 41,
+     "end_line": 55,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 52,
-     "end_line": 62,
+     "start_line": 56,
+     "end_line": 66,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 63,
-     "end_line": 72,
+     "start_line": 67,
+     "end_line": 76,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 73,
-     "end_line": 110,
+     "start_line": 77,
+     "end_line": 114,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 111,
-     "end_line": 121,
+     "start_line": 115,
+     "end_line": 125,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 122,
-     "end_line": 127,
+     "start_line": 126,
+     "end_line": 131,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 128,
-     "end_line": 154,
+     "start_line": 132,
+     "end_line": 158,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 155,
-     "end_line": 164,
+     "start_line": 159,
+     "end_line": 168,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 165,
-     "end_line": 174,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 175,
+     "start_line": 169,
      "end_line": 178,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "Cost and time",
      "start_line": 179,
-     "end_line": 188,
+     "end_line": 182,
      "applicable": true
     },
     {
-     "name": "Tests",
-     "start_line": 189,
+     "name": "For agents",
+     "start_line": 183,
      "end_line": 192,
      "applicable": true
     },
     {
-     "name": "History",
+     "name": "Tests",
      "start_line": 193,
-     "end_line": 217,
+     "end_line": 196,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 197,
+     "end_line": 221,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 218,
-     "end_line": 222,
+     "start_line": 222,
+     "end_line": 226,
      "applicable": true
     }
    ]
@@ -19181,57 +21481,63 @@
    "page": "docs/tools/vc3d-agent.md",
    "sections": [
     {
-     "name": "What it does",
+     "name": "Looking for desktop ink painting?",
      "start_line": 29,
-     "end_line": 36,
+     "end_line": 32,
+     "applicable": true
+    },
+    {
+     "name": "What it does",
+     "start_line": 33,
+     "end_line": 40,
      "applicable": true
     },
     {
      "name": "What it looks like",
-     "start_line": 37,
-     "end_line": 54,
+     "start_line": 41,
+     "end_line": 58,
      "applicable": true
     },
     {
      "name": "Where the code is",
-     "start_line": 55,
-     "end_line": 63,
+     "start_line": 59,
+     "end_line": 67,
      "applicable": true
     },
     {
      "name": "How to run it",
-     "start_line": 64,
-     "end_line": 76,
-     "applicable": true
-    },
-    {
-     "name": "Inputs and outputs",
-     "start_line": 77,
+     "start_line": 68,
      "end_line": 80,
      "applicable": true
     },
     {
-     "name": "Why it is not on the default branch",
+     "name": "Inputs and outputs",
      "start_line": 81,
      "end_line": 84,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "Why it is not on the default branch",
      "start_line": 85,
-     "end_line": 90,
+     "end_line": 88,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 89,
+     "end_line": 94,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 91,
-     "end_line": 97,
+     "start_line": 95,
+     "end_line": 101,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 98,
-     "end_line": 102,
+     "start_line": 102,
+     "end_line": 106,
      "applicable": true
     }
    ]
@@ -20120,7 +22426,7 @@
    "id": "vesuvius-radar",
    "name": "vesuvius-radar",
    "tagline": "new papers, code, models and data for the Herculaneum scrolls, scored and searchable",
-   "summary": "A Hugging Face Space that collects new papers, repositories, models, datasets, package versions and posts from public sources around the clock, scores each for relevance to reading the Herculaneum scrolls, and serves them as a page, a JSON API, CSV, RSS and an MCP server.",
+   "summary": "A Hugging Face Space that collects new papers, code, models, data, posts and videos around the clock, scores each for relevance to reading the Herculaneum scrolls, and serves a page with a weekly digest, a JSON API, CSV, RSS and an MCP server.",
    "status": "Current",
    "kind": [
     "app"
@@ -20142,6 +22448,10 @@
     },
     {
      "path": "spaces/vesuvius-radar/scanner.py",
+     "symbols": []
+    },
+    {
+     "path": "spaces/vesuvius-radar/digest.py",
      "symbols": []
     },
     {
@@ -20177,8 +22487,8 @@
     "text": "Not needed to use. Making the Space public was Chase's yes (29 Oct 2026); later redeploys from merged `main` fall under the standing yes (rule 8)"
    },
    "checked": {
-    "date": "2026-10-30",
-    "commit": "04abb3b"
+    "date": "2026-11-27",
+    "commit": "47482f5"
    },
    "license": "Code Apache 2.0; item titles, summaries and links belong to their sources",
    "fields": {
@@ -20187,16 +22497,16 @@
     "Kind": "app",
     "Area": "Viewers and apps",
     "Run": "[huggingface.co/spaces/SharpMeow/vesuvius-radar](https://huggingface.co/spaces/SharpMeow/vesuvius-radar) (page); `https://sharpmeow-vesuvius-radar.hf.space/api/items?since=1d` (JSON); `/mcp` (MCP, Streamable HTTP); locally `uvicorn app:app --port 7860` in `spaces/vesuvius-radar`; `python scanner.py --days 3 --out scan.json` (one scan, no server); in the page, `window.vesuviusRadar`",
-    "Code": "`spaces/vesuvius-radar/app.py`, `spaces/vesuvius-radar/scanner.py`, `spaces/vesuvius-radar/radar_mcp.py`, `spaces/vesuvius-radar/radar.json`, `spaces/vesuvius-radar/index.html`, `spaces/vesuvius-radar/static/app.js`, `spaces/vesuvius-radar/static/style.css`, `spaces/vesuvius-radar/connect.json`",
+    "Code": "`spaces/vesuvius-radar/app.py`, `spaces/vesuvius-radar/scanner.py`, `spaces/vesuvius-radar/digest.py` (weekly digest, top picks, item pages), `spaces/vesuvius-radar/radar_mcp.py`, `spaces/vesuvius-radar/radar.json`, `spaces/vesuvius-radar/index.html`, `spaces/vesuvius-radar/static/app.js`, `spaces/vesuvius-radar/static/style.css`, `spaces/vesuvius-radar/connect.json`",
     "Tests": "`tests/test_vesuvius_radar.py` (scoring, lookbacks, views, filters, API, CSV, RSS, MCP, the vector cache, and that no key or private material is in the Space's files); `python -m kit spaceconnect check` checks its Connect panel",
     "Needs": "A browser, or any HTTP client. To run it yourself: Python 3.10+, `fastapi` 0.115.6, `uvicorn` 0.34.0, `fastembed` 0.9.1 and `numpy` (`requirements.txt`); the model BAAI/bge-small-en-v1.5 (MIT, about 130 MB) downloads on first use",
     "Runs on": "A free Hugging Face CPU Space (2 vCPU, 16 GB); no GPU and no GPU quota. The page and API answer at once; see Cost and time for the collector",
-    "Network": "`rss.arxiv.org`, `arxiv.org`, `export.arxiv.org` (papers), `api.github.com` (repositories, ScrollPrize/villa), `huggingface.co` (models, datasets, Spaces, daily papers, the embedding model), `pypi.org`, `zenodo.org`, `api.crossref.org`, `scrollprize.substack.com` (the Challenge blog), `news.google.com`, `www.bing.com` and `hnrss.org` (news searches, since 30 Oct 2026); all read logged out",
+    "Network": "`rss.arxiv.org`, `arxiv.org`, `export.arxiv.org` (papers), `api.github.com` (repositories, ScrollPrize/villa), `huggingface.co` (models, datasets, Spaces, daily papers, the embedding model), `pypi.org`, `zenodo.org`, `api.crossref.org`, `api.openalex.org` (scholarly works and citations, since 2.0.0), `scrollprize.substack.com` (the Challenge blog), `www.youtube.com` (the Challenge's channel feed, since 2.0.0), `news.google.com`, `www.bing.com` and `hnrss.org` (news searches, since 30 Oct 2026); all read logged out",
     "Writes": "In the Space: `/data/radar` with persistent storage, else `/tmp/radar` (`store.json`, `vectors.npz`); `RADAR_DATA` moves it. `scanner.py --out` writes the file you name",
     "Go-ahead": "Not needed to use. Making the Space public was Chase's yes (29 Oct 2026); later redeploys from merged `main` fall under the standing yes (rule 8)",
     "Released": "Public on Hugging Face since 2026-10-29; README \"Released tools\" entry `vesuvius-radar`",
     "License": "Code Apache 2.0; item titles, summaries and links belong to their sources",
-    "Checked": "2026-10-30 against commit `04abb3b`"
+    "Checked": "2026-11-27 against commit `47482f5` (version 2.1.0 scoring applied offline to the live store of 27 Nov, 888 items; 54 tests pass)"
    },
    "page": "docs/tools/vesuvius-radar.md",
    "sections": [
@@ -20221,73 +22531,73 @@
     {
      "name": "Checks and controls",
      "start_line": 57,
-     "end_line": 66,
+     "end_line": 67,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 67,
-     "end_line": 137,
+     "start_line": 68,
+     "end_line": 142,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 138,
-     "end_line": 149,
+     "start_line": 143,
+     "end_line": 154,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 150,
-     "end_line": 153,
+     "start_line": 155,
+     "end_line": 158,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 154,
-     "end_line": 157,
+     "start_line": 159,
+     "end_line": 162,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 158,
-     "end_line": 171,
+     "start_line": 163,
+     "end_line": 183,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 172,
-     "end_line": 181,
+     "start_line": 184,
+     "end_line": 194,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 182,
-     "end_line": 185,
+     "start_line": 195,
+     "end_line": 198,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 186,
-     "end_line": 195,
-     "applicable": true
-    },
-    {
-     "name": "Tests",
-     "start_line": 196,
-     "end_line": 199,
-     "applicable": true
-    },
-    {
-     "name": "History",
-     "start_line": 200,
+     "start_line": 199,
      "end_line": 209,
      "applicable": true
     },
     {
-     "name": "Related",
+     "name": "Tests",
      "start_line": 210,
      "end_line": 213,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 214,
+     "end_line": 225,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 226,
+     "end_line": 229,
      "applicable": true
     }
    ]
@@ -21550,6 +23860,10 @@
      "symbols": []
     },
     {
+     "path": "scripts/ci/testshard.py",
+     "symbols": []
+    },
+    {
      "path": "CITATION.cff",
      "symbols": []
     },
@@ -21575,7 +23889,8 @@
     }
    ],
    "tests": [
-    "tests/test_packaging.py"
+    "tests/test_packaging.py",
+    "tests/test_ci_testshard.py"
    ],
    "go_ahead": {
     "needed": false,
@@ -21592,8 +23907,8 @@
     "Kind": "package, workflow",
     "Area": "Releases and repository",
     "Run": "`python -m pip install \"scrolls-workbench[reader] @ git+https://github.com/ChaseHendrick/Scrolls\"`, then `scrolls-workbench`, `scrolls-letterread`, `scrolls-letterlines`, `scrolls-letterdemo`, `scrolls-start`, `import kit`",
-    "Code": "`pyproject.toml`, `.github/workflows/check.yml`, `CITATION.cff`, `CHANGELOG.md`, `kit/__init__.py`, `kit/cli.py` (`workbench_main`, `letterread_main`, `letterlines_main`, `letterdemo_main`, `start_main`, `_console`, `CONSOLE_SCRIPTS`)",
-    "Tests": "`tests/test_packaging.py`",
+    "Code": "`pyproject.toml`, `.github/workflows/check.yml`, `scripts/ci/testshard.py`, `CITATION.cff`, `CHANGELOG.md`, `kit/__init__.py`, `kit/cli.py` (`workbench_main`, `letterread_main`, `letterlines_main`, `letterdemo_main`, `start_main`, `_console`, `CONSOLE_SCRIPTS`)",
+    "Tests": "`tests/test_packaging.py`, `tests/test_ci_testshard.py`",
     "Needs": "Python 3.10 or newer (`requires-python = \">=3.10\"`); pip with network access to fetch `setuptools>=77` for the build. The core needs no other package; the extras add numpy, pillow, tifffile, imagecodecs, zarr 3 (Python 3.11 or newer only) and scipy",
     "Runs on": "Linux, macOS and Windows (the CI's reader job runs all three). Installing with no extras from a local copy took about 6 s (measured 2026-10-16, cloud container, Python 3.13)",
     "Network": "The install fetches `setuptools>=77` and the chosen extras from PyPI, and clones GitHub for a `git+https` URL. The letter reader's commands download the released weights from GitHub. The CI runs on GitHub-hosted runners",
@@ -21633,67 +23948,67 @@
     {
      "name": "Commands and options",
      "start_line": 83,
-     "end_line": 125,
+     "end_line": 135,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 126,
-     "end_line": 134,
+     "start_line": 136,
+     "end_line": 144,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 135,
-     "end_line": 143,
-     "applicable": true
-    },
-    {
-     "name": "Outputs",
-     "start_line": 144,
+     "start_line": 145,
      "end_line": 153,
      "applicable": true
     },
     {
-     "name": "Failure modes",
+     "name": "Outputs",
      "start_line": 154,
-     "end_line": 168,
+     "end_line": 163,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 164,
+     "end_line": 182,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 169,
-     "end_line": 175,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 176,
-     "end_line": 179,
-     "applicable": true
-    },
-    {
-     "name": "For agents",
-     "start_line": 180,
+     "start_line": 183,
      "end_line": 189,
      "applicable": true
     },
     {
-     "name": "Tests",
+     "name": "Cost and time",
      "start_line": 190,
-     "end_line": 197,
+     "end_line": 193,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 194,
+     "end_line": 203,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 204,
+     "end_line": 211,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 198,
-     "end_line": 207,
+     "start_line": 212,
+     "end_line": 221,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 208,
-     "end_line": 214,
+     "start_line": 222,
+     "end_line": 228,
      "applicable": true
     }
    ]

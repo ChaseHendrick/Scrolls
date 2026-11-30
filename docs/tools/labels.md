@@ -29,6 +29,10 @@ Beside each segment it prints the training exposure that this repository's publi
 
 It lists published labels only. It does not download the arrays, measure label coverage, or judge any segment, and its exposure column is a lookup of written records, not a check of any checkpoint's training list.
 
+## Paint or correct labels
+
+For a first desktop labeling session, see [Paint ink labels in VC3D](../vc3d-ink-labels.md). It identifies the experimental branch and walks through painting, undo, background, validation, saving and reopening on public PHerc0139. This listing command does not install the desktop controls or import the arrays it lists.
+
 ## When to use it
 
 - Before scoring an ink model on a segment: which label sets exist, on which volume, and whether the records say the model saw them.

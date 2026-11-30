@@ -1,0 +1,55 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "scrollsim2-ends",
+  "label": "Synthetic demo",
+  "alt": "Four panels of one synthetic axial slice, 448 by 448 voxels. Left column: a crushed spiral of papyrus windings in gray, and below it the same slice with each winding in one of six repeating colors. Right column: the same seed with sheet ends on: the sheet is missing across short stretches, and the winding just outside each gap bends inward into it.",
+  "caption": "Synthetic demo: ScrollSim sheet ends off and on, density above and exact winding labels below. No scan data.",
+  "license": "Apache-2.0",
+  "release_id": null,
+  "data": null,
+  "sources": [],
+  "outputs": [
+    {
+      "file": "scrollsim2-ends.png",
+      "bytes": 239626,
+      "sha256": "ab51094bbdd30a00ac24673e8c723f8a1a576014c5e28e6fcf7adb0ea1804545",
+      "width": 1864,
+      "height": 1928,
+      "kind": "still",
+      "format": "png"
+    }
+  ],
+  "inputs": [],
+  "made": "2026-11-30",
+  "tool": {
+    "scripts": [
+      "common.py",
+      "scrollsim2_ends.py"
+    ],
+    "scripts_sha256": "f7133449eb61ee40c63e98718eeff578e28a1a4a862bd3ac9fdde44626a3e36d",
+    "base_commit": "6b7c2776f4b3c7fcc322c378b414422ea43be63c"
+  },
+  "command": "python scripts/media/scrollsim2_ends.py --out-dir docs/assets/scrollsim2",
+  "scrollsim2": {
+    "base": {
+      "shape": [
+        16,
+        448,
+        448
+      ],
+      "pitch": 14.0,
+      "thick": 7.0,
+      "seed": 11,
+      "r0": 18.0,
+      "contact_share": 0.3,
+      "warp": 3.0
+    },
+    "ends": {
+      "ends": 2.0,
+      "end_len": 90.0,
+      "end_full": 1.0,
+      "end_sag": 0.8
+    },
+    "tears": 72
+  }
+}

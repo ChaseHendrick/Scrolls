@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2026-11-20",
+      "released": "2026-11-30",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -830,15 +830,63 @@
         },
         {
           "id": "scrollsim2",
-          "name": "ScrollSim v2: a full-scale synthetic scroll",
-          "line": "Renders a synthetic scroll of 100 plus windings block by block, with a CT scan model, optional ink, and every voxel's exact winding, ink and surfaces as truth.",
+          "name": "ScrollSim 3.0: a full-scale synthetic scroll",
+          "line": "Renders a synthetic scroll of 100 plus windings block by block, with a CT scan model, optional ink, sheet ends and exact winding and surface truth.",
           "area": "Surfaces and tracing",
-          "released": "2026-11-18",
-          "version": "2.0",
-          "summary": "Rolls one sheet into a spiral of 100 plus windings with contact zones, crushing and bending, and renders a CT-like OME-Zarr pyramid block by block on CPU workers, with winding labels and the sheet's surfaces as truth. Version 2.0 adds, all off by default: a CT scan model (Paganin phase retrieval, a fitted noise spectrum, cupping, slabs, rings, scan presets); a texture library with label-free realism statistics; contact and u v w truth volumes; sheet physics (waviness, kolleseis, debris, cracks, bubbles, ply variation); and an ink writer with exact ink truth and a no-ink twin. Every voxel is independent of its block, with every feature on. The ink is not yet calibrated against real readers. Synthetic data: scores on it say nothing about a real scroll.",
-          "command": "python -m kit.scrollsim2 make SIM --preset smoke --workers 4 --block 64 --chunk 64 --levels 2 --surfaces",
+          "released": "2026-11-30",
+          "version": "3.0",
+          "summary": "Rolls one sheet into a spiral of 100 plus windings with contact, crushing and bending, and renders a CT-like OME-Zarr pyramid block by block on CPU, with winding labels and surfaces as exact truth. Off by default: a CT scan model, texture library, contact and u v w truth, sheet physics, an ink writer with a no-ink twin, and (3.0) sheet ends: tears where the sheet stops, the next winding sagging into the gap, no truth inside a tear; with them off, renders are unchanged bit for bit. Realism on PHerc0343P (public fragment, no prize list) with the simcritic judge (real vs real 0.49, bar 0.60): no simulated set passes; feature critic 0.976 or more. Synthetic data: scores on it say nothing about a real scroll.",
+          "command": "python -m kit.scrollsim2 make SIM --preset smoke --workers 4 --block 64 --chunk 64 --levels 2 --surfaces --set ends=2 --set end_sag=0.6",
           "page": "docs/tools/scrollsim2.md",
           "evidence": "[tests](tests/test_scrollsim2.py)"
+        },
+        {
+          "id": "hardcases",
+          "name": "ScrollSim Hard Cases: exact 3D layouts of the hard parts of papyrus CT",
+          "line": "Exact 3D layouts of folds, contact, crushing, cracks, edges and spiral centers, with a zone map and a CT render you can fit to a real scan.",
+          "area": "Surfaces and tracing",
+          "released": "2026-11-26",
+          "version": "1.1",
+          "summary": "Rebuilds the 2D hard cases of Synthetic-Slices v0.2 (vincentl065, MIT) as continuous 3D fields (hairpins, U folds, bends, accordions, crushed mush, delamination, cracks, frayed edges, contact, flattened spiral centers), with one id per sheet round a fold and a zone map per hard case; writes Synthetic-Slices shards or 3D blocks. Version 1.1 adds render bounds (noise, point spread, ply width, rim, gap fill, spacing, sheet fill), default tiles unchanged bit for bit, and kit.simreal, which measures a scan's gray values and fits those bounds, with a linear realism test and kit.ctmatch histogram matching. Fitted bounds barely help: on PHerc0343P the linear test still tells fitted tiles from real CT at AUC 1.000. Synthetic data: scores on it say nothing about real CT.",
+          "command": "python -m kit hardcases tiles OUT.npz --n 2000 --seed 1",
+          "page": "docs/tools/hardcases.md",
+          "evidence": "[tests](tests/test_hardcases.py), [simreal](docs/tools/simreal.md)"
+        },
+        {
+          "id": "simcritic",
+          "name": "simcritic: a held-apart judge of how real simulated CT looks",
+          "line": "Fresh critics try to tell real CT from simulated tiles, with a real-against-real control and views that show what gives the simulation away.",
+          "area": "Scoring and controls",
+          "released": "2026-11-26",
+          "version": "1.0",
+          "summary": "Fits three fresh critics on every call (a 46-feature logistic, a CNN and a context CNN), never saved, on folds grouped by whole real slice and whole simulated tile, and refuses real slices a generator trained on, so it cannot be tuned against. A set passes only if even the worst critic sits near a real-against-real control; planted cases show it can pass and fail; attribution views (histogram, spectrum, phase, scale, ridge geometry) say what separates the sets. On PHerc0343P (Model output, development use) every ScrollSim set tried still fails, at worst-critic AUC 0.971 to 1.000 against a control of 0.473; fine-scale spectrum and grain orientation give the simulation away. Gray values only, no labels.",
+          "command": "python3 -c \"from kit import simcritic; help(simcritic.judge)\"",
+          "page": "docs/tools/simcritic.md",
+          "evidence": "[results and checks](docs/tools/simcritic.md#results)"
+        },
+        {
+          "id": "simscore",
+          "name": "simscore: score simulated CT under the Sim Realism Standard (SRS-1)",
+          "line": "A fixed, checkable way to rate how real a set of simulated scroll CT tiles looks against a public reference, with a calibrated pass bar.",
+          "area": "Scoring and controls",
+          "released": "2026-11-26",
+          "version": "1.0",
+          "summary": "Reference scorer of SRS-1: runs simcritic with every setting fixed, gates it on planted checks and an even-against-odd real control, applies the fixed bar (control plus 0.05, at most 0.60) and a sample-size rule from a preregistered null calibration, and writes a JSON record that `check` recomputes without a GPU. R343-v1, six public PHerc0343P slices, is the default reference, with published window digests. The calibration found the bar fails a perfect simulator 29 to 60 percent of the time at 6 to 24 slices, so SRS-1 reports a PASS as INCONCLUSIVE and counts a FAIL only beyond the null's 99th percentile; every ScrollSim set scored so far fails by a wide margin. Model output, gray values only.",
+          "command": "python -m kit.simscore score --reference R343.npz --sim SIM.npz --generator NAME --attempts 0 --out record.json",
+          "page": "docs/tools/simscore.md",
+          "evidence": "[standard](docs/standards/sim-realism.md), [calibration](docs/evidence/srs1-calibration-1126/README.md)"
+        },
+        {
+          "id": "simgan",
+          "name": "simgan: a learned real CT look for simulated sheet tiles",
+          "line": "Trains a small generator that repaints Hard Cases tiles with the texture of real CT while keeping every sheet in place, so the exact labels still hold.",
+          "area": "Training",
+          "released": "2026-11-27",
+          "version": "1.0",
+          "summary": "A U-Net adds a learned residual to each Hard Cases physics tile, trained against a patch discriminator on unlabelled real CT, with a structure loss that keeps sheets where the layout put them, so the labels still hold. Options match the real spectrum and grain and steer the residual along the sheets. A command line goes from the public R343-v1 reference (PHerc0343P, on no prize list; even slices only) to realized tiles ready for kit.simscore. On PHerc0343P (Model output, development use, three seeds each) the lowest CNN critic AUC is 0.740 with band:4 steering, against 0.880 unsteered and 0.981 for raw tiles; the feature critic stays at 0.976 to 0.986, so every set still fails the 0.60 bar. No weights are released.",
+          "command": "python -m kit.simgan train TILES.npz REAL.npz G.safetensors --steer band:4 --device cuda",
+          "page": "docs/tools/simgan.md",
+          "evidence": "[results](docs/tools/simgan.md#results), [tests](tests/test_simgan.py)"
         },
         {
           "id": "accelbench",
@@ -946,6 +994,90 @@
           "evidence": "[checks and controls](docs/tools/freeze.md#checks-and-controls), `tests/test_freezechain.py`",
           "line": "Freezes a run by the hashes of the files it executes, guards what it loads, and keeps review verdicts tied to the reviewed code.",
           "area": "Records and provenance"
+        },
+        {
+          "id": "sheethug",
+          "name": "sheethug: fused-sheet blocks and a split score for pressed sheets",
+          "released": "2026-11-25",
+          "version": "1.0",
+          "summary": "Synthetic 192^3 sheet stacks whose pressed contacts are fused to zero gap, as in real scans, a two-scale 3D sheet net as a baseline, and split recall, a line score that counts a true sheet line only when a line assigned to its own sheet lies within 2 px, so a model that merges two touching sheets scores low. In a test fixed before it ran, the merge control scored 0.44 contact split F1, a ridge filter 0.56, the nets 0.69 to 0.72 and the oracle 0.996; the test's own question failed (wide context did not beat the local net). Synthetic data only.",
+          "command": "python -m kit.sheethug block demo.npz",
+          "page": "docs/tools/sheethug.md",
+          "evidence": "[result so far](docs/tools/sheethug.md#result-so-far-model-output-synthetic-data-only), `tests/test_sheethug.py`",
+          "line": "Synthetic fused-contact sheet stacks and split recall, a score that sees when a model merges two touching sheets.",
+          "area": "Surfaces and tracing"
+        },
+        {
+          "id": "greekpages",
+          "name": "greekpages: synthetic Greek book-hand pages with exact letter labels",
+          "released": "2026-11-25",
+          "version": "1.0",
+          "summary": "Draws any number of Greek majuscule pages as an ink model's probability map shows them (broad nib, patchy dropout, warp, blur, tone curve, procedural papyrus), each with its ink mask, letter boxes, text and parameters. The hand, map model and background are one pluggable style file; the default generic book hand uses assumed ranges measured on no scroll, and anyone can write their own. The text is the user's. Checked for label correctness; whether it helps a reader on real maps is untested.",
+          "command": "python -m kit.greekpages gen out --text my-greek.txt --n 10",
+          "page": "docs/tools/greekpages.md",
+          "evidence": "[checks and controls](docs/tools/greekpages.md#checks-and-controls), `tests/test_greekpages.py`",
+          "line": "Synthetic Greek book-hand pages as ink-probability maps with exact letter labels and pluggable styles, for training letter readers.",
+          "area": "Letters and titles"
+        },
+        {
+          "id": "freshmap",
+          "name": "freshmap: where a scroll's papyrus is still untraced",
+          "released": "2026-11-25",
+          "version": "1.0",
+          "summary": "Classes every papyrus voxel of a scroll's m7 surface prediction as read, traced, boxed or fresh by exact distance to the meshes you list, sums the classes by band, angle and radius, ranks fresh targets with a box to start from, and checks new meshes before anyone renders them. On public PHerc0343 its public segment, queried against the map built from it, came out 0% fresh and 100% near read; the band took 50 s on CPU. Areas are face-count estimates; fresh is geometry, not ink.",
+          "command": "python -m kit.freshmap build --scroll PHerc0343 --read READ_DIR --out OUT --z 9500:11000",
+          "page": "docs/tools/freshmap.md",
+          "evidence": "[checks and controls](docs/tools/freshmap.md#checks-and-controls), `tests/test_freshmap.py`",
+          "line": "Maps a scroll's untraced m7 papyrus by band, angle and radius, ranks targets and checks new meshes against it.",
+          "area": "Surfaces and tracing"
+        },
+        {
+          "id": "readerseen",
+          "name": "readerseen: every public surface Reader V3 trained on, and a site check",
+          "released": "2026-11-27",
+          "version": "1.0",
+          "summary": "Resolves Reader V3's published training list (99 keys, the same as Reader v2's) to 91 public segments on 8 scrolls, with the organizers' ink_9um annotation names mapped to public segment ids (organizer pherc0139-w029 is public w045), and checks a scroll or segment for a reader: TRAINED, SELECTED, SAME-SCROLL, SAME-ROLL or FRESH-BY-LIST. Built from three published files pinned by sha256; reads no label, CT or map. Fresh by list is not a geometric certificate.",
+          "command": "python -m kit.readerseen check --reader reader-v3 --scroll PHerc0139 --segment w045",
+          "page": "docs/tools/readerseen.md",
+          "evidence": "[checks and controls](docs/tools/readerseen.md#checks-and-controls), `tests/test_readerseen.py`",
+          "line": "Says whether a site is in Reader V3's published training data, by public segment id.",
+          "area": "Scoring and controls"
+        },
+        {
+          "id": "framecheck",
+          "name": "framecheck: is a render in the frame of its mesh and its CT",
+          "released": "2026-11-27",
+          "version": "1.0",
+          "summary": "A numpy port of gpchain's frame check (jo-tud/vesuvius-gpchain, MIT): passes a rendered surface volume when its middle layers match the CT sampled at the mesh's own positions (Pearson r at least 0.95) and its empty pixels lie only in villa's unrendered edge band. On a villa spiral-fit piece of public PHerc0343 the correct pair gave r 0.9988, and four planted frame errors (wrong voxel size, one-cell shift, another piece's render, flipped render) gave 0.05 to 0.43. It does not check that a mesh stays on one sheet.",
+          "command": "python -m kit.framecheck PIECE.tifxyz RENDER/layers.zarr --volume VOLUME --window 768",
+          "page": "docs/tools/framecheck.md",
+          "evidence": "[checks and controls](docs/tools/framecheck.md#checks-and-controls), `tests/test_framecheck.py`",
+          "line": "Catches renders made in the wrong frame: wrong scan, voxel size, shift or swapped render.",
+          "area": "Scoring and controls"
+        },
+        {
+          "id": "defectbench",
+          "name": "defectbench: synthetic meshes with planted defects and known answers",
+          "released": "2026-11-27",
+          "version": "1.0",
+          "summary": "Thirteen cases, three seeds each, of synthetic tifxyz meshes on kit planted's spiral sheets with planted sheet switches, rough tracing, folds, bridges and holes, and the true winding and position of every vertex, with check, baseline and score commands for mesh repairs and switch alarms. Every score has controls that must fail and an oracle that must score perfectly. Synthetic only: a bench score is never a result on a scroll.",
+          "command": "python -m kit.defectbench make bench --seeds 3",
+          "page": "docs/tools/defectbench.md",
+          "evidence": "[checks and controls](docs/tools/defectbench.md#checks-and-controls), `tests/test_defectbench.py`",
+          "line": "Scores mesh repairs and sheet-switch alarms on meshes whose defects are known.",
+          "area": "Surfaces and tracing"
+        },
+        {
+          "id": "selflabel",
+          "name": "selflabel: a Greek letter model teaches the letter classifier",
+          "released": "2026-11-29",
+          "version": "selflabel-v1",
+          "summary": "Self-label loop for the letter classifier on placed letter boxes: the socratos-kn Greek letter model corrects each line's read, the confident letters retrain the classifier, three rounds, with sham, no-label and true-label arms. On 449 PHerc. 1667 boxes (a frozen preregistered test) it CLIMBED: decoded accuracy 0.6526 to 0.6971, +0.0445 (95 % +0.0022 to +0.0882), and +0.0668 over the no-label fine-tune; the sham stayed at +0.0000. Reused truth, never held out: boxes placed from the edition, maps from ink models trained on these segments' labels, thin margin. Model output, not a reading.",
+          "command": "python scripts/letters/selflabel/loop.py prep --boxes BOXES.json --crops CROPS.npz --between BETWEEN.npz --out RUN",
+          "page": "docs/tools/selflabel.md",
+          "evidence": "[checks and controls](docs/tools/selflabel.md#checks-and-controls), `tests/test_selflabel.py`, `tests/test_sl1667.py`",
+          "line": "Tests whether a Greek letter model's corrections teach the letter classifier a scroll's hand.",
+          "area": "Letters and titles"
         },
         {
           "id": "mergedriver",
@@ -1130,7 +1262,7 @@
       "area": "Surfaces and tracing",
       "page": "docs/tools/snapped-labels.md",
       "released": "2026-10-27",
-      "summary": "[SharpMeow/vesuvius-snapped-labels](https://huggingface.co/datasets/SharpMeow/vesuvius-snapped-labels) holds 108 published surface labels of PHerc0139, PHerc0814, PHerc0841 and PHerc0172 (32.9 million vertices) with each vertex moved along its normal onto the papyrus recto face in the CT, as tifxyz meshes on the same grid and voxel frame as their sources, so they drop into VC3D or villa as they are. On fresh test sites scored against an independent 1.129 µm scan, **91.2% of snapped PHerc0139 vertices sit within one voxel of the face, against 23.7% for the published labels** (PHerc0814: 71.0% against 24.2%), and a 3D surface model trained on snapped labels placed the surface 0.61 voxels closer on a scroll neither saw. Each segment has a per-vertex abstain code (snapped, filled from measured neighbors, or left in place; 1.0.1 split the last two), confidence and release mask, a `release.json` with source URLs and sha256, and `SHA256SUMS` covers everything. In a test fixed before it ran (29 Oct), labelsnap, its code where no finer scan exists, put labels closer to a finer scan's recto face than the published labels and seven community snaps on 71 fresh PHerc0814 and PHerc0841 sites (pooled, 2.15 voxels closer than published). Scored against a finer scan's face found with labelsnap's own band rule; with a face rule sharing neither, the lead held at about half the size (+1.04, +1.23 voxels). Not 1-voxel exactness; PHerc0814 is held out by site only. The [Snapped Labels](https://huggingface.co/spaces/SharpMeow/snapped-labels) Space draws the published and snapped lines over open-data CT for any segment and plane. CC BY-NC 4.0, like the open data.",
+      "summary": "[SharpMeow/vesuvius-snapped-labels](https://huggingface.co/datasets/SharpMeow/vesuvius-snapped-labels) holds 89 published surface labels of PHerc0139, PHerc0814, PHerc0841 and PHerc0172 (30.9 million vertices) with each vertex moved along its normal onto the papyrus recto face in the CT, as tifxyz meshes on the same grid and voxel frame as their sources, so they drop into VC3D or villa as they are. On fresh test sites scored against an independent 1.129 µm scan, **91.2% of snapped PHerc0139 vertices sit within one voxel of the face, against 23.7% for the published labels** (PHerc0814: 71.0% against 24.2%), and a 3D surface model trained on snapped labels placed the surface 0.61 voxels closer on a scroll neither saw. Each segment has a per-vertex abstain code (snapped, filled from measured neighbors, or left in place; 1.0.1 split the last two), confidence and release mask, a `release.json` with source URLs and sha256, and `SHA256SUMS` covers everything. In a test fixed before it ran (29 Oct), labelsnap, its code where no finer scan exists, put labels closer to a finer scan's recto face than the published labels and seven community snaps on 71 fresh PHerc0814 and PHerc0841 sites (pooled, 2.15 voxels closer than published). Scored against a finer scan's face found with labelsnap's own band rule; with a face rule sharing neither, the lead held at about half the size (+1.04, +1.23 voxels). Not 1-voxel exactness; PHerc0814 is held out by site only. The [Snapped Labels](https://huggingface.co/spaces/SharpMeow/snapped-labels) Space draws the published and snapped lines over open-data CT for any segment and plane. CC BY-NC 4.0, like the open data.",
       "commands": [
         "hf download SharpMeow/vesuvius-snapped-labels --repo-type dataset --local-dir snapped-labels",
         "cd snapped-labels && sha256sum -c SHA256SUMS",
@@ -1157,11 +1289,11 @@
     {
       "id": "vesuvius-radar",
       "title": "Vesuvius Radar (new papers, code and data for the scrolls)",
-      "line": "New papers, code, models and data that could help read the scrolls, from public sources around the clock, scored, with an API and MCP (Space).",
+      "line": "New papers, code, models, data and videos that could help read the scrolls, scored around the clock, with a weekly digest, an API and MCP (Space).",
       "area": "Viewers and apps",
       "page": "docs/tools/vesuvius-radar.md",
       "released": "2026-10-29",
-      "summary": "[Vesuvius Radar](https://huggingface.co/spaces/SharpMeow/vesuvius-radar) reads arXiv, GitHub (including ScrollPrize/villa pull requests, issues and releases), Hugging Face, PyPI, Zenodo, Crossref journals, the Vesuvius Challenge blog and news searches (Google News, Bing News, Hacker News) on a schedule, keeps 30 days, and scores every item from 0 to 100 by keywords, with a term-by-term breakdown, and by meaning, with a small sentence-embedding model (BAAI/bge-small-en-v1.5) on CPU. Status: released. Version: 1.2.2. Pick any lookback from 1 minute to 30 days, by publish date or by when the radar found an item, and a view for researchers, the Challenge team, or contributors; the page has charts, a per-topic briefing, search by meaning and \"more like this\"; a villa issue or pull request card names who made its latest comment, review or change and what it said, beside who opened it; the filters you set, the minimum score among them, and your theme stay where you put them. Everything is open as JSON, CSV, RSS and an MCP server with nine tools, with no key or login, and it uses no GPU quota. License: Apache 2.0 for the code; item text and links belong to their sources. A score is a triage aid, not a judgment of the work.",
+      "summary": "[Vesuvius Radar](https://huggingface.co/spaces/SharpMeow/vesuvius-radar) reads arXiv, GitHub (including ScrollPrize/villa pull requests, issues and releases), Hugging Face, PyPI, Zenodo, Crossref and OpenAlex (with works citing the field's founding papers), the Vesuvius Challenge blog and YouTube channel, and news searches (Google News, Bing News, Hacker News) on a schedule, keeps 30 days, and scores every item from 0 to 100 with a small model fitted to blind ratings, beside a term-by-term keyword breakdown and a meaning score from a sentence-embedding model (BAAI/bge-small-en-v1.5) on CPU. Status: released. Version: 2.0.0. A This week tab compares each ISO week with the week before (new items scored medium or high, the topics that got busier, the ten best items, lists of papers, code, data, villa merges and videos), also as Markdown and a weekly RSS feed; top picks name the best paper, code, data or model and community item for any window; every item has a page you can share, with a link preview. Pick any lookback from 1 minute to 30 days and a view for researchers, the Challenge team, or contributors; the page has charts, a per-topic briefing, search by meaning and \"more like this\". Everything is open as JSON, CSV, RSS and an MCP server with eleven tools, with no key or login, and it uses no GPU quota. License: Apache 2.0 for the code; item text and links belong to their sources. A score is a triage aid, not a judgment of the work.",
       "details": "Opens at [huggingface.co/spaces/SharpMeow/vesuvius-radar](https://huggingface.co/spaces/SharpMeow/vesuvius-radar). Source: [`spaces/vesuvius-radar/`](spaces/vesuvius-radar/); page: [`docs/tools/vesuvius-radar.md`](docs/tools/vesuvius-radar.md). API: `https://sharpmeow-vesuvius-radar.hf.space/api/items?since=1d`; MCP: `https://sharpmeow-vesuvius-radar.hf.space/mcp`.",
       "where": "main"
     },
@@ -1206,6 +1338,22 @@
       "released": "2026-11-05",
       "summary": "Two opt-in settings for villa's beam fiber tracer, both off by default. The stop score ([villa #2377](https://github.com/ScrollPrize/villa/pull/2377)) ends a trace before a step where fiber presence, how well the fiber direction matches the step, and a stronger fiber just to the side say it is about to leave the fiber; the sheet-plane penalty ([villa #2265](https://github.com/ScrollPrize/villa/pull/2265)) charges each step for leaving the lasagna sheet plane. Settings were fixed on PHerc0139 development fibers, then each test ran once under rules written beforehand (Model output scored against the annotators' public fibers). On 84 PHerc1451 fibers drawn in VC3D's shared fiber store from 1 to 3 November 2026, the stop score left the annotated fiber 0.73 times as often per voxel kept as a presence cutoff that stops about as often (95 % interval 0.64 to 0.86), at the same traced length, as on 193 earlier PHerc1451 fibers (0.73); from fixed seeds its length precision was 0.914 against 0.839 for the stock beam settings, 0.93 of villa's fiber_tracer_large, which reached about a quarter as many annotated control points (175 against 713). Shuffled and random stops at the same kept length did worse (0.865, 0.824). Limits: new fibers on a scroll the public fiber prediction trained on, not a new scroll; the sheet-plane penalty's own gain resolved on PHerc0139 only. Model output, not a reading.",
       "details": "Page: [docs/tools/fiber-stop-score.md](docs/tools/fiber-stop-score.md). The code is in the two villa draft PRs (villa's license, MIT), not in this repository; merge both branches and use the beam backend. Fiber predictions, normals and annotations: Vesuvius Challenge open data, CC BY-NC 4.0.",
+      "where": "main"
+    },
+    {
+      "id": "fibrs-backend",
+      "title": "fibrs backend (faster AFV fiber tracing, checked to match Qual's)",
+      "line": "Switches AFV fiber tracing between Qual's AVF_SPLINE_GENERATOR and praveenperera's fibrs with the same flags, and checks two .afv files for identical fibers.",
+      "area": "Surfaces and tracing",
+      "page": "docs/tools/fibrs-backend.md",
+      "released": "2026-11-29",
+      "summary": "A switch between two fiber tracers for AFV V2 predictions, Qual's [AVF_SPLINE_GENERATOR](https://github.com/Qualzz/AVF_SPLINE_GENERATOR) and praveenperera's Rust reimplementation [fibrs](https://github.com/praveenperera/fibrs), with identical flags, plus a check that two .afv files hold the same fibers whatever their per-run uuid. On a dense 1,280 voxel PHerc0139 region (21 November 2026, rules written before any output), fibrs 0.4.2 and the generator at 0.2.0 wrote the same 72,236 fibers and 4,015,089 points bit for bit, with a control that could fail (the pipeline behind the public PHerc0139 fiber set rebuilt its own file for this region bit for bit). On the same 8 CPU host fibrs was 14.2 and 16.3 times faster in two runs (about 2 minutes against 30) and used 17 % less peak memory. Limits: one region of one scan, one CPU type; tracing only, since fibrs's own predictor follows villa's tiling and gives a different probability volume from our blocks. Model output, not a reading.",
+      "commands": [
+        "pip install fibrs==0.4.2 numpy scipy",
+        "python3 scripts/fibrs/afv_backend.py trace --backend fibrs --out run/fibrs.afv --work run/work -- TRACER FLAGS",
+        "python3 scripts/fibrs/afv_backend.py compare run/original.afv run/fibrs.afv"
+      ],
+      "details": "Page: [docs/tools/fibrs-backend.md](docs/tools/fibrs-backend.md); record: [docs/evidence/fibrs-backend/trace-parity.json](docs/evidence/fibrs-backend/trace-parity.json). fibrs: praveenperera, Apache 2.0. AVF_SPLINE_GENERATOR and the .afv format: Qual, Apache 2.0. Scans: Vesuvius Challenge open data, CC BY-NC 4.0.",
       "where": "main"
     }
   ]

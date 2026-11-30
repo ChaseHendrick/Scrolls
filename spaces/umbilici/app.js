@@ -7,7 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-const VERSION = '1.14.0';
+const VERSION = '1.14.1';
 const DATASET = 'https://huggingface.co/datasets/SharpMeow/vesuvius-center-lines';
 const LASAGNA_SCROLL = 'PHerc0175A';
 const ICE = new THREE.Color('#89f0ff');
@@ -138,16 +138,23 @@ const OFF = { src: new Set(), line: new Set() };
 const lineKey = (s, l) => `${s.scroll}:${l.source}`;
 const shown = (s, l) => !OFF.src.has(l.source) && !OFF.line.has(lineKey(s, l));
 const hasFinder = (s) => s.lines.some(isFinder);
-function gradeOf(s) { const f = s.lines.find(isFinder); return f ? f.grade : null; }
+// Scan summaries always describe the same version that glows, never a superseded finder.
+const lineGrade = (l) => l?.grade || 'UNVERIFIED';
+function gradeOf(s) { return lineGrade(bestOf(s)); }
+function summaryOf(s) {
+  const l = bestOf(s);
+  return { best: l?.source ?? null, best_file: l?.file ?? null, best_sha256: l?.sha256 ?? null, grade: gradeOf(s) };
+}
 // traffic light for a Center Finder line: red when an end is flagged, yellow (caution) when the check could not judge
 // an end, the scan is one the check was never tuned for, or a pass rests on a CT recap; green when both ends passed
 function lightOf(l) {
-  if (!l || !l.grade) return null;
+  if (!l) return null;
+  if (!l.grade || l.grade === 'UNVERIFIED') return 'caution';
   if (l.grade === 'FLAG') return 'bad';
   const recap = l.ends && Object.values(l.ends).some((e) => e.recapped);
   return l.grade === 'VOID' || l.untested || recap ? 'caution' : 'good';
 }
-const LIGHT_WORD = { good: 'both ends passed the CT end check', caution: 'caution: a CT recap, an end the check could not judge, or a scan the check was not tuned for', bad: 'an end was flagged by the CT end check' };
+const LIGHT_WORD = { good: 'both ends passed the CT end check', caution: 'caution: no CT end check, a CT recap, an end the check could not judge, or a scan the check was not tuned for', bad: 'an end was flagged by the CT end check' };
 const onPrize = (s) => s.first_letters || s.grand_prize;
 function numberWords(n) {
   const ones = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
@@ -171,6 +178,7 @@ function endHTML(l, k) { const e = l.ends && l.ends[k]; return e ? `<span class=
 function endsHTML(l) { return `<span class="ends">${['low', 'high'].map((k) => endHTML(l, k)).filter(Boolean).join('')}</span>`; }
 function endsText(l) { return l.ends && Object.keys(l.ends).length ? ['low', 'high'].map((k) => endText(l, k)).filter(Boolean).join(', ') : ''; }
 const GRADE_TEXT = {
+  UNVERIFIED: 'this line has no CT-center end check; mask containment does not establish center accuracy',
   PASS: 'both ends passed the automatic CT end check',
   FLAG: 'the automatic CT end check flagged an end: there the line sits more than 4 mm from the center the CT shows',
   VOID: 'the end check could not judge this line',
@@ -224,7 +232,7 @@ function lineRows() {
     const t = statsOf(s, l);
     return {
       scroll: s.scroll, scan: s.scan, volume: s.volume, voxel_um: s.voxel_um, source: l.source, maker: S.data.sources[l.source].label, role: l.role,
-      kind: l.kind, grade: l.grade || '', ct_untested: !!l.untested, ct_end_low: endText(l, 'low'), ct_end_high: endText(l, 'high'), outside_tested: !!l.outside, outside_why: l.outside_why || '', usable_ends: isFinder(l) ? (usable(l) || '') : '', withdrawn: l.note.includes('withdrawn'), superseded: !!l.superseded_by,
+      kind: l.kind, grade: lineGrade(l), ct_untested: !!l.untested, ct_end_low: endText(l, 'low'), ct_end_high: endText(l, 'high'), outside_tested: !!l.outside, outside_why: l.outside_why || '', usable_ends: isFinder(l) ? (usable(l) || '') : '', withdrawn: l.note.includes('withdrawn'), superseded: !!l.superseded_by,
       ...t, license: lic(l), sha256: l.sha256, file: RAW(l), upstream: l.upstream, note: l.note,
     };
   }));
@@ -235,7 +243,7 @@ function scanRows() {
     return {
       scroll: s.scroll, scan: s.scan, volume: s.volume, voxel_um: s.voxel_um, slices: s.shape[0], height_px: s.shape[1], width_px: s.shape[2],
       height_mm: mm(s, s.shape[0]), width_mm: mm(s, s.shape[2]), levels: s.levels, first_letters: s.first_letters, grand_prize: s.grand_prize,
-      lines: s.lines.length, sources: s.lines.map((l) => l.source).join(' '), best: s.lines.find(isBest)?.source || '', grade: gradeOf(s) || '',
+      lines: s.lines.length, sources: s.lines.map((l) => l.source).join(' '), ...summaryOf(s),
       pair_median_mm: pr ? pr.median_mm : null, pair_max_mm: pr ? pr.max_mm : null, zarr: s.zarr,
     };
   });
@@ -252,8 +260,8 @@ function pointRows(only) {
 function scanJSON(s) {
   return {
     scroll: s.scroll, scan: s.scan, volume: s.volume, zarr: s.zarr, voxel_um: s.voxel_um, shape_zyx: s.shape, pyramid: s.pyramid,
-    first_letters: s.first_letters, grand_prize: s.grand_prize, frame: S.data.frame, release: S.data.made,
-    lines: s.lines.map((l) => ({ ...l, url: RAW(l), maker: S.data.sources[l.source].label, stats: statsOf(s, l), points: linePts(l) })),
+    first_letters: s.first_letters, grand_prize: s.grand_prize, frame: S.data.frame, release: S.data.made, ...summaryOf(s),
+    lines: s.lines.map((l) => ({ ...l, grade: lineGrade(l), url: RAW(l), maker: S.data.sources[l.source].label, stats: statsOf(s, l), points: linePts(l) })),
     pairs: pairsOf(s),
   };
 }
@@ -342,7 +350,7 @@ function buildArray() {
       const hit = new THREE.Mesh(new THREE.CylinderGeometry(40, 40, H, 12), new THREE.MeshBasicMaterial({ visible: false }));
       hit.position.y = H / 2; hit.userData.scroll = s.scroll; g.add(hit); hitMeshes.push(hit);
       arrayGroup.add(g);
-      const lt = lightOf(s.lines.find(isFinder));
+      const lt = lightOf(bestOf(s));
       const el = document.createElement('div'); el.className = 'lbl' + (hasFinder(s) ? ' cf' : '') + (lt ? ` ${lt}` : '') + (onPrize(s) ? '' : ' np');
       el.innerHTML = `<b>${s.scroll.replace('PHerc', '')}</b>${fmt(H, 0)} mm`;
       $('labels').appendChild(el); labels.push({ el, g, s });
@@ -737,8 +745,8 @@ function railRow(s) {
   const li = document.createElement('li'); li.dataset.scroll = s.scroll;
   const srcs = [...s.lines].sort(byRank).map((l) => `<span class="src s-${l.source}${isBest(l) ? '' : ' r-' + l.role}" title="${S.data.sources[l.source].label}: ${l.role}">${S.data.sources[l.source].short}</span>`).join('');
   const g = gradeOf(s);
-  const f = s.lines.find(isFinder); const ut = !!(f && f.untested); const lt = lightOf(f);
-  li.innerHTML = `<span class="nm">${s.scroll}<small>${prizeTag(s)}</small></span><span class="srcs">${srcs}</span><span class="grade ${g || ''} ${lt ? 'lt-' + lt : ''}${ut ? ' ut' : ''}" title="${f ? endsText(f) + (ut ? `; ${UNTESTED}` : '') + (lt ? `; ${LIGHT_WORD[lt]}` : '') : ''}">${g || '·'}</span>`;
+  const f = bestOf(s); const ut = !!(f && f.untested); const lt = lightOf(f);
+  li.innerHTML = `<span class="nm">${s.scroll}<small>${prizeTag(s)}</small></span><span class="srcs">${srcs}</span><span class="grade ${g || ''} ${lt ? 'lt-' + lt : ''}${ut ? ' ut' : ''}" title="${f ? 'Best line: ' + f.file + '; ' + (endsText(f) || GRADE_TEXT[gradeOf(s)]) + (ut ? `; ${UNTESTED}` : '') + (lt ? `; ${LIGHT_WORD[lt]}` : '') : ''}">${g || '·'}</span>`;
   li.addEventListener('click', () => select(s.scroll, S.mode === 'array' ? 'scan' : S.mode));
   li.addEventListener('mouseenter', () => { S.hot = s.scroll; S.dirty = true; });
   li.addEventListener('mouseleave', () => { S.hot = null; S.dirty = true; });
@@ -779,7 +787,7 @@ function buildCard(s) {
   $('c-lines').innerHTML = [...s.lines].sort(byRank).map((l) => {
     const src = S.data.sources[l.source]; const f = isFinder(l); const t = statsOf(s, l);
     const up = /^https?:/.test(l.upstream) ? `<a href="${l.upstream}" target="_blank" rel="noopener">upstream</a>` : '';
-    const grade = l.grade ? `<span class="grade ${l.grade} lt-${lightOf(l)}" title="${GRADE_TEXT[l.grade]}; ${LIGHT_WORD[lightOf(l)]}">END CHECK ${l.grade}${lightOf(l) === 'caution' ? ' · CAUTION' : ''}</span>` : `<span class="dim">${l.kind === 'person' ? 'made by a person' : ''}</span>`;
+    const grade = l.grade || l.kind === 'model' ? `<span class="grade ${lineGrade(l)} lt-${lightOf(l)}" title="${GRADE_TEXT[lineGrade(l)]}; ${LIGHT_WORD[lightOf(l)]}">END CHECK ${lineGrade(l)}${lightOf(l) === 'caution' ? ' · CAUTION' : ''}</span>` : `<span class="dim">${l.kind === 'person' ? 'made by a person' : ''}</span>`;
     const ends = endsText(l);
     const ver = `<span class="role ${l.role}" title="${ROLE_TEXT[l.role]}">${l.role.toUpperCase()}</span>` + (l.superseded_by ? '<span class="ver old" title="a newer version of this line exists; it is kept for comparison">SUPERSEDED</span>' : (isNewest(s, l) ? '<span class="ver new" title="the newest version of this line">NEWEST</span>' : ''));
     const was = isBest(l) ? '<div class="note">Best: the line Scrolls kit and AutoPipeline take by default for this scan, so it alone glows.</div>'
@@ -1028,7 +1036,7 @@ canvas.addEventListener('pointermove', (e) => {
   const tip = $('tip');
   if (name) {
     const s = S.data.scrolls.find((q) => q.scroll === name); const g = gradeOf(s);
-    tip.innerHTML = `<b>${name}</b><br>${s.lines.map((l) => S.data.sources[l.source].label).join(', ')}${g ? `<br>end check ${(() => { const f = s.lines.find(isFinder); return f && f.ends && Object.keys(f.ends).length ? endsHTML(f) : `<span class="grade ${g}">${g}</span>`; })()}` : ''}<br><span class="dim">click to open in X-ray</span>`;
+    tip.innerHTML = `<b>${name}</b><br>${s.lines.map((l) => S.data.sources[l.source].label).join(', ')}${g ? `<br>best line CT end check ${(() => { const f = bestOf(s); return f && f.ends && Object.keys(f.ends).length ? endsHTML(f) : `<span class="grade ${g}">${g}</span>`; })()}` : ''}<br><span class="dim">click to open in X-ray</span>`;
     tip.style.left = `${e.clientX + 14}px`; tip.style.top = `${e.clientY + 14}px`; tip.hidden = false; canvas.style.cursor = 'pointer';
   } else { tip.hidden = true; canvas.style.cursor = ''; }
 });
@@ -1069,10 +1077,10 @@ window.umbilici = {
   version: () => VERSION,
   show: (kind, name, on) => showLines(kind, name, on),
   outside: (on) => setOutside(on),
-  scans: () => S.data.scrolls.map((s) => ({ scroll: s.scroll, scan: s.scan, volume: s.volume, voxel_um: s.voxel_um, shape_zyx: s.shape, grand_prize: s.grand_prize, first_letters: s.first_letters, sources: s.lines.map((l) => l.source), best: s.lines.find(isBest)?.source ?? null, grade: gradeOf(s) })),
-  lines: (name) => { const s = S.data.scrolls.find((q) => q.scroll === name); return s ? s.lines.map((l) => ({ ...l, points: linePts(l) })) : null; },
+  scans: () => S.data.scrolls.map((s) => ({ scroll: s.scroll, scan: s.scan, volume: s.volume, voxel_um: s.voxel_um, shape_zyx: s.shape, grand_prize: s.grand_prize, first_letters: s.first_letters, sources: s.lines.map((l) => l.source), ...summaryOf(s) })),
+  lines: (name) => { const s = S.data.scrolls.find((q) => q.scroll === name); return s ? s.lines.map((l) => ({ ...l, grade: lineGrade(l), points: linePts(l) })) : null; },
   at: (name, z) => { const s = S.data.scrolls.find((q) => q.scroll === name); return s ? s.lines.map((l) => ({ source: l.source, role: l.role, xy: lineAt(l, z) })) : null; },
-  best: (name) => { const s = S.data.scrolls.find((q) => q.scroll === name); const l = s && s.lines.find(isBest); return l ? { ...l, points: linePts(l) } : null; },
+  best: (name) => { const s = S.data.scrolls.find((q) => q.scroll === name); const l = s && bestOf(s); return l ? { ...l, grade: lineGrade(l), points: linePts(l) } : null; },
   select: (name, mode = 'scan') => select(name, mode),
   mode: (m) => setMode(m),
   setZ: (z) => setZ(z, true),

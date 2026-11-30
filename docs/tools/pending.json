@@ -30,6 +30,18 @@
       "covers": [
         "kit/vc3d_landmarks.py"
       ]
+    },
+    "knlm": {
+      "why": "kit/knlm.py came with the self-label loop (selflabel), whose socratos-kn language model is a knlm KNModel; the module's own page (interpolated modified Kneser-Ney letter model) is still to be written",
+      "covers": [
+        "kit/knlm.py"
+      ]
+    },
+    "socratoslm": {
+      "why": "kit/socratoslm.py came with the self-label loop (selflabel), which needs socratos-kn rebuilt from the Socratos release (python -m kit.socratoslm build); the module's own page (works, audit, build, dev scores) is still to be written",
+      "covers": [
+        "kit/socratoslm.py"
+      ]
     }
   }
 }
