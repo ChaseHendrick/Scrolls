@@ -147,6 +147,7 @@ The table below is generated from the pages by `python -m kit.tooldocs index`; e
 | [greekpages](greekpages.md) | Experimental | `python -m kit.greekpages gen OUT --text TEXT` | Not needed | Synthetic pages of Greek majuscule text drawn as a reader's ink map would show them, with exact letter labels. |
 | [letterclass](letterclass.md) | Experimental | `python scripts/letters/reader_api.py letter` | Not needed | Our single-letter classifier (trained on Hell-Char only), a Greek prose language model with no Homer for reading lines of given letter boxes, and an agent interface (JSON command line and MCP server) over both and over the CTC line reader. |
 | [reader-backends](reader-backends.md) | Experimental | `python -m kit.reader_backends` | Not needed | Scroll Text Reader can switch between Greek LineNet and explicitly installed local Tesseract language packs, with model provenance, controls and validation before replacing a working selection. |
+| [selflabel](selflabel.md) | Experimental | `python scripts/letters/selflabel/loop.py prep` | Not needed | A self-label loop for the letter classifier on a scroll's placed letter boxes: a Greek letter language model corrects each line's read, the confident corrected letters retrain the classifier, three rounds; with sham, no-label and true-label arms. |
 
 ### Training
 

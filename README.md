@@ -149,7 +149,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Letters and titles</b> (5)</summary>
+<summary><b>Letters and titles</b> (6)</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -158,6 +158,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [Greek letter classifier and line reader for agents](docs/tools/letterclass.md) | Names Greek capital letters in given boxes on papyrus photographs and reads lines of boxes, as a JSON command and an MCP server. |
 | [greekpages: synthetic Greek book-hand pages with exact letter labels](docs/tools/greekpages.md) | Synthetic Greek book-hand pages as ink-probability maps with exact letter labels and pluggable styles, for training letter readers. |
 | [Scroll Text Reader](docs/tools/letterread.md) | Proposes Greek capital letters with boxes and confidences on ink maps, drawn labels and photographs, on a CPU, with null and orientation controls. |
+| [selflabel: a Greek letter model teaches the letter classifier](docs/tools/selflabel.md) | Tests whether a Greek letter model's corrections teach the letter classifier a scroll's hand. |
 
 </details>
 

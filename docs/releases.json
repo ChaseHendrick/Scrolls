@@ -1066,6 +1066,18 @@
           "evidence": "[checks and controls](docs/tools/defectbench.md#checks-and-controls), `tests/test_defectbench.py`",
           "line": "Scores mesh repairs and sheet-switch alarms on meshes whose defects are known.",
           "area": "Surfaces and tracing"
+        },
+        {
+          "id": "selflabel",
+          "name": "selflabel: a Greek letter model teaches the letter classifier",
+          "released": "2026-11-29",
+          "version": "selflabel-v1",
+          "summary": "Self-label loop for the letter classifier on placed letter boxes: the socratos-kn Greek letter model corrects each line's read, the confident letters retrain the classifier, three rounds, with sham, no-label and true-label arms. On 449 PHerc. 1667 boxes (a frozen preregistered test) it CLIMBED: decoded accuracy 0.6526 to 0.6971, +0.0445 (95 % +0.0022 to +0.0882), and +0.0668 over the no-label fine-tune; the sham stayed at +0.0000. Reused truth, never held out: boxes placed from the edition, maps from ink models trained on these segments' labels, thin margin. Model output, not a reading.",
+          "command": "python scripts/letters/selflabel/loop.py prep --boxes BOXES.json --crops CROPS.npz --between BETWEEN.npz --out RUN",
+          "page": "docs/tools/selflabel.md",
+          "evidence": "[checks and controls](docs/tools/selflabel.md#checks-and-controls), `tests/test_selflabel.py`, `tests/test_sl1667.py`",
+          "line": "Tests whether a Greek letter model's corrections teach the letter classifier a scroll's hand.",
+          "area": "Letters and titles"
         }
       ],
       "where": "main"
