@@ -36,6 +36,10 @@ It does not run anything on the GPU, check the CUDA driver or PyTorch, test MPS 
 
 In this repository GPU work goes to Modal (the Modal rule, hard rule 11), so a `fail` on `gpu` on a laptop or in a Claude cloud session is expected. It means the GPU steps go into a Modal run spec, not that the machine is broken. "Rent a GPU" in its messages means that here.
 
+## Desktop annotation is a separate check
+
+A pass does not establish that the launched VC3D revision contains ink painting, that its shortcuts work, or that labels can be saved and reopened. A GPU warning for the inference workflow does not by itself diagnose a desktop painting failure. For a manual check of the experimental label controls on public PHerc0139, follow [Paint ink labels in VC3D](../vc3d-ink-labels.md).
+
 ## When to use it
 
 - At the start of a session: the [scroll-session](scroll-session.md) skill runs it after [prizes](prizes.md).
