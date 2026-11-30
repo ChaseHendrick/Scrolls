@@ -1513,5 +1513,69 @@ class ScrollSim2G1Test(unittest.TestCase):
 # ---------------------------------------------------------------------------------------------- texture and realism
 
 
+ENDS = {"shape": [24, 192, 192], "pitch": 12.0, "thick": 6.0, "seed": 5, "r0": 16.0, "contact_share": 0.3,
+        "warp": 2.0}
+
+
+@unittest.skipUnless(HAVE, "needs numpy and scipy")
+class ScrollSim2SheetEndsTest(unittest.TestCase):
+    """The sheet-end knob: tears where the sheet stops, and the outer winding dropping into them."""
+
+    def setUp(self):
+        from kit import scrollsim2 as s2
+        self.s2 = s2
+
+    def test_ends_zero_changes_nothing(self):
+        a = self.s2.Scroll2(dict(ENDS))
+        b = self.s2.Scroll2(dict(ENDS, ends=0.0, end_sag=0.7, end_len=99.0))
+        self.assertTrue(np.array_equal(a.R, b.R))
+        self.assertFalse(b.end.any())
+        self.assertEqual(b.tears, [])
+        da, db = a.density_block(0, 24, 0, 192, 0, 192), b.density_block(0, 24, 0, 192, 0, 192)
+        for x, y in zip(da, db):
+            self.assertTrue(np.array_equal(x, y))
+
+    def test_tears_remove_sheet_and_truth(self):
+        a = self.s2.Scroll2(dict(ENDS))
+        b = self.s2.Scroll2(dict(ENDS, ends=3.0, end_len=80.0, end_full=1.0))
+        self.assertGreater(len(b.tears), 0)
+        self.assertTrue(np.array_equal(a.R, b.R))           # no sag: geometry unchanged, only the sheet is gone
+        self.assertTrue(b.end.any())
+        _, la, _, _ = a.density_block(0, 24, 0, 192, 0, 192)
+        _, lb, _, _ = b.density_block(0, 24, 0, 192, 0, 192)
+        self.assertLess(int((lb > 0).sum()), int((la > 0).sum()))
+        sa, sb = a.surface(4.0), b.surface(4.0)
+        self.assertLess(float(sb["valid"].mean()), float(sa["valid"].mean()))
+        gone = b.end_at(sb["theta"], sb["z_rolled"])      # a vertex inside a tear is never valid
+        self.assertTrue(gone.any())
+        self.assertFalse((sb["valid"] & gone).any())
+        # the valid vertices that remain still land on sheet voxels
+        P = sb["P"][sb["valid"]]
+        _, lab, _, _, _ = b.voxels(P)
+        self.assertGreater(float(np.mean(lab >= 0)), 0.9)
+
+    def test_sag_presses_the_outer_winding(self):
+        b = self.s2.Scroll2(dict(ENDS, ends=3.0, end_len=80.0, end_full=1.0))
+        c = self.s2.Scroll2(dict(ENDS, ends=3.0, end_len=80.0, end_full=1.0, end_sag=1.0))
+        A = self.s2.ANG
+        self.assertGreater(float((c.press[A:c.n_end] > 0.5).mean()), float((b.press[A:b.n_end] > 0.5).mean()))
+        self.assertTrue((c.R[A:c.n_end] > c.R[:c.n_end - A]).all())   # radii stay ordered outward
+        w = np.zeros_like(c.end)
+        w[A:] = c.end[:-A]
+        sel = w[:c.n_end]
+        gb = (b.R[A:c.n_end] - b.R[:c.n_end - A])[sel[A:c.n_end]]
+        gc = (c.R[A:c.n_end] - c.R[:c.n_end - A])[sel[A:c.n_end]]
+        self.assertLess(float(np.median(gc)), float(np.median(gb)))
+
+    def test_params_refuse_bad_ends(self):
+        for bad in ({"ends": -1.0}, {"end_sag": 1.5}, {"end_len": 0.0}, {"end_taper": 0.0}, {"end_inherit": -0.1},
+                    {"end_full": 1.01}):
+            with self.subTest(bad=bad), self.assertRaises(self.s2.SimError):
+                self.s2.params(bad)
+        for edge in ({"ends": 0.0}, {"end_sag": 1.0}, {"end_full": 0.0}, {"end_inherit": 1.0}):
+            with self.subTest(edge=edge):
+                self.s2.params(edge)
+
+
 if __name__ == "__main__":
     unittest.main()
