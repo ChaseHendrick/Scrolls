@@ -4,6 +4,7 @@
  "keep_score": 12,
  "bands": {"high": 60, "medium": 35},
  "check_cooldown_s": 300,
+ "villa_weight": {"note": "Villa pull requests and issues are common and would look more important than they are. Every score of a pull request or issue on a repos entry is multiplied by weight (band recomputed; the item stays listed, and score_base keeps the score before it). A merged pull request whose title, summary or labels match a core_terms entry (surface tracing, sheet seating and switches, ink detection, tifxyz, flattening) keeps merged_core_weight instead. Releases, new repositories, papers, datasets and models are never weighted.", "repos": ["ScrollPrize/villa"], "kinds": ["pr", "issue"], "weight": 0.6, "merged_core_weight": 1.0, "core_terms": ["surface trac", "tracer", "tracing", "trace", "sheet", "seat", "switch", "ink detect", "ink model", "ink pred", "tifxyz", "flatten", "winding", "unroll", "segment"]},
  "people": {"Chase Hendrick": ["ChaseHendrick", "SharpMeow", "Sharpie"]},
  "core": {
   "weight": 45,
@@ -72,6 +73,14 @@
  "negative": ["large language model", "llm", "llms", "kv cache", "vision-language-action", "autonomous driving",
               "dialogue", "speech", "recommender", "chatbot", "reinforcement learning from human", "text-to-motion",
               "avatar", "gaussian splatting", "nerf"],
+ "scroll_floor": {
+  "note": "The learned head was fitted to a window with few papers on the scrolls themselves, so it ranks such papers low by their source. An item that names the scrolls with one of these specific terms and that the meaning model also reads as scroll work (meaning score at least min_semantic) counts its rule score half: final = max(learned, (learned + rule) / 2). Generic terms (papyrus, papyri, vesuvius) do not count. Only written works (the sources listed): the head saw hundreds of GitHub and Hugging Face items that name the scrolls and learned to judge those, empty repositories included.",
+  "specific": ["herculaneum", "herculanense", "carbonized scroll", "carbonised scroll", "charred scroll", "scroll prize",
+               "scrollprize", "volume cartographer", "volume-cartographer", "vc3d", "khartes", "thaumato", "educelab",
+               "pherc", "dinovol", "virtual unwrapping", "virtual unrolling"],
+  "min_semantic": 50,
+  "sources": ["arxiv", "journals", "zenodo", "blog"]
+ },
  "semantic": {
   "model": "BAAI/bge-small-en-v1.5",
   "query_prefix": "Represent this sentence for searching relevant passages: ",
