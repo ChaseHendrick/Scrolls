@@ -84,6 +84,13 @@ BASE = {
     "touch": 0.85,             # center spacing at full contact, as a share of the local thickness
     "delam": 1.5,              # largest ply separation where a winding has split, voxels
     "holes": 0.02,             # share of the sheet missing
+    "ends": 0.0,               # sheet ends: tears per 1000 voxels of sheet length, where the sheet stops and starts
+                               # again (0: none, every volume as before bit for bit)
+    "end_len": 60.0,           # mean length of sheet missing at a tear, along the sheet, voxels
+    "end_full": 0.5,           # share of tears that cut the whole height; the rest are lens shaped in z
+    "end_taper": 20.0,         # taper of a tear's edge, voxels along the sheet
+    "end_inherit": 0.3,        # share of a sag that the windings further out inherit
+    "end_sag": 0.0,            # 0 to 1: how far the next winding outward drops into the gap a tear leaves
     "squash": 0.5,             # minor over major axis of the global crush (1: round)
     "warp": 5.0,               # rms of the smooth displacement, voxels
     "warp_corr": 96.0,         # its correlation length, voxels
@@ -263,6 +270,10 @@ def params(over=None, preset=None):
         raise SimError("contact_share lies in 0 to 1")
     if float(p["pitch"]) <= float(p["thick"]):
         raise SimError("pitch must exceed thick")
+    if float(p["ends"]) < 0 or float(p["end_len"]) <= 0 or float(p["end_taper"]) <= 0:
+        raise SimError("ends lies at 0 or above; end_len and end_taper above 0")
+    if not all(0.0 <= float(p[k]) <= 1.0 for k in ("end_sag", "end_full", "end_inherit")):
+        raise SimError("end_sag, end_full and end_inherit lie in 0 to 1")
     return p
 
 
@@ -822,6 +833,8 @@ class Roll:
         cs = float(p["contact_share"])
         touch = float(p["touch"]) * thick
         zin = (zc >= -GZ / 2) & (zc <= Z - 1 + GZ / 2)
+        W = self._tears(snom, zc, n)                            # sheet ends: 0 present, 1 gone
+        sag = float(p["end_sag"])
         used = n
         for _ in range(4):                                      # the contact quantile over the sheet that is used
             if cs > 0:                                          # ramp: the top third of each zone fully pressed
@@ -831,6 +844,13 @@ class Roll:
                 press = np.zeros_like(c)
             press[:ANG] = 0                                     # the first turn has no winding inside it
             gap = np.maximum((1 - press) * apart + press * touch, 0.75 * touch)
+            if sag > 0 and W.any():                             # the winding outside a tear drops into its gap
+                wo = np.zeros_like(W)
+                wo[ANG:] = W[:-ANG] * sag
+                g2 = (1 - wo) * gap + wo * 0.3 * touch
+                back = np.zeros_like(W)                         # the winding after it takes most of the drop back,
+                back[ANG:] = (gap - g2)[:-ANG] * (1 - float(p["end_inherit"]))   # so the sag fades outward
+                gap = g2 + back
             R = np.empty((n, self.nz))
             R[:ANG] = r0 + pitch * th[:ANG, None] / (2 * math.pi)
             for t in range(1, turns):
@@ -842,6 +862,11 @@ class Roll:
             used = end
         self.n_end = end
         self.theta_end = (end - 1) * self.dth
+        if sag > 0 and W.any():                                 # a sagged winding is pressed onto the one inside
+            wo = np.zeros_like(W)
+            wo[ANG:] = W[:-ANG] * sag
+            press = np.maximum(press, wo)
+        self.end = W > 0.5
         self.R, self.thick, self.press = R, thick, press
         dl = np.clip(along(30.0) - 1.0, 0, None)
         self.delam = float(p["delam"]) * dl / (dl.max() + 1e-9) * (1 - press)
@@ -859,6 +884,41 @@ class Roll:
         self._rng_state = rng.bit_generator.state
         self._tex = None
         self.max_k = int(math.ceil(self.theta_end / (2 * math.pi))) + 1
+
+    def _tears(self, snom, zc, n):
+        """Weight (n, nz) of the sheet ends: 1 where a tear removed the sheet, ramping to 0 over end_taper along the
+        sheet. Drawn from its own generator, so ends 0 leaves every other field as before."""
+        np = _np()
+        p = self.p
+        W = np.zeros((n, len(zc)))
+        self.tears = []
+        rate = float(p["ends"])
+        if rate <= 0:
+            return W
+        rng = np.random.default_rng([int(p["seed"]), 4243])
+        s_lo, s_hi = float(snom[ANG]), float(snom[-1])
+        k = int(rng.poisson(rate * (s_hi - s_lo) / 1000.0))
+        Z = float(self.Z)
+        tap = float(p["end_taper"])
+        for _ in range(k):
+            sc_ = float(rng.uniform(s_lo, s_hi))
+            half = 0.5 * float(p["end_len"]) * float(rng.uniform(0.5, 1.5))
+            if rng.random() < float(p["end_full"]):
+                zc0, zh = Z / 2, np.inf
+            else:
+                zc0, zh = float(rng.uniform(0, Z)), float(rng.uniform(0.15, 0.5)) * Z
+            hz = half * np.sqrt(np.clip(1 - ((zc - zc0) / zh) ** 2, 0, None))     # lens shaped in z
+            w = np.clip((hz[None] - np.abs(snom[:, None] - sc_)) / tap + 0.5, 0, 1)
+            W = np.maximum(W, w)
+            self.tears.append({"s": sc_, "half_len": half, "z": zc0, "z_half": float(min(zh, 1e9))})
+        return W
+
+    def end_at(self, theta, z):
+        """True where a sheet end removed the sheet at (theta, z)."""
+        np = _np()
+        i = np.clip(np.rint(self._fi(theta)).astype(np.int64), 0, self.end.shape[0] - 1)
+        j = np.clip(np.rint(self._fz(z)).astype(np.int64), 0, self.end.shape[1] - 1)
+        return self.end[i, j]
 
     # ------------------------------------------------------------------ frames
     def _disp(self, xyz):
@@ -939,7 +999,7 @@ class Roll:
         np = _np()
         i = np.clip(np.rint(self._fi(theta)).astype(np.int64), 0, self.hole.shape[0] - 1)
         j = np.clip(np.rint(self._fz(z)).astype(np.int64), 0, self.hole.shape[1] - 1)
-        return self.hole[i, j]
+        return self.hole[i, j] | self.end[i, j]                 # truth masks leave out holes and sheet ends
 
     # ------------------------------------------------------------------ voxels
     def voxels_all_turns(self, out):
@@ -979,6 +1039,7 @@ class Roll:
             tr = self._tex_at("recto", z, s)
             tv = self._tex_at("verso", z, s)
             hole = self.hole_at(np.where(ok, thk, 0), z)
+            ok &= ~self.end_at(np.where(ok, thk, 0), z)         # a sheet end: no sheet, no label
             amp = np.where(hole, 0.2, 1.0)
             fib = float(p["fiber"])
             recto = np.exp(-0.5 * ((d + half) / sig) ** 2) * (1 + fib * tr)
@@ -1016,6 +1077,7 @@ class Roll:
         out = out.reshape(TH.shape + (3,))
         lim = np.array([self.X - 1, self.Y - 1, self.Z - 1], np.float64)
         valid = np.isfinite(out).all(-1) & (out >= 0).all(-1) & (out <= lim).all(-1) & np.isfinite(r)
+        valid &= ~self.end_at(TH, ZZ)                           # no sheet where it ended
         cl = self.center_line()
         wid = self.winding_id(TH.ravel(), out.reshape(-1, 3)[:, :2], cl, out.reshape(-1, 3)[:, 2]).reshape(TH.shape)
         press = self.at(self.press, TH.ravel(), ZZ.ravel()).reshape(TH.shape)
@@ -1165,6 +1227,7 @@ class Scroll2(Roll):
             tr = self._tex_at("recto", z, s)
             tv = self._tex_at("verso", z, s)
             hole = self.hole_at(thz, z)
+            ok &= ~self.end_at(thz, z)                          # a sheet end: no sheet, no label, no ink
             amp = np.where(hole, 0.2, 1.0)
             fib = float(p["fiber"])
             recto = np.exp(-0.5 * ((d + half) / sig) ** 2) * (1 + fib * tr)
@@ -3087,6 +3150,8 @@ def _map_resume(pool, sc, out, shapes, blocks, done, workers, deadline, spare, m
            "params": sc.p2, "preset": preset, "complete": complete,
            "turns": round(sc.theta_end / (2 * math.pi), 2), "alpha": sc.alpha, "sheet_length_vox": round(sc.s_end, 1),
            "pressed_share": round(pressed, 4), "r_outer_rolled": round(sc.r_outer, 1),
+           "sheet_ends": {"tears": sc.tears, "ended_share": round(float(sc.end[ANG:sc.n_end].mean()), 4)
+                          if sc.n_end > ANG else 0.0},
            "scan_model": scan_report(sc.p2), "truth_volumes": list(key.get("truth", [])),
            "center_line": [[round(float(v), 3) for v in r] for r in sc.cl],
            "render": {"workers": int(workers), "block": int(block), "chunk": int(chunk), "levels": int(levels),

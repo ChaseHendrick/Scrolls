@@ -17,7 +17,7 @@ ScrollSim v2 renders a synthetic rolled, pressed and crushed papyrus scroll at f
 | Writes | `make OUT`: `OUT/ct.zarr`, `OUT/truth/labels.zarr` (levels as the CT), `OUT/truth.json`, `OUT/truth/make-key.json`, `OUT/truth/done.txt`, with `--truth contact,uvw` `OUT/truth/contact.zarr` and `OUT/truth/uvw.zarr`, and with `--surfaces` `OUT/truth/surfaces/spiral-center/` and `spiral-recto/`; with ink on, `OUT/truth/ink.zarr` and an `ink.tif` in each surface folder. `publish SRC DST`: a copy in `DST`. `pyramid OUT`: rewrites CT and label levels 1 and up. `vc3d SIM OUT`: `OUT/scrollsim2.volpkg.json`, `OUT/volumes/` (links, or copies with `--copy`), `OUT/paths/` |
 | Go-ahead | Not needed on a local CPU. A rented run follows hard rule 11 |
 | Released | Public `main` since 2026-11-18 |
-| Checked | 2026-11-18 against commit `424fb42` |
+| Checked | 2026-11-30 against commit `fcfe266` (72 tests pass, about 8 minutes on the M5 Pro) |
 
 ## What it does
 
@@ -47,6 +47,12 @@ What works today:
   - *Cracks* (`cracks`, `crack_len`, `crack_w`, `crack_depth`): thin breaks through the sheet that remove density along short lines on its face. A cracked voxel keeps its label, as a hole does, because the winding still passes there.
   - *Carbonization bubbles* (`bubbles`, `bubble_r`): small voids inside the sheet. Labels kept.
   - *Density variation between plies* (`ply_var`, `ply_var_len`): the recto and verso plies each get their own smooth density gain.
+
+- **Sheet ends** (ScrollSim 3.0, off by default). Real sheets tear and stop. `ends` sets tears per 1,000 voxels of sheet length; at each tear a stretch of sheet about `end_len` voxels long is gone, across the whole height (share `end_full`) or as a lens in z, with edges tapered over `end_taper` voxels. With `end_sag` above 0 the winding outside a tear drops into the gap it leaves and is marked pressed, and the windings further out keep `end_inherit` of that drop, so it fades outward. Inside a tear there is no density, no label, no ink and no valid surface vertex, so the truth stays exact. `truth.json` lists every tear (`sheet_ends`). The tears come from their own random stream, so with `ends` 0 every render is unchanged bit for bit (checked by hash of density, labels, scan and surfaces on three seeds against the previous release).
+
+![Synthetic demo: ScrollSim sheet ends off and on, density above and exact winding labels below](../assets/scrollsim2/scrollsim2-ends.png)
+
+*Synthetic demo: one seed with sheet ends off (left) and on (right, `ends` 2, `end_len` 90, `end_full` 1, `end_sag` 0.8), density above and exact winding labels below. No scan data.*
 
 - **Ink writer** (off by default, 2026-11-18). Setting `ink_um` or `ink_depth_um` above 0 writes text on the recto face of the sheet and its exact truth. All ink keys default to 0 or off, so a render without them is unchanged bit for bit (checked against the previous commit on six parameter sets and a whole `make`):
   - *Page*: rows of letter-like glyphs in sheet coordinates (arc length along the sheet and z), in columns with margins. The glyphs are the 24 Greek capitals in DejaVu Sans, rendered with Pillow when it finds the font, else procedural strokes (`ink_glyphs`). Which glyph sits at each place comes from a hash of the seed, the column, the line and the place, so the page is the same in every block and is never stored. Another Pillow, FreeType or font version may draw the glyphs a little differently; `truth.json` records the atlas hash, and `ink_glyphs` `strokes` gives the same glyphs on every machine. Letter height, advance, line pitch, column width, gaps, margins and the share of blank places are parameters; the defaults are assumptions chosen so a test box holds whole letters, not measurements of real letters.
@@ -114,12 +120,27 @@ What it is not: a calibrated stand-in for a real scroll. A score on its volumes 
 
 ## Realism: in progress
 
-The volumes do not yet look or score like real CT. The CT scan model above gives the scan's side of realism the right kinds of effects, but its preset numbers are chosen by eye and from one published setup, not measured. The next steps, with no date promised:
+The volumes do not yet look or score like real CT. The CT scan model above gives the scan's side of realism the right kinds of effects, but its preset numbers are chosen by eye and from one published setup, not measured.
+
+What was measured up to 29 Nov 2026, all development on PHerc0343P (a public fragment scan on no prize list), Model output. A realism judge ([simcritic](simcritic.md)) trains fresh critics to tell real CT windows from simulated ones; 0.5 means it cannot, and the bar a set must reach is 0.60 on both critics. Real against real scores 0.49.
+
+| What was tried | Feature critic | CNN critic | Helped? |
+| --- | --- | --- | --- |
+| Hard Cases tiles (the `R4` preset), no learned texture | 0.997 | 0.981 | baseline |
+| [simgan](simgan.md) learned texture, free residual (3 training seeds) | 0.976 | 0.880 | yes on the CNN critic, not on the feature critic |
+| simgan, residual steered along the sheets at 4 px (`band:4`) | 0.980 | 0.740 | lowest CNN critic so far; the margin is close to the judge's own run-to-run spread (one set gave 0.856 and 0.950 in two GPU runs), so not confirmed |
+| simgan, high-band spectrum term | 0.980 | 0.795 | within the spread |
+| simgan, steering only one scale band of the residual (3 settings) | | 0.833 to 0.929 | no: none beat the unsteered repeat (0.806); the same setting scored 0.860 earlier, so runs vary by about 0.05 |
+| A diffusion model's edit inside simgan's training loop, or as a score prior | | 0.927, 0.945 | no: worse than training without it |
+| The same edit applied after training | 0.960 at best | mixed | lowers the feature critic in 6 of 7 settings, by about 0.01 to 0.02 |
+| One pooled gray-value histogram match | worse | | no: real windows differ in histogram shape |
+
+No set reaches the bar. The feature critic, which measures gray-value statistics (fine spectrum, grain coherence, quantiles), still separates every simulated set almost perfectly; that is the gap to close. The next steps, with no date promised:
 
 - **Measured scan settings.** Measure the noise spectrum, point spread and edges of real open-data scans with `nps` and the label-free statistics, and set the scan model from them.
 - **S2, real texture.** Copy real CT texture from Vesuvius Challenge open-data scans into the synthetic sheets and the gaps between them. The tools are in place (`library`, `g1`, `g1-compare`); which crops to build libraries from, and whether a textured render falls inside the real-to-real spread, are not yet measured.
-- **S3, more physics.** Add more physical detail, such as compression and delamination that behave the way they do in carbonized scrolls. A first group is in ("Sheet physics" above: waviness, joins, gap debris, cracks, bubbles, ply variation); its amplitudes and rates are guesses, not yet measured on real CT.
-- **Goal: calibration.** Tune and check the simulator so that real ink readers and tracers score on it as they do on real scrolls. Until that check passes, a ranking of methods on ScrollSim v2 volumes is not evidence about their ranking on real scrolls.
+- **S3, more physics.** A first group is in ("Sheet physics" above, and sheet ends); its amplitudes and rates are guesses, not yet measured on real CT.
+- **Goal: calibration.** Tune and check the simulator so that real ink readers and tracers score on it as they do on real scrolls. Until that check passes, a ranking of methods on ScrollSim volumes is not evidence about their ranking on real scrolls.
 
 ## When to use it
 
@@ -605,6 +626,8 @@ None from disk. Parameters come from `--preset` (`smoke`, 64 x 208 x 208; `pilot
 | `thick`, `thick_sd` | 7, 0.15 | winding thickness (two plies) and its variation |
 | `contact_share`, `zone`, `touch` | 0.45, 150, 0.85 | share of interfaces pressed together, the contact field's correlation length, spacing at full contact as a share of thickness |
 | `delam`, `holes` | 1.5, 0.02 | largest ply separation, share of the sheet missing |
+| `ends`, `end_len`, `end_full`, `end_taper` | 0, 60, 0.5, 20 | sheet ends: tears per 1,000 voxels of sheet length (0: none), mean missing length, share cutting the whole height, edge taper (voxels) |
+| `end_sag`, `end_inherit` | 0, 0.3 | how far (0 to 1) the next winding outward drops into a tear's gap, and the share of that drop the windings further out keep |
 | `squash`, `alpha` | 0.5, -1 | minor over major axis of the crush, and its angle (below 0: drawn from the seed) |
 | `warp`, `warp_corr` | 5, 96 | rms and correlation length of the smooth bend |
 | `blur`, `psf_z`, `psf_xy` | 0.9, 0, 0 | point spread (sigmas, combined in quadrature) |
@@ -696,6 +719,8 @@ Scan presets (a starting point, not a calibration):
 | `squash lies in 0.2 to 1` | crush out of range | set 0.2 to 1 |
 | `contact_share lies in 0 to 1` | out of range | set 0 to below 1 |
 | `pitch must exceed thick` | windings would overlap | raise `pitch` or lower `thick` |
+| `ends lies at 0 or above; end_len and end_taper above 0` | a negative tear rate, or a zero length or taper | set `ends` 0 or more and the lengths above 0 |
+| `end_sag, end_full and end_inherit lie in 0 to 1` | a share out of range | set 0 to 1 |
 | `...is not a scrollsim2 folder (no ct.zarr)` | `publish` source is not a make folder | point it at a finished `make OUT` |
 | `...: level 0 is not complete; resume make first` | `pyramid` on a stopped run | `make OUT --resume` with the same settings |
 | `...exists and is not empty` | `make` never overwrites | pick a new folder or add `--resume` |
@@ -817,6 +842,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; Scrol
 
 ## History
 
+- 2026-11-30: ScrollSim 3.0 (`fcfe266`): sheet ends (`ends`, `end_len`, `end_full`, `end_taper`, `end_sag`, `end_inherit`), off by default and unchanged bit for bit at `ends` 0; `truth.json` gains `sheet_ends`; the realism section reports every measured attempt, including those that did not help.
 - 2026-11-25: realism statistics version 3: contact statistics of pressed and touching sheets, contact columns with a shuffle control, z-to-in-plane noise ratio, masked-fill share, finite-value checks, and hold-out and scan-id guards in `g1-compare`. Renders are unchanged. Released with [ScrollSim Hard Cases](hardcases.md).
 - 2026-11-18: eight more pictures and GIFs: pressed sheets, truth layers, sheet physics, the ink writer with its noink twin, and the surface swinging in 3D, all synthetic ([PR #367](https://github.com/ChaseHendrick/Scrolls/pull/367)).
 - 2026-11-18: ink writer, off by default: Greek capitals on the recto face as a thin deposit with a density and texture change, exact 3D ink truth (`truth/ink.zarr`) and per-surface `ink.tif`, the noink twin (`--noink`), the inked share in `truth.json` (`cf59063`).

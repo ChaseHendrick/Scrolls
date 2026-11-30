@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2026-11-29",
+      "released": "2026-11-30",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -830,13 +830,13 @@
         },
         {
           "id": "scrollsim2",
-          "name": "ScrollSim v2: a full-scale synthetic scroll",
-          "line": "Renders a synthetic scroll of 100 plus windings block by block, with a CT scan model, optional ink, realism statistics and exact winding and surface truth.",
+          "name": "ScrollSim 3.0: a full-scale synthetic scroll",
+          "line": "Renders a synthetic scroll of 100 plus windings block by block, with a CT scan model, optional ink, sheet ends and exact winding and surface truth.",
           "area": "Surfaces and tracing",
-          "released": "2026-11-25",
-          "version": "2.1",
-          "summary": "Rolls one sheet into a spiral of 100 plus windings with contact zones, crushing and bending, and renders a CT-like OME-Zarr pyramid block by block on CPU workers, with winding labels and surfaces as truth. Version 2 adds, all off by default: a CT scan model (Paganin phase retrieval, fitted noise spectrum, cupping, slabs, rings), a texture library, contact and u v w truth, sheet physics, and an ink writer with a no-ink twin. Version 2.1 adds contact measures to the label-free realism statistics (pressed-sheet spacing and dips, fused bands, contact columns with a shuffle control, noise anisotropy) and hold-out guards; renders unchanged. The ink is not calibrated against real readers. Synthetic data: scores on it say nothing about a real scroll.",
-          "command": "python -m kit.scrollsim2 make SIM --preset smoke --workers 4 --block 64 --chunk 64 --levels 2 --surfaces",
+          "released": "2026-11-30",
+          "version": "3.0",
+          "summary": "Rolls one sheet into a spiral of 100 plus windings with contact, crushing and bending, and renders a CT-like OME-Zarr pyramid block by block on CPU, with winding labels and surfaces as exact truth. Off by default: a CT scan model, texture library, contact and u v w truth, sheet physics, an ink writer with a no-ink twin, and (3.0) sheet ends: tears where the sheet stops, the next winding sagging into the gap, no truth inside a tear; with them off, renders are unchanged bit for bit. Realism on PHerc0343P (public fragment, no prize list) with the simcritic judge (real vs real 0.49, bar 0.60): no simulated set passes; feature critic 0.976 or more. Synthetic data: scores on it say nothing about a real scroll.",
+          "command": "python -m kit.scrollsim2 make SIM --preset smoke --workers 4 --block 64 --chunk 64 --levels 2 --surfaces --set ends=2 --set end_sag=0.6",
           "page": "docs/tools/scrollsim2.md",
           "evidence": "[tests](tests/test_scrollsim2.py)"
         },
