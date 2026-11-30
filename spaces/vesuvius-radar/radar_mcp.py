@@ -71,6 +71,8 @@ TOOLS = [
          "bands": {"type": "array", "items": {"type": "string", "enum": ["high", "medium", "low"]}},
          "min_score": {"type": "integer", "minimum": 0, "maximum": 100, "default": 20},
          "has_code": {"type": "boolean", "default": False, "description": "Only items that link code, models or data."},
+         "hide_villa": {"type": "boolean", "default": False,
+                        "description": "Leave out ScrollPrize/villa pull requests and issues."},
          "sort": {"type": "string", "enum": ["score", "date", "popularity"], "default": "score"},
          "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20},
          "offset": {"type": "integer", "minimum": 0, "default": 0}}},
@@ -166,7 +168,7 @@ def _filters(a: dict, min_default: int = 20):
     return core.Filters(a.get("since") or "1d", a.get("by") or "date", a.get("view") or "all", a.get("query", ""),
                         a.get("by_meaning", False), a.get("sources") or None, a.get("kinds") or None,
                         a.get("topics") or None, a.get("bands") or None, int(a.get("min_score", min_default)),
-                        a.get("has_code", False))
+                        a.get("has_code", False), hide_villa=a.get("hide_villa", False))
 
 
 def t_search_items(a):
