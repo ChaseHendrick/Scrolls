@@ -1,0 +1,247 @@
+{
+ "what": "fibrs 0.4.2 against Qual's AVF_SPLINE_GENERATOR 0.2.0 (bee798f), identical tracer flags, on one dense PHerc0139 region",
+ "date": "2026-11-21",
+ "scan": "PHerc0139 (Vesuvius Challenge open data, CC BY-NC 4.0), level 0",
+ "read_box_lo_zyx": [
+  10112,
+  2944,
+  1920
+ ],
+ "read_box_hi_zyx": [
+  11392,
+  4224,
+  3200
+ ],
+ "input": "AFV V2 fiber probability blocks for the read box, the same blocks the public PHerc0139 afv-fibers dataset was traced from",
+ "pins": {
+  "fibrs": {
+   "repo": "https://github.com/praveenperera/fibrs",
+   "tag": "v0.4.2",
+   "commit": "546e3bd621d3796d22bbc94ab025effabe7ccda6",
+   "license": "Apache-2.0",
+   "pypi": "fibrs==0.4.2",
+   "drop_in_for": "avf-spline-generator 0.2.0 @ bee798f",
+   "wheel_sha256": {
+    "fibrs-0.4.2-py3-none-manylinux_2_28_x86_64.whl": "bb122d168758d445438c15732c88bdaa4e353965851fb9c6783ade4b6bcb3f3b"
+   }
+  },
+  "original": {
+   "repo": "https://github.com/Qualzz/AVF_SPLINE_GENERATOR",
+   "license": "Apache-2.0",
+   "commits": {
+    "bee798f72751169065fe020d4ad02c52519c2d2b": "0.2.0 (main), the revision fibrs matches",
+    "3c8b73628ca56cb28042b9b2e79439b2e1c693d2": "the parent of bee798f (one commit before 0.2.0)"
+   }
+  }
+ },
+ "host": {
+  "cpus": 8,
+  "platform": "linux",
+  "mem_total_gib": 493.3,
+  "cpu": "AMD EPYC 7R13 Processor",
+  "gpu": null
+ },
+ "installed": {
+  "fibrs": "0.4.2",
+  "python": "3.12.3"
+ },
+ "threads": 8,
+ "rules_fixed_before_output": [
+  "Parity PASS when original_vs_fibrs.logically_identical is true (every table and metadata value equal; only the per-run uuid may differ)",
+  "Control: the pipeline that made the public PHerc0139 fiber set must rebuild its own file for this region bit for bit from the same blocks, else the run is VOID",
+  "Speed: original wall time over fibrs wall time on the same host and threads"
+ ],
+ "runs": {
+  "run1": {
+   "fibrs": {
+    "returncode": 0,
+    "wall_s": 121.65,
+    "user_s": 482.14,
+    "sys_s": 27.31,
+    "peak_rss_mib": 7960.8,
+    "stats": {
+     "V": {
+      "fibres": 38523,
+      "points": 2071222,
+      "length_vox": 3252990.6
+     },
+     "H": {
+      "fibres": 33713,
+      "points": 1943867,
+      "length_vox": 3056719.7
+     }
+    }
+   },
+   "original": {
+    "returncode": 0,
+    "wall_s": 1733.46,
+    "user_s": 1143.5,
+    "sys_s": 189.67,
+    "peak_rss_mib": 9567.2,
+    "stats": {
+     "V": {
+      "fibres": 38523,
+      "points": 2071222,
+      "length_vox": 3252990.6
+     },
+     "H": {
+      "fibres": 33713,
+      "points": 1943867,
+      "length_vox": 3056719.7
+     }
+    }
+   }
+  },
+  "run2": {
+   "fibrs": {
+    "returncode": 0,
+    "wall_s": 113.65,
+    "user_s": 511.54,
+    "sys_s": 43.55,
+    "peak_rss_mib": 7963.0,
+    "stats": {
+     "V": {
+      "fibres": 38523,
+      "points": 2071222,
+      "length_vox": 3252990.6
+     },
+     "H": {
+      "fibres": 33713,
+      "points": 1943867,
+      "length_vox": 3056719.7
+     }
+    }
+   },
+   "original": {
+    "returncode": 0,
+    "wall_s": 1847.87,
+    "user_s": 1145.11,
+    "sys_s": 166.7,
+    "peak_rss_mib": 9576.4,
+    "stats": {
+     "V": {
+      "fibres": 38523,
+      "points": 2071222,
+      "length_vox": 3252990.6
+     },
+     "H": {
+      "fibres": 33713,
+      "points": 1943867,
+      "length_vox": 3056719.7
+     }
+    }
+   }
+  }
+ },
+ "speedup_wall": {
+  "run1": 14.2,
+  "run2": 16.3
+ },
+ "compare": {
+  "original_vs_fibrs": {
+   "logically_identical": true,
+   "tables_differing": [],
+   "metadata_differing": {},
+   "exact": {
+    "fibres_a": 72236,
+    "fibres_b": 72236,
+    "points_a": 4015089,
+    "points_b": 4015089,
+    "fibres_differing": 0,
+    "first_differing": [],
+    "identical": true
+   },
+   "near_core": {
+    "box_xyz": [
+     2048,
+     3072,
+     3072,
+     4096,
+     10240,
+     11264
+    ],
+    "margin": 48,
+    "families": {
+     "V": {
+      "ref_voxels_inside": 1298125.9,
+      "ours_voxels_inside": 1298125.9,
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@2": 1.0,
+      "precision@2": 1.0,
+      "recall@4": 1.0,
+      "precision@4": 1.0
+     },
+     "H": {
+      "ref_voxels_inside": 1205616.3,
+      "ours_voxels_inside": 1205616.3,
+      "recall@1": 1.0,
+      "precision@1": 1.0,
+      "recall@2": 1.0,
+      "precision@2": 1.0,
+      "recall@4": 1.0,
+      "precision@4": 1.0
+     }
+    },
+    "note": "lengths in native voxels; shares weighted by length"
+   }
+  },
+  "published_vs_fibrs": {
+   "logically_identical": false,
+   "exact": {
+    "fibres_a": 42830,
+    "fibres_b": 72236,
+    "points_a": 2822196,
+    "points_b": 4015089,
+    "fibres_differing": 72235,
+    "first_differing": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "identical": false
+   },
+   "near_core": {
+    "box_xyz": [
+     2048,
+     3072,
+     3072,
+     4096,
+     10240,
+     11264
+    ],
+    "margin": 48,
+    "families": {
+     "V": {
+      "ref_voxels_inside": 1298237.3,
+      "ours_voxels_inside": 1298125.9,
+      "recall@1": 0.9983,
+      "precision@1": 0.9984,
+      "recall@2": 0.9991,
+      "precision@2": 0.9992,
+      "recall@4": 0.9996,
+      "precision@4": 0.9997
+     },
+     "H": {
+      "ref_voxels_inside": 1205577.7,
+      "ours_voxels_inside": 1205616.3,
+      "recall@1": 0.9984,
+      "precision@1": 0.9984,
+      "recall@2": 0.9992,
+      "precision@2": 0.9992,
+      "recall@4": 0.9997,
+      "precision@4": 0.9997
+     }
+    },
+    "note": "lengths in native voxels; shares weighted by length"
+   }
+  }
+ },
+ "control": {
+  "published_vs_pipeline_identical": true
+ },
+ "verdict": "PASS: logically identical (72,236 fibres, 4,015,089 points); control valid",
+ "note": "published_vs_fibrs compares fibrs with that pipeline file (not itself published): it differs by design, since that file seeds fibres only in the region core and is stitched with its neighbours. Neither file is ground truth. Model output, never a reading."
+}

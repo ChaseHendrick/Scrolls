@@ -119,6 +119,7 @@ Each command's `--help` line, its actions, its handler and the page that documen
 | `live` | none | `termview.main` (in `kit/termview.py`) | [termstyle](termstyle.md) | run a command (after --) or page piped output in a full-screen, mouse-driven view in the Scrolls look |
 | `style` | none | `termstyle.main` (in `kit/termstyle.py`) | [termstyle](termstyle.md) | the Scrolls terminal look: hook install, remove or status (style every script in a checkout), demo, pipe |
 | `stages` | none | `stagereg.main` (in `kit/stagereg.py`) | [stagereg](stagereg.md) | the stage registry: every option of every stage (ours, community, team), its licence and maturity, and what a workflow would pick (list, show, pick, check) |
+| `hardcases` | none | `hardcases.cmd_hardcases` (in `kit/hardcases.py`) | [hardcases](hardcases.md) | ScrollSim Hard Cases: exact 3D layouts of folds, cracks, delamination, contact, crushed areas, edges and spiral centres, with a zone map |
 | `doctor` | none | `cmd_doctor` | [doctor](doctor.md) | check GPU, disk, tools and villa paths |
 | `plan` | none | `cmd_plan` | [plan](plan.md) | print a First Letters run plan for an eligible scroll |
 | `cost` | none | `cmd_cost` | [plan](plan.md) | estimate run cost in USD |
@@ -140,6 +141,7 @@ Each command's `--help` line, its actions, its handler and the page that documen
 | `expatlas` | `models`, `segments`, `pair`, `matrix`, `plant`, `show` | `cmd_expatlas` | [expatlas](expatlas.md) | Exposure Atlas: how much of each labeled segment a released ink model's training meshes already cover, in one scroll frame; the leakage matrix |
 | `collate` | none | `cmd_collate` | [overlap](overlap.md) | two traces of one sheet as two copies: do their ink maps agree, against a control? |
 | `atlas` | `build`, `show` | `atlas.cmd_atlas` (in `kit/atlas.py`) | [atlas](atlas.md) | Segment Atlas: area, isometry, holes and folds of every published segment |
+| `atlascomm` | `build` | `atlascomm.cmd_atlascomm` (in `kit/atlascomm.py`) | [atlascomm](atlascomm.md) | Segment Atlas community table: ATLAS-15k surface patches, metadata and the atlas numbers per patch (kit/atlascomm.py) |
 | `coverage` | none | `coverage.cmd_coverage` (in `kit/coverage.py`) | [coverage](coverage.md) | Winding coverage: which turns and heights a scroll's segments trace, and the gaps |
 | `tifxyz` | `info`, `stretch`, `check`, `obj`, `preview`, `facing`, `chunks`, `diff` | `tifxyz.cmd_tifxyz` (in `kit/tifxyz.py`) | [tifxyz](tifxyz.md) | look at a tifxyz segment without VC3D: area, isometry, holes and folds, OBJ, picture, which way it faces, chunks it touches, diff of two versions |
 | `zarrbox` | `plan`, `copy`, `verify` | `zarrbox.cmd_zarrbox` (in `kit/zarrbox.py`) | [zarrbox](zarrbox.md) | copy one box of a zarr volume, chunk files byte for byte, with a sha256 manifest; plan it first, verify it later |
@@ -175,6 +177,10 @@ Each command's `--help` line, its actions, its handler and the page that documen
 | `letterdemo` | none | `cmd_letterdemo` | [letterdemo](letterdemo.md) | offline check of the letter reader: synthetic Greek capitals and a noise image, DEMO PASS or DEMO FAIL |
 | `greeklm` | `build`, `score` | `cmd_greeklm` | [greeklm](greeklm.md) | letter n-gram language model for Greek in scriptio continua |
 | `routines` | `list`, `due`, `status`, `run`, `check` | `routines.run` (in `kit/routines.py`) | [routines](routines.md) | recurring repository checks any agent runs at session start (kit/routines.py, docs/routines.json) |
+| `drivers` | `start`, `status`, `revive`, `stop`, `log`, `whereami` | `drivers.run` (in `kit/drivers.py`) | [drivers](drivers.md) | background jobs that cannot die unnoticed: start, status (lost after a kill or reboot), revive restartable ones, stop, log (kit/drivers.py) |
+| `freeze` | `list`, `add`, `check`, `pin`, `collect`, `prereg` | `freeze.run` (in `kit/freeze.py`) | [freeze](freeze.md) | freeze a run by hash: register the exact files it executes, check them, pin the commit, collect the run (kit/freeze.py) |
+| `reviewpin` | `record`, `delta`, `explain`, `list` | `reviewpin.run` (in `kit/reviewpin.py`) | [freeze](freeze.md) | tie a review verdict to the commit it covered and say whether it still covers a pull request's head (kit/reviewpin.py) |
+| `hubcall` | `report` | `hubcall.run` (in `kit/hubcall.py`) | [hubcall](hubcall.md) | Hugging Face Hub calls and 429s per caller in this machine's log (kit/hubcall.py) |
 | `stale` | none | `stale.run` (in `kit/stale.py`) | [stale](stale.md) | what live pages and registries still say that is no longer true: old handoff rows, gone branches, retired names, dead links, MAP rows (kit/stale.py; read-only) |
 | `integrity` | none | `integrity.run` (in `kit/integrity.py`) | [integrity](integrity.md) | research integrity checks for Vesuvius claims: ink scores with their controls and held-out status, overclaim wording, preregistration order, citations; each plants faults first (kit/integrity.py; read-only) |
 | `submitcheck` | none | `submitcheck.cmd_submitcheck` (in `kit/submitcheck.py`) | [submitcheck](submitcheck.md) | preflight a prize submission folder against the prize page's file rules, quoting each rule |

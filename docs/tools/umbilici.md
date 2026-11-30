@@ -20,6 +20,10 @@ A static Hugging Face Space that draws every public center line (umbilicus), wit
 | License | Apache 2.0 for the page and tools ([`spaces/umbilici/LICENSE`](../../spaces/umbilici/LICENSE), [`NOTICE`](../../spaces/umbilici/NOTICE)); each line keeps its own license (MIT, CC BY 4.0, CC BY-NC 4.0), the lasagna derivative and the scans are CC BY-NC 4.0 |
 | Checked | 2026-11-04 against commit `ab3ab66` |
 
+## Local 1.14.1 correction (not deployed)
+
+Version 1.14.1 binds scan summaries, traffic lights, hover labels, exports and the API to that best line. Scan exports and `scans()` identify it with `best_file` and `best_sha256`. A line without a CT-center end grade is `UNVERIFIED`, with a caution light; model cards show that status explicitly. Historical flags stay on their original line cards. Mask containment is a separate check and does not establish CT-center accuracy. This change adds no new CT checks or public grades.
+
 ## What it does
 
 A Herculaneum scroll is a sheet of papyrus wound around a center. Its center line, the umbilicus, is where tracing tools such as VC3D and villa's lasagna begin. People have published center lines for 13 of the 22 scans on the prize page, and the other nine have lines from Chase Hendrick's Center Finder (model output). Since dataset v2.3 (24 Oct 2026) it also holds public scans that are not on the prize page: the organizers' lines for PHerc0139, PHerc0332, PHerc1451 and PHercParis4, and Center Finder lines for PHerc0343, PHerc0814, PHerc0841 (1.2 m) and PHerc1299, PHercMAN5, PHercMANB, PHercParis3 (2.4 µm, grades untested); since v2.6 (25 Oct 2026) also PHerc1667 (2.4 µm, both ends pass, untested) and PHerc0172 (7.91 µm, both ends flagged), 13 in all. They are collected, with hashes and licenses, in the dataset [SharpMeow/vesuvius-center-lines](https://huggingface.co/datasets/SharpMeow/vesuvius-center-lines). Umbilici shows them.

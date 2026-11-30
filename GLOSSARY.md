@@ -6,6 +6,8 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 ## A
 
+**ABBA order**: Timing two code paths A and B as A, B, then B, A, alternating each sample, so neither always runs first; how [`kit.accelbench`](docs/tools/accelbench.md) times its two arms.
+
 **absorption contrast**: Image contrast that comes from how strongly different materials absorb X-rays.
 
 **acquisition recipe**: The settings a CT scan was taken with: voxel size, beam energy, propagation distance and the like. Two scans of one scroll with different recipes can show its sheets differently; `sqrecipe` compares them region by region ([page](docs/tools/sqrecipe.md)).
@@ -28,9 +30,13 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 **At a glance table**: The two-column table at the top of every tool page in `docs/tools/` (Id, Status, Kind, Area, Run, Code, Tests, Needs, Runs on, Network, Writes, Go-ahead, Released, Checked). An agent reads it first. See [`docs/TOOL-DOCS.md`](docs/TOOL-DOCS.md).
 
+**ATLAS-15k**: Qual's community dataset of 14,678 recto surface patches on 28 open-data scrolls (Hugging Face Qualzz20/ATLAS-15k, 27 Nov 2026, CC BY-NC 4.0). The Segment Atlas measures it with `python -m kit atlascomm` ([`docs/tools/atlascomm.md`](docs/tools/atlascomm.md)).
+
 **AUC (pixel AUC)**: Area under the ROC curve. Here it measures how well an ink map ranks labeled ink pixels above labeled non-ink pixels, inside a segment's supervision mask (`kit auc`). 0.5 is chance and 1.0 is perfect. An AUC is reported beside the same reader's reverse-depth map as the control.
 
 **Auto3DSeg**: NVIDIA's automatic 3D segmentation pipeline in MONAI (AutoRunner). It analyzes a dataset, trains SegResNet, DiNTS and Swin UNETR and ensembles them. `kit segzoo datalist` writes the datalist it reads from an nnU-Net dataset ([page](docs/tools/segzoo.md)).
+
+**autocast**: PyTorch's mixed precision: inside it, matmuls and convolutions run in a 16-bit type (bf16 or fp16) while the rest stays fp32. [`kit.accel`](docs/tools/accel.md) picks it per device.
 
 **AutoPipeline (AP)**: The released package that drives villa's VC3D tools and ink detection from a scan through surface checks, rendering and controlled scoring. It records the choices for a run and keeps a control beside each check. See [AutoPipeline](docs/autopipeline/README.md) and the README's released tools list for the current version.
 
@@ -43,6 +49,10 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 **B300**: An NVIDIA data-center GPU. It was the default GPU for Modal jobs in this repository until 23 Oct 2026, falling back to B200, H200 and H100 when none was free. Hugging Face Jobs, where paid work runs now, do not offer it.
 
 **benchmark**: A fixed test with a fixed scoring rule, used to compare readers or tools. The numbers live in [`docs/results.json`](docs/results.json).
+
+**bf16 bar**: In [`kit.mpsparity`](docs/tools/mpsparity.md), a device passes when its fp32 result sits nearer the reference fp32 result than bf16 autocast does on the reference device; the bar for networks whose fixed tolerances are stricter than fp32 rounding noise.
+
+**BLAS oversubscription**: Each of many worker processes starting its own pool of as many math-library (BLAS) threads as the machine has CPUs, so the threads fight over the cores; 32 such workers ran 116 times slower than with one thread each in [`kit.cpudiag`](docs/tools/cpudiag.md).
 
 **BM18**: A beamline at the ESRF built for phase-contrast tomography of large objects; used for scroll scans from 2025.
 
@@ -104,7 +114,11 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 **d9v2**: A community fine-tune of `ink_9um`, usable as a drop-in `ink_9um` checkpoint.
 
+**defectbench**: `python -m kit.defectbench`, a development bench of synthetic meshes with planted sheet switches, rough tracing, folds and bridges and the known answer for every vertex, for scoring mesh repairs and sheet-switch alarms before any real column is spent; a bench score is never a result on a scroll ([page](docs/tools/defectbench.md)).
+
 **depth shuffle**: A control volume in which the layers of a surface volume are put in a random order (`kit shuffle`, `kit layers --shuffle SEED`). Real ink signal should not survive it.
+
+**derived cover (review pin)**: A GO that still covers a pull request's head although its own patch changed, because every commit after the pin is a merge of the base branch, each file's own change is the same by content, and each merge equals an automatic merge of its parents (`kit reviewpin`, [page](docs/tools/freeze.md)).
 
 **Dice score**: An overlap measure between two masks: twice the shared area divided by the sum of both areas. A Dice check is reported beside the same map displaced.
 
@@ -113,6 +127,8 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 **dinovol**: The Vesuvius Challenge model family that turns small regions of a CT volume into embeddings, or lists of learned features. Those features can be compared to find regions with similar structure; similarity alone does not identify ink.
 
 **Discord**: The chat service where the Vesuvius Challenge community meets and where most announcements appear first.
+
+**driver (`kit drivers`)**: A background job run under a small supervisor that records its pids, boot id and exit, so it is reported lost after a kill or a reboot; only a driver started `--restartable` is ever revived ([page](docs/tools/drivers.md)).
 
 ## E
 
@@ -146,7 +162,15 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 **fragment**: A detached piece of papyrus, often with visible ink, used as ground truth for ink models.
 
+**framecheck**: `python -m kit.framecheck`, a numpy port of gpchain's frame check (MIT): a render is in frame when its two middle layers match the CT sampled at the mesh's own positions (Pearson r at least 0.95) and its empty pixels lie only in villa's unrendered edge band ([page](docs/tools/framecheck.md)).
+
+**freeze (hash freeze)**: A registry entry that fixes the sha256 of every file a run executes at the commit that froze its preregistration. It is live until the run's evidence is collected, then spent; a live freeze's files must not change, and the run refuses to load a repository file the freeze does not list (`kit freeze`, [page](docs/tools/freeze.md)).
+
+**freshmap**: `python -m kit.freshmap`, a map of where a scroll's m7 papyrus prediction lies more than about one sheet pitch from every surface already read or traced (FRESH), with ranked targets and a check of new meshes against it ([page](docs/tools/freshmap.md)).
+
 **frozen-feature probe (linear probe)**: A test of a pretrained backbone in which the backbone is not trained at all: only a linear (logistic) head on its features is fitted. Cheap enough for a CPU, and a fair first check of whether a big model helps a small task.
+
+**frozen-test protocol**: The community spec in [`docs/standards/frozen-test.md`](docs/standards/frozen-test.md) for claims others can trust: preregister, freeze, pin an independent review before launch, a reviewer who is never the author, spent seeds and truth kept out of tests, and the arms tried reported (Draft 0.1, 26 Nov 2026).
 
 ## G
 
@@ -164,7 +188,13 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 **GrowPatch**: A VC3D tracer that grows a surface mesh outward step by step by optimization.
 
+**greekpages**: `python -m kit.greekpages`, synthetic Greek book-hand pages drawn as ink-probability maps with exact letter labels; the hand, map model and background come from a pluggable style file ([page](docs/tools/greekpages.md)).
+
 ## H
+
+**halo (block halo)**: The margin rendered around a block and then cut away, wide enough for every filter, so a voxel's value does not depend on which block rendered it. ScrollSim v2 uses one ([page](docs/tools/scrollsim2.md)).
+
+**Hard Cases (ScrollSim Hard Cases, hardcases)**: `python -m kit hardcases`, exact 3D sheet layouts of the hard parts of papyrus CT (folds, contact, crushing, delamination, cracks, edges, spiral centres), each sheet keeping one id, with a zone map and a physics CT render. Synthetic data ([page](docs/tools/hardcases.md)).
 
 **Harness2 (Harness squared)**: An optional framework for testing changes to the software around an agent while keeping model weights fixed. Scrolls uses a bounded local adapter to compare provenance workflows on generated files; it does not train an ink reader. See [the adapter guide](docs/tools/harness2.md).
 
@@ -340,6 +370,8 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 **Pearson correlation (Pearson r)**: A measure of how closely two sets of values vary together in a straight-line relationship. Ink Bench applies it to aligned image pixels. Correlation with a model-generated reference is agreement with that reference, not proof of ink.
 
+**perturbed control**: In [`kit.accelbench`](docs/tools/accelbench.md), the reference output with one element moved just past the comparison rule; it must fail the rule, or the rule cannot tell outputs apart and no speed is reported.
+
 **phase contrast**: Image contrast from the shift in phase of X-rays passing through a sample, made visible by letting the beam travel to the detector.
 
 **PHerc.**: Short for Papyrus Herculanensis, followed by an inventory number, for example PHerc. 0139 or PHerc0139. PHerc. Paris 4 is also called Scroll 1.
@@ -366,7 +398,13 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 ## R
 
+**R343-v1**: The default real reference of SRS-1: six fixed axial slices of the public PHerc0343P scan (level-2 z 1460 to 1660), resampled to 9.362 µm, 211 windows of 128 px with published digests ([standard](docs/standards/sim-realism.md#the-r343-v1-reference)).
+
 **Reader v2**: A community fine-tune of `ink_9um` by Domenico Russo. It is AutoPipeline's default ink reader.
+
+**readerseen**: `python -m kit.readerseen`, Reader V3's published training list resolved to public segment ids, with a check that says whether a scroll or segment is TRAINED, SELECTED, SAME-SCROLL, SAME-ROLL or FRESH-BY-LIST for Reader V3, Reader v2 and their fine-tunes ([page](docs/tools/readerseen.md)).
+
+**readout set, plumbing set**: The two kinds of `code-sha256` block in a preregistration. Readout files (scoring code, labels, thresholds) change only by a dated amendment; plumbing files (container image, installs, logging) may change by a dated deviation line with the new hash (`kit freeze prereg`, [page](docs/tools/freeze.md)).
 
 **recto**: The written inner side of a roll, where the fibers run horizontally.
 
@@ -386,6 +424,8 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 **Ringleader**: Our winding labeler: it thins a binary surface prediction (such as m7) in a z-slice to a skeleton, cuts it into pieces and gives every piece its turn number about the umbilicus in one convex solve (phase unwrapping, solved exactly as a minimum-cost flow), alone or for a stack of slices; with a scorer against published hand windings. Code in `scripts/ringleader/`, Apache-2.0 (31 October 2026); v1 is the version frozen for its two tests of 30 October 2026. Model output, not a reading ([page](docs/tools/ringleader.md)).
 
+**review pin**: A review verdict (GO, NO-GO or GO-WITH-NOTES) recorded with the commit it covered, so `kit reviewpin delta` can say whether it still covers a pull request's head ([page](docs/tools/freeze.md)).
+
 **ROC curve**: A plot of true positive rate against false positive rate over all thresholds. AUC is the area under it.
 
 **ROCm**: AMD's GPU computing stack, the counterpart of NVIDIA's CUDA. PyTorch has ROCm builds that run CUDA code through `torch.cuda`; `kit doctor` reports a ROCm card as a warning, because villa's spiral fitting asks for an NVIDIA GPU.
@@ -404,6 +444,8 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 **Scrolls kit**: The grouped release entry for command-line tools maintained in this repository. It links each listed tool to its command, documentation and evidence; standalone products keep their own entries. The public [release registry](docs/releases.json) identifies the group as `scrolls-kit`.
 
+**ScrollSim v2 (scrollsim2)**: `python -m kit.scrollsim2`, a simulator that renders a synthetic rolled, pressed and crushed papyrus scroll at full scale (100 plus windings) block by block, with the exact winding of every voxel and the sheet's center and recto surfaces as truth. Its output is synthetic data, not real CT; it is not yet calibrated against real scrolls ([page](docs/tools/scrollsim2.md)).
+
 **Scroll Text Reader**: Formerly Greek Letter Reader. The `scrolls-letterread` tool proposes Greek letters with LineNet or words with explicitly installed local Tesseract language packs. Both routes record model provenance and controls; neither verifies a reading ([guide](docs/letter-reader.md)).
 
 **Scrolls Starter**: The local browser introduction to the released tools, with a synthetic controls exercise, setup checks and a Scroll Text Reader command builder. Its portable edition opens without Python and leaves setup unchecked. See [starter](docs/tools/starter.md).
@@ -411,6 +453,8 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 **seam (of a spiral fit)**: The angle at which a spiral fit's winding count steps by one as it goes around the roll. A fit may put it anywhere, so a sheet that crosses it is not an error; `kit.seamswitch` allows for it in seam cells of 10 degrees by 250 voxels ([`docs/tools/seamswitch.md`](docs/tools/seamswitch.md)).
 
 **seating (of a surface)**: Whether a traced surface lies on papyrus rather than in the gap between sheets. A seating check can reject misplaced surfaces, but passing it does not by itself rule out a jump to a neighboring sheet.
+
+**sheethug**: `python -m kit.sheethug`, synthetic 3D sheet stacks whose pressed contacts are fused to zero gap, a two-scale 3D sheet net, and the split recall score ([page](docs/tools/sheethug.md)).
 
 **seed (seed point)**: A starting point for tracing a surface. villa's tracer does not hold an explicit seed, so a trace can start on the next winding.
 
@@ -434,7 +478,13 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 **sidecar (media sidecar)**: The JSON file next to a picture or clip, `NAME.json`, recording its media label, alt text, caption, license, sizes and SHA-256, inputs, and the command and scripts that made it (schema `scrolls-media/1`; [`docs/tools/media.md`](docs/tools/media.md)).
 
+**simgan**: `python -m kit.simgan`: a small GAN that repaints ScrollSim Hard Cases tiles with a texture learned from real CT gray values, keeping sheets in place so the exact labels hold; a development tool that has not passed the realism bar ([page](docs/tools/simgan.md)).
+
+**SMT (simultaneous multithreading)**: Two hardware threads sharing one physical core; a 32 vCPU cloud machine can be 16 cores, so a process past the 16th shares a core with another.
+
 **Space (Hugging Face Space)**: A small web app hosted on Hugging Face.
+
+**spent (site)**: A scroll, segment, region, synthetic seed or label set that any earlier test, tuning step, selection, bar setting, training run or viewing has read. It can carry development results only, never a held-out claim ([frozen-test protocol](docs/standards/frozen-test.md#rule-5-keep-spent-seeds-and-truth-out-of-tests)).
 
 **spiral fit**: Fitting one deformed spiral to the whole rolled papyrus of a scroll.
 
@@ -447,6 +497,10 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 **stackcheck**: `kit stackcheck`, which checks a stack of consecutive tifxyz segments of one scroll against its umbilicus from geometry alone.
 
 **stop score (fiber tracer)**: An opt-in early stop for villa's beam fiber tracer, proposed in villa #2377: the trace ends before a step where a weighted sum of fiber presence, direction agreement and a stronger fiber just to the side is above zero ([page](docs/tools/fiber-stop-score.md)).
+
+**SRS-1 (Sim Realism Standard, version 1)**: A fixed way to rate how real simulated CT tiles look: three fresh critics on grouped folds, planted and control gates, the fixed simcritic pass bar, a sample-size rule and a checkable JSON record, scored by `python -m kit.simscore` ([standard](docs/standards/sim-realism.md)).
+
+**STREAM triad**: The memory-bandwidth benchmark a = b + s x c over arrays far larger than the caches; [`kit.cpudiag`](docs/tools/cpudiag.md) runs a STREAM-like version to find where adding processes stops adding bandwidth.
 
 **StrokeNet**: A small learned score in this repository for how much a window of an ink map looks like lines of text (`kit strokenet`), with rotation and IAAFT controls ([model card](docs/strokenet.md)).
 
@@ -464,6 +518,8 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 **synthetic data**: Data made by a program, with a known answer, used to test that a tool works before it runs on real scans.
 
+**split recall**: The share of true sheet centre-line pixels that have a predicted line pixel within 2 px assigned to the same sheet. Plain recall cannot see two touching sheets merged into one line; split recall can. Used by `kit.sheethug` in contact zones.
+
 ## T
 
 **termstyle**: The terminal look of every Scrolls command (`kit/termstyle.py`): color, wrapping and a title and closing line on a terminal, plain text everywhere else; `kit live` is its mouse viewer ([page](docs/tools/termstyle.md)).
@@ -475,6 +531,8 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 **tifxyz**: A surface format of three float32 TIFF images giving the x, y and z position of each grid cell, with -1 for missing cells.
 
 **tile**: One fixed-size square piece of a map or surface volume, processed on its own and then put back together. Inference wrappers log how many tiles they ran; StrokeNet's tile grid pilot scores a map tile by tile.
+
+**timing receipt**: The JSON record [`kit.accelbench`](docs/tools/accelbench.md) writes for a benchmark: the comparison, the control, every timing sample, the machine and the git state. Only a `pass` receipt carries a speedup.
 
 **tool page**: The reference page of one tool in [`docs/tools/`](docs/tools/README.md): what it does, a quick start, its checks and controls, every option with its default, inputs, outputs, failure modes, cost, rules for agents, tests and history, written to [`docs/TOOL-DOCS.md`](docs/TOOL-DOCS.md) and checked against the code by `python -m kit.tooldocs check`. Pages still to be written are listed in `docs/tools/pending.json`.
 
@@ -521,6 +579,8 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 **villaports**: `kit villaports`, which scans a folder of scripts for references to villa's `vesuvius` and `vc_reader` packages and says which break at a villa commit and what replaces each ([`docs/tools/villaports.md`](docs/tools/villaports.md)).
 
 **virtual unwrapping**: Recovering the content of a rolled surface from a 3D scan without opening it.
+
+**VOID (check)**: A check whose control did not differ enough for the check to be able to fail; it counts as neither a pass nor a fail, and a run with one is not a pass.
 
 **volume**: A reconstructed 3D CT image of a scroll or fragment.
 

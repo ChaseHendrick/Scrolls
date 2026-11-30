@@ -103,6 +103,13 @@ usage: python -m kit greeklm score [-h] model text [text ...]
 | `model` | required | A model file written by `build` (or by `KNLetterLM.save`) |
 | `text` | required | One or more words, joined with spaces and cleaned as the corpus was, so `"καὶ τὸν θεόν"` and `ΚΑΙΤΟΝΘΕΟΝ` score the same. Latin look-alikes (`KAI` typed in Latin letters), digits and punctuation are dropped |
 
+### Environment variables
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `KIT_GREEKLM_DIR` | `work/letters` | Folder where `load` and `resolve` look for a backend name's model file (`perseus2-kn5.npz`, `socratos-kn.npz`) |
+| `KIT_STAGE_LANGMODEL` | none | A backend name or model file that `pick` uses when no model is named |
+
 ## Python API
 
 ```python
@@ -126,6 +133,13 @@ print(lm.bits_per_letter(greeklm.clean_text("καὶ τὸν θεόν")))
 | `KNLetterLM.save(path)` | `None` | `OSError` (a folder as `path`, no permission) | Writes a compressed `.npz` to exactly `path`, making its folder. The same counts give a byte-identical file |
 | `KNLetterLM.load(path)` | a model | `OSError` for a missing file; `KeyError` (`'meta is not a file in the archive'`) for an `.npz` that greeklm did not write; `ValueError` for a file that is not an `.npz` | A class method. Given a path, it records the file's name (never its folder) and SHA-256 in `file` and `sha256`; the reader puts them, with `order`, in its result's `options.lm` |
 | `build(xml_files, order=5, holdout_every=20)` | `(model, stats)`; `stats` is `{"train_letters": int, "held_letters": int, "bits_per_letter": float or None}` | `OSError` for an unreadable file | Cuts each file's cleaned text into 2,000-letter blocks; block i of a file is held out when i % `holdout_every` equals `holdout_every` minus 1. Bits per letter is on the first 50,000 held-out letters, rounded to 3 decimals; `None` when nothing is held out |
+| `lm_dir(env=None)` | `Path` | Nothing | The folder that holds backend model files: `KIT_GREEKLM_DIR`, else `work/letters` |
+| `resolve(spec, env=None)` | `Path` of a model file | `FileNotFoundError` (see Failure modes) | `spec` is an existing file, or a backend name in `BACKENDS` (`perseus2-kn5`, `socratos-kn`) whose file sits in `lm_dir` |
+| `file_kind(path)` | `"kn-letter"` (this module's `KNLetterLM`) or `"kn-modified"` (a `kit.knlm` `KNModel`, as `python -m kit.socratoslm build` writes it) | `ValueError` for any other `.npz` | Reads only the file's `meta` |
+| `KNModelLM(model, cache=200_000)` | A model object with `KNLetterLM`'s interface (`logp_next`, `score`, `bits_per_letter`, `sample`) plus batched `next_logprobs(histories)` and `logp_of(histories, letters)` | Nothing of its own | Wraps a `kit.knlm` `KNModel` fitted with no word spaces; the boundary symbol is taken out and the 24 letters renormalized. `model` is the `KNModel` itself |
+| `load(spec, env=None)` | A `KNLetterLM` or a `KNModelLM`, with `file`, `sha256`, `kind` and `backend` set | as `resolve` and `file_kind` | Any letter model by backend name or path |
+| `describe(lm, picked_by=None)` | dict of `backend`, `kind`, `file`, `sha256`, `order` (and `picked_by`), or `None` for no model | Nothing | What a run's record keeps about its letter model |
+| `pick(spec=None, env=None)` | `(lm or None, how)`: `how` is `"named"`, `"KIT_STAGE_LANGMODEL"` or `None` | as `load` | `spec`, else the backend `KIT_STAGE_LANGMODEL` names, else no model (the default) |
 
 `ALPHABET` (the 24 capitals, lunate sigma U+03F9) is the letter order of every 24-vector.
 
@@ -178,6 +192,9 @@ Both print Greek as UTF-8 when standard output is a pipe, a file or a console th
 | `"train_letters": 0` and `"bits_per_letter": null`, exit code 0 | No Greek letters in the TEI files: Latin, Beta code, or the wrong files | Check the files; such a model is uniform and scores every string 4.585 |
 | `"bits_per_letter": null` from `score`, exit code 0 | No Greek letter left after cleaning, such as `KAI` typed in Latin letters | Type the Greek letters |
 | Every string scores 4.585 | The model was built from no letters, or with `--order 0` | Rebuild from Greek texts with order 1 or more |
+| `NAME: no such model file and no backend of that name (backends: perseus2-kn5, socratos-kn)` (`FileNotFoundError`) | `load` or `resolve` got a path that does not exist and is not a backend name | Give a model file or one of the backend names |
+| `NAME: FOLDER/FILE is missing; build it with: COMMAND (or set KIT_GREEKLM_DIR to the folder that holds it)` (`FileNotFoundError`) | The backend's model file is not in `lm_dir` | Run the build command shown, or point `KIT_GREEKLM_DIR` at the folder holding the file |
+| `PATH: not a greeklm or knlm letter model file` (`ValueError`) | `load` got an `.npz` that neither `KNLetterLM.save` nor `kit.knlm` `KNModel.save` wrote | Give a letter model file |
 
 ## How it works
 
