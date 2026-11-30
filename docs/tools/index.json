@@ -3775,87 +3775,93 @@
      "applicable": true
     },
     {
-     "name": "When to use it",
+     "name": "Desktop annotation is a separate check",
      "start_line": 39,
-     "end_line": 52,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 43,
+     "end_line": 56,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 53,
-     "end_line": 96,
+     "start_line": 57,
+     "end_line": 100,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 97,
-     "end_line": 106,
+     "start_line": 101,
+     "end_line": 110,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 107,
-     "end_line": 130,
+     "start_line": 111,
+     "end_line": 134,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 131,
-     "end_line": 166,
+     "start_line": 135,
+     "end_line": 170,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 167,
-     "end_line": 179,
+     "start_line": 171,
+     "end_line": 183,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 180,
-     "end_line": 205,
+     "start_line": 184,
+     "end_line": 209,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 206,
-     "end_line": 238,
+     "start_line": 210,
+     "end_line": 242,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 239,
-     "end_line": 249,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 250,
+     "start_line": 243,
      "end_line": 253,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "Cost and time",
      "start_line": 254,
-     "end_line": 263,
+     "end_line": 257,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 258,
+     "end_line": 267,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 264,
-     "end_line": 274,
+     "start_line": 268,
+     "end_line": 278,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 275,
-     "end_line": 282,
+     "start_line": 279,
+     "end_line": 286,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 283,
-     "end_line": 292,
+     "start_line": 287,
+     "end_line": 296,
      "applicable": true
     }
    ]
@@ -9038,87 +9044,93 @@
      "applicable": true
     },
     {
-     "name": "When to use it",
+     "name": "Paint or correct labels",
      "start_line": 32,
-     "end_line": 43,
+     "end_line": 35,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 36,
+     "end_line": 47,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 44,
-     "end_line": 75,
+     "start_line": 48,
+     "end_line": 79,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 76,
-     "end_line": 84,
+     "start_line": 80,
+     "end_line": 88,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 85,
-     "end_line": 100,
+     "start_line": 89,
+     "end_line": 104,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 101,
-     "end_line": 119,
-     "applicable": true
-    },
-    {
-     "name": "Inputs",
-     "start_line": 120,
+     "start_line": 105,
      "end_line": 123,
      "applicable": true
     },
     {
-     "name": "Outputs",
+     "name": "Inputs",
      "start_line": 124,
-     "end_line": 144,
+     "end_line": 127,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 128,
+     "end_line": 148,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 145,
-     "end_line": 154,
+     "start_line": 149,
+     "end_line": 158,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 155,
-     "end_line": 160,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 161,
+     "start_line": 159,
      "end_line": 164,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "Cost and time",
      "start_line": 165,
-     "end_line": 174,
+     "end_line": 168,
      "applicable": true
     },
     {
-     "name": "Tests",
-     "start_line": 175,
+     "name": "For agents",
+     "start_line": 169,
      "end_line": 178,
      "applicable": true
     },
     {
-     "name": "History",
+     "name": "Tests",
      "start_line": 179,
      "end_line": 182,
      "applicable": true
     },
     {
-     "name": "Related",
+     "name": "History",
      "start_line": 183,
-     "end_line": 188,
+     "end_line": 186,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 187,
+     "end_line": 192,
      "applicable": true
     }
    ]
@@ -20177,93 +20189,99 @@
    "page": "docs/tools/umbilici.md",
    "sections": [
     {
-     "name": "What it does",
+     "name": "Local 1.14.1 correction (not deployed)",
      "start_line": 23,
-     "end_line": 36,
+     "end_line": 26,
+     "applicable": true
+    },
+    {
+     "name": "What it does",
+     "start_line": 27,
+     "end_line": 40,
      "applicable": true
     },
     {
      "name": "When to use it",
-     "start_line": 37,
-     "end_line": 51,
+     "start_line": 41,
+     "end_line": 55,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 52,
-     "end_line": 62,
+     "start_line": 56,
+     "end_line": 66,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 63,
-     "end_line": 72,
+     "start_line": 67,
+     "end_line": 76,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 73,
-     "end_line": 110,
+     "start_line": 77,
+     "end_line": 114,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 111,
-     "end_line": 121,
+     "start_line": 115,
+     "end_line": 125,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 122,
-     "end_line": 127,
+     "start_line": 126,
+     "end_line": 131,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 128,
-     "end_line": 154,
+     "start_line": 132,
+     "end_line": 158,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 155,
-     "end_line": 164,
+     "start_line": 159,
+     "end_line": 168,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 165,
-     "end_line": 174,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 175,
+     "start_line": 169,
      "end_line": 178,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "Cost and time",
      "start_line": 179,
-     "end_line": 188,
+     "end_line": 182,
      "applicable": true
     },
     {
-     "name": "Tests",
-     "start_line": 189,
+     "name": "For agents",
+     "start_line": 183,
      "end_line": 192,
      "applicable": true
     },
     {
-     "name": "History",
+     "name": "Tests",
      "start_line": 193,
-     "end_line": 217,
+     "end_line": 196,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 197,
+     "end_line": 221,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 218,
-     "end_line": 222,
+     "start_line": 222,
+     "end_line": 226,
      "applicable": true
     }
    ]
@@ -20981,57 +20999,63 @@
    "page": "docs/tools/vc3d-agent.md",
    "sections": [
     {
-     "name": "What it does",
+     "name": "Looking for desktop ink painting?",
      "start_line": 29,
-     "end_line": 36,
+     "end_line": 32,
+     "applicable": true
+    },
+    {
+     "name": "What it does",
+     "start_line": 33,
+     "end_line": 40,
      "applicable": true
     },
     {
      "name": "What it looks like",
-     "start_line": 37,
-     "end_line": 54,
+     "start_line": 41,
+     "end_line": 58,
      "applicable": true
     },
     {
      "name": "Where the code is",
-     "start_line": 55,
-     "end_line": 63,
+     "start_line": 59,
+     "end_line": 67,
      "applicable": true
     },
     {
      "name": "How to run it",
-     "start_line": 64,
-     "end_line": 76,
-     "applicable": true
-    },
-    {
-     "name": "Inputs and outputs",
-     "start_line": 77,
+     "start_line": 68,
      "end_line": 80,
      "applicable": true
     },
     {
-     "name": "Why it is not on the default branch",
+     "name": "Inputs and outputs",
      "start_line": 81,
      "end_line": 84,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "Why it is not on the default branch",
      "start_line": 85,
-     "end_line": 90,
+     "end_line": 88,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 89,
+     "end_line": 94,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 91,
-     "end_line": 97,
+     "start_line": 95,
+     "end_line": 101,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 98,
-     "end_line": 102,
+     "start_line": 102,
+     "end_line": 106,
      "applicable": true
     }
    ]
