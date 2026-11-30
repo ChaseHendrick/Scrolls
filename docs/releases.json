@@ -1343,6 +1343,21 @@
       ],
       "details": "Page: [docs/tools/fibrs-backend.md](docs/tools/fibrs-backend.md); record: [docs/evidence/fibrs-backend/trace-parity.json](docs/evidence/fibrs-backend/trace-parity.json). fibrs: praveenperera, Apache 2.0. AVF_SPLINE_GENERATOR and the .afv format: Qual, Apache 2.0. Scans: Vesuvius Challenge open data, CC BY-NC 4.0.",
       "where": "main"
+    },
+    {
+      "id": "inkrender",
+      "title": "inkrender (Reader V3 ink maps much faster on one GPU, identical to villa's)",
+      "line": "Moves villa's per-tile ink normalization to the GPU and blends whole Reader V3 maps on the GPU in one process, with a parity check against villa's command.",
+      "area": "Ink maps and models",
+      "page": "docs/tools/inkrender.md",
+      "released": "2026-11-30",
+      "summary": "Two drop-ins for villa's flat ink inference: gpunorm_infer.py moves villa's per-tile robust normalization of uint8 tiles to the GPU, and rv3blend.py loads the model once, keeps the volume on the GPU and cuts, normalizes, runs and blends every window and both depth directions there, after the design of praveenperera's inkrs. On a parity check fixed before the run (13 November 2026, one RTX PRO 6000, Reader V3 on the public PHerc0841 boxes w00 and ag896 and an 8192 px timing volume), 0 pixels differed from villa's command on every map, forward and reverse, with a control that could fail (each forward map against its own reverse matched on 2.3 to 3.6 % of pixels). Warm, the engine made a map in 0.38 s and 0.40 s on the boxes and 6.0 s on the timing volume, against 18.1 s, 18.6 s and 29.2 s for villa's command with GPU normalization (47.9, 46.2 and 4.87 times faster). Limits: one GPU type, one model, two boxes of one scroll. Model output, not a reading.",
+      "commands": [
+        "python scripts/inkrender/rv3blend.py INPUT.zarr CHECKPOINT.pt OUTPUT_DIR",
+        "python scripts/inkrender/rv3blend_check.py parity --checkpoint CHECKPOINT.pt --input BOX.zarr --work work --out parity.json"
+      ],
+      "details": "Page: [docs/tools/inkrender.md](docs/tools/inkrender.md). villa: MIT; no villa file is copied and no checkpoint ships. Reader V3: domenicor046/reader-v3, MIT. Scans: Vesuvius Challenge open data, CC BY-NC 4.0.",
+      "where": "main"
     }
   ]
 }
