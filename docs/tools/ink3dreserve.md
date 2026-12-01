@@ -21,7 +21,7 @@ Checks crop boxes and dataset manifests against the 3D Ink Detection Prize's res
 
 ## What it does
 
-Sourced fact (https://scrollprize.org/prizes#3d-ink-detection-prize, read 1 Dec 2026): the 3D Ink Detection Prize reserves, for each 8 to 9 um volume listed under the 2027 Grand Prize, "the highest 1/3 of that listed volume's z-voxel range", plus any other scan, at any resolution, of the same physical region. No data from those regions may be used for training in any form, and no model trained on them may serve as a teacher, an initialisation or a component.
+Sourced fact (https://scrollprize.org/prizes#3d-ink-detection-prize, read 1 Dec 2026): the 3D Ink Detection Prize reserves, for each 8 to 9 um volume listed under the 2027 Grand Prize, "the highest 1/3 of that listed volume's z-voxel range", plus any other scan, at any resolution, of the same physical region. No data from those regions may be used for training in any form, and no model that learned from them may serve as a teacher, an initialisation or a component.
 
 This tool turns that rule into data and checks crops against it. `kit/data/ink3d-reserved.json` holds, for each of the 13 scrolls, the listed volume, its level-0 shape and the reserved z range `[floor(2 Z / 3), Z)` over the whole y and x extent, every other volume of that scroll (reserved whole, since no published transform maps it on 1 Dec 2026), and an index of every volume and scan id in the open-data metadata (133 ids) to its sample. `check` gives one of four verdicts for a box: OK, MARGIN (outside the reserved third but within a safety margin below it), REFUSED, or UNKNOWN.
 

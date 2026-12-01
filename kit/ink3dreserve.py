@@ -3,7 +3,7 @@
 Sourced fact (https://scrollprize.org/prizes#3d-ink-detection-prize, read 1 Dec 2026): the reserved evaluation regions
 are "the highest 1/3 of that listed volume's z-voxel range" for each 8 to 9 um volume listed under the 2027 Grand
 Prize, plus any other scan, at any resolution, of the same physical region. No data from them may be used for
-training in any form, and no model trained on them may be a teacher, an initialisation or a component.
+training in any form, and no model that learned from them may be a teacher, an initialisation or a component.
 
 This module turns that rule into data (`kit/data/ink3d-reserved.json`, built from the open-data `metadata.json`) and
 checks crop boxes against it. It fails closed:
@@ -177,7 +177,7 @@ def build(metadata, listed=None, source=None, read=None):
                   "are reserved whole. Built by `python -m kit.ink3dreserve build`; do not edit by hand."),
         "prize": {"url": PRIZE_URL, "read": read,
                   "rule": ("the highest 1/3 of each listed 8-9 um volume's z-voxel range, plus any other scan of the "
-                           "same physical region; no use in training in any form, and no model trained on it as a "
+                           "same physical region; no use in training in any form, and no model that learned from it as a "
                            "teacher, initialisation or component")},
         "source": dict(source or {"url": METADATA_URL}),
         "scrolls": rows,
