@@ -16,7 +16,7 @@
 | Network | `window` only: the OME-Zarr level named by `--ct-url`, after `kit.ink3dreserve` clears the window; `synth` and `crop` none |
 | Writes | `OUT/tiles/sheetNNN.png`, `OUT/tiles/sheetNNN.valid.png`, `OUT/contact.png`, `OUT/index.json` (earlier tiles in `OUT/tiles` are removed) |
 | Go-ahead | Not needed for local runs. Deploying the Space (`spaces/rectoslab/tools/deploy.py`) needs Chase's yes |
-| Released | Scrolls kit, 3D ink community tools (December 2026); the Space is not deployed |
+| Released | Scrolls kit, 3D ink community tools (December 2026); Space [SharpMeow/rectoslab](https://huggingface.co/spaces/SharpMeow/rectoslab) (2026-12-01) |
 | Checked | 2026-12-01 against commit `f50fac7` (tests pass) |
 
 ## What it does

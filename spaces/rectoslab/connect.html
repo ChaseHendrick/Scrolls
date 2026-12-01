@@ -40,24 +40,24 @@ raw = urllib.request.urlopen(&quot;https://raw.githubusercontent.com/ChaseHendri
 <div class="scc-src" id="connect-api"><h3>Lay a synthetic crop flat, from code or an agent</h3>
 <p class="scc-meta">Code Apache 2.0; synthetic data only · render_sheet returns the truth tile and the zcontrast baseline tile side by side, the CT row with the sheet marked, and the tile&#x27;s record. The baseline is model output, not a reading.</p>
 <div class="scc-url"><button type="button" class="scc-copy" data-testid="connect-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.parentNode.querySelector('code').innerText).then(()=>{this.textContent='Copied';setTimeout(()=>this.textContent='Copy',1200)})">Copy</button><pre><code>https://huggingface.co/spaces/SharpMeow/rectoslab</code></pre></div>
-<details><summary>Python /list_crops<span class="scc-b warn">not deployed yet</span></summary>
+<details><summary>Python /list_crops<span class="scc-b ok">tested 2026-10-24</span></summary>
 <div class="scc-code"><button type="button" class="scc-copy" data-testid="connect-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.parentNode.querySelector('code').innerText).then(()=>{this.textContent='Copied';setTimeout(()=>this.textContent='Copy',1200)})">Copy</button><pre><code># pip install gradio_client
 from gradio_client import Client
 
 client = Client(&quot;SharpMeow/rectoslab&quot;)
 result = client.predict(api_name=&quot;/list_crops&quot;)</code></pre></div></details>
-<details><summary>Python /render_sheet<span class="scc-b warn">not deployed yet</span></summary>
+<details><summary>Python /render_sheet<span class="scc-b ok">tested 2026-10-24</span></summary>
 <div class="scc-code"><button type="button" class="scc-copy" data-testid="connect-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.parentNode.querySelector('code').innerText).then(()=>{this.textContent='Copied';setTimeout(()=>this.textContent='Copy',1200)})">Copy</button><pre><code># pip install gradio_client
 from gradio_client import Client
 
 client = Client(&quot;SharpMeow/rectoslab&quot;)
-result = client.predict(crop=&quot;small&quot;, sheet=0, half=2.0, face=0.0, mirror=false, z=-1, api_name=&quot;/render_sheet&quot;)</code></pre></div></details>
-<details><summary>curl /list_crops<span class="scc-b warn">not deployed yet</span></summary>
+result = client.predict(crop=&quot;small&quot;, sheet=0, half=2.0, face=0.0, mirror=False, z=-1, api_name=&quot;/render_sheet&quot;)</code></pre></div></details>
+<details><summary>curl /list_crops<span class="scc-b ok">tested 2026-10-24</span></summary>
 <div class="scc-code"><button type="button" class="scc-copy" data-testid="connect-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.parentNode.querySelector('code').innerText).then(()=>{this.textContent='Copied';setTimeout(()=>this.textContent='Copy',1200)})">Copy</button><pre><code>URL=https://sharpmeow-rectoslab.hf.space
 EVENT=$(curl -s -X POST $URL/gradio_api/call/list_crops -H &#x27;Content-Type: application/json&#x27; \
   -d &#x27;{&quot;data&quot;: []}&#x27; | python3 -c &#x27;import json,sys; print(json.load(sys.stdin)[&quot;event_id&quot;])&#x27;)
 curl -sN $URL/gradio_api/call/list_crops/$EVENT</code></pre></div></details>
-<details><summary>MCP (Claude, Cursor and other agents)<span class="scc-b warn">not deployed yet</span></summary>
+<details><summary>MCP (Claude, Cursor and other agents)<span class="scc-b ok">tested 2026-10-24</span></summary>
 <div class="scc-code"><button type="button" class="scc-copy" data-testid="connect-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.parentNode.querySelector('code').innerText).then(()=>{this.textContent='Copied';setTimeout(()=>this.textContent='Copy',1200)})">Copy</button><pre><code>{
   &quot;mcpServers&quot;: {
     &quot;rectoslab&quot;: {

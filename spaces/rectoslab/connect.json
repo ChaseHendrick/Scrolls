@@ -19,7 +19,7 @@
    "url": "https://huggingface.co/spaces/SharpMeow/rectoslab",
    "space": "SharpMeow/rectoslab",
    "host": "https://sharpmeow-rectoslab.hf.space",
-   "status": "not-deployed",
+   "status": "running",
    "endpoints": [
     {"api": "/list_crops", "args": {}},
     {"api": "/render_sheet", "args": {"crop": "small", "sheet": 0, "half": 2.0, "face": 0.0, "mirror": false, "z": -1}}

@@ -1418,6 +1418,17 @@
       ],
       "details": "Page: [docs/tools/inkrender.md](docs/tools/inkrender.md). villa: MIT; no villa file is copied and no checkpoint ships. Reader V3: domenicor046/reader-v3, MIT. Scans: Vesuvius Challenge open data, CC BY-NC 4.0.",
       "where": "main"
+    },
+    {
+      "id": "rectoslab",
+      "title": "Recto Slab (3D ink viewer with no mesh)",
+      "line": "Lays a 3D ink volume flat on the sheets found inside each crop, with no segment mesh, on synthetic ScrollSim crops (Space).",
+      "area": "Viewers and apps",
+      "page": "docs/tools/rectoslab.md",
+      "released": "2026-12-01",
+      "summary": "[Recto Slab](https://huggingface.co/spaces/SharpMeow/rectoslab) helps 3D Ink Detection Prize entrants look at what a crop-based ink model predicts. Inside one crop of at most 2.5 mm, kit.cropsurf finds the papyrus sheets from the CT alone; kit.rectoslab samples the ink volume along each sheet's normal over plus or minus 2 voxels, keeps the maximum and lays each sheet flat as a tile. The Space shows ScrollSim 3.1 synthetic crops only, with the truth ink and a simple baseline side by side, and serves the same as an API and MCP tools. Run it on your own volume with python -m kit.rectoslab crop; window reads open-data CT only after kit.ink3dreserve clears the box. Tiles are window-local charts, not a mesh, and a model's tiles are model output, not a reading. Code Apache 2.0.",
+      "details": "Opens at [huggingface.co/spaces/SharpMeow/rectoslab](https://huggingface.co/spaces/SharpMeow/rectoslab). Connect your tool: [`spaces/rectoslab/CONNECT.md`](spaces/rectoslab/CONNECT.md).",
+      "where": "main"
     }
   ]
 }

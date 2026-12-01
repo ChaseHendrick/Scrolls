@@ -50,7 +50,7 @@ curl -L -O https://raw.githubusercontent.com/ChaseHendrick/Scrolls/main/kit/rect
 
 License: Code Apache 2.0; synthetic data only. render_sheet returns the truth tile and the zcontrast baseline tile side by side, the CT row with the sheet marked, and the tile's record. The baseline is model output, not a reading.
 
-### Python /list_crops (not deployed yet)
+### Python /list_crops (tested 2026-10-24)
 
 ```python
 # pip install gradio_client
@@ -60,17 +60,17 @@ client = Client("SharpMeow/rectoslab")
 result = client.predict(api_name="/list_crops")
 ```
 
-### Python /render_sheet (not deployed yet)
+### Python /render_sheet (tested 2026-10-24)
 
 ```python
 # pip install gradio_client
 from gradio_client import Client
 
 client = Client("SharpMeow/rectoslab")
-result = client.predict(crop="small", sheet=0, half=2.0, face=0.0, mirror=false, z=-1, api_name="/render_sheet")
+result = client.predict(crop="small", sheet=0, half=2.0, face=0.0, mirror=False, z=-1, api_name="/render_sheet")
 ```
 
-### curl /list_crops (not deployed yet)
+### curl /list_crops (tested 2026-10-24)
 
 ```bash
 URL=https://sharpmeow-rectoslab.hf.space
@@ -79,7 +79,7 @@ EVENT=$(curl -s -X POST $URL/gradio_api/call/list_crops -H 'Content-Type: applic
 curl -sN $URL/gradio_api/call/list_crops/$EVENT
 ```
 
-### MCP (Claude, Cursor and other agents) (not deployed yet)
+### MCP (Claude, Cursor and other agents) (tested 2026-10-24)
 
 ```json
 {
