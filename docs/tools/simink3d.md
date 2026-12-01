@@ -37,7 +37,7 @@ Each voxel of a crop gets a class (`truth/classes.npy`):
 | 3 | another sheet within 16 voxels of ink: one sheet away |
 | 4 | sheet elsewhere |
 
-An ink voxel's sheet is its nearest labelled voxel's. The class map is computed in z slabs with a halo; a test checks it equals the whole-box result.
+An ink voxel's sheet is its nearest labeled voxel's. The class map is computed in z slabs with a halo; a test checks it equals the whole-box result.
 
 ## When to use it
 
@@ -201,7 +201,7 @@ plus `by_tier` (at-sheet AUC per tier) and `large_at_sheet_auc` (the two larger 
 - **Scrolls.** One kit.scrollsim2 scroll per crop (256 x 640 x 640, or 256 x 768 x 768 for the larger ones), its own seed, the module's ink and scan settings, `supersample` 1, `voxel_um` 9. Noise is filtered back-projection's ramp (`ramp_nps(3.0, 0.5)`, written out as numbers), with no phase contrast, rings, slabs or texture library.
 - **Placement.** The scroll's center surface is drawn at 4-voxel steps; the crop is the box, on a 32-voxel grid, holding the most inked surface vertices, at the scroll's full height.
 - **Rendering.** `scan_block` renders 256^3 blocks with a halo, so a larger crop is exactly the same as one big block.
-- **Classes.** Two distance transforms per z slab: the nearest labelled voxel gives each ink voxel its sheet, the nearest ink voxel gives every other voxel its distance to ink and that ink's sheet.
+- **Classes.** Two distance transforms per z slab: the nearest labeled voxel gives each ink voxel its sheet, the nearest ink voxel gives every other voxel its distance to ink and that ink's sheet.
 - **Scores.** AUC as Mann-Whitney U over average ranks, so ties count half (the sheet-everywhere map scores exactly 0.5). The depth control resamples each z slice of the map along the direction from the scroll's axis (stored per z in `crop.json`).
 
 Interpretation, not a measurement: the ink sits on the recto face, where the sheet's gray value falls off, so in these crops ink voxels are on average darker than the rest of the sheet even though the ink raises the density. With the no-ink twin of one easy crop the ink raised the CT by about 11 gray levels at ink voxels, against a spread of about 21 across the sheet (1 Dec 2026). A threshold on the CT therefore scores under 0.5, and a method has to use where a voxel sits on its sheet.

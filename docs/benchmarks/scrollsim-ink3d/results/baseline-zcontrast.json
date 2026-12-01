@@ -5,7 +5,7 @@
  "url": "",
  "notes": "kit.simink3d baseline zcontrast",
  "scored": "2026-12-01",
- "scorer_sha256": "3fa12009082c7a6dd0c9da4e369a24e12285403b0fa5554aac74925ec614d5ab",
+ "scorer_sha256": "dfbf2c33e8b9dbaafef9b34ade3994fb8d74ee369d6f01268c0cc366bfdee132",
  "truth": "exact",
  "summary": {
   "at_sheet_auc": 0.603,

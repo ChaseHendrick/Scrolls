@@ -32,7 +32,7 @@ BENCH = "scrollsim-ink3d-v1"
 ROOT = Path(__file__).resolve().parent.parent
 BENCH_DIR = ROOT / "docs" / "benchmarks" / "scrollsim-ink3d"
 EDGE = 256                       # the prize's crop edge, voxels
-NEAR_SAME = 4                    # same-sheet negatives: within this many voxels of ink (recto localisation)
+NEAR_SAME = 4                    # same-sheet negatives: within this many voxels of ink (recto localization)
 NEAR_OTHER = 16                  # other-sheet negatives: within this many voxels of ink (one sheet away)
 SHIFT = 4                        # radial shift of the depth control, voxels (about half a sheet)
 MARK_MIN = 50                    # smallest ink mark (connected component, voxels) the letter score counts
@@ -44,7 +44,7 @@ SLAB = 32                        # z slab of the class map's distance transforms
 # 0.5), written out so a crop never depends on that fit's solver; blur and the rest are scrollsim2's defaults.
 SCAN = {"supersample": 1, "voxel_um": 9.0, "scan": "", "library": "", "phase_mm": 0.0,
         "nps": [0.0, 0.492, 2.948, 0.0, 0.0, 0.258, 0.01]}
-# The ink: thickness and depth set by assumption (a few micrometres deposit, a thicker zone inside the face), the
+# The ink: thickness and depth set by assumption (a few micrometers deposit, a thicker zone inside the face), the
 # glyphs procedural strokes (no font, so every machine draws the same letters), letters 64 voxels tall so a crop
 # holds whole letters. ink_rho by tier: how much the ink changes the density.
 INK = {"ink_um": 4.0, "ink_depth_um": 8.0, "ink_tex": 0.5, "ink_letter": 64.0, "ink_line": 96.0,
@@ -154,7 +154,7 @@ def place(sc, size):
 
 def class_map(ink, labels):
     """Per voxel: 0 not sheet, 1 ink, 2 same sheet as the nearest ink within NEAR_SAME voxels, 3 another sheet within
-    NEAR_OTHER voxels of ink, 4 sheet elsewhere. An ink voxel's sheet is its nearest labelled voxel's; computed in z
+    NEAR_OTHER voxels of ink, 4 sheet elsewhere. An ink voxel's sheet is its nearest labeled voxel's; computed in z
     slabs with a halo so memory stays bounded and the result equals the whole-box one."""
     np = _np()
     nd = _ndi()
@@ -170,7 +170,7 @@ def class_map(ink, labels):
         ik, lb = ink[a:b], labels[a:b]
         if not ik.any() or not (lb > 0).any():
             continue
-        # each ink voxel's sheet: the label of its nearest labelled voxel
+        # each ink voxel's sheet: the label of its nearest labeled voxel
         _, (iz, iy, ix) = nd.distance_transform_edt(lb == 0, return_indices=True)
         ink_lab = np.where(ik, lb[iz, iy, ix], 0)
         del iz, iy, ix
@@ -344,7 +344,7 @@ def radial_shift(pred, axis_xy, s):
 
 def score_crop(pred, cls, ink, axis_xy):
     """The crop's scores: at_sheet_auc (ink against every non-ink sheet voxel), same_sheet_auc (against the same
-    sheet within NEAR_SAME voxels of ink: recto localisation), other_sheet_auc (against other sheets within NEAR_OTHER
+    sheet within NEAR_SAME voxels of ink: recto localization), other_sheet_auc (against other sheets within NEAR_OTHER
     voxels: one sheet away), marks_found (share of ink marks of MARK_MIN voxels or more with half their voxels above
     the MARK_FPR threshold) and the depth control: at_sheet_auc of the map shifted SHIFT voxels in and out."""
     np = _np()
