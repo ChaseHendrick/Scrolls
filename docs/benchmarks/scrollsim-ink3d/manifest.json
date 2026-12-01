@@ -1,7 +1,7 @@
 {
  "benchmark": "scrollsim-ink3d-v1",
  "split": "test",
- "code_sha256": "dfbf2c33e8b9dbaafef9b34ade3994fb8d74ee369d6f01268c0cc366bfdee132",
+ "code_sha256": "f9e966f40e6c88163b709f400b09788fda383ef241a9364d12f434e2478e8bbd",
  "crops": {
   "t01": {
    "seed": 1001,

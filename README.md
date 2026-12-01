@@ -120,7 +120,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [Checkpoint averaging](docs/tools/soup.md) | Averages compatible model checkpoints from one training run and refuses a mixture of different seeds. |
 | [Ink map ensemble](docs/tools/ensemble.md) | Combines ink maps of the same surface by weighted score or pixel rank, keeping only pixels predicted by every input. |
 | [Mac ink inference and verification scripts](docs/tools/mac-w045.md) | Runs public ink-model checks on a Mac with reverse-depth controls. |
-| [ScrollSim 3.1: a 3D ink benchmark](docs/tools/simink3d.md) | Synthetic scroll crops at 256^3 and 9 um with exact voxel ink and sheet truth, a scorer with controls that can fail, and a leaderboard. |
+| [ScrollSim 3.1: a 3D ink benchmark](docs/tools/simink3d.md) | Synthetic scroll crops at 256^3 and 9 um with exact voxel ink and sheet truth, a scorer with controls that can fail, and published baseline scores. |
 | [v8in ink model runner](docs/tools/v8in-run.md) | Runs the released v8in ink model on layer images, including an optional reduced-precision Mac GPU mode. |
 
 </details>

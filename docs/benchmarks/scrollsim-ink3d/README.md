@@ -32,7 +32,9 @@ Each crop folder holds `ct.npy` (uint8), `truth/ink.npy` (uint8, 1 inside the in
 
 Means over t01 to t09. The scorer's own controls (the truth scores 1, a sheet-everywhere map 0.5, a wrong-sheet map under 0.2 one sheet away) pass on this set: `python -m kit.simink3d controls bench`.
 
-## Board
+## Published baselines
+
+The scores of the four baselines published with the benchmark, none using any truth. Score your own method the same way and compare. This table lists only these baselines and does not take submissions.
 
 <!-- board:begin (python -m kit.simink3d board) -->
 | Rank | Method | At sheet AUC | Same sheet AUC | One sheet away AUC | Marks found | Depth drop | Easy, medium, hard | Truth | Result |
@@ -43,10 +45,10 @@ Means over t01 to t09. The scorer's own controls (the truth scores 1, a sheet-ev
 | 4 | Baseline: ct | 0.423 | 0.383 | 0.431 | 0.069 | -0.154 | 0.443, 0.423, 0.404 | exact | [json](results/baseline-ct.json) |
 <!-- board:end -->
 
-## Submit a result
+## Score your own method
 
 1. Write one map per test crop: `PRED/<crop id>.npy` (or `.npz` with array `ink`), the crop's shape, higher meaning more likely ink.
-2. `python -m kit.simink3d score bench PRED --method "NAME" --author "YOU" --url "LINK" --notes "settings, training data" --out docs/benchmarks/scrollsim-ink3d/results/NAME.json`
-3. `python -m kit.simink3d board`, then open a pull request with the JSON and the README.
+2. `python -m kit.simink3d score bench PRED --method "NAME" --notes "settings, training data" --out my-result.json`
+3. Compare its summary with the table above. To see your result beside the baselines in a table of your own, copy this folder, put your JSON in its `results/` and run `python -m kit.simink3d board --results COPY/results --readme COPY/README.md`.
 
-The result records the scorer's code hash and each crop's truth hash, and `truth` says whether your crops matched the published ones (`exact`, `close` for platform rounding, or `unverified`). The truth is public, so the board is on trust: say in `notes` what the method trained on, and never train on test seeds.
+The result records the scorer's code hash and each crop's truth hash, and `truth` says whether your crops matched the published ones (`exact`, `close` for platform rounding, or `unverified`). The truth is public and reproducible, so train on the train split (`make OUT --split train`), never on test seeds.

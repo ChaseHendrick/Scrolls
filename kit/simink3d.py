@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """simink3d: the ScrollSim 3D ink benchmark. A fixed set of synthetic scroll crops with exact voxel-level ink and
-sheet truth, a scorer with controls that can fail, and a leaderboard.
+sheet truth, a scorer with controls that can fail, and published baseline scores.
 
 Every crop comes from kit.scrollsim2 with its ink writer on: Greek-capital-like strokes on the recto face of the
 sheet, a thin deposit plus a zone inside the face, with exact 3D ink truth and exact winding labels. The crops use
@@ -14,7 +14,7 @@ comes from a real scan: the geometry, textures, scan settings and glyphs are pro
   python -m kit.simink3d score OUT PRED --method NAME [--author A] [--url U] [--notes T] [--out RESULT.json]
   python -m kit.simink3d controls OUT               the scorer's own checks: oracle 1, sheet everywhere 0.5,
                                                     wrong sheet near 0; exit 1 when one fails
-  python -m kit.simink3d board [--results DIR] [--readme FILE]   rewrite the leaderboard table
+  python -m kit.simink3d board [--results DIR] [--readme FILE]   rewrite a results table (local use)
 
 A prediction is one array per crop, PRED/<crop id>.npy (or .npz with key "ink"), the crop's shape, any real dtype,
 higher meaning more likely ink. Scores are on synthetic data: they rank methods on this simulator, not on a real
@@ -373,7 +373,7 @@ METRICS = ("at_sheet_auc", "same_sheet_auc", "other_sheet_auc", "marks_found", "
 
 def score(out, pred_dir, method, author="", url="", notes="", progress=print):
     """Score PRED_DIR's maps on every test crop in OUT. The result names the scorer's code hash and each crop's truth
-    hash, so a board entry says which code and which truth it was scored on."""
+    hash, so a result says which code and which truth it was scored on."""
     np = _np()
     out = Path(out)
     man = json.loads((out / "manifest.json").read_text())
@@ -463,7 +463,7 @@ def baseline(out, name, pred_dir):
     return {"baseline": name, "maps": len(man["crops"]), "dir": str(pred_dir)}
 
 
-# ---------------------------------------------------------------- leaderboard
+# ---------------------------------------------------------------- results table
 
 BASELINES = ("sheet", "ct", "contrast", "zcontrast")
 BOARD_BEGIN = "<!-- board:begin (python -m kit.simink3d board) -->"
