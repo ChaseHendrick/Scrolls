@@ -8,26 +8,26 @@
     {
       "id": "autopipeline",
       "title": "AutoPipeline",
-      "summary": "AutoPipeline drives villa's VC3D tools and ink detection from a released scan through surface checks, rendering and controlled scoring. Version 0.1.11 keeps two steps working on VC3D builds made after villa removed vc_tifxyz_selfcross and vc_flatten (villa #2358, 29 October 2026). The self-intersection check has two backends: villa's tool where the build has it, otherwise the same census kernel from villa's source, compiled on your machine by kit selfcross build; on 51 synthetic surfaces the two reports matched in every count and contact. Flattening uses vc_flatten, or villa's flatboi (SLIM) in its tifxyz mode, under the same distortion limits. 0.1.10 added the experimental labels, fibers and joins steps after a run; Reader V3 stays the default reader. These are software changes, not a new ink-accuracy or scroll-reading result. The package retains its earlier evidence and limitations.",
+      "summary": "AutoPipeline drives villa's VC3D tools and ink detection from a released scan through surface checks, rendering and controlled scoring. Version 0.1.12 keeps runs correct on the open data's revision 2 volume transforms (16 November 2026): points move between scans as villa's deformable reader moves them, each segment's current t2 mesh is used and a superseded t1 mesh never is. A growth seed outside the scan volume is refused and a surface grown wholly outside it fails; downloads retry transient failures; an opt-in step ends a run with where to label next. Newer stage options can be picked by name: community ink and surface models, villa's fiber winding workflow and winding solver, fibrs for fiber tracing, slicechains and freshmap. These are software changes, not a new ink-accuracy or scroll-reading result. Reader V3 stays the default reader, and the package keeps its earlier evidence and limitations.",
       "commands": [
-        "git clone --branch submission/progress-2026-10-fix11 --depth 1 https://github.com/ChaseHendrick/Scrolls.git scrolls-autopipeline",
-        "cd scrolls-autopipeline/submissions/progress-2026-10-fix11/autopipeline",
+        "git clone --branch submission/progress-2026-11 --depth 1 https://github.com/ChaseHendrick/Scrolls.git scrolls-autopipeline",
+        "cd scrolls-autopipeline/submissions/progress-2026-11/autopipeline",
         "python3 -m venv .venv && . .venv/bin/activate   # Python 3.11 or newer",
         "python -m pip install -e .",
         "python scripts/demo_synthetic.py"
       ],
-      "details": "Install, current VC3D builds, demo and limitations: [README](https://github.com/ChaseHendrick/Scrolls/blob/submission/progress-2026-10-fix11/submissions/progress-2026-10-fix11/autopipeline/README.md). [Changes since 0.1.10](https://github.com/ChaseHendrick/Scrolls/blob/submission/progress-2026-10-fix11/submissions/progress-2026-10-fix11/CHANGES.md). On a VC3D build after 29 Oct 2026, run `scrolls-kit selfcross build` once.",
+      "details": "Install, current VC3D builds, demo and limitations: [README](https://github.com/ChaseHendrick/Scrolls/blob/submission/progress-2026-11/submissions/progress-2026-11/autopipeline/README.md). [Changes since 0.1.11](https://github.com/ChaseHendrick/Scrolls/blob/submission/progress-2026-11/submissions/progress-2026-11/CHANGES.md). On a VC3D build after 29 Oct 2026, run `scrolls-kit selfcross build` once.",
       "image": {
         "src": "docs/assets/autopipeline-readme-hero.webp",
         "alt": "Concept illustration of a continuous papyrus surface traced in copper and flattened into a grid.",
         "caption": "Concept illustration: a papyrus surface traced in copper and flattened into a grid. No scan data."
       },
-      "line": "Runs villa's VC3D tools and ink detection on a released scan, from surface checks to ink maps scored with controls (package, 0.1.11).",
-      "released": "2026-10-30",
+      "line": "Runs villa's VC3D tools and ink detection on a released scan, from surface checks to ink maps scored with controls (package, 0.1.12).",
+      "released": "2026-11-30",
       "where": {
-        "branch": "submission/progress-2026-10-fix11",
-        "commit": "22cecae9160ff5d69d245cc13150b26885c7b9fd",
-        "path": "submissions/progress-2026-10-fix11"
+        "branch": "submission/progress-2026-11",
+        "commit": "1825537b03cf57a329e99551a464c670c4bb199e",
+        "path": "submissions/progress-2026-11"
       },
       "area": "Pipeline and agents",
       "page": "docs/tools/autopipeline.md"
