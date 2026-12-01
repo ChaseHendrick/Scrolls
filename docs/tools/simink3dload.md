@@ -147,7 +147,7 @@ Not measured beyond the tests (0.1 s for four tests on small fake crops). The ma
 
 ## Results
 
-Staged on 2026-12-01 from the test split and a 12-crop train split made in a cloud container: see History for the check's verdict once recorded. The staged folder is not uploaded.
+Staged on 2026-12-01 from the test split (all 11 crops `exact` against the published manifest) and a 12-crop train split (seeds 50000 to 50011), both made in a 4-core cloud container: 2.3 GB, 118 data files, `kit.datacard check` PASS with no warnings. 64 patches of 64^3 from the train split hold 3.0 % ink voxels with `--ink-frac 0.5`. The staged folder is not uploaded.
 
 ## For agents
 
