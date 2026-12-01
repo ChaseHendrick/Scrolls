@@ -16182,7 +16182,7 @@
     {
      "name": "Related",
      "start_line": 857,
-     "end_line": 862,
+     "end_line": 863,
      "applicable": true
     }
    ]
@@ -17769,6 +17769,161 @@
      "name": "Related",
      "start_line": 255,
      "end_line": 261,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "simink3d",
+   "name": "simink3d",
+   "tagline": "the ScrollSim 3D ink benchmark",
+   "summary": "A fixed set of synthetic scroll crops with exact voxel-level ink and sheet truth, a scorer whose controls can fail, and a leaderboard, so 3D ink methods can be compared where the right answer is known.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Ink maps and models",
+   "commands": [
+    "python -m kit.simink3d make",
+    "verify",
+    "baseline",
+    "score",
+    "controls",
+    "board"
+   ],
+   "imports": [
+    "from kit import simink3d"
+   ],
+   "code": [
+    {
+     "path": "kit/simink3d.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_simink3d.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-01",
+    "commit": "65cfd8c"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`simink3d`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Ink maps and models",
+    "Run": "`python -m kit.simink3d make`, `verify`, `baseline`, `score`, `controls`, `board`; library `from kit import simink3d`",
+    "Code": "`kit/simink3d.py`",
+    "Tests": "`tests/test_simink3d.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy. No scroll data, no network",
+    "Runs on": "CPU. The test set (9 crops of 256 x 256 x 256, 2 of 256 x 512 x 512): about 2.5 minutes on 4 workers of an M5 Pro, 1.3 GB on disk. Scoring one method: about 1 to 2 minutes (measured 1 Dec 2026)",
+    "Network": "None",
+    "Writes": "`make OUT`: `OUT/<crop>/ct.npy`, `OUT/<crop>/truth/ink.npy`, `truth/labels.npy`, `truth/classes.npy`, `OUT/<crop>/crop.json`, `OUT/manifest.json`. `baseline`: one `.npy` per crop in the folder named. `score --out`: one result JSON. `board`: the table in `docs/benchmarks/scrollsim-ink3d/README.md`",
+    "Go-ahead": "Not needed",
+    "Released": "ScrollSim 3.1 in the Scrolls kit (1 Dec 2026)",
+    "Checked": "2026-12-01 against commit `65cfd8c` (7 tests pass; the test set made twice gives the same bytes)"
+   },
+   "page": "docs/tools/simink3d.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 41,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 42,
+     "end_line": 51,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 52,
+     "end_line": 65,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 66,
+     "end_line": 74,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 75,
+     "end_line": 127,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 128,
+     "end_line": 156,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 157,
+     "end_line": 160,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 161,
+     "end_line": 174,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 175,
+     "end_line": 198,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 199,
+     "end_line": 208,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 209,
+     "end_line": 212,
+     "applicable": true
+    },
+    {
+     "name": "Results",
+     "start_line": 213,
+     "end_line": 226,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 227,
+     "end_line": 236,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 237,
+     "end_line": 240,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 241,
+     "end_line": 244,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 245,
+     "end_line": 249,
      "applicable": true
     }
    ]
