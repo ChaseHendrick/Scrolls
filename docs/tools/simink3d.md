@@ -1,6 +1,6 @@
 # simink3d: the ScrollSim 3D ink benchmark
 
-A fixed set of synthetic scroll crops with exact voxel-level ink and sheet truth, a scorer whose controls can fail, and a leaderboard, so 3D ink methods can be compared where the right answer is known.
+A fixed set of synthetic scroll crops with exact voxel-level ink and sheet truth, a scorer whose controls can fail, and published baseline scores, so 3D ink methods can be compared where the right answer is known.
 
 | Field | Value |
 | --- | --- |
@@ -47,7 +47,7 @@ An ink voxel's sheet is its nearest labeled voxel's. The class map is computed i
 Do not use it:
 
 - As evidence about a real scroll. A score here ranks methods on this simulator. ScrollSim's look is not calibrated against real CT ([scrollsim2](scrollsim2.md), "Realism: in progress"), so a high score does not mean a method finds ink in real scans, and a real ink map is model output, not a reading.
-- To train on the test crops. The truth is public and reproducible, so the board is on trust. Train on the train split (`make --split train`), whose seeds never overlap the test seeds.
+- To train on the test crops. The truth is public and reproducible, so a score is only as honest as its training data. Train on the train split (`make --split train`), whose seeds never overlap the test seeds.
 
 ## Quick start
 
@@ -61,7 +61,7 @@ python -m kit.simink3d score bench pred --method "my model" --author me --out my
 
 `verify` prints `"ok": true` and `exact` for each crop when the bytes match the published hashes (`close` when only platform rounding differs: truth counts within 0.1 percent, CT mean within 0.05 gray levels). `score` prints the summary; the result JSON holds every crop's scores.
 
-To add a result to the board, put the JSON in `docs/benchmarks/scrollsim-ink3d/results/`, run `python -m kit.simink3d board` and open a pull request.
+Compare the summary with the published baselines in [docs/benchmarks/scrollsim-ink3d](../benchmarks/scrollsim-ink3d/README.md). This repository does not take submissions; `board` builds the same table from a results folder of your own.
 
 ## Checks and controls
 
@@ -83,7 +83,7 @@ usage: python -m kit.simink3d make [-h] [--split {test,train}] [--count COUNT] [
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `out` | | output folder; crops already complete there are kept |
-| `--split` | `test` | `test` (the fixed board set) or `train` (seeds 50000 and up, tiers in turn) |
+| `--split` | `test` | `test` (the fixed test set) or `train` (seeds 50000 and up, tiers in turn) |
 | `--count` | `none` | how many train crops (12 when not given) |
 | `--only` | `none` | crop ids to make |
 | `--workers` | `1` | crops rendered in parallel (forked processes) |
@@ -108,7 +108,7 @@ None of the baselines uses any truth.
 | --- | --- | --- |
 | `out` | | the test set folder |
 | `pred` | | the folder of maps, `<crop id>.npy` or `<crop id>.npz` with array `ink` |
-| `--method` | | the method's name on the board (required) |
+| `--method` | | the method's name in the result (required) |
 | `--author` | `""` | who made it |
 | `--url` | `""` | a link to the method |
 | `--notes` | `""` | one line on settings or training data |
@@ -148,7 +148,7 @@ None of the baselines uses any truth.
 | `control_maps(cls, ink)` | dict of arrays | | oracle, sheet, wrong_sheet |
 | `controls(out, ids=None)` | dict | | the scorer's checks |
 | `baseline(out, name, pred_dir)` | dict | `BenchError` on an unknown name | |
-| `board_rows(results_dir=None)`, `board_table(rows)`, `board(results_dir=None, readme=None)` | | `BenchError` for a result of another benchmark or a README without markers | the leaderboard |
+| `board_rows(results_dir=None)`, `board_table(rows)`, `board(results_dir=None, readme=None)` | | `BenchError` for a result of another benchmark or a README without markers | the results table, for local use |
 | `code_sha256()` | str | | this module's hash, written into every result |
 | `main(argv=None)` | exit code | | the command line |
 
@@ -164,7 +164,7 @@ A result JSON: `benchmark`, `method`, `author`, `url`, `notes`, `scored`, `score
 
 | Score | Meaning |
 | --- | --- |
-| `at_sheet_auc` | ink voxels against every non-ink sheet voxel (classes 2 to 4): the board's main column |
+| `at_sheet_auc` | ink voxels against every non-ink sheet voxel (classes 2 to 4): the main score |
 | `same_sheet_auc` | ink against the same sheet within 4 voxels: does the map sit on the inked face, not the whole sheet |
 | `other_sheet_auc` | ink against other sheets within 16 voxels: does the map put ink on the right sheet |
 | `marks_found` | share of ink marks (26-connected pieces of 50 voxels or more) with half their voxels above the map's 95th percentile over non-ink sheet voxels |
@@ -212,7 +212,7 @@ M5 Pro, 4 workers, 1 Dec 2026: one 256^3 crop 23 s alone (38 to 42 s when four r
 
 ## Results
 
-Synthetic data, 1 Dec 2026, the published test set, Model output. The board in [docs/benchmarks/scrollsim-ink3d](../benchmarks/scrollsim-ink3d/README.md) holds every result.
+Synthetic data, 1 Dec 2026, the published test set, Model output. The same table is in [docs/benchmarks/scrollsim-ink3d](../benchmarks/scrollsim-ink3d/README.md).
 
 | Baseline | At sheet AUC | Same sheet | One sheet away | Marks found | Depth drop | Easy, medium, hard |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -222,7 +222,7 @@ Synthetic data, 1 Dec 2026, the published test set, Model output. The board in [
 | ct | 0.423 | 0.383 | 0.431 | 0.069 | -0.154 | 0.443, 0.423, 0.404 |
 
 - Only zcontrast (the CT minus its own blur along the scroll axis, where sheets change slowly and letters do not) beats 0.5, and it falls with the tier as it should.
-- The board is open: no learned 3D ink model has been scored yet.
+- No learned 3D ink model has been scored here.
 
 ## For agents
 
@@ -231,7 +231,7 @@ Synthetic data, 1 Dec 2026, the published test set, Model output. The board in [
 - **Rerun:** `make` keeps crops already complete; delete a crop's folder to remake it.
 - **Success:** `verify` and `controls` print `"ok": true`; `score` prints a summary with every AUC finite.
 - **Not a pass:** `truth` other than `exact` or `close` in a result, a control that fails, or a score on crops that do not match the manifest.
-- **Go-ahead:** none needed locally; submitting to the board is a public pull request.
+- **Go-ahead:** none needed; results stay with whoever runs them (this repository does not take submissions).
 - **Never:** train on test seeds, or report a score here as evidence about a real scroll.
 
 ## Tests
@@ -241,6 +241,7 @@ Synthetic data, 1 Dec 2026, the published test set, Model output. The board in [
 ## History
 
 - 2026-12-01: first release (ScrollSim 3.1, `65cfd8c`): 9 test crops of 256^3 and 2 of 256 x 512 x 512 at 9 um in three tiers, train split, scorer with controls, four baselines, the board.
+- 2026-12-01: published baselines only (`c061cbd`): no submissions; `board` stays for building the same table locally.
 
 ## Related
 

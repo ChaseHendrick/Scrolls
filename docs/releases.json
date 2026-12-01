@@ -843,14 +843,14 @@
         {
           "id": "simink3d",
           "name": "ScrollSim 3.1: a 3D ink benchmark",
-          "line": "Synthetic scroll crops at 256^3 and 9 um with exact voxel ink and sheet truth, a scorer with controls that can fail, and a leaderboard.",
+          "line": "Synthetic scroll crops at 256^3 and 9 um with exact voxel ink and sheet truth, a scorer with controls that can fail, and published baseline scores.",
           "area": "Ink maps and models",
           "released": "2026-12-01",
           "version": "1.0",
           "summary": "Eleven synthetic ScrollSim crops (nine of 256^3, two of 256 x 512 x 512, 9 um, three ink tiers) with exact ink, winding and class truth, all procedural with no real-scan content. The scorer gives ink AUC at the sheet, on the same sheet near ink (recto localization) and one sheet away, the share of ink marks found, and a depth control (the map moved half a sheet); its own controls (truth 1, sheet everywhere 0.5, wrong sheet under 0.2) pass. Baselines: a z contrast map scores 0.603 at the sheet, plain CT thresholds under 0.5. Synthetic data: scores rank methods on the simulator, not on real scrolls.",
           "command": "python -m kit.simink3d make bench --workers 4",
           "page": "docs/tools/simink3d.md",
-          "evidence": "[board](docs/benchmarks/scrollsim-ink3d/README.md), [tests](tests/test_simink3d.py)"
+          "evidence": "[baselines](docs/benchmarks/scrollsim-ink3d/README.md), [tests](tests/test_simink3d.py)"
         },
         {
           "id": "hardcases",
