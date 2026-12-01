@@ -1,0 +1,2657 @@
+{
+ "schema": "ink3d-reserved/1",
+ "about": "Reserved evaluation regions of the 3D Ink Detection Prize, one row per 2027 Grand Prize scroll, and an index of every 14-digit id in the open-data metadata (volumes, scans, segments) to its sample. reserved_z is half-open, level-0 voxels of the listed volume, over its whole y and x extent. other_volumes (any other volume of the scroll or of a sample whose id starts with it) are reserved whole. Built by `python -m kit.ink3dreserve build`; do not edit by hand.",
+ "prize": {
+  "url": "https://scrollprize.org/prizes#3d-ink-detection-prize",
+  "read": "2026-12-01",
+  "rule": "the highest 1/3 of each listed 8-9 um volume's z-voxel range, plus any other scan of the same physical region; no use in training in any form, and no model trained on it as a teacher, initialisation or component"
+ },
+ "source": {
+  "url": "https://vesuvius-challenge-open-data.s3.amazonaws.com/metadata.json",
+  "etag": "e6d29933af1ea48cd5db7445063cdcb1",
+  "last_modified": "Tue, 01 Dec 2026 09:46:48 GMT",
+  "read": "2026-12-01"
+ },
+ "scrolls": [
+  {
+   "scroll": "PHerc0125",
+   "volume": "20250821151825",
+   "long_id": "20250821151825-9.362um-1.2m-113keV-masked.zarr",
+   "scan": "20250720091415",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    20840,
+    8387,
+    8387
+   ],
+   "z_direction_is_top_to_bottom": null,
+   "reserved_z": [
+    13893,
+    20840
+   ],
+   "reserved_mm": 65.04,
+   "other_volumes": [],
+   "family": []
+  },
+  {
+   "scroll": "PHerc0191",
+   "volume": "20250821151635",
+   "long_id": "20250821151635-9.362um-1.2m-113keV-masked.zarr",
+   "scan": "20250720024445",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    18977,
+    8387,
+    8387
+   ],
+   "z_direction_is_top_to_bottom": false,
+   "reserved_z": [
+    12651,
+    18977
+   ],
+   "reserved_mm": 59.22,
+   "other_volumes": [],
+   "family": []
+  },
+  {
+   "scroll": "PHerc0211",
+   "volume": "20250821151803",
+   "long_id": "20250821151803-9.362um-1.2m-113keV-masked.zarr",
+   "scan": "20250720140115",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    19416,
+    7948,
+    7948
+   ],
+   "z_direction_is_top_to_bottom": true,
+   "reserved_z": [
+    12944,
+    19416
+   ],
+   "reserved_mm": 60.59,
+   "other_volumes": [],
+   "family": []
+  },
+  {
+   "scroll": "PHerc0257",
+   "volume": "20250821151750",
+   "long_id": "20250821151750-9.362um-1.2m-113keV-masked.zarr",
+   "scan": "20250720113058",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    18872,
+    8388,
+    8388
+   ],
+   "z_direction_is_top_to_bottom": false,
+   "reserved_z": [
+    12581,
+    18872
+   ],
+   "reserved_mm": 58.9,
+   "other_volumes": [],
+   "family": []
+  },
+  {
+   "scroll": "PHerc0268",
+   "volume": "20251110183117",
+   "long_id": "20251110183117-8.640um-1.2m-116keV-masked.zarr",
+   "scan": "20250511054932",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    14833,
+    12145,
+    12145
+   ],
+   "z_direction_is_top_to_bottom": false,
+   "reserved_z": [
+    9888,
+    14833
+   ],
+   "reserved_mm": 42.72,
+   "other_volumes": [],
+   "family": []
+  },
+  {
+   "scroll": "PHerc0358",
+   "volume": "20250821151737",
+   "long_id": "20250821151737-9.362um-1.2m-113keV-masked.zarr",
+   "scan": "20250719150703",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    14744,
+    7783,
+    7783
+   ],
+   "z_direction_is_top_to_bottom": true,
+   "reserved_z": [
+    9829,
+    14744
+   ],
+   "reserved_mm": 46.01,
+   "other_volumes": [],
+   "family": []
+  },
+  {
+   "scroll": "PHerc0800",
+   "volume": "20250521135224",
+   "long_id": "20250521135224-8.640um-1.2m-116keV-masked.zarr",
+   "scan": "20250510225703",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    24298,
+    9867,
+    9867
+   ],
+   "z_direction_is_top_to_bottom": false,
+   "reserved_z": [
+    16198,
+    24298
+   ],
+   "reserved_mm": 69.98,
+   "other_volumes": [],
+   "family": []
+  },
+  {
+   "scroll": "PHerc0813",
+   "volume": "20250821151723",
+   "long_id": "20250821151723-9.362um-1.2m-113keV-masked.zarr",
+   "scan": "20250720160015",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    16993,
+    7947,
+    7947
+   ],
+   "z_direction_is_top_to_bottom": false,
+   "reserved_z": [
+    11328,
+    16993
+   ],
+   "reserved_mm": 53.04,
+   "other_volumes": [],
+   "family": []
+  },
+  {
+   "scroll": "PHerc0826",
+   "volume": "20250821151701",
+   "long_id": "20250821151701-9.362um-1.2m-113keV-masked.zarr",
+   "scan": "20250720174915",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    16920,
+    8169,
+    8169
+   ],
+   "z_direction_is_top_to_bottom": true,
+   "reserved_z": [
+    11280,
+    16920
+   ],
+   "reserved_mm": 52.8,
+   "other_volumes": [],
+   "family": []
+  },
+  {
+   "scroll": "PHerc1203",
+   "volume": "20250820131727",
+   "long_id": "20250820131727-9.362um-1.2m-113keV-masked.zarr",
+   "scan": "20250720004030",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    18977,
+    6844,
+    6844
+   ],
+   "z_direction_is_top_to_bottom": null,
+   "reserved_z": [
+    12651,
+    18977
+   ],
+   "reserved_mm": 59.22,
+   "other_volumes": [
+    {
+     "volume": "20260319130212",
+     "sample": "PHerc1203",
+     "long_id": "20260319130212-2.403um-0.2m-77keV-masked.zarr",
+     "voxel_um": 2.403,
+     "shape_zyx": [
+      15137,
+      26493,
+      26493
+     ]
+    }
+   ],
+   "family": []
+  },
+  {
+   "scroll": "PHerc1218",
+   "volume": "20250521120456",
+   "long_id": "20250521120456-8.640um-1.2m-116keV-masked.zarr",
+   "scan": "20250510170249",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    23247,
+    7593,
+    7593
+   ],
+   "z_direction_is_top_to_bottom": false,
+   "reserved_z": [
+    15498,
+    23247
+   ],
+   "reserved_mm": 66.95,
+   "other_volumes": [],
+   "family": []
+  },
+  {
+   "scroll": "PHerc1447",
+   "volume": "20250521151220",
+   "long_id": "20250521151220-8.640um-1.2m-116keV-masked.zarr",
+   "scan": "20250509011039",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    24297,
+    8343,
+    8343
+   ],
+   "z_direction_is_top_to_bottom": true,
+   "reserved_z": [
+    16198,
+    24297
+   ],
+   "reserved_mm": 69.98,
+   "other_volumes": [],
+   "family": []
+  },
+  {
+   "scroll": "PHerc1545",
+   "volume": "20250821151648",
+   "long_id": "20250821151648-9.362um-1.2m-113keV-masked.zarr",
+   "scan": "20250720045926",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    20961,
+    7506,
+    7506
+   ],
+   "z_direction_is_top_to_bottom": true,
+   "reserved_z": [
+    13974,
+    20961
+   ],
+   "reserved_mm": 65.41,
+   "other_volumes": [],
+   "family": []
+  }
+ ],
+ "index": {
+  "20230205180739": {
+   "sample": "PHercParis4",
+   "kind": "volume",
+   "voxel_um": 7.91,
+   "shape_zyx": [
+    14258,
+    7888,
+    8096
+   ],
+   "scan": "20230205180739"
+  },
+  "20230206171837": {
+   "sample": "PHercParis4",
+   "kind": "volume",
+   "voxel_um": 7.91,
+   "shape_zyx": [
+    10529,
+    7812,
+    8316
+   ],
+   "scan": "20230206171837"
+  },
+  "20230702185753": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20230929220926": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20231005123336": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20231007101619": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20231012184424": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20231016151002": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20231022170901": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20231027191953": {
+   "sample": "PHerc0332",
+   "kind": "volume",
+   "voxel_um": 3.24,
+   "shape_zyx": [
+    22929,
+    9414,
+    9414
+   ],
+   "scan": "20231027191953"
+  },
+  "20231031143852": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20231106155351": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20231107190228": {
+   "sample": "PHerc1667",
+   "kind": "volume",
+   "voxel_um": 3.24,
+   "shape_zyx": [
+    26132,
+    7960,
+    8120
+   ],
+   "scan": "20231107190228"
+  },
+  "20231117143551": {
+   "sample": "PHerc0332",
+   "kind": "volume",
+   "voxel_um": 7.91,
+   "shape_zyx": [
+    9777,
+    3550,
+    3400
+   ],
+   "scan": "20231117143551"
+  },
+  "20231117161658": {
+   "sample": "PHerc1667",
+   "kind": "volume",
+   "voxel_um": 7.91,
+   "shape_zyx": [
+    11173,
+    3340,
+    3440
+   ],
+   "scan": "20231117161658"
+  },
+  "20231201141544": {
+   "sample": "PHerc0332",
+   "kind": "volume",
+   "voxel_um": 3.24,
+   "shape_zyx": [
+    22929,
+    9414,
+    9414
+   ],
+   "scan": "20231201141544"
+  },
+  "20231210121321": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20231221180251": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20240304141531": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20240304144031": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20240304161941": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20240711124827": {
+   "sample": "PHerc0332",
+   "kind": "segment"
+  },
+  "20240828190516": {
+   "sample": "PHerc0332",
+   "kind": "segment"
+  },
+  "20241024131838": {
+   "sample": "PHerc0172",
+   "kind": "volume",
+   "voxel_um": 7.91,
+   "shape_zyx": [
+    21000,
+    6700,
+    9100
+   ],
+   "scan": "20241024131838"
+  },
+  "20241024131839": {
+   "sample": "PHerc0172",
+   "kind": "volume",
+   "voxel_um": 7.91,
+   "shape_zyx": [
+    20820,
+    6700,
+    9100
+   ],
+   "scan": "20241024131838"
+  },
+  "20250108000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20250108000001": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20250108000002": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20250108000003": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20250108000004": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20250108000005": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20250223000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20250502180708": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20250502180748": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20250502182142": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20250502182456": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20250502183138": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20250502183421": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20250502184201": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20250502184658": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20250502184845": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20250502185519": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20250502205333": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20250507210011": {
+   "sample": "PHerc0500P2",
+   "kind": "scan"
+  },
+  "20250508033249": {
+   "sample": "PHerc0500P2",
+   "kind": "scan"
+  },
+  "20250509011039": {
+   "sample": "PHerc1447",
+   "kind": "scan"
+  },
+  "20250509053741": {
+   "sample": "PHerc0009B",
+   "kind": "scan"
+  },
+  "20250509082300": {
+   "sample": "PHerc0490B",
+   "kind": "scan"
+  },
+  "20250509113134": {
+   "sample": "PHerc0483B",
+   "kind": "scan"
+  },
+  "20250509145349": {
+   "sample": "PHerc1451",
+   "kind": "scan"
+  },
+  "20250509181146": {
+   "sample": "PHerc0490A",
+   "kind": "scan"
+  },
+  "20250509220833": {
+   "sample": "PHerc0343",
+   "kind": "scan"
+  },
+  "20250510022723": {
+   "sample": "PHerc0483A",
+   "kind": "scan"
+  },
+  "20250510062844": {
+   "sample": "PHerc0306B",
+   "kind": "scan"
+  },
+  "20250510090703": {
+   "sample": "PHerc0343P",
+   "kind": "scan"
+  },
+  "20250510115222": {
+   "sample": "PHerc0175B",
+   "kind": "scan"
+  },
+  "20250510170249": {
+   "sample": "PHerc1218",
+   "kind": "scan"
+  },
+  "20250510172639": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250510172804": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250510225703": {
+   "sample": "PHerc0800",
+   "kind": "scan"
+  },
+  "20250511003658": {
+   "sample": "PHerc0343P",
+   "kind": "segment"
+  },
+  "20250511054932": {
+   "sample": "PHerc0268",
+   "kind": "scan"
+  },
+  "20250511125731": {
+   "sample": "PHerc0175A",
+   "kind": "scan"
+  },
+  "20250511200236": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250512023932": {
+   "sample": "PHerc0343P",
+   "kind": "scan"
+  },
+  "20250521115057": {
+   "sample": "PHerc0175A",
+   "kind": "volume",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    12748,
+    9363,
+    9363
+   ],
+   "scan": "20250511125731"
+  },
+  "20250521120456": {
+   "sample": "PHerc1218",
+   "kind": "volume",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    23247,
+    7593,
+    7593
+   ],
+   "scan": "20250510170249"
+  },
+  "20250521125136": {
+   "sample": "PHerc0009B",
+   "kind": "volume",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    9598,
+    7837,
+    7837
+   ],
+   "scan": "20250509053741"
+  },
+  "20250521125822": {
+   "sample": "PHerc0175B",
+   "kind": "volume",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    15897,
+    9613,
+    9613
+   ],
+   "scan": "20250510115222"
+  },
+  "20250521133212": {
+   "sample": "PHerc0306B",
+   "kind": "volume",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    15898,
+    8849,
+    8849
+   ],
+   "scan": "20250510062844"
+  },
+  "20250521134555": {
+   "sample": "PHerc0343P",
+   "kind": "volume",
+   "voxel_um": 8.64,
+   "shape_zyx": null,
+   "scan": "20250510090703"
+  },
+  "20250521135224": {
+   "sample": "PHerc0800",
+   "kind": "volume",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    24298,
+    9867,
+    9867
+   ],
+   "scan": "20250510225703"
+  },
+  "20250521140437": {
+   "sample": "PHerc0343",
+   "kind": "volume",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    17998,
+    8595,
+    8595
+   ],
+   "scan": "20250509220833"
+  },
+  "20250521140913": {
+   "sample": "PHerc0483A",
+   "kind": "volume",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    15898,
+    8849,
+    8849
+   ],
+   "scan": "20250510022723"
+  },
+  "20250521151210": {
+   "sample": "PHerc0490A",
+   "kind": "volume",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    11698,
+    9101,
+    9101
+   ],
+   "scan": "20250509181146"
+  },
+  "20250521151215": {
+   "sample": "PHerc0490B",
+   "kind": "volume",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    10648,
+    8343,
+    8343
+   ],
+   "scan": "20250509082300"
+  },
+  "20250521151220": {
+   "sample": "PHerc1447",
+   "kind": "volume",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    24297,
+    8343,
+    8343
+   ],
+   "scan": "20250509011039"
+  },
+  "20250521151225": {
+   "sample": "PHerc1451",
+   "kind": "volume",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    17998,
+    5815,
+    5815
+   ],
+   "scan": "20250509145349"
+  },
+  "20250526151718": {
+   "sample": "PHerc0500P2",
+   "kind": "volume",
+   "voxel_um": 2.215,
+   "shape_zyx": [
+    28096,
+    18209,
+    18209
+   ],
+   "scan": "20250508033249"
+  },
+  "20250528085330": {
+   "sample": "PHerc0500P2",
+   "kind": "volume",
+   "voxel_um": 4.317,
+   "shape_zyx": [
+    15838,
+    9423,
+    9423
+   ],
+   "scan": "20250507210011"
+  },
+  "20250609204953": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250611132918": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250611133823": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250611134135": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250611153340": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250611153346": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250611153347": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250611154256": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250611161023": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250611161415": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250611170257": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250611171318": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250611171745": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250611172135": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250611173014": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250628074500": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250702235910": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20250703025628": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20250703034159": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20250716055227": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250716055228": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250716055229": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250716055230": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250716055231": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250716055232": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250716055233": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250716055234": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250716055235": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250716055236": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250718080859": {
+   "sample": "PHerc0009B",
+   "kind": "scan"
+  },
+  "20250719115350": {
+   "sample": "PHerc0841",
+   "kind": "scan"
+  },
+  "20250719150703": {
+   "sample": "PHerc0358",
+   "kind": "scan"
+  },
+  "20250719170512": {
+   "sample": "PHerc0814",
+   "kind": "scan"
+  },
+  "20250719185515": {
+   "sample": "PHerc0846B",
+   "kind": "scan"
+  },
+  "20250719225346": {
+   "sample": "PHerc0846A",
+   "kind": "scan"
+  },
+  "20250720004030": {
+   "sample": "PHerc1203",
+   "kind": "scan"
+  },
+  "20250720024445": {
+   "sample": "PHerc0191",
+   "kind": "scan"
+  },
+  "20250720045926": {
+   "sample": "PHerc1545",
+   "kind": "scan"
+  },
+  "20250720065842": {
+   "sample": "PHerc0139",
+   "kind": "scan"
+  },
+  "20250720091415": {
+   "sample": "PHerc0125",
+   "kind": "scan"
+  },
+  "20250720113058": {
+   "sample": "PHerc0257",
+   "kind": "scan"
+  },
+  "20250720125517": {
+   "sample": "PHerc0500P2",
+   "kind": "scan"
+  },
+  "20250720140115": {
+   "sample": "PHerc0211",
+   "kind": "scan"
+  },
+  "20250720160015": {
+   "sample": "PHerc0813",
+   "kind": "scan"
+  },
+  "20250720174915": {
+   "sample": "PHerc0826",
+   "kind": "scan"
+  },
+  "20250720235903": {
+   "sample": "PHerc0139",
+   "kind": "scan"
+  },
+  "20250721080303": {
+   "sample": "PHerc1203",
+   "kind": "scan"
+  },
+  "20250721125050": {
+   "sample": "PHerc0500P2",
+   "kind": "scan"
+  },
+  "20250721134414": {
+   "sample": "PHerc0846A",
+   "kind": "scan"
+  },
+  "20250721195912": {
+   "sample": "PHerc0841",
+   "kind": "scan"
+  },
+  "20250722040659": {
+   "sample": "PHerc0139",
+   "kind": "scan"
+  },
+  "20250728140407": {
+   "sample": "PHerc0139",
+   "kind": "volume",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    20974,
+    6621,
+    6621
+   ],
+   "scan": "20250720065842"
+  },
+  "20250728152254": {
+   "sample": "PHerc0846A",
+   "kind": "volume",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    14019,
+    7726,
+    7726
+   ],
+   "scan": "20250719225346"
+  },
+  "20250804134230": {
+   "sample": "PHerc0814",
+   "kind": "volume",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    19390,
+    5784,
+    5784
+   ],
+   "scan": "20250719170512"
+  },
+  "20250804142305": {
+   "sample": "PHerc0846B",
+   "kind": "volume",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    13926,
+    7859,
+    7859
+   ],
+   "scan": "20250719185515"
+  },
+  "20250820105138": {
+   "sample": "PHerc0139",
+   "kind": "volume",
+   "voxel_um": 2.403,
+   "shape_zyx": [
+    19393,
+    26105,
+    26105
+   ],
+   "scan": "20250722040659"
+  },
+  "20250820131727": {
+   "sample": "PHerc1203",
+   "kind": "volume",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    18977,
+    6844,
+    6844
+   ],
+   "scan": "20250720004030"
+  },
+  "20250820143440": {
+   "sample": "PHerc0500P2",
+   "kind": "volume",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    7057,
+    4196,
+    4196
+   ],
+   "scan": "20250720125517"
+  },
+  "20250820154339": {
+   "sample": "PHerc0009B",
+   "kind": "volume",
+   "voxel_um": 2.401,
+   "shape_zyx": [
+    29112,
+    28259,
+    28259
+   ],
+   "scan": "20250718080859"
+  },
+  "20250821110041": {
+   "sample": "PHerc0500P2",
+   "kind": "volume",
+   "voxel_um": 0.55,
+   "shape_zyx": [
+    12320,
+    10813,
+    3891
+   ],
+   "scan": "20250721125050"
+  },
+  "20250821151531": {
+   "sample": "PHerc0841",
+   "kind": "volume",
+   "voxel_um": 9.366,
+   "shape_zyx": [
+    19400,
+    7703,
+    7703
+   ],
+   "scan": "20250719115350"
+  },
+  "20250821151635": {
+   "sample": "PHerc0191",
+   "kind": "volume",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    18977,
+    8387,
+    8387
+   ],
+   "scan": "20250720024445"
+  },
+  "20250821151648": {
+   "sample": "PHerc1545",
+   "kind": "volume",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    20961,
+    7506,
+    7506
+   ],
+   "scan": "20250720045926"
+  },
+  "20250821151701": {
+   "sample": "PHerc0826",
+   "kind": "volume",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    16920,
+    8169,
+    8169
+   ],
+   "scan": "20250720174915"
+  },
+  "20250821151723": {
+   "sample": "PHerc0813",
+   "kind": "volume",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    16993,
+    7947,
+    7947
+   ],
+   "scan": "20250720160015"
+  },
+  "20250821151737": {
+   "sample": "PHerc0358",
+   "kind": "volume",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    14744,
+    7783,
+    7783
+   ],
+   "scan": "20250719150703"
+  },
+  "20250821151750": {
+   "sample": "PHerc0257",
+   "kind": "volume",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    18872,
+    8388,
+    8388
+   ],
+   "scan": "20250720113058"
+  },
+  "20250821151803": {
+   "sample": "PHerc0211",
+   "kind": "volume",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    19416,
+    7948,
+    7948
+   ],
+   "scan": "20250720140115"
+  },
+  "20250821151825": {
+   "sample": "PHerc0125",
+   "kind": "volume",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    20840,
+    8387,
+    8387
+   ],
+   "scan": "20250720091415"
+  },
+  "20250822062710": {
+   "sample": "PHerc0139",
+   "kind": "volume",
+   "voxel_um": 2.403,
+   "shape_zyx": [
+    15137,
+    26061,
+    26061
+   ],
+   "scan": "20250720235903"
+  },
+  "20250825181859": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250825181907": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250825181917": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250825181922": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250825181928": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250825181934": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250825181939": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250831000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20250902170435": {
+   "sample": "PHerc0343P",
+   "kind": "segment"
+  },
+  "20250902170441": {
+   "sample": "PHerc0343P",
+   "kind": "segment"
+  },
+  "20250902170447": {
+   "sample": "PHerc0343P",
+   "kind": "segment"
+  },
+  "20250902171202": {
+   "sample": "PHerc0343P",
+   "kind": "segment"
+  },
+  "20250902171204": {
+   "sample": "PHerc0343P",
+   "kind": "segment"
+  },
+  "20250904233748": {
+   "sample": "PHerc0343P",
+   "kind": "segment"
+  },
+  "20250905172054": {
+   "sample": "PHerc0343P",
+   "kind": "segment"
+  },
+  "20250910185200": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250917143559": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20250919064353": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250919123506": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250919124722": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250919124917": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250919125302": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250919125605": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250919125754": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250919130642": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250919131352": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250919131642": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250919132115": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250919133208": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250919135433": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250919135915": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250919140325": {
+   "sample": "PHerc0009B",
+   "kind": "segment"
+  },
+  "20250919184428": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250919184429": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250919184430": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250919184431": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250919184432": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250919184433": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250919184434": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250919184435": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250919184436": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250920020222": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250920020223": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250920020224": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250922024644": {
+   "sample": "PHerc0500P2",
+   "kind": "segment"
+  },
+  "20250925161630": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20250925182632": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20250925204843": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20250925212701": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20250925222237": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20250926051122": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20250926112011": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20250926113336": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20250926114310": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20250926122938": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20250926132117": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20250926145427": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20250926150345": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20250926153406": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20250926165636": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20250926203608": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20250928235953": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20250928235954": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20250929040153": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20250930083742": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20251001060526": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20251028213516": {
+   "sample": "PHerc0800",
+   "kind": "segment"
+  },
+  "20251028220042": {
+   "sample": "PHerc0800",
+   "kind": "segment"
+  },
+  "20251028220955": {
+   "sample": "PHerc0800",
+   "kind": "segment"
+  },
+  "20251028222030": {
+   "sample": "PHerc0800",
+   "kind": "segment"
+  },
+  "20251028225813": {
+   "sample": "PHerc0800",
+   "kind": "segment"
+  },
+  "20251029010146": {
+   "sample": "PHerc0800",
+   "kind": "segment"
+  },
+  "20251105093211": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20251106133152": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251106170358": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251107063327": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251107110950": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251107132835": {
+   "sample": "PHerc0139",
+   "kind": "volume",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    20961,
+    6621,
+    6621
+   ],
+   "scan": "20250720065842"
+  },
+  "20251107135911": {
+   "sample": "PHerc0139",
+   "kind": "volume",
+   "voxel_um": 9.362,
+   "shape_zyx": [
+    20961,
+    6621,
+    6621
+   ],
+   "scan": "20250720065842"
+  },
+  "20251107175958": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251109232817": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251110110112": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251110135146": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251110135803": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251110183117": {
+   "sample": "PHerc0268",
+   "kind": "volume",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    14833,
+    12145,
+    12145
+   ],
+   "scan": "20250511054932"
+  },
+  "20251111010954": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251111151836": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251111210734": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251112000002": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251112163527": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251113021010": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251113130119": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251113152136": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251113204233": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251114202035": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251115002740": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251115002741": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251115002742": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251115002743": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251115002744": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251115002745": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251115002746": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251115002747": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251115002748": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251124083638": {
+   "sample": "PHerc0483B",
+   "kind": "volume",
+   "voxel_um": 8.64,
+   "shape_zyx": [
+    11880,
+    8343,
+    8343
+   ],
+   "scan": "20250509113134"
+  },
+  "20251202104544": {
+   "sample": "PHerc0139",
+   "kind": "scan"
+  },
+  "20251202233003": {
+   "sample": "PHerc0814",
+   "kind": "scan"
+  },
+  "20251203091858": {
+   "sample": "PHercMANBp",
+   "kind": "scan"
+  },
+  "20251203155939": {
+   "sample": "PHercMANB",
+   "kind": "scan"
+  },
+  "20251203230500": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251204060522": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251204071911": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251204101314": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251204111131": {
+   "sample": "PHercMAN5",
+   "kind": "scan"
+  },
+  "20251204164204": {
+   "sample": "PHerc1667",
+   "kind": "scan"
+  },
+  "20251204192708": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251205005141": {
+   "sample": "PHerc0139",
+   "kind": "scan"
+  },
+  "20251205115859": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251205210228": {
+   "sample": "PHerc0332",
+   "kind": "scan"
+  },
+  "20251206024238": {
+   "sample": "PHerc1451",
+   "kind": "scan"
+  },
+  "20251206103305": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20251206184543": {
+   "sample": "PHerc0814",
+   "kind": "scan"
+  },
+  "20251206184729": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251207084608": {
+   "sample": "PHerc1299",
+   "kind": "scan"
+  },
+  "20251207123912": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251207170127": {
+   "sample": "PHercMANBp",
+   "kind": "scan"
+  },
+  "20251208002146": {
+   "sample": "PHerc1667",
+   "kind": "scan"
+  },
+  "20251208130119": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20251210142414": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251210153304": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251210160810": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251211095724": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251211111451": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251211135303": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251211152543": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251211183505": {
+   "sample": "PHerc0332",
+   "kind": "volume",
+   "voxel_um": 2.399,
+   "shape_zyx": [
+    33592,
+    15761,
+    15761
+   ],
+   "scan": "20251205210228"
+  },
+  "20251212105627": {
+   "sample": "PHerc0172",
+   "kind": "segment"
+  },
+  "20251212185248": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20251216152116": {
+   "sample": "PHercMANBp",
+   "kind": "volume",
+   "voxel_um": 2.399,
+   "shape_zyx": [
+    17148,
+    12577,
+    12577
+   ],
+   "scan": "20251203091858"
+  },
+  "20251217075048": {
+   "sample": "PHerc1667",
+   "kind": "volume",
+   "voxel_um": 2.399,
+   "shape_zyx": [
+    37076,
+    15229,
+    15229
+   ],
+   "scan": "20251204164204"
+  },
+  "20251217233843": {
+   "sample": "PHercMANBp",
+   "kind": "segment"
+  },
+  "20251217234605": {
+   "sample": "PHercMANBp",
+   "kind": "segment"
+  },
+  "20251218010446": {
+   "sample": "PHercMANBp",
+   "kind": "segment"
+  },
+  "20251218211706": {
+   "sample": "PHercMANBp",
+   "kind": "segment"
+  },
+  "20251218212128": {
+   "sample": "PHercMANBp",
+   "kind": "segment"
+  },
+  "20251218212713": {
+   "sample": "PHercMANBp",
+   "kind": "segment"
+  },
+  "20251219211451": {
+   "sample": "PHercMANBp",
+   "kind": "segment"
+  },
+  "20251220012955": {
+   "sample": "PHercMANBp",
+   "kind": "segment"
+  },
+  "20251220015639": {
+   "sample": "PHercMANBp",
+   "kind": "segment"
+  },
+  "20251220020000": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20251222204911": {
+   "sample": "PHercMANBp",
+   "kind": "segment"
+  },
+  "20251222223312": {
+   "sample": "PHercMANBp",
+   "kind": "segment"
+  },
+  "20251223230000": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20251226000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260102150214": {
+   "sample": "PHerc0139",
+   "kind": "volume",
+   "voxel_um": 2.399,
+   "shape_zyx": [
+    76953,
+    26511,
+    26511
+   ],
+   "scan": "20251205005141"
+  },
+  "20260105050000": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20260108000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260108140509": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20260110010000": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20260112000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260115000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260115000001": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260115160000": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20260116230000": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20260119120000": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20260123230000": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20260126000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260127000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260128140000": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20260130000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260130000001": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260130150000": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20260203000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260203210000": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20260205070000": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20260206000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260206000001": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260206000002": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260210000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260215000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260219000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260219000001": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260220000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260220213127": {
+   "sample": "PHerc0841",
+   "kind": "segment"
+  },
+  "20260220214732": {
+   "sample": "PHerc0841",
+   "kind": "segment"
+  },
+  "20260221022814": {
+   "sample": "PHerc0841",
+   "kind": "segment"
+  },
+  "20260225160055": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20260226000000": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20260226110425": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20260226113324": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20260226121302": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20260226123353": {
+   "sample": "PHerc0814",
+   "kind": "segment"
+  },
+  "20260227000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260302000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260302000001": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260303000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260304131111": {
+   "sample": "PHerc0343P",
+   "kind": "volume",
+   "voxel_um": 2.215,
+   "shape_zyx": [
+    20714,
+    13155,
+    13155
+   ],
+   "scan": "20250512023932"
+  },
+  "20260306000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260306000001": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260309130042": {
+   "sample": "PHerc1299",
+   "kind": "volume",
+   "voxel_um": 2.399,
+   "shape_zyx": [
+    49233,
+    20579,
+    20579
+   ],
+   "scan": "20251207084608"
+  },
+  "20260309142202": {
+   "sample": "PHerc0814",
+   "kind": "volume",
+   "voxel_um": 2.399,
+   "shape_zyx": [
+    74568,
+    23891,
+    23891
+   ],
+   "scan": "20251206184543"
+  },
+  "20260310000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260310152857": {
+   "sample": "PHercParis4",
+   "kind": "scan"
+  },
+  "20260310160232": {
+   "sample": "PHercParis4",
+   "kind": "scan"
+  },
+  "20260310170716": {
+   "sample": "PHercParis4",
+   "kind": "volume",
+   "voxel_um": 45.532,
+   "shape_zyx": [
+    4071,
+    2264,
+    2264
+   ],
+   "scan": "20260310152857"
+  },
+  "20260310173927": {
+   "sample": "PHercParis4",
+   "kind": "volume",
+   "voxel_um": 45.532,
+   "shape_zyx": [
+    4066,
+    2264,
+    2264
+   ],
+   "scan": "20260310160232"
+  },
+  "20260311000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260311024914": {
+   "sample": "PHercParis4",
+   "kind": "scan"
+  },
+  "20260311104824": {
+   "sample": "PHercMAN5",
+   "kind": "volume",
+   "voxel_um": 2.399,
+   "shape_zyx": [
+    31640,
+    17495,
+    17495
+   ],
+   "scan": "20251204111131"
+  },
+  "20260313010827": {
+   "sample": "PHercParis3",
+   "kind": "scan"
+  },
+  "20260315072529": {
+   "sample": "PHercParis4",
+   "kind": "scan"
+  },
+  "20260315102010": {
+   "sample": "PHercParis4",
+   "kind": "scan"
+  },
+  "20260316000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260317000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260318000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260319101107": {
+   "sample": "PHerc1451",
+   "kind": "volume",
+   "voxel_um": 2.399,
+   "shape_zyx": [
+    59944,
+    20811,
+    20811
+   ],
+   "scan": "20251206024238"
+  },
+  "20260319102732": {
+   "sample": "PHerc0846A",
+   "kind": "volume",
+   "voxel_um": 2.403,
+   "shape_zyx": [
+    15137,
+    29587,
+    29587
+   ],
+   "scan": "20250721134414"
+  },
+  "20260319104112": {
+   "sample": "PHerc0009B",
+   "kind": "volume",
+   "voxel_um": 2.401,
+   "shape_zyx": [
+    29112,
+    28259,
+    28259
+   ],
+   "scan": "20250718080859"
+  },
+  "20260319124803": {
+   "sample": "PHerc0841",
+   "kind": "volume",
+   "voxel_um": 2.403,
+   "shape_zyx": [
+    15121,
+    30469,
+    30469
+   ],
+   "scan": "20250721195912"
+  },
+  "20260319130212": {
+   "sample": "PHerc1203",
+   "kind": "volume",
+   "voxel_um": 2.403,
+   "shape_zyx": [
+    15137,
+    26493,
+    26493
+   ],
+   "scan": "20250721080303"
+  },
+  "20260319133050": {
+   "sample": "PHerc0139",
+   "kind": "volume",
+   "voxel_um": 2.403,
+   "shape_zyx": [
+    15137,
+    26061,
+    26061
+   ],
+   "scan": "20250720235903"
+  },
+  "20260319133554": {
+   "sample": "PHerc0139",
+   "kind": "volume",
+   "voxel_um": 2.403,
+   "shape_zyx": [
+    19368,
+    26105,
+    26105
+   ],
+   "scan": "20250722040659"
+  },
+  "20260321025901": {
+   "sample": "PHercMAN5",
+   "kind": "segment"
+  },
+  "20260323082859": {
+   "sample": "PHerc1667",
+   "kind": "volume",
+   "voxel_um": 1.129,
+   "shape_zyx": [
+    42209,
+    22122,
+    20276
+   ],
+   "scan": "20251208002146"
+  },
+  "20260323091048": {
+   "sample": "PHercMANB",
+   "kind": "volume",
+   "voxel_um": 2.399,
+   "shape_zyx": [
+    72681,
+    26723,
+    26723
+   ],
+   "scan": "20251203155939"
+  },
+  "20260323153942": {
+   "sample": "PHercParis4",
+   "kind": "volume",
+   "voxel_um": 2.4,
+   "shape_zyx": [
+    6625,
+    8431,
+    8431
+   ],
+   "scan": "20260315072529"
+  },
+  "20260325000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260411134726": {
+   "sample": "PHercParis4",
+   "kind": "volume",
+   "voxel_um": 2.4,
+   "shape_zyx": [
+    75784,
+    32693,
+    32693
+   ],
+   "scan": "20260311024914"
+  },
+  "20260413113053": {
+   "sample": "PHerc0139",
+   "kind": "volume",
+   "voxel_um": 1.129,
+   "shape_zyx": [
+    19297,
+    35971,
+    32318
+   ],
+   "scan": "20251202104544"
+  },
+  "20260422000000": {
+   "sample": "PHerc0139",
+   "kind": "segment"
+  },
+  "20260427095331": {
+   "sample": "PHercParis3",
+   "kind": "volume",
+   "voxel_um": 2.4,
+   "shape_zyx": [
+    68417,
+    42403,
+    42403
+   ],
+   "scan": "20260313010827"
+  },
+  "20260427100434": {
+   "sample": "PHercMANBp",
+   "kind": "volume",
+   "voxel_um": 1.129,
+   "shape_zyx": [
+    35024,
+    22137,
+    20286
+   ],
+   "scan": "20251207170127"
+  },
+  "20260521123630": {
+   "sample": "PHerc0814",
+   "kind": "volume",
+   "voxel_um": 1.129,
+   "shape_zyx": [
+    46721,
+    22078,
+    20284
+   ],
+   "scan": "20251202233003"
+  },
+  "20260602204401": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260602225659": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260602230115": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260603005223": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260603024952": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260603042357": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260603145540": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260603185441": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260603190005": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260603193311": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260603222816": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260604223808": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260608103018": {
+   "sample": "PHercParis4",
+   "kind": "volume",
+   "voxel_um": 1.129,
+   "shape_zyx": [
+    59969,
+    36006,
+    32354
+   ],
+   "scan": "20260315102010"
+  },
+  "20260612121456": {
+   "sample": "PHerc1667",
+   "kind": "segment"
+  },
+  "20260623141135": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623141649": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623141924": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623142658": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623143441": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623144224": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623144957": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623145652": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623150417": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623151041": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623151729": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623152443": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623153216": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623154006": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623154617": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623155240": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623155914": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623160554": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623161233": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623161921": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623162614": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623163339": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623164141": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623164704": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623165230": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623165742": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623170305": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623170833": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623171400": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260623171929": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183124": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183125": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183126": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183127": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183128": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183129": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183130": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183131": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183132": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183133": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183134": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183135": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183136": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183137": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183138": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183139": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183140": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183141": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183142": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183143": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183144": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183145": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183146": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183147": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183148": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183149": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183150": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260701183151": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260926044226": {
+   "sample": "PHercParis4",
+   "kind": "segment"
+  },
+  "20260928183143": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20260928183144": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20260928183145": {
+   "sample": "PHerc1447",
+   "kind": "segment"
+  },
+  "20260930100252": {
+   "sample": "PHerc0139",
+   "kind": "volume",
+   "voxel_um": 2.399,
+   "shape_zyx": [
+    76945,
+    26511,
+    26511
+   ],
+   "scan": "20251205005141"
+  },
+  "20261007213123": {
+   "sample": "PHerc0343",
+   "kind": "segment"
+  },
+  "20261028110559": {
+   "sample": "PHerc0306B",
+   "kind": "segment"
+  },
+  "20261028201525": {
+   "sample": "PHerc0211",
+   "kind": "segment"
+  }
+ }
+}
