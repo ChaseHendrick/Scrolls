@@ -1,0 +1,7 @@
+# Recto Slab on a free CPU Hugging Face Space (Gradio 6.28.0 and Python 3.12 come from the README card). The page
+# makes synthetic crops and lays them flat with numpy and scipy; it reads no data from anywhere.
+numpy==2.5.3
+scipy==1.18.1
+pillow==12.3.0
+mcp==1.30.0
+pydantic>=2.11.10,<=2.12.5

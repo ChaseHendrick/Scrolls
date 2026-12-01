@@ -871,7 +871,7 @@
           "area": "Scoring and controls",
           "released": "2026-12-01",
           "version": "1.0",
-          "summary": "Reads a 3D ink prediction along a published segment's surface (used only to score), flattens a slab of plus or minus 2 voxels and scores it against the organizers' ink labels: AUC and recall at 5 % false positives, the AUC lost one and two sheets away, bleed onto neighbouring sheets, and a shuffled-depth control that reads each pixel at random depths within one pitch. On synthetic crops a one-sheet model and a smeared model tie on AUC (1.0) while gap1 (0.42 against 0.0) and the depth control (0.118 against 0.009) tell them apart. On a real PHerc0009B crop the CT itself, as a null model, scores AUC 0.519. Model output on published labels, not a held-out test.",
+          "summary": "Reads a 3D ink prediction along a published segment's surface (used only to score), flattens a slab of plus or minus 2 voxels and scores it against the organizers' ink labels: AUC and recall at 5 % false positives, the AUC lost one and two sheets away, bleed onto neighboring sheets, and a shuffled-depth control that reads each pixel at random depths within one pitch. On synthetic crops a one-sheet model and a smeared model tie on AUC (1.0) while gap1 (0.42 against 0.0) and the depth control (0.118 against 0.009) tell them apart. On a real PHerc0009B crop the CT itself, as a null model, scores AUC 0.519. Model output on published labels, not a held-out test.",
           "command": "python -m kit.ink3dcrop controls",
           "page": "docs/tools/ink3dcrop.md",
           "evidence": "[tests](tests/test_ink3dcrop.py)"
@@ -883,7 +883,7 @@
           "area": "Scoring and controls",
           "released": "2026-12-01",
           "version": "1.0",
-          "summary": "Uses john6383's hard-negative set (50 judged look-alikes: cracks and gaps, plain papyrus, neighbouring layers, inclusions; 18 positives on published text; CC BY-NC 4.0). Each case gets a 256^3 CT box centred on its mark, checked against the prize's reserved regions (all 68 pass), and a model's prediction is read along the case's surface: false-alarm rate, hit rate and the AUC separating positives from negatives, by cause and split. The CT itself as a null model fires on no case (separation AUC 0.567). The negatives are a team's judgement, not ground truth; every score is model output.",
+          "summary": "Uses john6383's hard-negative set (50 judged look-alikes: cracks and gaps, plain papyrus, neighboring layers, inclusions; 18 positives on published text; CC BY-NC 4.0). Each case gets a 256^3 CT box centered on its mark, checked against the prize's reserved regions (all 68 pass), and a model's prediction is read along the case's surface: false-alarm rate, hit rate and the AUC separating positives from negatives, by cause and split. The CT itself as a null model fires on no case (separation AUC 0.567). The negatives are a team's judgment, not ground truth; every score is model output.",
           "command": "python -m kit.ink3dhardneg boxes hard-negatives-v1",
           "page": "docs/tools/ink3dhardneg.md",
           "evidence": "[tests](tests/test_ink3dhardneg.py)"
@@ -895,7 +895,7 @@
           "area": "Ink maps and models",
           "released": "2026-12-01",
           "version": "1.0",
-          "summary": "Reads crops made by kit.simink3d into deterministic patches (CT, ink and the five-way class map), a set share centred on ink, refusing the benchmark's test split for training; TorchDataset wraps the same for PyTorch. stage packs the made splits into a dataset folder with its card, provenance.json and SHA256SUMS and runs the card checker. Synthetic data: a model trained here has learned the simulator.",
+          "summary": "Reads crops made by kit.simink3d into deterministic patches (CT, ink and the five-way class map), a set share centered on ink, refusing the benchmark's test split for training; TorchDataset wraps the same for PyTorch. stage packs the made splits into a dataset folder with its card, provenance.json and SHA256SUMS and runs the card checker. Synthetic data: a model trained here has learned the simulator.",
           "command": "python -m kit.simink3dload sample train --n 256 --size 64",
           "page": "docs/tools/simink3dload.md",
           "evidence": "[tests](tests/test_simink3dload.py)"
