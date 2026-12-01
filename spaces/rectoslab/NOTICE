@@ -1,0 +1,9 @@
+Recto Slab
+Copyright 2026 Chase Hendrick and Scrolls contributors
+
+The Recto Slab code (app.py, tools/, and kit/rectoslab.py, kit/cropsurf.py, kit/simink3d.py and kit/scrollsim2.py
+from https://github.com/ChaseHendrick/Scrolls) is licensed under the Apache License, Version 2.0. See LICENSE.
+
+Data: none. Every crop the page shows is made on the Space by the ScrollSim 3.1 simulator (kit.scrollsim2 through
+kit.simink3d) or by kit.cropsurf.synth: procedural geometry, textures, scan noise and stroke glyphs, with no scan,
+texture library or scan preset taken from real data. The baseline tiles are model output, not a reading.
