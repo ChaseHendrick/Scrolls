@@ -134,8 +134,6 @@ def build(metadata, listed=None, source=None, read=None):
                                      "scan": e.get("scan_id")})
         for scid in (S.get("scans") or {}):
             put(scid, sid, "scan")
-        for gid in (S.get("segments") or {}):
-            put(gid, sid, "segment")
 
     rows = []
     for scroll, vid in sorted(listed.items()):
@@ -174,8 +172,7 @@ def build(metadata, listed=None, source=None, read=None):
     return {
         "schema": SCHEMA,
         "about": ("Reserved evaluation regions of the 3D Ink Detection Prize, one row per 2027 Grand Prize scroll, "
-                  "and an index of every 14-digit id in the open-data metadata (volumes, scans, segments) to its "
-                  "sample. reserved_z is half-open, level-0 voxels of the listed volume, over its whole y and x "
+                  "and an index of every volume and scan id in the open-data metadata to its sample. reserved_z is half-open, level-0 voxels of the listed volume, over its whole y and x "
                   "extent. other_volumes (any other volume of the scroll or of a sample whose id starts with it) "
                   "are reserved whole. Built by `python -m kit.ink3dreserve build`; do not edit by hand."),
         "prize": {"url": PRIZE_URL, "read": read,
@@ -301,7 +298,7 @@ def check(volume, box, scroll=None, level=None, voxel_um=None, margin_mm=MARGIN_
     family = _family_row(doc, sample)
     if family is not None and not vols:
         return out(REFUSED, (f"{sample} is reserved for the 3D Ink Detection Prize and {text!r} names no volume of "
-                             "it (a scan or segment id): refused until you name the volume the crop is cut from"))
+                             "it (a scan id): refused until you name the volume the crop is cut from"))
     if family is None:
         if not vols:
             return out(UNKNOWN, f"{text!r} names {sample} ids but no volume; pass the volume the crop is cut from")

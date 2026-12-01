@@ -213,7 +213,7 @@ Null baselines on a 256^3 crop of PHerc0009B at z 7,665, y 4,306, x 4,384 (level
 
 ## History
 
-- 2026-12-01: first version.
+- 2026-12-01: first version (`460c687`).
 
 ## Related
 

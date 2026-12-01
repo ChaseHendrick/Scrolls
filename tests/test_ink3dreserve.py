@@ -45,12 +45,12 @@ class BundledListTest(unittest.TestCase):
         self.assertEqual(v["verdict"], r.REFUSED)
         self.assertIn("reserved whole", v["reason"])
 
-    def test_scan_or_segment_id_of_a_reserved_scroll_is_refused(self):
+    def test_scan_id_of_a_reserved_scroll_is_refused(self):
         scan = r.load()["scrolls"][-2]["scan"]               # PHerc1447's scan id
         self.assertEqual(r.check(scan, box(0, 10))["verdict"], r.REFUSED)
 
     def test_unknown_store_is_never_ok(self):
-        for v in ("hf://buckets/someone/stage/a.zarr", "/data/copy.zarr", "s3://bucket/x.zarr", "", "PHerc0172"):
+        for v in ("https://example.org/stage/a.zarr", "/data/copy.zarr", "s3://bucket/x.zarr", "", "PHerc0172"):
             self.assertEqual(r.check(v, box(0, 10), scroll="PHerc0172")["verdict"], r.UNKNOWN, v)
 
     def test_scroll_label_is_checked_not_trusted(self):
@@ -83,7 +83,7 @@ class BundledListTest(unittest.TestCase):
     def test_manifest_and_exit_codes(self):
         man = {"crops": [{"volume": B1447, "z": [0, 256], "y": [0, 256], "x": [0, 256]},
                          {"volume": B1447, "z": [16100, 16356], "y": [0, 256], "x": [0, 256]},
-                         {"volume": "hf://x/y.zarr", "z": [0, 1], "y": [0, 1], "x": [0, 1]},
+                         {"volume": "s3://my-bucket/y.zarr", "z": [0, 1], "y": [0, 1], "x": [0, 1]},
                          {"volume": B1447, "z": [5, 5], "y": [0, 1], "x": [0, 1]}]}
         res = r.check_manifest(man)
         self.assertEqual([v["verdict"] for v in res], [r.OK, r.REFUSED, r.UNKNOWN, r.UNKNOWN])
@@ -110,7 +110,7 @@ class BuildTest(unittest.TestCase):
         samples["PHerc1447"]["volumes"]["20990101000000"] = vol(50, 2.4, "20240000000099")
         samples["PHerc1447P2"] = {"volumes": {"20990101000001": vol(50, 2.4, "x")}, "scans": {}, "segments": {}}
         samples["PHerc0009B"] = {"volumes": {"20250521125136": vol(900, 8.64, "x")}, "scans": {},
-                                 "segments": {"20250919125754": {}}}
+                                 "segments": {"20990101000009": {}}}
         return {"samples": samples}
 
     def test_build_reserves_other_volumes_and_family_samples(self):
@@ -120,7 +120,7 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(sorted(o["volume"] for o in row["other_volumes"]), ["20990101000000", "20990101000001"])
         self.assertEqual(r.check("20990101000001", box(0, 1), doc=doc)["verdict"], r.REFUSED)
         self.assertEqual(r.check("20250521125136", box(0, 1), doc=doc)["verdict"], r.OK)
-        self.assertEqual(r.check("20250919125754", box(0, 1), doc=doc)["verdict"], r.UNKNOWN)   # a segment id
+        self.assertEqual(r.check("20990101000009", box(0, 1), doc=doc)["verdict"], r.UNKNOWN)   # a segment id
 
     def test_build_refuses_a_missing_listed_volume(self):
         m = self.meta()

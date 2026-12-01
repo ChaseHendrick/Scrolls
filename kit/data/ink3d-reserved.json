@@ -1,6 +1,6 @@
 {
  "schema": "ink3d-reserved/1",
- "about": "Reserved evaluation regions of the 3D Ink Detection Prize, one row per 2027 Grand Prize scroll, and an index of every 14-digit id in the open-data metadata (volumes, scans, segments) to its sample. reserved_z is half-open, level-0 voxels of the listed volume, over its whole y and x extent. other_volumes (any other volume of the scroll or of a sample whose id starts with it) are reserved whole. Built by `python -m kit.ink3dreserve build`; do not edit by hand.",
+ "about": "Reserved evaluation regions of the 3D Ink Detection Prize, one row per 2027 Grand Prize scroll, and an index of every volume and scan id in the open-data metadata to its sample. reserved_z is half-open, level-0 voxels of the listed volume, over its whole y and x extent. other_volumes (any other volume of the scroll or of a sample whose id starts with it) are reserved whole. Built by `python -m kit.ink3dreserve build`; do not edit by hand.",
  "prize": {
   "url": "https://scrollprize.org/prizes#3d-ink-detection-prize",
   "read": "2026-12-01",
@@ -309,34 +309,6 @@
    ],
    "scan": "20230206171837"
   },
-  "20230702185753": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20230929220926": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20231005123336": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20231007101619": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20231012184424": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20231016151002": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20231022170901": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
   "20231027191953": {
    "sample": "PHerc0332",
    "kind": "volume",
@@ -347,14 +319,6 @@
     9414
    ],
    "scan": "20231027191953"
-  },
-  "20231031143852": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20231106155351": {
-   "sample": "PHercParis4",
-   "kind": "segment"
   },
   "20231107190228": {
    "sample": "PHerc1667",
@@ -400,34 +364,6 @@
    ],
    "scan": "20231201141544"
   },
-  "20231210121321": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20231221180251": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20240304141531": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20240304144031": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20240304161941": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20240711124827": {
-   "sample": "PHerc0332",
-   "kind": "segment"
-  },
-  "20240828190516": {
-   "sample": "PHerc0332",
-   "kind": "segment"
-  },
   "20241024131838": {
    "sample": "PHerc0172",
    "kind": "volume",
@@ -449,78 +385,6 @@
     9100
    ],
    "scan": "20241024131838"
-  },
-  "20250108000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20250108000001": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20250108000002": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20250108000003": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20250108000004": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20250108000005": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20250223000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20250502180708": {
-   "sample": "PHerc1447",
-   "kind": "segment"
-  },
-  "20250502180748": {
-   "sample": "PHerc1447",
-   "kind": "segment"
-  },
-  "20250502182142": {
-   "sample": "PHerc1447",
-   "kind": "segment"
-  },
-  "20250502182456": {
-   "sample": "PHerc1447",
-   "kind": "segment"
-  },
-  "20250502183138": {
-   "sample": "PHerc1447",
-   "kind": "segment"
-  },
-  "20250502183421": {
-   "sample": "PHerc1447",
-   "kind": "segment"
-  },
-  "20250502184201": {
-   "sample": "PHerc1447",
-   "kind": "segment"
-  },
-  "20250502184658": {
-   "sample": "PHerc1447",
-   "kind": "segment"
-  },
-  "20250502184845": {
-   "sample": "PHerc1447",
-   "kind": "segment"
-  },
-  "20250502185519": {
-   "sample": "PHerc1447",
-   "kind": "segment"
-  },
-  "20250502205333": {
-   "sample": "PHerc1447",
-   "kind": "segment"
   },
   "20250507210011": {
    "sample": "PHerc0500P2",
@@ -578,21 +442,9 @@
    "sample": "PHerc1218",
    "kind": "scan"
   },
-  "20250510172639": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
-  "20250510172804": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
   "20250510225703": {
    "sample": "PHerc0800",
    "kind": "scan"
-  },
-  "20250511003658": {
-   "sample": "PHerc0343P",
-   "kind": "segment"
   },
   "20250511054932": {
    "sample": "PHerc0268",
@@ -601,10 +453,6 @@
   "20250511125731": {
    "sample": "PHerc0175A",
    "kind": "scan"
-  },
-  "20250511200236": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
   },
   "20250512023932": {
    "sample": "PHerc0343P",
@@ -770,122 +618,6 @@
     9423
    ],
    "scan": "20250507210011"
-  },
-  "20250609204953": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250611132918": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250611133823": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250611134135": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250611153340": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250611153346": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250611153347": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250611154256": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250611161023": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250611161415": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250611170257": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250611171318": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250611171745": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250611172135": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250611173014": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250628074500": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250702235910": {
-   "sample": "PHerc1447",
-   "kind": "segment"
-  },
-  "20250703025628": {
-   "sample": "PHerc1447",
-   "kind": "segment"
-  },
-  "20250703034159": {
-   "sample": "PHerc1447",
-   "kind": "segment"
-  },
-  "20250716055227": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250716055228": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250716055229": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250716055230": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250716055231": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250716055232": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250716055233": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250716055234": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250716055235": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250716055236": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
   },
   "20250718080859": {
    "sample": "PHerc0009B",
@@ -1184,314 +916,6 @@
    ],
    "scan": "20250720235903"
   },
-  "20250825181859": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250825181907": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250825181917": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250825181922": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250825181928": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250825181934": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250825181939": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250831000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20250902170435": {
-   "sample": "PHerc0343P",
-   "kind": "segment"
-  },
-  "20250902170441": {
-   "sample": "PHerc0343P",
-   "kind": "segment"
-  },
-  "20250902170447": {
-   "sample": "PHerc0343P",
-   "kind": "segment"
-  },
-  "20250902171202": {
-   "sample": "PHerc0343P",
-   "kind": "segment"
-  },
-  "20250902171204": {
-   "sample": "PHerc0343P",
-   "kind": "segment"
-  },
-  "20250904233748": {
-   "sample": "PHerc0343P",
-   "kind": "segment"
-  },
-  "20250905172054": {
-   "sample": "PHerc0343P",
-   "kind": "segment"
-  },
-  "20250910185200": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
-  "20250917143559": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20250919064353": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
-  "20250919123506": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
-  "20250919124722": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
-  "20250919124917": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
-  "20250919125302": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
-  "20250919125605": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
-  "20250919125754": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
-  "20250919130642": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
-  "20250919131352": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
-  "20250919131642": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
-  "20250919132115": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
-  "20250919133208": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
-  "20250919135433": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
-  "20250919135915": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
-  "20250919140325": {
-   "sample": "PHerc0009B",
-   "kind": "segment"
-  },
-  "20250919184428": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250919184429": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250919184430": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250919184431": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250919184432": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250919184433": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250919184434": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250919184435": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250919184436": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250920020222": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250920020223": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250920020224": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250922024644": {
-   "sample": "PHerc0500P2",
-   "kind": "segment"
-  },
-  "20250925161630": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20250925182632": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20250925204843": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20250925212701": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20250925222237": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20250926051122": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20250926112011": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20250926113336": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20250926114310": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20250926122938": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20250926132117": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20250926145427": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20250926150345": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20250926153406": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20250926165636": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20250926203608": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20250928235953": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20250928235954": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20250929040153": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20250930083742": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20251001060526": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20251028213516": {
-   "sample": "PHerc0800",
-   "kind": "segment"
-  },
-  "20251028220042": {
-   "sample": "PHerc0800",
-   "kind": "segment"
-  },
-  "20251028220955": {
-   "sample": "PHerc0800",
-   "kind": "segment"
-  },
-  "20251028222030": {
-   "sample": "PHerc0800",
-   "kind": "segment"
-  },
-  "20251028225813": {
-   "sample": "PHerc0800",
-   "kind": "segment"
-  },
-  "20251029010146": {
-   "sample": "PHerc0800",
-   "kind": "segment"
-  },
-  "20251105093211": {
-   "sample": "PHerc1447",
-   "kind": "segment"
-  },
-  "20251106133152": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251106170358": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251107063327": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251107110950": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
   "20251107132835": {
    "sample": "PHerc0139",
    "kind": "volume",
@@ -1514,26 +938,6 @@
    ],
    "scan": "20250720065842"
   },
-  "20251107175958": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251109232817": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251110110112": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251110135146": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251110135803": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
   "20251110183117": {
    "sample": "PHerc0268",
    "kind": "volume",
@@ -1544,82 +948,6 @@
     12145
    ],
    "scan": "20250511054932"
-  },
-  "20251111010954": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251111151836": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251111210734": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251112000002": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251112163527": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251113021010": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251113130119": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251113152136": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251113204233": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251114202035": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251115002740": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251115002741": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251115002742": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251115002743": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251115002744": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251115002745": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251115002746": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251115002747": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251115002748": {
-   "sample": "PHerc0172",
-   "kind": "segment"
   },
   "20251124083638": {
    "sample": "PHerc0483B",
@@ -1648,22 +976,6 @@
    "sample": "PHercMANB",
    "kind": "scan"
   },
-  "20251203230500": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251204060522": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251204071911": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251204101314": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
   "20251204111131": {
    "sample": "PHercMAN5",
    "kind": "scan"
@@ -1672,17 +984,9 @@
    "sample": "PHerc1667",
    "kind": "scan"
   },
-  "20251204192708": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
   "20251205005141": {
    "sample": "PHerc0139",
    "kind": "scan"
-  },
-  "20251205115859": {
-   "sample": "PHerc0172",
-   "kind": "segment"
   },
   "20251205210228": {
    "sample": "PHerc0332",
@@ -1692,25 +996,13 @@
    "sample": "PHerc1451",
    "kind": "scan"
   },
-  "20251206103305": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
   "20251206184543": {
    "sample": "PHerc0814",
    "kind": "scan"
   },
-  "20251206184729": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
   "20251207084608": {
    "sample": "PHerc1299",
    "kind": "scan"
-  },
-  "20251207123912": {
-   "sample": "PHerc0172",
-   "kind": "segment"
   },
   "20251207170127": {
    "sample": "PHercMANBp",
@@ -1719,38 +1011,6 @@
   "20251208002146": {
    "sample": "PHerc1667",
    "kind": "scan"
-  },
-  "20251208130119": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20251210142414": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251210153304": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251210160810": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251211095724": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251211111451": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251211135303": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251211152543": {
-   "sample": "PHerc0172",
-   "kind": "segment"
   },
   "20251211183505": {
    "sample": "PHerc0332",
@@ -1762,14 +1022,6 @@
     15761
    ],
    "scan": "20251205210228"
-  },
-  "20251212105627": {
-   "sample": "PHerc0172",
-   "kind": "segment"
-  },
-  "20251212185248": {
-   "sample": "PHerc1667",
-   "kind": "segment"
   },
   "20251216152116": {
    "sample": "PHercMANBp",
@@ -1793,62 +1045,6 @@
    ],
    "scan": "20251204164204"
   },
-  "20251217233843": {
-   "sample": "PHercMANBp",
-   "kind": "segment"
-  },
-  "20251217234605": {
-   "sample": "PHercMANBp",
-   "kind": "segment"
-  },
-  "20251218010446": {
-   "sample": "PHercMANBp",
-   "kind": "segment"
-  },
-  "20251218211706": {
-   "sample": "PHercMANBp",
-   "kind": "segment"
-  },
-  "20251218212128": {
-   "sample": "PHercMANBp",
-   "kind": "segment"
-  },
-  "20251218212713": {
-   "sample": "PHercMANBp",
-   "kind": "segment"
-  },
-  "20251219211451": {
-   "sample": "PHercMANBp",
-   "kind": "segment"
-  },
-  "20251220012955": {
-   "sample": "PHercMANBp",
-   "kind": "segment"
-  },
-  "20251220015639": {
-   "sample": "PHercMANBp",
-   "kind": "segment"
-  },
-  "20251220020000": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20251222204911": {
-   "sample": "PHercMANBp",
-   "kind": "segment"
-  },
-  "20251222223312": {
-   "sample": "PHercMANBp",
-   "kind": "segment"
-  },
-  "20251223230000": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20251226000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
   "20260102150214": {
    "sample": "PHerc0139",
    "kind": "volume",
@@ -1860,170 +1056,6 @@
    ],
    "scan": "20251205005141"
   },
-  "20260105050000": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20260108000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260108140509": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20260110010000": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20260112000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260115000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260115000001": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260115160000": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20260116230000": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20260119120000": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20260123230000": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20260126000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260127000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260128140000": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20260130000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260130000001": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260130150000": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20260203000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260203210000": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20260205070000": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20260206000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260206000001": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260206000002": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260210000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260215000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260219000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260219000001": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260220000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260220213127": {
-   "sample": "PHerc0841",
-   "kind": "segment"
-  },
-  "20260220214732": {
-   "sample": "PHerc0841",
-   "kind": "segment"
-  },
-  "20260221022814": {
-   "sample": "PHerc0841",
-   "kind": "segment"
-  },
-  "20260225160055": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20260226000000": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20260226110425": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20260226113324": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20260226121302": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20260226123353": {
-   "sample": "PHerc0814",
-   "kind": "segment"
-  },
-  "20260227000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260302000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260302000001": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260303000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
   "20260304131111": {
    "sample": "PHerc0343P",
    "kind": "volume",
@@ -2034,14 +1066,6 @@
     13155
    ],
    "scan": "20250512023932"
-  },
-  "20260306000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260306000001": {
-   "sample": "PHerc0139",
-   "kind": "segment"
   },
   "20260309130042": {
    "sample": "PHerc1299",
@@ -2064,10 +1088,6 @@
     23891
    ],
    "scan": "20251206184543"
-  },
-  "20260310000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
   },
   "20260310152857": {
    "sample": "PHercParis4",
@@ -2099,10 +1119,6 @@
    ],
    "scan": "20260310160232"
   },
-  "20260311000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
   "20260311024914": {
    "sample": "PHercParis4",
    "kind": "scan"
@@ -2129,18 +1145,6 @@
   "20260315102010": {
    "sample": "PHercParis4",
    "kind": "scan"
-  },
-  "20260316000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260317000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
-  "20260318000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
   },
   "20260319101107": {
    "sample": "PHerc1451",
@@ -2219,10 +1223,6 @@
    ],
    "scan": "20250722040659"
   },
-  "20260321025901": {
-   "sample": "PHercMAN5",
-   "kind": "segment"
-  },
   "20260323082859": {
    "sample": "PHerc1667",
    "kind": "volume",
@@ -2256,10 +1256,6 @@
    ],
    "scan": "20260315072529"
   },
-  "20260325000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
-  },
   "20260411134726": {
    "sample": "PHercParis4",
    "kind": "volume",
@@ -2281,10 +1277,6 @@
     32318
    ],
    "scan": "20251202104544"
-  },
-  "20260422000000": {
-   "sample": "PHerc0139",
-   "kind": "segment"
   },
   "20260427095331": {
    "sample": "PHercParis3",
@@ -2319,54 +1311,6 @@
    ],
    "scan": "20251202233003"
   },
-  "20260602204401": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260602225659": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260602230115": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260603005223": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260603024952": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260603042357": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260603145540": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260603185441": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260603190005": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260603193311": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260603222816": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260604223808": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
   "20260608103018": {
    "sample": "PHercParis4",
    "kind": "volume",
@@ -2378,258 +1322,6 @@
    ],
    "scan": "20260315102010"
   },
-  "20260612121456": {
-   "sample": "PHerc1667",
-   "kind": "segment"
-  },
-  "20260623141135": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623141649": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623141924": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623142658": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623143441": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623144224": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623144957": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623145652": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623150417": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623151041": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623151729": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623152443": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623153216": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623154006": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623154617": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623155240": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623155914": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623160554": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623161233": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623161921": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623162614": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623163339": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623164141": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623164704": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623165230": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623165742": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623170305": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623170833": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623171400": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260623171929": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183124": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183125": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183126": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183127": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183128": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183129": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183130": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183131": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183132": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183133": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183134": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183135": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183136": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183137": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183138": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183139": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183140": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183141": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183142": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183143": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183144": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183145": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183146": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183147": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183148": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183149": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183150": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260701183151": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260926044226": {
-   "sample": "PHercParis4",
-   "kind": "segment"
-  },
-  "20260928183143": {
-   "sample": "PHerc1447",
-   "kind": "segment"
-  },
-  "20260928183144": {
-   "sample": "PHerc1447",
-   "kind": "segment"
-  },
-  "20260928183145": {
-   "sample": "PHerc1447",
-   "kind": "segment"
-  },
   "20260930100252": {
    "sample": "PHerc0139",
    "kind": "volume",
@@ -2640,18 +1332,6 @@
     26511
    ],
    "scan": "20251205005141"
-  },
-  "20261007213123": {
-   "sample": "PHerc0343",
-   "kind": "segment"
-  },
-  "20261028110559": {
-   "sample": "PHerc0306B",
-   "kind": "segment"
-  },
-  "20261028201525": {
-   "sample": "PHerc0211",
-   "kind": "segment"
   }
  }
 }

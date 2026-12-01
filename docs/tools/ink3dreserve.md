@@ -23,7 +23,7 @@ Checks crop boxes and dataset manifests against the 3D Ink Detection Prize's res
 
 Sourced fact (https://scrollprize.org/prizes#3d-ink-detection-prize, read 1 Dec 2026): the 3D Ink Detection Prize reserves, for each 8 to 9 um volume listed under the 2027 Grand Prize, "the highest 1/3 of that listed volume's z-voxel range", plus any other scan, at any resolution, of the same physical region. No data from those regions may be used for training in any form, and no model trained on them may serve as a teacher, an initialisation or a component.
 
-This tool turns that rule into data and checks crops against it. `kit/data/ink3d-reserved.json` holds, for each of the 13 scrolls, the listed volume, its level-0 shape and the reserved z range `[floor(2 Z / 3), Z)` over the whole y and x extent, every other volume of that scroll (reserved whole, since no published transform maps it on 1 Dec 2026), and an index of every 14-digit id in the open-data metadata (463 volumes, scans and segments) to its sample. `check` gives one of four verdicts for a box: OK, MARGIN (outside the reserved third but within a safety margin below it), REFUSED, or UNKNOWN.
+This tool turns that rule into data and checks crops against it. `kit/data/ink3d-reserved.json` holds, for each of the 13 scrolls, the listed volume, its level-0 shape and the reserved z range `[floor(2 Z / 3), Z)` over the whole y and x extent, every other volume of that scroll (reserved whole, since no published transform maps it on 1 Dec 2026), and an index of every volume and scan id in the open-data metadata (133 ids) to its sample. `check` gives one of four verdicts for a box: OK, MARGIN (outside the reserved third but within a safety margin below it), REFUSED, or UNKNOWN.
 
 It fails closed. A crop is placed by the ids in the volume name, long id or store URL you pass, looked up in the open-data index; a scroll name you type is only compared with that answer. A name the index does not know (a copy in your own bucket, a local path, a typo) is UNKNOWN, never OK, so a renamed copy of a reserved volume cannot pass. The OME-Zarr level is read from the store path (`.../2`, `s2`, `-L2`, `_level2`), and a `--level` or voxel size that disagrees with it is refused.
 
@@ -45,7 +45,7 @@ Do not use it:
 ```bash
 python -m kit.ink3dreserve show
 python -m kit.ink3dreserve check --volume 20250521151220 --box 15000-15256,0-256,0-256
-python -m kit.ink3dreserve check --volume hf://buckets/me/stage/a.zarr --box 0-256,0-256,0-256
+python -m kit.ink3dreserve check --volume s3://my-bucket/stage/a.zarr --box 0-256,0-256,0-256
 ```
 
 Printed on 1 Dec 2026 (the `show` table cut to two rows):
@@ -54,7 +54,7 @@ Printed on 1 Dec 2026 (the `show` table cut to two rows):
   PHerc1203  volume 20250820131727  9.362 um  z 18977  reserved z 12651-18977 (59.22 mm)  other volumes reserved whole: 20260319130212 (2.403 um)
   PHerc1447  volume 20250521151220  8.64 um  z 24297  reserved z 16198-24297 (69.98 mm)  other volumes reserved whole: none
 OK: z 15000-15256 (level 0) ends 942 voxels below the reserved third of PHerc1447 (from z 16198), outside the 3 mm margin
-UNKNOWN: no id in 'hf://buckets/me/stage/a.zarr' is in the open-data index (read 2026-12-01); a crop is placed only by the volume it is cut from. Pass the volume id, its long id or its open-data URL, or rebuild the list if the scan is new
+UNKNOWN: no id in 's3://my-bucket/stage/a.zarr' is in the open-data index (read 2026-12-01); a crop is placed only by the volume it is cut from. Pass the volume id, its long id or its open-data URL, or rebuild the list if the scan is new
 ```
 
 It worked when the exit code is 0 and the line starts with OK. For a whole training set, write a manifest (see Inputs) and run `check-manifest`; exit 0 means every crop is OK.
@@ -62,7 +62,7 @@ It worked when the exit code is 0 and the line starts with OK. For a whole train
 ## Checks and controls
 
 - **Planted crops on both sides of the boundary** (tests): a box ending at the margin is OK, one voxel further is MARGIN, one reaching the reserved third is REFUSED, and with `--margin-mm 0` the boundary moves to the bare rule.
-- **Renamed copies and wrong labels** (tests): bucket, S3 and local paths with no open-data id are UNKNOWN; a PHerc1447 volume labeled as another scroll is REFUSED; scan and segment ids of a reserved scroll are REFUSED until you name the volume.
+- **Renamed copies and wrong labels** (tests): other buckets, S3 and local paths with no open-data id are UNKNOWN; a PHerc1447 volume labeled as another scroll is REFUSED; scan ids of a reserved scroll are REFUSED until you name the volume, and segment ids are UNKNOWN.
 - **Level from the path** (tests): a level-2 store named by `/2`, `s2`, `-L2` or `_level2` is scaled to level 0 (a box at level-2 z 4,500 is level-0 z 18,000, inside PHerc1447's reserved third); a `--level` or voxel size that disagrees is refused.
 - **Build from metadata** (tests): other volumes of a reserved scroll, and samples whose id starts with a reserved scroll's id, are reserved whole; a listed volume missing from the metadata stops the build.
 
@@ -155,7 +155,7 @@ The verdict line, or JSON with `--json` (fields: `verdict`, `reason`, `volume`, 
 | `usage: ...` then `error: ...` on stderr, exit code 2 | A missing or wrong argument | Check the command against Commands and options |
 | `UNKNOWN: no id in ... is in the open-data index` | The name has no open-data id: a private copy, a local path, a new scan | Pass the volume the crop was cut from; for a new scan, rebuild the list |
 | `REFUSED: ... is a PHerc1447 id, not PHerc0172` | The scroll you named is not the volume's | Fix the label: the index is right |
-| `REFUSED: ... names no volume of it (a scan or segment id)` | A scan or segment id of a reserved scroll | Name the volume the crop is cut from |
+| `REFUSED: ... names no volume of it (a scan id)` | A scan id of a reserved scroll | Name the volume the crop is cut from |
 | `UNKNOWN: unreadable crop: empty or negative range in ...` | A manifest crop with an empty or negative range | Fix the crop's `z`, `y`, `x` pairs |
 | `box ...: want Z0-Z1,Y0-Y1,X0-X1`, `box ...: bad range ...`, `box ...: empty range ...` | `--box` is not three half-open integer ranges | Write it as `Z0-Z1,Y0-Y1,X0-X1` with each end above its start |
 | `UNKNOWN: ... names more than one level: [...]` | The path names two levels | Pass the store of one level |
@@ -167,7 +167,7 @@ The verdict line, or JSON with `--json` (fields: `verdict`, `reason`, `volume`, 
 
 ## How it works
 
-`build` reads `samples` in the metadata. For each of the 13 listed volumes (`LISTED`, volume ids from the prize page) it takes the level-0 shape (Z, Y, X) and reserves z from `reserved_z0(Z) = floor(2 Z / 3)` to Z. Every other volume of the scroll, and of any sample whose id starts with the scroll's id, is reserved whole. It also indexes every volume, scan and segment id to its sample.
+`build` reads `samples` in the metadata. For each of the 13 listed volumes (`LISTED`, volume ids from the prize page) it takes the level-0 shape (Z, Y, X) and reserves z from `reserved_z0(Z) = floor(2 Z / 3)` to Z. Every other volume of the scroll, and of any sample whose id starts with the scroll's id, is reserved whole. It also indexes every volume and scan id to its sample (segment ids are left out: a crop is cut from a volume).
 
 `check` finds all 14-digit ids in the volume text, looks them up, and refuses when they name more than one sample. A volume of a scroll outside the 13 is OK. On a listed volume, the box's z end at level 0 (`z1 * 2^level`) is compared with the reserved start and with the margin, `margin_vox = ceil(margin_mm * 1000 / voxel_um)` (`MARGIN_MM` 3.0; 348 voxels at 8.64 um, 321 at 9.362 um).
 
@@ -195,7 +195,7 @@ The bundled list (open-data metadata Last-Modified 1 Dec 2026 09:46:48 GMT): res
 
 ## History
 
-- 2026-12-01: first version, built from the open-data metadata of 1 Dec 2026, failing closed on unplaced stores, untrusted labels and levels named only in a path.
+- 2026-12-01: first version, built from the open-data metadata of 1 Dec 2026, failing closed on unplaced stores, untrusted labels and levels named only in a path (`460c687`).
 
 ## Related
 
