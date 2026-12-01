@@ -858,5 +858,6 @@ Stage registry: no stage option. The registry's stages read a real scroll; Scrol
 
 - [ScrollSim Hard Cases](hardcases.md): exact 3D layouts of folds, cracks, delamination, contact, crushing, edges and spiral centres, as training tiles or blocks.
 - [simgan](simgan.md): repaints Hard Cases tiles with a texture learned from real CT, labels unchanged.
+- [simink3d](simink3d.md): the ScrollSim 3D ink benchmark (ScrollSim 3.1), crops made with this module's ink writer.
 - [tifxyz](tifxyz.md): reads and checks the surfaces it writes.
 - [auc](auc.md): scoring on real published labels, where real claims come from.

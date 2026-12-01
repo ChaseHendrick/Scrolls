@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2026-11-30",
+      "released": "2026-12-01",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -839,6 +839,18 @@
           "command": "python -m kit.scrollsim2 make SIM --preset smoke --workers 4 --block 64 --chunk 64 --levels 2 --surfaces --set ends=2 --set end_sag=0.6",
           "page": "docs/tools/scrollsim2.md",
           "evidence": "[tests](tests/test_scrollsim2.py)"
+        },
+        {
+          "id": "simink3d",
+          "name": "ScrollSim 3.1: a 3D ink benchmark",
+          "line": "Synthetic scroll crops at 256^3 and 9 um with exact voxel ink and sheet truth, a scorer with controls that can fail, and a leaderboard.",
+          "area": "Ink maps and models",
+          "released": "2026-12-01",
+          "version": "1.0",
+          "summary": "Eleven synthetic ScrollSim crops (nine of 256^3, two of 256 x 512 x 512, 9 um, three ink tiers) with exact ink, winding and class truth, all procedural with no real-scan content. The scorer gives ink AUC at the sheet, on the same sheet near ink (recto localization) and one sheet away, the share of ink marks found, and a depth control (the map moved half a sheet); its own controls (truth 1, sheet everywhere 0.5, wrong sheet under 0.2) pass. Baselines: a z contrast map scores 0.603 at the sheet, plain CT thresholds under 0.5. Synthetic data: scores rank methods on the simulator, not on real scrolls.",
+          "command": "python -m kit.simink3d make bench --workers 4",
+          "page": "docs/tools/simink3d.md",
+          "evidence": "[board](docs/benchmarks/scrollsim-ink3d/README.md), [tests](tests/test_simink3d.py)"
         },
         {
           "id": "hardcases",
