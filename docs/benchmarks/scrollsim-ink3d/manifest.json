@@ -1,0 +1,315 @@
+{
+ "benchmark": "scrollsim-ink3d-v1",
+ "split": "test",
+ "code_sha256": "3fa12009082c7a6dd0c9da4e369a24e12285403b0fa5554aac74925ec614d5ab",
+ "crops": {
+  "t01": {
+   "seed": 1001,
+   "tier": "easy",
+   "shape": [
+    256,
+    256,
+    256
+   ],
+   "box": {
+    "z0": 0,
+    "y0": 288,
+    "x0": 192
+   },
+   "counts": {
+    "not sheet": 8205327,
+    "ink": 293221,
+    "same sheet near ink": 1058702,
+    "other sheet near ink": 2290169,
+    "sheet elsewhere": 4929797
+   },
+   "ct_mean": 105.98,
+   "sha256": {
+    "ct": "0d0d57bcc63cb590d262b71c1296a60dcc6148e52332a01d93582712eb789097",
+    "ink": "060af566f8ab30914a9b21792ec087953d6a3e0a96b1d4d3e67dddae2db992a7",
+    "labels": "59b55a63d9f751ef38197e67ebca05041872c058438c9d4cd07edb30c6c0881c",
+    "classes": "99c235cc34cf65076b4ca32e97ad6a09885987b64ef48df17f567e0bb67d974d"
+   }
+  },
+  "t02": {
+   "seed": 1002,
+   "tier": "easy",
+   "shape": [
+    256,
+    256,
+    256
+   ],
+   "box": {
+    "z0": 0,
+    "y0": 288,
+    "x0": 224
+   },
+   "counts": {
+    "not sheet": 7792588,
+    "ink": 306944,
+    "same sheet near ink": 1085069,
+    "other sheet near ink": 2520401,
+    "sheet elsewhere": 5072214
+   },
+   "ct_mean": 110.9761,
+   "sha256": {
+    "ct": "887a332123024cf4e45e123af79d17e95b060d3b39d3b5fd23b06ce69a029598",
+    "ink": "db4feded685ea8736a37514ecb9a6d3a94ce365c2f65263592c17f84ae05f679",
+    "labels": "526ed6bb4984e4b7ed5fbdbc4fe14b150a43251e6c991e6b8f1679b697dd6a79",
+    "classes": "e028089bc83a14be5b4775b5ca4835e85a12a0489335d4c57ebdfe262518c0fa"
+   }
+  },
+  "t03": {
+   "seed": 1003,
+   "tier": "easy",
+   "shape": [
+    256,
+    256,
+    256
+   ],
+   "box": {
+    "z0": 0,
+    "y0": 192,
+    "x0": 192
+   },
+   "counts": {
+    "not sheet": 7670250,
+    "ink": 311426,
+    "same sheet near ink": 1058836,
+    "other sheet near ink": 2519688,
+    "sheet elsewhere": 5217016
+   },
+   "ct_mean": 110.545,
+   "sha256": {
+    "ct": "3ee6a8bf599a33d7bb7c79989769aea086cf2237e19347313afee58c528bd421",
+    "ink": "a90f82bc5606057a0f240aa8131d39452d7a6063ea5cd0b17d282dbee9a6e159",
+    "labels": "2730aec64a7ede97212218ea0965c35efdb59a929ec79f9b71994cb7aeb84289",
+    "classes": "082a157c5c25c84f985f3e7f30be0ccf3737f5abbf519765719ed63d170c1d79"
+   }
+  },
+  "t04": {
+   "seed": 1004,
+   "tier": "medium",
+   "shape": [
+    256,
+    256,
+    256
+   ],
+   "box": {
+    "z0": 0,
+    "y0": 192,
+    "x0": 160
+   },
+   "counts": {
+    "not sheet": 7343949,
+    "ink": 340351,
+    "same sheet near ink": 1221354,
+    "other sheet near ink": 2590863,
+    "sheet elsewhere": 5280699
+   },
+   "ct_mean": 113.7913,
+   "sha256": {
+    "ct": "42ed51326dc3cd8d91dd08d4f1279fb9a214c237519b33f889ca5543ffa5ea7c",
+    "ink": "b2137d15fc5cb5c8c0889b9d1145b0a3c73175eac1b273f402649b34918b12f7",
+    "labels": "3d2e0bdb3098ac0a72d99fc3c6508c63c24b8d6431fbfdfc24ebcd587b52dbea",
+    "classes": "ddf8b2248b6ccab893d97320e6715f692d956534cda9bee443977a646bc6fa0f"
+   }
+  },
+  "t05": {
+   "seed": 1005,
+   "tier": "medium",
+   "shape": [
+    256,
+    256,
+    256
+   ],
+   "box": {
+    "z0": 0,
+    "y0": 192,
+    "x0": 192
+   },
+   "counts": {
+    "not sheet": 7697633,
+    "ink": 297766,
+    "same sheet near ink": 1062650,
+    "other sheet near ink": 2532534,
+    "sheet elsewhere": 5186633
+   },
+   "ct_mean": 110.1753,
+   "sha256": {
+    "ct": "e9b5e420662100df2ebe0cbef16eb17555e10fa8dd93374606d2170dbc9bc633",
+    "ink": "68d9767d2c1e300868bd938a8d11e96c39cb042839b3b25a85cedd6157b93eae",
+    "labels": "dfef5b7d989f0618ca57ffec0ed7d362059f358d702bb6c95c717813f2d7c8c0",
+    "classes": "30eb7e334a8e2cec11696d2b346bf99082a3c9f02d5556229188f56f82e6b82c"
+   }
+  },
+  "t06": {
+   "seed": 1006,
+   "tier": "medium",
+   "shape": [
+    256,
+    256,
+    256
+   ],
+   "box": {
+    "z0": 0,
+    "y0": 128,
+    "x0": 160
+   },
+   "counts": {
+    "not sheet": 7607087,
+    "ink": 341662,
+    "same sheet near ink": 1170515,
+    "other sheet near ink": 2435169,
+    "sheet elsewhere": 5222783
+   },
+   "ct_mean": 110.6645,
+   "sha256": {
+    "ct": "703813fd50e6fc15f687400d0f36ae429d224854697c6f257154740b389686eb",
+    "ink": "94955f6a74a70b35fb37915b897690f6dccabc0814cf515da6df109b3a29b8c7",
+    "labels": "87992a665caa666db4926e3b0d1dfb79f467e0121dfc8ef046094d0f420a8679",
+    "classes": "11607b7539356910f64b9db059404e02c5db07ac4bb1c55fb25523a63ff55263"
+   }
+  },
+  "t07": {
+   "seed": 1007,
+   "tier": "hard",
+   "shape": [
+    256,
+    256,
+    256
+   ],
+   "box": {
+    "z0": 0,
+    "y0": 192,
+    "x0": 160
+   },
+   "counts": {
+    "not sheet": 7139948,
+    "ink": 362979,
+    "same sheet near ink": 1213886,
+    "other sheet near ink": 2695503,
+    "sheet elsewhere": 5364900
+   },
+   "ct_mean": 113.0277,
+   "sha256": {
+    "ct": "1dda24cd0b4952e2941e43e29a67f30a49462bc4ad0f0f0c83aa39de0e69f7b9",
+    "ink": "a6c034899ad65539f795b1b745b4a45d0e36680f116c57bad894cbb0681e38b9",
+    "labels": "afce30343d28609e0a5b1115764634c19f3fb3fa54ec36f09d868f697672476b",
+    "classes": "5b715a8015112c386aa55d5355922e762c63d1a9b621828cae6aaa4c8bdeb613"
+   }
+  },
+  "t08": {
+   "seed": 1008,
+   "tier": "hard",
+   "shape": [
+    256,
+    256,
+    256
+   ],
+   "box": {
+    "z0": 0,
+    "y0": 160,
+    "x0": 160
+   },
+   "counts": {
+    "not sheet": 7648995,
+    "ink": 329379,
+    "same sheet near ink": 1170591,
+    "other sheet near ink": 2459837,
+    "sheet elsewhere": 5168414
+   },
+   "ct_mean": 110.5125,
+   "sha256": {
+    "ct": "1dce9143bf00825252f8e1b5020783c0f6381925c1e09686e4e9c2a2aee91c83",
+    "ink": "7ea4f35b8c5370fc7f4ea4cd038ac81d89cc0c771c3961a739c509e92e7cf8ed",
+    "labels": "5749b500b4e28d0dd122920ef4e4bd536e98b6b2e757ddd4e0176de1d964faa4",
+    "classes": "a8160aedcf39f8b0b0d3d470b16a0b40b94b20d7c0830db79ae48c3f30c653f4"
+   }
+  },
+  "t09": {
+   "seed": 1009,
+   "tier": "hard",
+   "shape": [
+    256,
+    256,
+    256
+   ],
+   "box": {
+    "z0": 0,
+    "y0": 192,
+    "x0": 224
+   },
+   "counts": {
+    "not sheet": 7385918,
+    "ink": 318477,
+    "same sheet near ink": 1168647,
+    "other sheet near ink": 2561259,
+    "sheet elsewhere": 5342915
+   },
+   "ct_mean": 110.8372,
+   "sha256": {
+    "ct": "2e3915fb2e079061fbca55f3141389561b0d7c99102672714c70e39d775d711b",
+    "ink": "0716a8fd62e4bbff037f8f5d07d035216fa07628343d1d3531673fa21cc016d5",
+    "labels": "bc76de0bcb1f2e157ff673f5a7fd5dbd8c13904d6a91b47f5878c4e13d633e51",
+    "classes": "b0c1e9e4ce422455e1c997e1e82cd56c438a9bc42da43d2793902f419efe44b0"
+   }
+  },
+  "L01": {
+   "seed": 1101,
+   "tier": "medium",
+   "shape": [
+    256,
+    512,
+    512
+   ],
+   "box": {
+    "z0": 0,
+    "y0": 96,
+    "x0": 128
+   },
+   "counts": {
+    "not sheet": 42269823,
+    "ink": 812420,
+    "same sheet near ink": 3016847,
+    "other sheet near ink": 7077791,
+    "sheet elsewhere": 13931983
+   },
+   "ct_mean": 95.2287,
+   "sha256": {
+    "ct": "4e0e078330ff5f323f90f849cbf3c1afe7b03b29dc6d661c9c5512f2f26b9056",
+    "ink": "49bec5e820e95fbfaf110bd02f31545461e595b31e5744ee851d52e39fef0e05",
+    "labels": "3d49ed7cfe2cb561352b3b778a0c580ded651f5bb9aae8f6f299d789292be4c0",
+    "classes": "9bb3171f12b4aa15e4f1caabaa9d04111e9d2a57221fbcd14194116591c605c7"
+   }
+  },
+  "L02": {
+   "seed": 1102,
+   "tier": "hard",
+   "shape": [
+    256,
+    512,
+    512
+   ],
+   "box": {
+    "z0": 0,
+    "y0": 96,
+    "x0": 64
+   },
+   "counts": {
+    "not sheet": 44550582,
+    "ink": 728662,
+    "same sheet near ink": 2769922,
+    "other sheet near ink": 6295970,
+    "sheet elsewhere": 12763728
+   },
+   "ct_mean": 91.0247,
+   "sha256": {
+    "ct": "2f082ab73ac3eb1769d3ebc604404cf4298ee4399b42320fb236f4f0ee826491",
+    "ink": "74483cf53c8f304e9248fb074d10e5e7988b902beb812220cb88051be9d1d1d2",
+    "labels": "90fb605ff58d28f29674fe06a9d303aa0893fa9ad02967562cd254d5327d5c0b",
+    "classes": "996c764a70bc3c0cd1c457a73be7c98aeecdbd20ea533282870cd1b212482051"
+   }
+  }
+ }
+}

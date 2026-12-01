@@ -1,0 +1,146 @@
+{
+ "benchmark": "scrollsim-ink3d-v1",
+ "method": "Baseline: sheet",
+ "author": "ScrollSim",
+ "url": "",
+ "notes": "kit.simink3d baseline sheet",
+ "scored": "2026-12-01",
+ "scorer_sha256": "3fa12009082c7a6dd0c9da4e369a24e12285403b0fa5554aac74925ec614d5ab",
+ "truth": "exact",
+ "summary": {
+  "at_sheet_auc": 0.4368,
+  "same_sheet_auc": 0.4129,
+  "other_sheet_auc": 0.4401,
+  "marks_found": 0.0,
+  "depth_drop": -0.131,
+  "by_tier": {
+   "easy": 0.4543,
+   "medium": 0.4308,
+   "hard": 0.4253
+  },
+  "large_at_sheet_auc": 0.5017
+ },
+ "crops": {
+  "t01": {
+   "at_sheet_auc": 0.46195,
+   "same_sheet_auc": 0.442134,
+   "other_sheet_auc": 0.462119,
+   "marks": 309,
+   "marks_found": 0.0,
+   "shifted_at_sheet_auc": 0.562024,
+   "depth_drop": -0.100074,
+   "tier": "easy",
+   "truth_sha256": "99c235cc34cf65076b4ca32e97ad6a09885987b64ef48df17f567e0bb67d974d"
+  },
+  "t02": {
+   "at_sheet_auc": 0.454289,
+   "same_sheet_auc": 0.427975,
+   "other_sheet_auc": 0.447228,
+   "marks": 355,
+   "marks_found": 0.0,
+   "shifted_at_sheet_auc": 0.563592,
+   "depth_drop": -0.109302,
+   "tier": "easy",
+   "truth_sha256": "e028089bc83a14be5b4775b5ca4835e85a12a0489335d4c57ebdfe262518c0fa"
+  },
+  "t03": {
+   "at_sheet_auc": 0.446698,
+   "same_sheet_auc": 0.426962,
+   "other_sheet_auc": 0.45658,
+   "marks": 361,
+   "marks_found": 0.0,
+   "shifted_at_sheet_auc": 0.576951,
+   "depth_drop": -0.130253,
+   "tier": "easy",
+   "truth_sha256": "082a157c5c25c84f985f3e7f30be0ccf3737f5abbf519765719ed63d170c1d79"
+  },
+  "t04": {
+   "at_sheet_auc": 0.423316,
+   "same_sheet_auc": 0.409025,
+   "other_sheet_auc": 0.426753,
+   "marks": 365,
+   "marks_found": 0.0,
+   "shifted_at_sheet_auc": 0.54645,
+   "depth_drop": -0.123133,
+   "tier": "medium",
+   "truth_sha256": "ddf8b2248b6ccab893d97320e6715f692d956534cda9bee443977a646bc6fa0f"
+  },
+  "t05": {
+   "at_sheet_auc": 0.432579,
+   "same_sheet_auc": 0.407374,
+   "other_sheet_auc": 0.437209,
+   "marks": 349,
+   "marks_found": 0.0,
+   "shifted_at_sheet_auc": 0.571458,
+   "depth_drop": -0.138879,
+   "tier": "medium",
+   "truth_sha256": "30eb7e334a8e2cec11696d2b346bf99082a3c9f02d5556229188f56f82e6b82c"
+  },
+  "t06": {
+   "at_sheet_auc": 0.43646,
+   "same_sheet_auc": 0.412181,
+   "other_sheet_auc": 0.43554,
+   "marks": 378,
+   "marks_found": 0.0,
+   "shifted_at_sheet_auc": 0.577303,
+   "depth_drop": -0.140843,
+   "tier": "medium",
+   "truth_sha256": "11607b7539356910f64b9db059404e02c5db07ac4bb1c55fb25523a63ff55263"
+  },
+  "t07": {
+   "at_sheet_auc": 0.417838,
+   "same_sheet_auc": 0.38634,
+   "other_sheet_auc": 0.425549,
+   "marks": 394,
+   "marks_found": 0.0,
+   "shifted_at_sheet_auc": 0.578155,
+   "depth_drop": -0.160317,
+   "tier": "hard",
+   "truth_sha256": "5b715a8015112c386aa55d5355922e762c63d1a9b621828cae6aaa4c8bdeb613"
+  },
+  "t08": {
+   "at_sheet_auc": 0.424566,
+   "same_sheet_auc": 0.403556,
+   "other_sheet_auc": 0.433075,
+   "marks": 365,
+   "marks_found": 0.0,
+   "shifted_at_sheet_auc": 0.561776,
+   "depth_drop": -0.137209,
+   "tier": "hard",
+   "truth_sha256": "a8160aedcf39f8b0b0d3d470b16a0b40b94b20d7c0830db79ae48c3f30c653f4"
+  },
+  "t09": {
+   "at_sheet_auc": 0.433455,
+   "same_sheet_auc": 0.400398,
+   "other_sheet_auc": 0.436634,
+   "marks": 371,
+   "marks_found": 0.0,
+   "shifted_at_sheet_auc": 0.572503,
+   "depth_drop": -0.139048,
+   "tier": "hard",
+   "truth_sha256": "b0c1e9e4ce422455e1c997e1e82cd56c438a9bc42da43d2793902f419efe44b0"
+  },
+  "L01": {
+   "at_sheet_auc": 0.502341,
+   "same_sheet_auc": 0.500324,
+   "other_sheet_auc": 0.502372,
+   "marks": 914,
+   "marks_found": 0.0,
+   "shifted_at_sheet_auc": 0.52598,
+   "depth_drop": -0.023639,
+   "tier": "medium",
+   "truth_sha256": "9bb3171f12b4aa15e4f1caabaa9d04111e9d2a57221fbcd14194116591c605c7"
+  },
+  "L02": {
+   "at_sheet_auc": 0.501089,
+   "same_sheet_auc": 0.500117,
+   "other_sheet_auc": 0.501186,
+   "marks": 848,
+   "marks_found": 0.0,
+   "shifted_at_sheet_auc": 0.518255,
+   "depth_drop": -0.017165,
+   "tier": "hard",
+   "truth_sha256": "996c764a70bc3c0cd1c457a73be7c98aeecdbd20ea533282870cd1b212482051"
+  }
+ }
+}
