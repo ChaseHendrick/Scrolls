@@ -241,6 +241,7 @@ Synthetic data, 1 Dec 2026, the published test set, Model output. The same table
 ## History
 
 - 2026-12-01: first release (ScrollSim 3.1, `65cfd8c`): 9 test crops of 256^3 and 2 of 256 x 512 x 512 at 9 um in three tiers, train split, scorer with controls, four baselines, the board.
+- 2026-12-01: published baselines only (`c061cbd`): no submissions; `board` stays for building the same table locally.
 
 ## Related
 
