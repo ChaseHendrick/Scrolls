@@ -17,7 +17,7 @@
 | Writes | `OUT/tiles/sheetNNN.png`, `OUT/tiles/sheetNNN.valid.png`, `OUT/contact.png`, `OUT/index.json` (earlier tiles in `OUT/tiles` are removed) |
 | Go-ahead | Not needed for local runs. Deploying the Space (`spaces/rectoslab/tools/deploy.py`) needs Chase's yes |
 | Released | Public branch `claude/rectoslab-port` (2026-12-01), not yet on `main` |
-| Checked | 2026-12-01 against commit `460c687` |
+| Checked | 2026-12-01 against commit `f50fac7` (tests pass) |
 
 ## What it does
 
@@ -230,7 +230,7 @@ Measured 2026-12-01 in a 4-core Xeon 2.1 GHz container: `synth` (128^3) 5.5 s wa
 
 ## History
 
-- 2026-12-01: first public version, ported from the private workbench with the surface split out as [cropsurf](cropsurf.md), a local ink reader, and the reserved-region check before any URL read (`460c687`).
+- 2026-12-01: first public version, ported from the private workbench with the surface split out as [cropsurf](cropsurf.md), a local ink reader, and the reserved-region check before any URL read (`f50fac7`).
 
 ## Related
 

@@ -17,7 +17,7 @@
 | Writes | Nothing (prints only) |
 | Go-ahead | Not needed |
 | Released | Public branch `claude/rectoslab-port` (2026-12-01), not yet on `main` |
-| Checked | 2026-12-01 against commit `460c687` |
+| Checked | 2026-12-01 against commit `f50fac7` (tests pass) |
 
 ## What it does
 
@@ -132,7 +132,7 @@ Measured 2026-12-01 in a 4-core Xeon 2.1 GHz container: 96^3 synthetic crop 1.9 
 
 ## History
 
-- 2026-12-01: first public version, the surface half of the private workbench's crop-local ink module (`460c687`).
+- 2026-12-01: first public version, the surface half of the private workbench's crop-local ink module (`f50fac7`).
 
 ## Related
 
