@@ -1,0 +1,303 @@
+{
+ "schema": "scrolls-stages/1",
+ "about": "Options the code tables do not list, and facts they do not carry (licence, maturity and why), for kit/stagereg.py. Public: nothing private goes in this file; private-only options are in a second file that public copies do not have. Every maturity other than default or validated says why.",
+ "defaults": {
+  "autopipeline": {
+   "surface": "catalog",
+   "render": "villa"
+  },
+  "scroll2ink": {
+   "trace": "villa",
+   "flatten": "villa",
+   "render": "villa",
+   "ink": "reader-v2"
+  }
+ },
+ "options": [
+  {
+   "stage": "surface",
+   "name": "catalog",
+   "origin": "team",
+   "licence": "challenge open data (CC BY-NC 4.0)",
+   "by": "the scan's published surface prediction and normal grids from the open-data catalog (the organisers' nnU-Net surface model m7 where the catalog names it; AutoPipeline records it as resolved.prediction_model)",
+   "maturity": "default",
+   "use": {
+    "autopipeline": {
+     "settings": {}
+    },
+    "scroll2ink": {
+     "args": []
+    }
+   }
+  },
+  {
+   "stage": "surface",
+   "name": "forrest-surface",
+   "origin": "community",
+   "licence": "none stated",
+   "fetch": "runtime",
+   "by": "Forrest's surface predictions published with his volcomp volumes on dl.ash2txt.org",
+   "maturity": "experimental",
+   "why": "no held-out comparison with m7 recorded here; read from its own host at run time, never copied",
+   "reach": "https://dl.ash2txt.org/community-uploads/forrest/volcomp/"
+  },
+  {
+   "stage": "trace",
+   "name": "villa",
+   "origin": "community",
+   "licence": "GPL-3.0 (called, not copied)",
+   "by": "villa's vc_grow_seg_from_seed on the published surface prediction and normal grids",
+   "use": {
+    "scroll2ink": {
+     "args": []
+    }
+   }
+  },
+  {
+   "stage": "trace",
+   "name": "villa-neural",
+   "origin": "community",
+   "licence": "GPL-3.0 (villa; called, not copied)",
+   "by": "villa's neural tracer",
+   "maturity": "experimental",
+   "why": "no held-out comparison with villa's standard tracer recorded here",
+   "reach": "villa (ScrollPrize/villa)"
+  },
+  {
+   "stage": "flatten",
+   "name": "villa",
+   "origin": "community",
+   "licence": "GPL-3.0 (called, not copied)",
+   "by": "villa's vc_flatten (ABF++)",
+   "use": {
+    "scroll2ink": {
+     "args": []
+    }
+   }
+  },
+  {
+   "stage": "render",
+   "name": "villa",
+   "origin": "community",
+   "licence": "GPL-3.0 (called, not copied)",
+   "by": "villa's vc_render_tifxyz",
+   "maturity": "default",
+   "use": {
+    "autopipeline": {
+     "settings": {}
+    },
+    "scroll2ink": {
+     "args": []
+    }
+   }
+  },
+  {
+   "stage": "ink",
+   "name": "reader-v3",
+   "licence": "MIT (Domenico Russo)"
+  },
+  {
+   "stage": "ink",
+   "name": "reader-v2",
+   "origin": "community",
+   "licence": "MIT (Domenico Russo)",
+   "dims": "2.5d",
+   "by": "Reader v2, Domenico Russo's fine-tune of ink_9um",
+   "maturity": "validated",
+   "why": "scored on PHerc0841, held out from it, against the reverse-depth control (public docs/results.json, results)",
+   "use": {
+    "scroll2ink": {
+     "args": [
+      "--model",
+      "reader-v2"
+     ]
+    }
+   }
+  },
+  {
+   "stage": "ink",
+   "name": "ink_9um-seed42",
+   "origin": "team",
+   "licence": "MIT (scrollprize/ink_9um model card, checked 25 Oct 2026)",
+   "dims": "2.5d",
+   "by": "the organisers' 9 um ink model, seed 42 at step 75,000",
+   "maturity": "validated",
+   "why": "scored on PHerc0841, held out from it, against the reverse-depth control (public docs/results.json, results)",
+   "use": {
+    "scroll2ink": {
+     "args": [
+      "--model",
+      "ink_9um-seed42"
+     ]
+    }
+   }
+  },
+  {
+   "stage": "ink",
+   "name": "ink_9um-seed43",
+   "origin": "team",
+   "licence": "MIT (scrollprize/ink_9um model card, checked 25 Oct 2026)",
+   "dims": "2.5d",
+   "by": "the organisers' 9 um ink model, seed 43 at step 75,000",
+   "maturity": "validated",
+   "why": "scored on PHerc0841, held out from it, against the reverse-depth control (public docs/results.json, results)",
+   "use": {
+    "scroll2ink": {
+     "args": [
+      "--model",
+      "ink_9um-seed43"
+     ]
+    }
+   }
+  },
+  {
+   "stage": "ink",
+   "name": "d9v2",
+   "origin": "community",
+   "licence": "none stated on its model page (checked 25 Oct 2026); fetched from its own repo, never copied",
+   "fetch": "runtime",
+   "dims": "2.5d",
+   "by": "d9v2, TAUIL-Abd-Elilah's fine-tune of ink_9um",
+   "maturity": "validated",
+   "why": "scored on PHerc0841, held out from it, against the reverse-depth control (public docs/results.json, results)",
+   "use": {
+    "scroll2ink": {
+     "args": [
+      "--model",
+      "d9v2"
+     ]
+    }
+   }
+  },
+  {
+   "stage": "ink",
+   "name": "v8in",
+   "origin": "community",
+   "licence": "MIT (Youssef Nader)",
+   "dims": "2.5d",
+   "by": "v8in, Youssef Nader's ResNet3D-50 ink model",
+   "maturity": "validated",
+   "why": "scored on PHerc0841, held out from it, against the reverse-depth control (public docs/results.json, results)",
+   "use": {
+    "scroll2ink": {
+     "args": [
+      "--model",
+      "v8in"
+     ]
+    }
+   }
+  },
+  {
+   "stage": "lasagna",
+   "name": "villa-lasagna",
+   "origin": "community",
+   "licence": "GPL-3.0 (villa; called, not copied)",
+   "by": "villa's lasagna net (predict3d: cos, grad_mag, normals) and its surface fit (lasagna/fit.py)",
+   "maturity": "validated",
+   "why": "the community's method; its fields are what Lasagna Fields publishes",
+   "reach": "villa (ScrollPrize/villa, lasagna/)"
+  },
+  {
+   "stage": "spiral",
+   "name": "villa-spiral-fit",
+   "origin": "community",
+   "licence": "GPL-3.0 (villa; called, not copied)",
+   "by": "villa's spiral fit of the whole roll",
+   "maturity": "validated",
+   "why": "the community's method",
+   "reach": "villa (ScrollPrize/villa)"
+  },
+  {
+   "stage": "ink",
+   "name": "label-j-1667",
+   "origin": "community",
+   "dims": "3d",
+   "licence": "CC BY-NC 4.0 (model card, read 16 Nov 2026)",
+   "by": "jo-tud's vesuvius-label-j: 13 small 3D U-Nets for PHerc1667 at 2.4 um, trained on shell-only ink labels, with depth-copied label (D) baselines",
+   "maturity": "experimental",
+   "why": "published 13 Nov 2026; its authors report 4 % of predicted ink off the sheet against 24 % for the D baseline (Community report); no held-out run here",
+   "reach": "https://huggingface.co/jo-tud/vesuvius-label-j"
+  },
+  {
+   "stage": "ink",
+   "name": "scan-transfer-9um",
+   "origin": "community",
+   "dims": "2.5d",
+   "licence": "CC BY-NC 4.0 (model card, read 16 Nov 2026)",
+   "by": "TequilaYuen's vesuvius-ink-9um-cross-scroll: an ink_9um fine-tune with a scan-transfer augmentation and pseudo-label self-training (villa PR #2512, open)",
+   "maturity": "experimental",
+   "why": "published 11 to 13 Nov 2026; its authors report +0.024 ROC AUC with PHerc0139 left out (Community report); no held-out run here",
+   "reach": "https://huggingface.co/TequilaYuen/vesuvius-ink-9um-cross-scroll"
+  },
+  {
+   "stage": "surface",
+   "name": "emiraran-kaggle-ensemble",
+   "origin": "community",
+   "licence": "MIT (model card, read 16 Nov 2026)",
+   "by": "emiraran's vesuvius-3d-surface-segmentation: a 10-model 3D surface segmentation ensemble from the Kaggle surface detection competition",
+   "maturity": "experimental",
+   "why": "published 15 Nov 2026; trained for the Kaggle competition's data, untested on open-data scroll volumes here; no comparison with m7",
+   "reach": "https://huggingface.co/emiraran/vesuvius-3d-surface-segmentation"
+  },
+  {
+   "stage": "spiral",
+   "name": "gilman-tracks-4scrolls",
+   "origin": "community",
+   "licence": "data CC BY-NC 4.0 (the repository's LICENSE-DATA, read 16 Nov 2026)",
+   "by": "Jack and Andrew Gilman's spiral-fit input tracks for PHerc1203, 1218, 1545 and 0846B (one 1,500-slice band each) with 8,000-step villa spiral fits on them",
+   "maturity": "experimental",
+   "why": "posted 13 to 15 Nov 2026; its authors report the fits ran to the end and their windings snap to the predicted sheets (Community report); inputs for villa's spiral fit, not checked here",
+   "reach": "https://github.com/Ahggggg/spiral-tracks-four-scrolls"
+  },
+  {
+   "stage": "spiral",
+   "name": "villa-wgraph-2546",
+   "origin": "community",
+   "licence": "MIT (villa's root LICENSE and vesuvius/pyproject.toml, read 17 Nov 2026; called from a checkout, not copied)",
+   "by": "villa's fiber winding workflow vc_wgraph (ScrollPrize/villa#2546, merged 14 Nov 2026): fibers plus normal and winding predictions to one integer winding per fiber (linear IRLS L1 graph solve on a GPU) and an optional fixed-winding UV fit",
+   "maturity": "experimental",
+   "why": "merged upstream 14 Nov 2026; its authors report a full-volume run whose UV stage stopped at its iteration cap, not converged (vesuvius/docs/wgraph-quickstart.md, Sourced fact); not yet scored here; the hvb, sign and winding stages use villa's managed CUDA launcher",
+   "reach": "https://github.com/ScrollPrize/villa/pull/2546"
+  },
+  {
+   "stage": "spiral",
+   "name": "villa-pitch-start-2603",
+   "origin": "community",
+   "licence": "MIT (villa's root LICENSE, read 17 Nov 2026; open PR, not merged)",
+   "by": "estimate_winding_pitch.py from open ScrollPrize/villa#2603: the median gap between neighbouring predicted sheets along rays from the umbilicus, as the start model_initial_dr_per_winding of villa's spiral fit",
+   "maturity": "experimental",
+   "why": "open PR (head 429799b4d, 17 Nov 2026); its author reports Paris 4 z 9,900 to 10,900 going from 1.33 to 1.14 windings per turn with the estimated start (Community report); not run here",
+   "reach": "https://github.com/ScrollPrize/villa/pull/2603"
+  },
+  {
+   "stage": "trace",
+   "name": "fibrs-afv",
+   "origin": "ours",
+   "licence": "Apache 2.0 (public Scrolls; fibrs by praveenperera and Qual's AVF_SPLINE_GENERATOR, both Apache 2.0)",
+   "by": "praveenperera's fibrs as a drop-in backend for Qual's AFV fiber tracer (scripts/fibrs/afv_backend.py on public Scrolls main, released 30 Nov 2026), with the same tracer flags and a check that two .afv files hold the same fibers",
+   "maturity": "experimental",
+   "why": "parity check with rules written first on one dense PHerc0139 region (1,280 voxel cube): the same 72,236 fibers and 4,015,089 points as the generator, 14.2 and 16.3 times faster on the same 8 CPU host; tracing only, one region",
+   "reach": "https://github.com/ChaseHendrick/Scrolls/blob/main/docs/tools/fibrs-backend.md"
+  },
+  {
+   "stage": "spiral",
+   "name": "slicechains",
+   "origin": "ours",
+   "licence": "Apache 2.0 (public Scrolls)",
+   "by": "slicechains: winding direction (which way the spiral turns) from the m7 surface prediction, slice by slice, as an input check for villa's spiral fit (a script of the source repository on public Scrolls main, released 17 Nov 2026)",
+   "maturity": "experimental",
+   "why": "CPU only, any scroll with an m7 prediction; no frozen test of its effect on a spiral fit",
+   "reach": "https://github.com/ChaseHendrick/Scrolls/blob/main/docs/tools/slicechains.md"
+  },
+  {
+   "stage": "pick",
+   "name": "freshmap",
+   "origin": "ours",
+   "licence": "Apache 2.0 (public Scrolls)",
+   "by": "freshmap: classes every papyrus voxel of the m7 surface prediction as traced or fresh by distance to the meshes you list, and ranks height, angle and radius bins with the most untraced papyrus as boxes to start from (a module of the source repository on public Scrolls main, released 25 Nov 2026)",
+   "maturity": "experimental",
+   "why": "synthetic tests and one public PHerc0343 check (its own segment comes out 0 % fresh); areas are relative estimates; fresh means untraced, not ink",
+   "reach": "https://github.com/ChaseHendrick/Scrolls/blob/main/docs/tools/freshmap.md"
+  }
+ ]
+}
