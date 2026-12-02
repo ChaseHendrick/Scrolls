@@ -1,0 +1,25 @@
+{
+ "crop": "t01",
+ "size": [
+  256,
+  256,
+  256
+ ],
+ "edge": 256,
+ "repeat": 1,
+ "machine": {
+  "cpus": 4,
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "machine": "x86_64"
+ },
+ "scrollsim2_s": 63.2,
+ "bit_exact": true,
+ "manifest": true,
+ "twin_exact": true,
+ "scrollsim2_pair_s": 121.98,
+ "scrollfast_pair_s": 51.05,
+ "pair_speedup": 2.39,
+ "scrollfast_s": 54.67,
+ "speedup": 1.16
+}

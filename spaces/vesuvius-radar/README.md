@@ -39,7 +39,7 @@ radar is open as JSON, CSV, RSS and an MCP server. No key, no login, no GPU quot
 | Views | Everyone, Researchers, Challenge team, Contributors |
 | Outputs | page, JSON API, CSV, two RSS feeds, weekly Markdown, MCP server (11 tools) |
 | Runs on | free CPU; holds no keys; the page keeps stars, hides and your last visit in your own browser |
-| Version | 2.1.0 |
+| Version | 2.2.0 |
 
 ## Quick start
 
@@ -145,12 +145,17 @@ Hendrick.
   title        = {Vesuvius Radar: new work on the Herculaneum scrolls, scored for relevance},
   year         = {2026},
   howpublished = {\url{https://huggingface.co/spaces/SharpMeow/vesuvius-radar}},
-  note         = {Version 2.1.0}
+  note         = {Version 2.2.0}
 }
 ```
 
 ## Changelog
 
+- **2.2.0 (December 2026)**: a Hide villa PRs and issues box under More leaves out ScrollPrize/villa pull requests and
+  issues (off by default, remembered in your browser; `hide_villa=true` in the API and MCP). The Challenge's YouTube feed
+  no longer marks News, blogs and videos as not healthy: Hugging Face Spaces do not resolve www.youtube.com, so the
+  Space notes it as not reachable from this host, and any other failure still counts. A merged villa pull request keeps
+  its full score only when its title or labels (no longer its description) name a core area.
 - **2.1.0 (November 2026)**: a paper, article or news story that names the Herculaneum scrolls specifically
   (Herculaneum, PHerc, virtual unwrapping and similar) and that the meaning model reads as scroll work now counts its
   rule score half (final = max(learned, (learned + rule) / 2)). The learned head had ranked such papers by their source:
