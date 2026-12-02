@@ -8,26 +8,26 @@
     {
       "id": "autopipeline",
       "title": "AutoPipeline",
-      "summary": "AutoPipeline drives villa's VC3D tools and ink detection from a released scan through surface checks, rendering and controlled scoring. Version 0.1.11 keeps two steps working on VC3D builds made after villa removed vc_tifxyz_selfcross and vc_flatten (villa #2358, 29 October 2026). The self-intersection check has two backends: villa's tool where the build has it, otherwise the same census kernel from villa's source, compiled on your machine by kit selfcross build; on 51 synthetic surfaces the two reports matched in every count and contact. Flattening uses vc_flatten, or villa's flatboi (SLIM) in its tifxyz mode, under the same distortion limits. 0.1.10 added the experimental labels, fibers and joins steps after a run; Reader V3 stays the default reader. These are software changes, not a new ink-accuracy or scroll-reading result. The package retains its earlier evidence and limitations.",
+      "summary": "AutoPipeline drives villa's VC3D tools and ink detection from a released scan through surface checks, rendering and controlled scoring. Version 0.1.12 keeps runs correct on the open data's revision 2 volume transforms (16 November 2026): points move between scans as villa's deformable reader moves them, each segment's current t2 mesh is used and a superseded t1 mesh never is. A growth seed outside the scan volume is refused and a surface grown wholly outside it fails; downloads retry transient failures; an opt-in step ends a run with where to label next. Newer stage options can be picked by name: community ink and surface models, villa's fiber winding workflow and winding solver, fibrs for fiber tracing, slicechains and freshmap. These are software changes, not a new ink-accuracy or scroll-reading result. Reader V3 stays the default reader, and the package keeps its earlier evidence and limitations.",
       "commands": [
-        "git clone --branch submission/progress-2026-10-fix11 --depth 1 https://github.com/ChaseHendrick/Scrolls.git scrolls-autopipeline",
-        "cd scrolls-autopipeline/submissions/progress-2026-10-fix11/autopipeline",
+        "git clone --branch submission/progress-2026-11 --depth 1 https://github.com/ChaseHendrick/Scrolls.git scrolls-autopipeline",
+        "cd scrolls-autopipeline/submissions/progress-2026-11/autopipeline",
         "python3 -m venv .venv && . .venv/bin/activate   # Python 3.11 or newer",
         "python -m pip install -e .",
         "python scripts/demo_synthetic.py"
       ],
-      "details": "Install, current VC3D builds, demo and limitations: [README](https://github.com/ChaseHendrick/Scrolls/blob/submission/progress-2026-10-fix11/submissions/progress-2026-10-fix11/autopipeline/README.md). [Changes since 0.1.10](https://github.com/ChaseHendrick/Scrolls/blob/submission/progress-2026-10-fix11/submissions/progress-2026-10-fix11/CHANGES.md). On a VC3D build after 29 Oct 2026, run `scrolls-kit selfcross build` once.",
+      "details": "Install, current VC3D builds, demo and limitations: [README](https://github.com/ChaseHendrick/Scrolls/blob/submission/progress-2026-11/submissions/progress-2026-11/autopipeline/README.md). [Changes since 0.1.11](https://github.com/ChaseHendrick/Scrolls/blob/submission/progress-2026-11/submissions/progress-2026-11/CHANGES.md). On a VC3D build after 29 Oct 2026, run `scrolls-kit selfcross build` once.",
       "image": {
         "src": "docs/assets/autopipeline-readme-hero.webp",
         "alt": "Concept illustration of a continuous papyrus surface traced in copper and flattened into a grid.",
         "caption": "Concept illustration: a papyrus surface traced in copper and flattened into a grid. No scan data."
       },
-      "line": "Runs villa's VC3D tools and ink detection on a released scan, from surface checks to ink maps scored with controls (package, 0.1.11).",
-      "released": "2026-10-30",
+      "line": "Runs villa's VC3D tools and ink detection on a released scan, from surface checks to ink maps scored with controls (package, 0.1.12).",
+      "released": "2026-11-30",
       "where": {
-        "branch": "submission/progress-2026-10-fix11",
-        "commit": "22cecae9160ff5d69d245cc13150b26885c7b9fd",
-        "path": "submissions/progress-2026-10-fix11"
+        "branch": "submission/progress-2026-11",
+        "commit": "1825537b03cf57a329e99551a464c670c4bb199e",
+        "path": "submissions/progress-2026-11"
       },
       "area": "Pipeline and agents",
       "page": "docs/tools/autopipeline.md"
@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2026-11-30",
+      "released": "2026-12-02",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -841,6 +841,30 @@
           "evidence": "[tests](tests/test_scrollsim2.py)"
         },
         {
+          "id": "simink3d",
+          "name": "ScrollSim 3.1: a 3D ink benchmark",
+          "line": "Synthetic scroll crops at 256^3 and 9 um with exact voxel ink and sheet truth, a scorer with controls that can fail, and published baseline scores.",
+          "area": "Ink maps and models",
+          "released": "2026-12-01",
+          "version": "1.0",
+          "summary": "Eleven synthetic ScrollSim crops (nine of 256^3, two of 256 x 512 x 512, 9 um, three ink tiers) with exact ink, winding and class truth, all procedural with no real-scan content. The scorer gives ink AUC at the sheet, on the same sheet near ink (recto localization) and one sheet away, the share of ink marks found, and a depth control (the map moved half a sheet); its own controls (truth 1, sheet everywhere 0.5, wrong sheet under 0.2) pass. Baselines: a z contrast map scores 0.603 at the sheet, plain CT thresholds under 0.5. Synthetic data: scores rank methods on the simulator, not on real scrolls.",
+          "command": "python -m kit.simink3d make bench --workers 4",
+          "page": "docs/tools/simink3d.md",
+          "evidence": "[baselines](docs/benchmarks/scrollsim-ink3d/README.md), [tests](tests/test_simink3d.py)"
+        },
+        {
+          "id": "scrollfast",
+          "name": "ScrollSim 3.2: faster renders and a one-pass no-ink twin",
+          "line": "Renders the same ScrollSim bytes faster and makes an inked crop's no-ink twin from the same geometry pass.",
+          "area": "Compute and cost",
+          "released": "2026-12-02",
+          "version": "3.2",
+          "summary": "FastScroll2 is a drop-in kit.scrollsim2.Scroll2: the density renders on a smaller halo and the no-ink twin comes from the same geometry pass with the same noise. On a published ScrollSim 3D ink benchmark crop (256^3, 4-core CPU): 1.16x for the crop alone, 2.39x for the crop and its twin, every hash equal to the published manifest. Synthetic data: scores on it say nothing about a real scroll.",
+          "command": "python -m kit.scrollfast bench --crop t01",
+          "page": "docs/tools/scrollfast.md",
+          "evidence": "[bench](docs/evidence/2026-12-02-scrollfast-bench/README.md), [tests](tests/test_scrollfast.py)"
+        },
+        {
           "id": "hardcases",
           "name": "ScrollSim Hard Cases: exact 3D layouts of the hard parts of papyrus CT",
           "line": "Exact 3D layouts of folds, contact, crushing, cracks, edges and spiral centers, with a zone map and a CT render you can fit to a real scan.",
@@ -1281,7 +1305,7 @@
       "area": "Viewers and apps",
       "page": "docs/tools/vesuvius-radar.md",
       "released": "2026-10-29",
-      "summary": "[Vesuvius Radar](https://huggingface.co/spaces/SharpMeow/vesuvius-radar) reads arXiv, GitHub (including ScrollPrize/villa pull requests, issues and releases), Hugging Face, PyPI, Zenodo, Crossref and OpenAlex (with works citing the field's founding papers), the Vesuvius Challenge blog and YouTube channel, and news searches (Google News, Bing News, Hacker News) on a schedule, keeps 30 days, and scores every item from 0 to 100 with a small model fitted to blind ratings, beside a term-by-term keyword breakdown and a meaning score from a sentence-embedding model (BAAI/bge-small-en-v1.5) on CPU. Status: released. Version: 2.0.0. A This week tab compares each ISO week with the week before (new items scored medium or high, the topics that got busier, the ten best items, lists of papers, code, data, villa merges and videos), also as Markdown and a weekly RSS feed; top picks name the best paper, code, data or model and community item for any window; every item has a page you can share, with a link preview. Pick any lookback from 1 minute to 30 days and a view for researchers, the Challenge team, or contributors; the page has charts, a per-topic briefing, search by meaning and \"more like this\". Everything is open as JSON, CSV, RSS and an MCP server with eleven tools, with no key or login, and it uses no GPU quota. License: Apache 2.0 for the code; item text and links belong to their sources. A score is a triage aid, not a judgment of the work.",
+      "summary": "[Vesuvius Radar](https://huggingface.co/spaces/SharpMeow/vesuvius-radar) reads arXiv, GitHub (including ScrollPrize/villa pull requests, issues and releases), Hugging Face, PyPI, Zenodo, Crossref and OpenAlex (with works citing the field's founding papers), the Vesuvius Challenge blog and YouTube channel, and news searches (Google News, Bing News, Hacker News) on a schedule, keeps 30 days, and scores every item from 0 to 100 with a small model fitted to blind ratings, beside a term-by-term keyword breakdown and a meaning score from a sentence-embedding model (BAAI/bge-small-en-v1.5) on CPU. Status: released. Version: 2.2.0. A This week tab compares each ISO week with the week before (new items scored medium or high, the topics that got busier, the ten best items, lists of papers, code, data, villa merges and videos), also as Markdown and a weekly RSS feed; top picks name the best paper, code, data or model and community item for any window; every item has a page you can share, with a link preview. Pick any lookback from 1 minute to 30 days and a view for researchers, the Challenge team, or contributors; the page has charts, a per-topic briefing, search by meaning, \"more like this\" and a box to hide villa pull requests and issues. Everything is open as JSON, CSV, RSS and an MCP server with eleven tools, with no key or login, and it uses no GPU quota. License: Apache 2.0 for the code; item text and links belong to their sources. A score is a triage aid, not a judgment of the work.",
       "details": "Opens at [huggingface.co/spaces/SharpMeow/vesuvius-radar](https://huggingface.co/spaces/SharpMeow/vesuvius-radar). Source: [`spaces/vesuvius-radar/`](spaces/vesuvius-radar/); page: [`docs/tools/vesuvius-radar.md`](docs/tools/vesuvius-radar.md). API: `https://sharpmeow-vesuvius-radar.hf.space/api/items?since=1d`; MCP: `https://sharpmeow-vesuvius-radar.hf.space/mcp`.",
       "where": "main"
     },
@@ -1342,6 +1366,21 @@
         "python3 scripts/fibrs/afv_backend.py compare run/original.afv run/fibrs.afv"
       ],
       "details": "Page: [docs/tools/fibrs-backend.md](docs/tools/fibrs-backend.md); record: [docs/evidence/fibrs-backend/trace-parity.json](docs/evidence/fibrs-backend/trace-parity.json). fibrs: praveenperera, Apache 2.0. AVF_SPLINE_GENERATOR and the .afv format: Qual, Apache 2.0. Scans: Vesuvius Challenge open data, CC BY-NC 4.0.",
+      "where": "main"
+    },
+    {
+      "id": "inkrender",
+      "title": "inkrender (Reader V3 ink maps much faster on one GPU, identical to villa's)",
+      "line": "Moves villa's per-tile ink normalization to the GPU and blends whole Reader V3 maps on the GPU in one process, with a parity check against villa's command.",
+      "area": "Ink maps and models",
+      "page": "docs/tools/inkrender.md",
+      "released": "2026-11-30",
+      "summary": "Two drop-ins for villa's flat ink inference: gpunorm_infer.py moves villa's per-tile robust normalization of uint8 tiles to the GPU, and rv3blend.py loads the model once, keeps the volume on the GPU and cuts, normalizes, runs and blends every window and both depth directions there, after the design of praveenperera's inkrs. On a parity check fixed before the run (13 November 2026, one RTX PRO 6000, Reader V3 on the public PHerc0841 boxes w00 and ag896 and an 8192 px timing volume), 0 pixels differed from villa's command on every map, forward and reverse, with a control that could fail (each forward map against its own reverse matched on 2.3 to 3.6 % of pixels). Warm, the engine made a map in 0.38 s and 0.40 s on the boxes and 6.0 s on the timing volume, against 18.1 s, 18.6 s and 29.2 s for villa's command with GPU normalization (47.9, 46.2 and 4.87 times faster). Limits: one GPU type, one model, two boxes of one scroll. Model output, not a reading.",
+      "commands": [
+        "python scripts/inkrender/rv3blend.py INPUT.zarr CHECKPOINT.pt OUTPUT_DIR",
+        "python scripts/inkrender/rv3blend_check.py parity --checkpoint CHECKPOINT.pt --input BOX.zarr --work work --out parity.json"
+      ],
+      "details": "Page: [docs/tools/inkrender.md](docs/tools/inkrender.md). villa: MIT; no villa file is copied and no checkpoint ships. Reader V3: domenicor046/reader-v3, MIT. Scans: Vesuvius Challenge open data, CC BY-NC 4.0.",
       "where": "main"
     },
     {

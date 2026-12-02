@@ -407,8 +407,9 @@ class NewsFeedTest(unittest.TestCase):
             if isinstance(body, Exception):
                 raise body
             return body.encode()
+        if "get" not in vars(scanner.FETCH):
+            self.addCleanup(delattr, scanner.FETCH, "get")
         scanner.FETCH.get = get  # an instance attribute shadows the method for this test
-        self.addCleanup(delattr, scanner.FETCH, "get")
         items, info = scanner.c_blog({"feeds": feeds}, {"scorer": scanner.Scorer(CFG), "since": T0 - dt.timedelta(days=2),
                                                         "progress": lambda m: None})
         return items, info
@@ -468,6 +469,28 @@ class NewsFeedTest(unittest.TestCase):
         news = scanner.Head.features({"source": "blog", "kind": "news"}, sources, kinds)
         post = scanner.Head.features({"source": "blog", "kind": "post"}, sources, kinds)
         self.assertEqual((news[-4:-2], post[-4:-2]), ([0.0, 0.0], [0.0, 1.0]))  # the blog's weight is for its own posts
+
+    def test_a_feed_this_host_cannot_resolve_is_a_known_gap_not_a_failing_source(self):
+        # Hugging Face Spaces do not resolve www.youtube.com: urllib raises URLError(gaierror) on every check, which
+        # marked News, blogs and videos partial ("not healthy") since 2.0.0. Only a feed marked dns_blocked_ok, and only
+        # for a DNS failure, is let off; the same feed refused or timing out, or any other feed, still fails the check.
+        import socket
+        dns = urllib.error.URLError(socket.gaierror(-2, "Name or service not known"))
+        refused = urllib.error.URLError(ConnectionRefusedError(111, "Connection refused"))
+        yt = {"name": "YouTube", "kind": "video", "dns_blocked_ok": True, "url": "https://yt/feed"}
+        _, info = self.run_blog([yt], {"https://yt/feed": dns})
+        self.assertIn("not reachable from this host", info["notes"][0])
+        self.assertFalse(scanner.notes_bad(info["notes"]))
+        _, info = self.run_blog([yt], {"https://yt/feed": refused})
+        self.assertEqual(info["notes"], ["YouTube: network error (URLError: [Errno 111] Connection refused)"])
+        self.assertTrue(scanner.notes_bad(info["notes"]))
+        _, info = self.run_blog([{"name": "Blog", "url": "https://b/feed"}], {"https://b/feed": dns})
+        self.assertEqual(info["notes"], ["Blog: network error (URLError: host name did not resolve)"])
+        self.assertTrue(scanner.notes_bad(info["notes"]))
+        live = next(f for f in CFG["sources"]["blog"]["feeds"] if isinstance(f, dict) and "youtube.com" in f["url"])
+        self.assertTrue(live.get("dns_blocked_ok"))
+        self.assertTrue(all(not (isinstance(f, dict) and f.get("dns_blocked_ok")) for f in CFG["sources"]["blog"]["feeds"]
+                            if f is not live))  # no other feed is let off
 
     def test_config_reads_news_searches_and_the_scrollprize_org(self):
         feeds = CFG["sources"]["blog"]["feeds"]
@@ -705,7 +728,11 @@ class PageTest(unittest.TestCase):
         # link and reset every filter, the minimum score snapping back to 20; now only a filter parameter does.
         self.assertNotIn("if (![...p.keys()].length) return;", js)
         self.assertIn('.some((k) => p.has(k))) return;', js)
-        self.assertIn("const f = Object.assign(defaults(), { min: S.f.min });", js)   # a link without min keeps the saved one
+        self.assertIn("const f = Object.assign(defaults(), { min: S.f.min, noVilla: S.f.noVilla });", js)  # a link without
+        # min keeps the saved one, and a link never turns the viewer's own Hide villa box on or off
+        self.assertIn('if (f.noVilla) p.set("hide_villa", "true");', js)
+        self.assertIn('opt("toggle", "noVilla"', js)                                  # the box, off by default
+        self.assertIn("newOnly: false, noVilla: false });", js)
         self.assertIn('    p.set("min", f.min);', js)                                    # a shared link always names its minimum
         self.assertIn("${esc(clip(byline(i), 80))}", js)     # the person's name replaces the first author only, co-authors stay
         rule = re.search(r"#checkBtn \{([^}]*)\}", css).group(1)                     # Refresh wears a halo in every theme
@@ -1002,6 +1029,40 @@ class VillaWeightTest(unittest.TestCase):
         once = other["score"]
         self.assertLess(once, 72)
         self.assertEqual(scanner.reweight(other, CFG)["score"], once)
+
+    def test_a_core_term_only_in_the_summary_does_not_exempt_a_merged_pr(self):
+        it = self.it("github:scrollprize/villa#904", "pr", 80, "VC3D on macOS: build against Homebrew", "merged")
+        it["summary"] = "Fixes the build so tifxyz segments open again."
+        self.assertLess(scanner.reweight(it, CFG)["score"], 80)
+        lab = self.it("github:scrollprize/villa#905", "pr", 80, "Speed up the reader", "merged")
+        lab["labels"] = ["tifxyz"]
+        self.assertEqual(scanner.reweight(lab, CFG)["score"], 80)
+
+    def test_is_villa_names_only_villa_prs_and_issues(self):
+        self.assertTrue(scanner.is_villa(self.it("github:scrollprize/villa#906", "pr", 50), CFG))
+        self.assertTrue(scanner.is_villa(self.it("github:ScrollPrize/villa#907", "issue", 50), CFG))
+        self.assertFalse(scanner.is_villa(self.it("github:scrollprize/villa@v1.2", "release", 50), CFG))
+        self.assertFalse(scanner.is_villa(self.it("github:scrollprize/villa-tools#1", "pr", 50), CFG))
+        self.assertFalse(scanner.is_villa(self.it("github:someone/tracer#3", "pr", 50), CFG))
+
+    @unittest.skipIf(app is None, "fastapi not installed")
+    def test_hide_villa_leaves_out_villa_prs_and_issues_everywhere_the_filters_reach(self):
+        saved = dict(app.STORE["items"])
+        self.addCleanup(lambda: (app.STORE["items"].clear(), app.STORE["items"].update(saved)))
+        app.STORE["items"].clear()
+        now = scanner.iso(scanner.utcnow())
+        pr = dict(self.it("github:scrollprize/villa#910", "pr", 70, "Fix CI config", "open"), date=now)
+        iss = dict(self.it("github:scrollprize/villa#911", "issue", 70, "Crash on load", "open"), date=now)
+        rel = dict(self.it("github:scrollprize/villa@v3", "release", 70, "villa v3"), date=now)
+        app.merge([pr, iss, rel])
+        from fastapi.testclient import TestClient
+        c = TestClient(app.app)
+        ids = lambda q: {i["id"] for i in c.get("/api/items?since=1d" + q).json()["items"]}
+        self.assertEqual(ids(""), {pr["id"], iss["id"], rel["id"]})              # default off: everything listed
+        self.assertEqual(ids("&hide_villa=true"), {rel["id"]})                   # the release stays
+        self.assertEqual(c.get("/api/counts?hide_villa=true").json()["lookbacks"]["1d"], 1)
+        f = app.Filters("1d", hide_villa=True)
+        self.assertEqual([i["id"] for i in app.query(f)], [rel["id"]])
 
     @unittest.skipIf(app is None, "fastapi not installed")
     def test_the_store_ranks_the_release_above_the_routine_villa_pr(self):

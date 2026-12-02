@@ -79,7 +79,7 @@
   "each-step-is-a-stage-of-autopipeline-0": {
    "line": 23,
    "sources": {
-    "docs/tools/autopipeline.md": "39c58b68a7ee55ba62d3265ae80c7e16c5939023110aada2ab0ef72589a993ab"
+    "docs/tools/autopipeline.md": "45752e34afd4de35884776538bf69e33cb6293dde89bfd01b2f8b65201296058"
    },
    "doc": "docs/pipeline-october-2026.md",
    "reasons": {
@@ -99,7 +99,7 @@
   "fibers-along-the-surface-are-not-a-step": {
    "line": 167,
    "sources": {
-    "docs/tools/autopipeline.md": "39c58b68a7ee55ba62d3265ae80c7e16c5939023110aada2ab0ef72589a993ab"
+    "docs/tools/autopipeline.md": "45752e34afd4de35884776538bf69e33cb6293dde89bfd01b2f8b65201296058"
    },
    "doc": "docs/pipeline-october-2026.md",
    "reasons": {
@@ -115,7 +115,7 @@
   "glued-sheet-joins-kollesis-are-not-a-step": {
    "line": 168,
    "sources": {
-    "docs/tools/autopipeline.md": "39c58b68a7ee55ba62d3265ae80c7e16c5939023110aada2ab0ef72589a993ab"
+    "docs/tools/autopipeline.md": "45752e34afd4de35884776538bf69e33cb6293dde89bfd01b2f8b65201296058"
    },
    "doc": "docs/pipeline-october-2026.md",
    "reasons": {
@@ -132,7 +132,7 @@
   "ink-detection-runs-inside-the-same-autopipeline-run": {
    "line": 74,
    "sources": {
-    "docs/tools/autopipeline.md": "39c58b68a7ee55ba62d3265ae80c7e16c5939023110aada2ab0ef72589a993ab"
+    "docs/tools/autopipeline.md": "45752e34afd4de35884776538bf69e33cb6293dde89bfd01b2f8b65201296058"
    },
    "doc": "docs/pipeline-october-2026.md",
    "reasons": {
@@ -264,7 +264,7 @@
   "real-runs-need-villa-s-vc3d-tools-python3": {
    "line": 43,
    "sources": {
-    "docs/releases.json": "de6811b0c89b4317e78984124f966a1ef1a8ff5d188d4104e1809c97e25b683a"
+    "docs/releases.json": "cc90571e900e4d0c8c124fab0ee3ca41882fe3d86779aa507364bc2e789e37ab"
    },
    "doc": "docs/pipeline-october-2026.md",
    "reasons": {
@@ -366,7 +366,7 @@
   "the-pipeline-runs-from-the-autopipeline-0-1": {
    "line": 34,
    "sources": {
-    "docs/tools/autopipeline.md": "39c58b68a7ee55ba62d3265ae80c7e16c5939023110aada2ab0ef72589a993ab"
+    "docs/tools/autopipeline.md": "45752e34afd4de35884776538bf69e33cb6293dde89bfd01b2f8b65201296058"
    },
    "doc": "docs/pipeline-october-2026.md",
    "reasons": {

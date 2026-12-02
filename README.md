@@ -29,10 +29,11 @@ Every released tool, one line each; each name opens its guide. Generated from [`
 
 | Tool | What it does |
 | --- | --- |
-| [AutoPipeline](docs/tools/autopipeline.md) | Runs villa's VC3D tools and ink detection on a released scan, from surface checks to ink maps scored with controls (package, 0.1.11). |
+| [AutoPipeline](docs/tools/autopipeline.md) | Runs villa's VC3D tools and ink detection on a released scan, from surface checks to ink maps scored with controls (package, 0.1.12). |
 | [Unroll (interactive 3D scroll viewer)](docs/tools/unroll.md) | Virtually unrolls scroll scans in 3D in your browser, with ink layers, CT tools and an Ink Bench for comparing ink models (Space). |
-| [Ink preview server (an ink model's map of the view on screen)](docs/tools/inkpreview.md) | A local server that maps only the window a viewer shows with an ink model, on villa's flat inference grid, with a reversed-layer control view. |
+| [inkrender (Reader V3 ink maps much faster on one GPU, identical to villa's)](docs/tools/inkrender.md) | Moves villa's per-tile ink normalization to the GPU and blends whole Reader V3 maps on the GPU in one process, with a parity check against villa's command. |
 | [fibrs backend (faster AFV fiber tracing, checked to match Qual's)](docs/tools/fibrs-backend.md) | Switches AFV fiber tracing between Qual's AVF_SPLINE_GENERATOR and praveenperera's fibrs with the same flags, and checks two .afv files for identical fibers. |
+| [Ink preview server (an ink model's map of the view on screen)](docs/tools/inkpreview.md) | A local server that maps only the window a viewer shows with an ink model, on villa's flat inference grid, with a reversed-layer control view. |
 | [Ringleader (winding labels for every sheet in a z-slice, in one solve)](docs/tools/ringleader.md) | Labels every m7 sheet pixel of a z-slice with its winding in one solve; hands its surest labels to villa's spiral fit as relative windings (corrected in 1.2.0). |
 | [Fiber stop score (two opt-in settings for villa's beam fiber tracer)](docs/tools/fiber-stop-score.md) | Ends a beam fiber trace before it slides onto the next fiber; with the sheet-plane penalty it was tested with. villa draft PRs #2377 and #2265. |
 | [Umbilici (center lines of 35 Herculaneum scans)](docs/tools/umbilici.md) | Every public center line (umbilicus) we know of for 35 scans, 91 lines from seven sources, in 3D over the CT, with line ends outside the scroll hidden (Space). |
@@ -113,13 +114,14 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Ink maps and models</b> (4)</summary>
+<summary><b>Ink maps and models</b> (5)</summary>
 
 | Tool | What it does |
 | --- | --- |
 | [Checkpoint averaging](docs/tools/soup.md) | Averages compatible model checkpoints from one training run and refuses a mixture of different seeds. |
 | [Ink map ensemble](docs/tools/ensemble.md) | Combines ink maps of the same surface by weighted score or pixel rank, keeping only pixels predicted by every input. |
 | [Mac ink inference and verification scripts](docs/tools/mac-w045.md) | Runs public ink-model checks on a Mac with reverse-depth controls. |
+| [ScrollSim 3.1: a 3D ink benchmark](docs/tools/simink3d.md) | Synthetic scroll crops at 256^3 and 9 um with exact voxel ink and sheet truth, a scorer with controls that can fail, and published baseline scores. |
 | [v8in ink model runner](docs/tools/v8in-run.md) | Runs the released v8in ink model on layer images, including an optional reduced-precision Mac GPU mode. |
 
 </details>
@@ -205,7 +207,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Compute and cost</b> (9)</summary>
+<summary><b>Compute and cost</b> (10)</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -218,6 +220,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [mpsparity: same training result on Apple MPS as on the CPU](docs/tools/mpsparity.md) | Checks that a small torch training gives the same result on Apple's GPU as on the CPU, with controls. |
 | [Run time and energy summary](docs/tools/compute.md) | Summarizes machine time from run provenance records, with an optional energy estimate. |
 | [runlength cpu: wall time and timeout of a CPU job on a measured flavor](docs/tools/runlength.md) | Estimates how long a CPU job takes on a cloud CPU machine from one task timed in a small container. |
+| [ScrollSim 3.2: faster renders and a one-pass no-ink twin](docs/tools/scrollfast.md) | Renders the same ScrollSim bytes faster and makes an inked crop's no-ink twin from the same geometry pass. |
 
 </details>
 
