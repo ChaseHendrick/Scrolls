@@ -869,9 +869,9 @@
           "name": "ScrollSim Hard Cases: exact 3D layouts of the hard parts of papyrus CT",
           "line": "Exact 3D layouts of folds, contact, crushing, cracks, edges and spiral centers, with a zone map and a CT render you can fit to a real scan.",
           "area": "Surfaces and tracing",
-          "released": "2026-11-26",
-          "version": "1.1",
-          "summary": "Rebuilds the 2D hard cases of Synthetic-Slices v0.2 (vincentl065, MIT) as continuous 3D fields (hairpins, U folds, bends, accordions, crushed mush, delamination, cracks, frayed edges, contact, flattened spiral centers), with one id per sheet round a fold and a zone map per hard case; writes Synthetic-Slices shards or 3D blocks. Version 1.1 adds render bounds (noise, point spread, ply width, rim, gap fill, spacing, sheet fill), default tiles unchanged bit for bit, and kit.simreal, which measures a scan's gray values and fits those bounds, with a linear realism test and kit.ctmatch histogram matching. Fitted bounds barely help: on PHerc0343P the linear test still tells fitted tiles from real CT at AUC 1.000. Synthetic data: scores on it say nothing about real CT.",
+          "released": "2026-12-02",
+          "version": "1.2",
+          "summary": "Rebuilds the 2D hard cases of Synthetic-Slices v0.2 (vincentl065, MIT) as continuous 3D fields (hairpins, U folds, bends, accordions, crushed mush, delamination, cracks, frayed edges, contact, flattened spiral centers), with one id per sheet round a fold and a zone map per hard case. Version 1.1 adds render bounds and kit.simreal, which fits them to a scan; on PHerc0343P a linear test still tells fitted tiles from real CT at AUC 1.000. Version 1.2 adds opt-in extras for putting ink on a layout: a continuous in-sheet coordinate round folds, raster(extra=True), sheet_gone() and render(ink=...) with its noink twin. Defaults unchanged bit for bit. Synthetic data: scores on it say nothing about real CT.",
           "command": "python -m kit hardcases tiles OUT.npz --n 2000 --seed 1",
           "page": "docs/tools/hardcases.md",
           "evidence": "[tests](tests/test_hardcases.py), [simreal](docs/tools/simreal.md)"

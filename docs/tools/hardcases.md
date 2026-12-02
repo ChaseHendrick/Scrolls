@@ -109,8 +109,9 @@ No options. Prints the kinds, recipe, extras and scale as JSON.
 | Function | Returns | Raises | Notes |
 | --- | --- | --- | --- |
 | `Layout(kind, seed, size=(1, 256, 256), extras=None)` | a layout | `SimError` | `field(z, y, x)` gives (f, masks); `levels`, `thick`; `describe()` a dict; EXTRAS overrides `EXTRAS` shares |
-| `raster(lay, plane='z', origin=(0, 0, 0), shape=(256, 256), eps=0.25)` | dict of arrays | `SimError` (plane) | plane `z` (axial), `y` (side, z by x) or `vol`; keys `sheet`, `lines`, `q`, `air`, `crack`, `opening`, `crushed`, `zone`, `levels`, `thick` |
-| `render(r, seed, crushed=0, inclusions=False, debris=False)` | uint8 array | | physics CT of a raster, 2D or 3D |
+| `raster(lay, plane='z', origin=(0, 0, 0), shape=(256, 256), eps=0.25, extra=False)` | dict of arrays | `SimError` (plane) | plane `z` (axial), `y` (side, z by x) or `vol`; keys `sheet`, `lines`, `q`, `air`, `crack`, `opening`, `crushed`, `zone`, `levels`, `thick`; `extra` (off by default, for placing ink on the layout) adds the field `f`, `grad`, `gmag`, the nearest level `k`, the in-sheet coordinate `s` (arc length along each offset sheet round a fold, else `u`), masks `m` and positions `zyx` |
+| `sheet_gone(lay, m, k, z, y, x)` | bool array | | where sheet K is missing although the field puts it there (receded at a crack, past a ragged edge) |
+| `render(r, seed, crushed=0, inclusions=False, debris=False, ink=None)` | uint8 array | | physics CT of a raster, 2D or 3D; `ink` (off by default; a dict of arrays `deposit`, `depth`, `grain` on R's grid and numbers `rho`, `tex`) paints scrollsim2's ink layer model before the blur, with no draws from the seed's stream, so the same call without it is the noink twin |
 | `tile(seed, k, size=256, recipe=None, side=0.3, extras=None)` | dict | `SimError` after 20 failed draws | one tile with Synthetic-Slices fields |
 | `tiles(n, seed, size=256, recipe=None, side=0.3, k0=0, progress=None, dense_look=None)` | shard dict | `SimError` | deterministic in (seed, k); DENSE_LOOK, a dict of `fill`, `core` and any `REAL_KEYS` bounds, draws the tiles inside `dense()` and `realism()` |
 | `realism(**bounds)` | context manager | `SimError` (unknown setting, bounds out of range) | (lo, hi) draw bounds for `sd`, `psf`, `ply_w`, `rim`, `gap` and a `pitch` factor (`REAL_KEYS` holds the defaults); none set gives the default tiles bit for bit; setting `pitch`, even to (1, 1), takes one extra draw and so changes later draws |
@@ -171,10 +172,11 @@ Measured 24 Nov 2026 in a 4-core cloud container: 0.15 to 0.38 s per 256 px tile
 
 ## Tests
 
-`python -m unittest tests.test_hardcases` (16 tests, about 5 s): layouts, block independence, determinism, folds, cracks, edges, delamination, contact, level maps, shards, render, and `dense()` (default tiles unchanged, denser sheets fill more, bounds checked). `tests.test_simreal` checks `realism()` (default tiles unchanged, bounds take effect, the pitch factor spreads sheets, bad bounds refused). Not covered: realism of the render; [simcritic](simcritic.md) measures that.
+`python -m unittest tests.test_hardcases` (22 tests, about 5 s): layouts, block independence, determinism, folds, cracks, edges, delamination, contact, level maps, shards, render, and `dense()` (default tiles unchanged, denser sheets fill more, bounds checked). The 1.2 extras: a folded sheet keeps one id and one continuous in-sheet coordinate round the fold, `extra=True` adds keys and changes none, `sheet_gone` agrees with the raster, `render` with no ink or an all-zero ink layer is the default bit for bit and ink changes the CT only near it, and default volumes and tiles hash as on `main` before the extras (Linux x86_64 only). `tests.test_simreal` checks `realism()` (default tiles unchanged, bounds take effect, the pitch factor spreads sheets, bad bounds refused). Not covered: realism of the render; [simcritic](simcritic.md) measures that.
 
 ## History
 
+- 2026-12-02: version 1.2, on base `eeab147`: opt-in extras, defaults unchanged bit for bit: the in-sheet coordinate `s` round a fold (arc length along each offset sheet), `raster(..., extra=True)` (the field, its gradient, the nearest sheet, `s`, masks and positions), `sheet_gone()` split out of `raster`, and `render(..., ink=...)`, scrollsim2's ink layer model painted from a caller-built layer, the same call without it being the noink twin.
 - 2026-11-26: version 1.1: `realism()` and `dense()` render bounds, default tiles unchanged; fitted with [simreal](simreal.md). ([#382](https://github.com/ChaseHendrick/Scrolls/pull/382))
 - 2026-11-25: released in the Scrolls kit on base `4536292`: the hard cases of Synthetic-Slices v0.2 rebuilt as 3D fields, with spiral centers and a zone map.
 

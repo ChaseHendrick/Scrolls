@@ -1,6 +1,7 @@
 """Tests for kit.hardcases: 3D hard-case layouts, rasters, tiles and the physics render."""
 
 import importlib.util
+import platform
 import unittest
 
 HAVE_SCIPY = importlib.util.find_spec("numpy") is not None and importlib.util.find_spec("scipy") is not None
@@ -194,6 +195,115 @@ class TestDense(unittest.TestCase):
         with self.assertRaises(H.SimError):
             with H.dense(fill=(0.9, 1.2)):
                 pass
+
+
+def _hash(*arrays):
+    import hashlib
+    h = hashlib.sha256()
+    for a in arrays:
+        h.update(np.ascontiguousarray(a).tobytes())
+    return h.hexdigest()[:16]
+
+
+@unittest.skipUnless(HAVE_SCIPY, "needs numpy and scipy")
+class TestExtras(unittest.TestCase):
+    """The opt-in extras: the fold's in-sheet coordinate, raster(extra=True), sheet_gone and render(ink=...)."""
+
+    def setUp(self):
+        from kit import hardcases
+        self.S = hardcases
+
+    def test_fold_keeps_one_id_and_one_page(self):
+        # the folded sheet is one connected piece with one id round the fold, and its in-sheet coordinate s runs on
+        # round the arc (both arms, s of both signs) without a jump
+        from scipy import ndimage as nd
+        S = self.S
+        for kind in ("hairpin", "tight_u", "tight_bend"):
+            lay = S.Layout(kind, 11, size=(4, 128, 128))
+            r = S.raster(lay, "vol", (0, 0, 0), (4, 128, 128), extra=True)
+            i0 = int(np.argmin(np.abs(lay.levels)))
+            sl = r["sheet"][2] == i0 + 1
+            fold = (r["zone"][2] & S.ZONES["fold"]) > 0
+            self.assertTrue((sl & fold).any(), kind)
+            self.assertEqual(nd.label(sl, np.ones((3, 3)))[1], 1, kind)
+            sg = np.broadcast_to(r["s"], r["f"].shape)[2]
+            self.assertLess(sg[sl].min(), -5, kind)
+            self.assertGreater(sg[sl].max(), 5, kind)
+            dy = np.abs(np.diff(sg, axis=0))[sl[1:] & sl[:-1]]
+            dx = np.abs(np.diff(sg, axis=1))[sl[:, 1:] & sl[:, :-1]]
+            self.assertLess(max(dy.max(), dx.max()), 4.0, kind)
+
+    def test_extra_adds_keys_and_changes_none(self):
+        S = self.S
+        lay = S.Layout("tight_u", 6, size=(8, 48, 48), extras={"contact": 1.0, "crushed_patch": 1.0})
+        r = S.raster(lay, "vol", (0, 0, 0), (8, 48, 48))
+        rx = S.raster(lay, "vol", (0, 0, 0), (8, 48, 48), extra=True)
+        for k, v in r.items():
+            self.assertTrue(np.array_equal(v, rx[k], equal_nan=getattr(v, "dtype", None) is not None
+                                           and v.dtype.kind == "f"), k)
+        self.assertEqual(set(rx) - set(r), {"f", "grad", "gmag", "k", "s", "m", "zyx"})
+        self.assertEqual(rx["grad"].shape[0], 3)
+
+    def test_sheet_gone_matches_the_raster(self):
+        # where sheet_gone says the nearest sheet is missing, the raster has no sheet; a fold has none missing
+        S = self.S
+        for kind, some in (("crack", True), ("edge", True), ("hairpin", False)):
+            lay = S.Layout(kind, 4, size=(8, 64, 64))
+            r = S.raster(lay, "vol", (0, 0, 0), (8, 64, 64), extra=True)
+            g = S.sheet_gone(lay, r["m"], r["k"], *r["zyx"]).reshape(r["sheet"].shape)
+            self.assertEqual(bool(g.any()), some, kind)
+            self.assertFalse(np.any((r["sheet"] > 0) & g), kind)
+
+    def _ink(self, r, where):
+        # a hand-built ink layer: a deposit just outside the recto face and an absorbed layer just inside it
+        q = np.nan_to_num(r["q"], nan=-9.0)
+        on = (r["sheet"] > 0) & where
+        depth = np.where(on & (q > 0.6), 1.0, 0.0)
+        deposit = np.where(where & (r["sheet"] == 0) & (np.abs(r["f"] - np.round(r["f"])) < 0.5), 0.5, 0.0)
+        return {"deposit": deposit, "depth": depth, "rho": 0.4, "tex": 0.5,
+                "grain": np.random.default_rng(0).normal(size=r["sheet"].shape)}
+
+    def test_render_without_ink_or_with_zero_ink_is_the_default(self):
+        S = self.S
+        lay = S.Layout("mush", 4, size=(16, 48, 96))
+        self.assertEqual(lay.crushed, 1)                                  # the crushed look's mean path is used
+        r = S.raster(lay, "vol", (0, 0, 0), (16, 48, 96), extra=True)
+        a = S.render(r, 9, crushed=lay.crushed)
+        self.assertTrue(np.array_equal(a, S.render(r, 9, crushed=lay.crushed, ink=None)))
+        zero = self._ink(r, np.zeros(r["sheet"].shape, bool))
+        self.assertTrue(np.array_equal(a, S.render(r, 9, crushed=lay.crushed, ink=zero)))
+
+    def test_ink_changes_the_ct_only_near_the_ink(self):
+        S = self.S
+        lay = S.Layout("mush", 4, size=(16, 48, 160))
+        r = S.raster(lay, "vol", (0, 0, 0), (16, 48, 160), extra=True)
+        corner = np.zeros(r["sheet"].shape, bool)
+        corner[:, :, :16] = True
+        ink = self._ink(r, corner)
+        self.assertGreater(int((ink["depth"] > 0).sum()), 50)
+        d = S.render(r, 9, crushed=lay.crushed, ink=ink).astype(int) - S.render(r, 9, crushed=lay.crushed).astype(int)
+        self.assertTrue(np.any(d[:, :, :16] != 0))
+        self.assertFalse(np.any(d[:, :, 80:] != 0))
+
+
+@unittest.skipUnless(HAVE_SCIPY, "needs numpy and scipy")
+@unittest.skipUnless(platform.system() == "Linux" and platform.machine() == "x86_64",
+                     "hashes recorded on Linux x86_64 (floating point may round differently elsewhere)")
+class TestDefaultsUnchanged(unittest.TestCase):
+    # default volumes and tiles made by main at eeab147, before the extras existed (2 Dec 2026, Linux x86_64,
+    # numpy 2.5.3, scipy 1.18.1)
+    WANT = {"hc_hairpin": "cb66d72058a669d3", "hc_crack": "4352e8bd39d4ee70", "hc_mush": "d4f1bdc78cdd2a21",
+            "hc_edge": "956d75b03b5d619c", "hc_tight_u": "eb164e46defa79e6", "tiles": "711860eee63b5cbe"}
+
+    def test_defaults_are_bit_identical(self):
+        from kit import hardcases as S
+        got = {}
+        for kind in ("hairpin", "crack", "mush", "edge", "tight_u"):
+            _, r, ct = S.volume(kind, 4, shape=(16, 48, 48))
+            got["hc_" + kind] = _hash(ct, r["sheet"], r["lines"], r["zone"])
+        t = S.tiles(6, 3, size=64)
+        got["tiles"] = _hash(*[t[k] for k in sorted(t) if hasattr(t[k], "dtype") and t[k].dtype != object])
+        self.assertEqual(got, self.WANT)
 
 
 if __name__ == "__main__":
