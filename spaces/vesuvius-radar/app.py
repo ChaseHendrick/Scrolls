@@ -54,7 +54,7 @@ VECS_FILE = DATA_DIR / "vectors.npz"
 COLLECT = os.environ.get("RADAR_COLLECT", "1") != "0"  # tests set 0: no background collector
 SEMANTIC = os.environ.get("RADAR_SEMANTIC", "1") != "0"
 PUBLIC_URL = "https://sharpmeow-vesuvius-radar.hf.space"
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 OG_IMAGE = PUBLIC_URL + "/static/og.jpg"
 
 CFG = scanner.load_config()
@@ -313,10 +313,11 @@ def public(i: dict) -> dict:
 class Filters:
     """One set of filters, shared by the page, the API and MCP. Lists are any-of; everything else must hold."""
 
-    FIELDS = ("since", "by", "view", "q", "by_meaning", "sources", "kinds", "topics", "bands", "min_score", "has_code", "ids")
+    FIELDS = ("since", "by", "view", "q", "by_meaning", "sources", "kinds", "topics", "bands", "min_score", "has_code", "ids",
+              "hide_villa")
 
     def __init__(self, since="1d", by="date", view="all", q="", by_meaning=False, sources=None, kinds=None, topics=None,
-                 bands=None, min_score=0, has_code=False, ids=None):
+                 bands=None, min_score=0, has_code=False, ids=None, hide_villa=False):
         if view not in VIEWS:
             raise KeyError(f"unknown view {view}; one of " + ", ".join(VIEWS))
         if by not in ("date", "found"):
@@ -326,6 +327,7 @@ class Filters:
         self.by_meaning = bool(by_meaning) and bool(self.q)
         self.sources, self.kinds, self.topics, self.bands = sources or [], kinds or [], topics or [], bands or []
         self.min_score, self.has_code, self.ids = int(min_score), bool(has_code), set(ids or [])
+        self.hide_villa = bool(hide_villa)  # leave out ScrollPrize/villa pull requests and issues (radar.json villa_weight)
 
     def when(self, i: dict) -> str:
         return i.get("first_seen", i["date"]) if self.by == "found" else i["date"]
@@ -344,6 +346,8 @@ class Filters:
         if self.bands and i["band"] not in self.bands:
             return False
         if self.has_code and not i.get("code"):
+            return False
+        if self.hide_villa and scanner.is_villa(i, CFG):
             return False
         if words:
             act = i.get("activity") or {}
@@ -603,10 +607,11 @@ def filters(since: str = Query("1d", description="Lookback: 1m, 5m, 15m, 30m, 1h
             topics: str = Query("", description="Comma list of topics, such as Scroll work,Ink and imaging"),
             bands: str = Query("", description="Comma list of high, medium, low"),
             min_score: int = Query(0, ge=0, le=100), has_code: bool = Query(False, description="Only items that link code"),
-            ids: str = Query("", description="Comma list of item ids (for example, your starred items)")) -> Filters:
+            ids: str = Query("", description="Comma list of item ids (for example, your starred items)"),
+            hide_villa: bool = Query(False, description="Leave out ScrollPrize/villa pull requests and issues")) -> Filters:
     try:
         return Filters(since, by, view, q, by_meaning, _list(sources), _list(kinds), _list(topics), _list(bands), min_score,
-                       has_code, _list(ids))
+                       has_code, _list(ids), hide_villa)
     except (KeyError, ValueError) as e:
         raise HTTPException(400, str(e).strip("'\""))
 
@@ -627,7 +632,7 @@ def api_items(f: Filters = Depends(filters), sort: str = Query("score", pattern=
 @app.get("/api/counts", summary="How many items each standard lookback holds, for the same filters")
 def api_counts(f: Filters = Depends(filters)):
     items = query(f.__class__("30d", f.by, f.view, f.q if not f.by_meaning else "", False, f.sources, f.kinds, f.topics,
-                              f.bands, f.min_score, f.has_code, f.ids))
+                              f.bands, f.min_score, f.has_code, f.ids, f.hide_villa))
     now = scanner.utcnow()
     whens = [f.when(i) for i in items]
     out = {}
@@ -713,7 +718,8 @@ def export_csv(f: Filters = Depends(filters), sort: str = Query("score", pattern
 @app.get("/feed.xml", summary="A window as RSS (default: 7 days, score 60 or more)")
 def feed(f: Filters = Depends(filters)):
     if f.since == "1d" and f.min_score == 0:  # the defaults of /api/items are too loose for a feed
-        f = Filters("7d", f.by, f.view, f.q, f.by_meaning, f.sources, f.kinds, f.topics, f.bands, 60, f.has_code)
+        f = Filters("7d", f.by, f.view, f.q, f.by_meaning, f.sources, f.kinds, f.topics, f.bands, 60, f.has_code,
+                    hide_villa=f.hide_villa)
     items = query(f, "date")
     rows = []
     for i in items[:200]:
