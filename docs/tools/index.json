@@ -8700,6 +8700,468 @@
    ]
   },
   {
+   "id": "ink3dcrop",
+   "name": "ink3dcrop",
+   "tagline": "score a 3D ink prediction on one CT crop, with controls that can fail",
+   "summary": "Scores a 3D ink prediction on a crop of at most 2.5 mm a side against published 2D ink labels, in a thin slab around a published segment's surface, with one- and two-sheets-away, shuffled-depth and bleed controls, so 3D ink models can be compared on the prize's crop format.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Scoring and controls",
+   "commands": [
+    "python -m kit.ink3dcrop score",
+    "synth",
+    "controls"
+   ],
+   "imports": [
+    "from kit import ink3dcrop"
+   ],
+   "code": [
+    {
+     "path": "kit/ink3dcrop.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_ink3dcrop.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-01",
+    "commit": "eeab147"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`ink3dcrop`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Scoring and controls",
+    "Run": "`python -m kit.ink3dcrop score`, `synth`, `controls`; library `from kit import ink3dcrop`",
+    "Code": "`kit/ink3dcrop.py`",
+    "Tests": "`tests/test_ink3dcrop.py`",
+    "Needs": "Python 3.9 or newer, numpy, tifffile; zarr 3 for the organizers' zarr labels; `kit.tifxyz`, `kit.auc`, `kit.finite`, `kit.ink3dreserve`",
+    "Runs on": "CPU. One 256^3 crop with a 116,281-pixel scoring grid: about 1.5 s with 200 bootstrap draws (measured 2026-12-01, cloud container, PHerc0009B). Memory: the prediction plus about 200 MB",
+    "Network": "None (you fetch the crop, mesh and labels; Quick start shows how)",
+    "Writes": "Nothing, or the JSON record with `--out`; `synth OUT` writes a small synthetic crop",
+    "Go-ahead": "Not needed",
+    "Released": "Scrolls kit, 3D ink community tools (December 2026)",
+    "Checked": "2026-12-01 against commit `eeab147`"
+   },
+   "page": "docs/tools/ink3dcrop.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 43,
+     "end_line": 73,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 74,
+     "end_line": 83,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 84,
+     "end_line": 124,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 125,
+     "end_line": 144,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 145,
+     "end_line": 148,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 149,
+     "end_line": 169,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 170,
+     "end_line": 187,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 188,
+     "end_line": 191,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 192,
+     "end_line": 195,
+     "applicable": true
+    },
+    {
+     "name": "Results",
+     "start_line": 196,
+     "end_line": 199,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 200,
+     "end_line": 209,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 210,
+     "end_line": 213,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 214,
+     "end_line": 217,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 218,
+     "end_line": 222,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "ink3dhardneg",
+   "name": "ink3dhardneg",
+   "tagline": "how often does a 3D ink model fire on non-ink look-alikes?",
+   "summary": "Turns a public, cause-labelled hard-negative set (cracks, plain papyrus, neighbouring layers and inclusions that a 2D ink model marked as ink) into 3D crops of at most 2.5 mm, and reports a 3D model's false-alarm rate on them beside its hit rate on published text.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Scoring and controls",
+   "commands": [
+    "python -m kit.ink3dhardneg boxes",
+    "cut",
+    "score",
+    "baseline"
+   ],
+   "imports": [
+    "from kit import ink3dhardneg"
+   ],
+   "code": [
+    {
+     "path": "kit/ink3dhardneg.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_ink3dhardneg.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-01",
+    "commit": "460c687"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`ink3dhardneg`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Scoring and controls",
+    "Run": "`python -m kit.ink3dhardneg boxes`, `cut`, `score`, `baseline`; library `from kit import ink3dhardneg`",
+    "Code": "`kit/ink3dhardneg.py`",
+    "Tests": "`tests/test_ink3dhardneg.py`",
+    "Needs": "Python 3.9 or newer, numpy, tifffile; `kit.ink3dcrop`, `kit.ink3dreserve`, and `kit.vc3d_region` for `cut`; the set itself, [john6383/vesuvius-hard-negatives](https://huggingface.co/datasets/john6383/vesuvius-hard-negatives) (66 MB)",
+    "Runs on": "CPU. `score` on 68 cases: 22 s; `cut` reads 68 boxes of 256^3 from the open-data bucket, about 1.1 GB, a few minutes (measured 2026-12-01, cloud container)",
+    "Network": "`cut` only: the open-data bucket (vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com)",
+    "Writes": "`boxes --out`: a manifest; `cut OUT`: one `.npy` per case; `score` and `baseline --out`: a JSON record",
+    "Go-ahead": "Not needed",
+    "Released": "Scrolls kit, 3D ink community tools (December 2026)",
+    "Checked": "2026-12-01 against commit `460c687`"
+   },
+   "page": "docs/tools/ink3dhardneg.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 30,
+     "end_line": 39,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 40,
+     "end_line": 59,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 60,
+     "end_line": 68,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 69,
+     "end_line": 107,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 108,
+     "end_line": 123,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 124,
+     "end_line": 127,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 128,
+     "end_line": 136,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 137,
+     "end_line": 147,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 148,
+     "end_line": 151,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 152,
+     "end_line": 155,
+     "applicable": true
+    },
+    {
+     "name": "Results",
+     "start_line": 156,
+     "end_line": 159,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 160,
+     "end_line": 169,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 170,
+     "end_line": 173,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 174,
+     "end_line": 177,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 178,
+     "end_line": 181,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "ink3dreserve",
+   "name": "ink3dreserve",
+   "tagline": "does a training crop touch the 3D Ink Detection Prize's reserved regions?",
+   "summary": "Checks crop boxes and dataset manifests against the 3D Ink Detection Prize's reserved regions (the highest-z third of 13 listed volumes, plus every other scan of those scrolls), placing each crop by the open-data volume ids, never by a typed scroll name.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Planning and prizes",
+   "commands": [
+    "python -m kit.ink3dreserve show",
+    "check",
+    "check-manifest",
+    "build"
+   ],
+   "imports": [
+    "from kit import ink3dreserve"
+   ],
+   "code": [
+    {
+     "path": "kit/ink3dreserve.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/data/ink3d-reserved.json",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_ink3dreserve.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-01",
+    "commit": "eeab147"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`ink3dreserve`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Planning and prizes",
+    "Run": "`python -m kit.ink3dreserve show`, `check`, `check-manifest`, `build`; library `from kit import ink3dreserve`",
+    "Code": "`kit/ink3dreserve.py`, `kit/data/ink3d-reserved.json`",
+    "Tests": "`tests/test_ink3dreserve.py`",
+    "Needs": "Python 3.9 or newer, standard library only",
+    "Runs on": "Any CPU; a check takes well under a millisecond (12 tests in 0.013 s, measured 2026-12-01 in a cloud container)",
+    "Network": "None (`build` reads a local copy of the open-data `metadata.json`)",
+    "Writes": "Nothing, except `build`, which writes `kit/data/ink3d-reserved.json` (or `--out`)",
+    "Go-ahead": "Not needed",
+    "Released": "Scrolls kit, 3D ink community tools (December 2026)",
+    "Checked": "2026-12-01 against commit `eeab147`"
+   },
+   "page": "docs/tools/ink3dreserve.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 43,
+     "end_line": 61,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 62,
+     "end_line": 70,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 71,
+     "end_line": 118,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 119,
+     "end_line": 134,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 135,
+     "end_line": 140,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 141,
+     "end_line": 150,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 151,
+     "end_line": 167,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 168,
+     "end_line": 173,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 174,
+     "end_line": 177,
+     "applicable": true
+    },
+    {
+     "name": "Results",
+     "start_line": 178,
+     "end_line": 181,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 182,
+     "end_line": 191,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 192,
+     "end_line": 195,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 196,
+     "end_line": 199,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 200,
+     "end_line": 203,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "inkfilter",
    "name": "inkfilter",
    "tagline": "fixed image filters for surface volumes",
@@ -14297,13 +14759,13 @@
     {
      "name": "History",
      "start_line": 418,
-     "end_line": 431,
+     "end_line": 432,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 432,
-     "end_line": 440,
+     "start_line": 433,
+     "end_line": 441,
      "applicable": true
     }
    ]
@@ -18210,6 +18672,158 @@
      "name": "Related",
      "start_line": 246,
      "end_line": 250,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "simink3dload",
+   "name": "simink3dload",
+   "tagline": "load the ScrollSim 3.1 synthetic 3D ink crops for training, and stage their dataset card",
+   "summary": "Reads the synthetic crops `kit.simink3d` makes into random training patches (numpy or PyTorch), refuses the benchmark's test split for training, and stages the crops as a dataset folder with a card that passes the scroll dataset card standard.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Ink maps and models",
+   "commands": [
+    "python -m kit.simink3dload info",
+    "sample",
+    "stage"
+   ],
+   "imports": [
+    "from kit import simink3dload"
+   ],
+   "code": [
+    {
+     "path": "kit/simink3dload.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_simink3dload.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed to run; uploading the staged dataset to Hugging Face needs the owner's yes"
+   },
+   "checked": {
+    "date": "2026-12-01",
+    "commit": "460c687"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`simink3dload`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Ink maps and models",
+    "Run": "`python -m kit.simink3dload info`, `sample`, `stage`; library `from kit import simink3dload`",
+    "Code": "`kit/simink3dload.py`",
+    "Tests": "`tests/test_simink3dload.py`",
+    "Needs": "Python 3.9 or newer, numpy; torch for `TorchDataset`; the crops from `python -m kit.simink3d make`",
+    "Runs on": "CPU. Patches come from memory-mapped crops: milliseconds each. `stage` copies or hard-links the crops (the test split is 1.3 GB) and hashes every file",
+    "Network": "None",
+    "Writes": "`sample --out`: one `.npz`; `stage OUT`: the dataset folder (`test/`, `train/`, `README.md`, `provenance.json`, `SHA256SUMS`)",
+    "Go-ahead": "Not needed to run; uploading the staged dataset to Hugging Face needs the owner's yes",
+    "Released": "Scrolls kit, 3D ink community tools (December 2026)",
+    "Checked": "2026-12-01 against commit `460c687`"
+   },
+   "page": "docs/tools/simink3dload.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 41,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 42,
+     "end_line": 57,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 58,
+     "end_line": 67,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 68,
+     "end_line": 99,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 100,
+     "end_line": 111,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 112,
+     "end_line": 115,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 116,
+     "end_line": 125,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 126,
+     "end_line": 139,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 140,
+     "end_line": 143,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 144,
+     "end_line": 147,
+     "applicable": true
+    },
+    {
+     "name": "Results",
+     "start_line": 148,
+     "end_line": 151,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 152,
+     "end_line": 161,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 162,
+     "end_line": 165,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 166,
+     "end_line": 169,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 170,
+     "end_line": 173,
      "applicable": true
     }
    ]
