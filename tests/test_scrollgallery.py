@@ -8,7 +8,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import numpy as np
+try:
+    import numpy as np
+    from PIL import Image  # noqa: F401
+    HAVE = True
+except ImportError:
+    np = None
+    HAVE = False
 
 
 def _surface(folder, H=64, W=64, windings=5):
@@ -39,6 +45,7 @@ def _sim(root, name, params=None, vc3d=False):
     return d
 
 
+@unittest.skipUnless(HAVE, "needs numpy and Pillow")
 class LoadSim(unittest.TestCase):
     def test_loads_params_and_finds_the_vc3d_folder(self):
         with tempfile.TemporaryDirectory() as t:
@@ -58,6 +65,7 @@ class LoadSim(unittest.TestCase):
             self.assertIsNone(G.load_sim(t))
 
 
+@unittest.skipUnless(HAVE, "needs numpy and Pillow")
 class Render(unittest.TestCase):
     def test_produces_a_png_data_uri(self):
         with tempfile.TemporaryDirectory() as t:
@@ -74,6 +82,7 @@ class Render(unittest.TestCase):
             self.assertIsNone(G.render_surface(Path(t)))
 
 
+@unittest.skipUnless(HAVE, "needs numpy and Pillow")
 class BuildPage(unittest.TestCase):
     def test_the_page_holds_the_card_and_the_link(self):
         from kit import scrollgallery as G
@@ -90,6 +99,7 @@ class BuildPage(unittest.TestCase):
         self.assertIn("3 scroll(s)", page)
 
 
+@unittest.skipUnless(HAVE, "needs numpy and Pillow")
 class Run(unittest.TestCase):
     def test_run_builds_the_gallery_over_many_sims(self):
         with tempfile.TemporaryDirectory() as t:
@@ -112,6 +122,7 @@ class Run(unittest.TestCase):
             self.assertEqual(res["cards"], 2)
 
 
+@unittest.skipUnless(HAVE, "needs numpy and Pillow")
 class Cli(unittest.TestCase):
     def test_the_main_writes_the_out(self):
         with tempfile.TemporaryDirectory() as t:
