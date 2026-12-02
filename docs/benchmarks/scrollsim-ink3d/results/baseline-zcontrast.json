@@ -1,0 +1,146 @@
+{
+ "benchmark": "scrollsim-ink3d-v1",
+ "method": "Baseline: zcontrast",
+ "author": "ScrollSim",
+ "url": "",
+ "notes": "kit.simink3d baseline zcontrast",
+ "scored": "2026-12-01",
+ "scorer_sha256": "f9e966f40e6c88163b709f400b09788fda383ef241a9364d12f434e2478e8bbd",
+ "truth": "exact",
+ "summary": {
+  "at_sheet_auc": 0.603,
+  "same_sheet_auc": 0.5936,
+  "other_sheet_auc": 0.6015,
+  "marks_found": 0.0177,
+  "depth_drop": 0.0727,
+  "by_tier": {
+   "easy": 0.6234,
+   "medium": 0.5985,
+   "hard": 0.587
+  },
+  "large_at_sheet_auc": 0.5845
+ },
+ "crops": {
+  "t01": {
+   "at_sheet_auc": 0.627833,
+   "same_sheet_auc": 0.619001,
+   "other_sheet_auc": 0.62115,
+   "marks": 309,
+   "marks_found": 0.016181,
+   "shifted_at_sheet_auc": 0.535311,
+   "depth_drop": 0.092521,
+   "tier": "easy",
+   "truth_sha256": "99c235cc34cf65076b4ca32e97ad6a09885987b64ef48df17f567e0bb67d974d"
+  },
+  "t02": {
+   "at_sheet_auc": 0.619006,
+   "same_sheet_auc": 0.610423,
+   "other_sheet_auc": 0.613794,
+   "marks": 355,
+   "marks_found": 0.014085,
+   "shifted_at_sheet_auc": 0.533453,
+   "depth_drop": 0.085553,
+   "tier": "easy",
+   "truth_sha256": "e028089bc83a14be5b4775b5ca4835e85a12a0489335d4c57ebdfe262518c0fa"
+  },
+  "t03": {
+   "at_sheet_auc": 0.623309,
+   "same_sheet_auc": 0.616674,
+   "other_sheet_auc": 0.623237,
+   "marks": 361,
+   "marks_found": 0.041551,
+   "shifted_at_sheet_auc": 0.530339,
+   "depth_drop": 0.09297,
+   "tier": "easy",
+   "truth_sha256": "082a157c5c25c84f985f3e7f30be0ccf3737f5abbf519765719ed63d170c1d79"
+  },
+  "t04": {
+   "at_sheet_auc": 0.59819,
+   "same_sheet_auc": 0.594039,
+   "other_sheet_auc": 0.598187,
+   "marks": 365,
+   "marks_found": 0.021918,
+   "shifted_at_sheet_auc": 0.52675,
+   "depth_drop": 0.07144,
+   "tier": "medium",
+   "truth_sha256": "ddf8b2248b6ccab893d97320e6715f692d956534cda9bee443977a646bc6fa0f"
+  },
+  "t05": {
+   "at_sheet_auc": 0.608317,
+   "same_sheet_auc": 0.594053,
+   "other_sheet_auc": 0.607996,
+   "marks": 349,
+   "marks_found": 0.014327,
+   "shifted_at_sheet_auc": 0.525255,
+   "depth_drop": 0.083062,
+   "tier": "medium",
+   "truth_sha256": "30eb7e334a8e2cec11696d2b346bf99082a3c9f02d5556229188f56f82e6b82c"
+  },
+  "t06": {
+   "at_sheet_auc": 0.589079,
+   "same_sheet_auc": 0.57283,
+   "other_sheet_auc": 0.585887,
+   "marks": 378,
+   "marks_found": 0.007937,
+   "shifted_at_sheet_auc": 0.536406,
+   "depth_drop": 0.052674,
+   "tier": "medium",
+   "truth_sha256": "11607b7539356910f64b9db059404e02c5db07ac4bb1c55fb25523a63ff55263"
+  },
+  "t07": {
+   "at_sheet_auc": 0.589458,
+   "same_sheet_auc": 0.583717,
+   "other_sheet_auc": 0.589713,
+   "marks": 394,
+   "marks_found": 0.007614,
+   "shifted_at_sheet_auc": 0.527607,
+   "depth_drop": 0.061851,
+   "tier": "hard",
+   "truth_sha256": "5b715a8015112c386aa55d5355922e762c63d1a9b621828cae6aaa4c8bdeb613"
+  },
+  "t08": {
+   "at_sheet_auc": 0.579837,
+   "same_sheet_auc": 0.571499,
+   "other_sheet_auc": 0.580558,
+   "marks": 365,
+   "marks_found": 0.019178,
+   "shifted_at_sheet_auc": 0.53183,
+   "depth_drop": 0.048007,
+   "tier": "hard",
+   "truth_sha256": "a8160aedcf39f8b0b0d3d470b16a0b40b94b20d7c0830db79ae48c3f30c653f4"
+  },
+  "t09": {
+   "at_sheet_auc": 0.591636,
+   "same_sheet_auc": 0.580547,
+   "other_sheet_auc": 0.592611,
+   "marks": 371,
+   "marks_found": 0.016173,
+   "shifted_at_sheet_auc": 0.525109,
+   "depth_drop": 0.066528,
+   "tier": "hard",
+   "truth_sha256": "b0c1e9e4ce422455e1c997e1e82cd56c438a9bc42da43d2793902f419efe44b0"
+  },
+  "L01": {
+   "at_sheet_auc": 0.600565,
+   "same_sheet_auc": 0.589313,
+   "other_sheet_auc": 0.597962,
+   "marks": 914,
+   "marks_found": 0.016411,
+   "shifted_at_sheet_auc": 0.537131,
+   "depth_drop": 0.063435,
+   "tier": "medium",
+   "truth_sha256": "9bb3171f12b4aa15e4f1caabaa9d04111e9d2a57221fbcd14194116591c605c7"
+  },
+  "L02": {
+   "at_sheet_auc": 0.568481,
+   "same_sheet_auc": 0.556243,
+   "other_sheet_auc": 0.558988,
+   "marks": 848,
+   "marks_found": 0.017689,
+   "shifted_at_sheet_auc": 0.536048,
+   "depth_drop": 0.032433,
+   "tier": "hard",
+   "truth_sha256": "996c764a70bc3c0cd1c457a73be7c98aeecdbd20ea533282870cd1b212482051"
+  }
+ }
+}

@@ -4,7 +4,7 @@
  "keep_score": 12,
  "bands": {"high": 60, "medium": 35},
  "check_cooldown_s": 300,
- "villa_weight": {"note": "Villa pull requests and issues are common and would look more important than they are. Every score of a pull request or issue on a repos entry is multiplied by weight (band recomputed; the item stays listed, and score_base keeps the score before it). A merged pull request whose title, summary or labels match a core_terms entry (surface tracing, sheet seating and switches, ink detection, tifxyz, flattening) keeps merged_core_weight instead. Releases, new repositories, papers, datasets and models are never weighted.", "repos": ["ScrollPrize/villa"], "kinds": ["pr", "issue"], "weight": 0.6, "merged_core_weight": 1.0, "core_terms": ["surface trac", "tracer", "tracing", "trace", "sheet", "seat", "switch", "ink detect", "ink model", "ink pred", "tifxyz", "flatten", "winding", "unroll", "segment"]},
+ "villa_weight": {"note": "Villa pull requests and issues are common and would look more important than they are. Every score of a pull request or issue on a repos entry is multiplied by weight (band recomputed; the item stays listed, and score_base keeps the score before it). A merged pull request whose title or labels (not the summary) match a core_terms entry (surface tracing, sheet seating and switches, ink detection, tifxyz, flattening) keeps merged_core_weight instead. Releases, new repositories, papers, datasets and models are never weighted.", "repos": ["ScrollPrize/villa"], "kinds": ["pr", "issue"], "weight": 0.6, "merged_core_weight": 1.0, "core_terms": ["surface trac", "tracer", "tracing", "trace", "sheet", "seat", "switch", "ink detect", "ink model", "ink pred", "tifxyz", "flatten", "winding", "unroll", "segment"]},
  "people": {"Chase Hendrick": ["ChaseHendrick", "SharpMeow", "Sharpie"]},
  "core": {
   "weight": 45,
@@ -159,7 +159,7 @@
                 "cites": ["10.1126/sciadv.1601247", "10.1371/journal.pone.0215775", "10.1038/ncomms6895"]}},
   "blog": {"label": "News, blogs and videos", "every_min": 60, "backfill_days": 30,
    "feeds": [["Vesuvius Challenge", "https://scrollprize.substack.com/feed"],
-             {"name": "Vesuvius Challenge on YouTube", "kind": "video",
+             {"name": "Vesuvius Challenge on YouTube", "kind": "video", "dns_blocked_ok": true,
               "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCjGs_jPcliVanC6CwnyXMXg"},
              {"name": "Google News", "search": true, "url": "https://news.google.com/rss/search?q=%22vesuvius+challenge%22+OR+%22herculaneum+scrolls%22+OR+%22herculaneum+papyri%22+OR+%22herculaneum+scroll%22+OR+scrollprize+when:30d&hl=en-US&gl=US&ceid=US:en"},
              {"name": "Bing News", "search": true, "url": "https://www.bing.com/news/search?q=herculaneum+scrolls&format=rss&qft=sortbydate%3d%221%22"},
