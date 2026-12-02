@@ -17,6 +17,21 @@ Keep the change focused. The official [villa](https://github.com/ScrollPrize/vil
 project provides the engine; general engine fixes belong upstream, with a public
 link here when available. Do not vendor villa, VC3D or model weights.
 
+## What is in and out of scope
+
+Issues and pull requests from anyone are welcome for the public tools,
+public-data benchmarks and documentation in this repository.
+
+Out of scope here:
+
+- The maintainer's own prize entries and other nonpublic work. They are
+  developed elsewhere and are not taken through this repository's issues or
+  pull requests; anything that is released later arrives here as its own
+  change. Please do not ask for unreleased code, weights, data or results.
+- Prize submissions. This repository takes none; submit through the
+  [Vesuvius Challenge](https://scrollprize.org/) itself.
+- General villa or VC3D engine fixes, which belong upstream (see above).
+
 ## Public research and data boundaries
 
 - No claimed letters, candidate images, candidate descriptions or hints in public issues, PRs, logs or CI output. An ink map is model output, not a reading.

@@ -113,23 +113,26 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Ink maps and models</b> (5)</summary>
+<summary><b>Ink maps and models</b> (6)</summary>
 
 | Tool | What it does |
 | --- | --- |
 | [Checkpoint averaging](docs/tools/soup.md) | Averages compatible model checkpoints from one training run and refuses a mixture of different seeds. |
 | [Ink map ensemble](docs/tools/ensemble.md) | Combines ink maps of the same surface by weighted score or pixel rank, keeping only pixels predicted by every input. |
 | [Mac ink inference and verification scripts](docs/tools/mac-w045.md) | Runs public ink-model checks on a Mac with reverse-depth controls. |
+| [ScrollSim 3.1 crop loader and dataset card](docs/tools/simink3dload.md) | Training patches from the ScrollSim 3.1 synthetic 3D ink crops (numpy or PyTorch), test split refused, and a checked dataset card. |
 | [ScrollSim 3.1: a 3D ink benchmark](docs/tools/simink3d.md) | Synthetic scroll crops at 256^3 and 9 um with exact voxel ink and sheet truth, a scorer with controls that can fail, and published baseline scores. |
 | [v8in ink model runner](docs/tools/v8in-run.md) | Runs the released v8in ink model on layer images, including an optional reduced-precision Mac GPU mode. |
 
 </details>
 
 <details>
-<summary><b>Scoring and controls</b> (17)</summary>
+<summary><b>Scoring and controls</b> (19)</summary>
 
 | Tool | What it does |
 | --- | --- |
+| [3D ink crop scorer](docs/tools/ink3dcrop.md) | Scores a 3D ink prediction on a crop of at most 2.5 mm against published labels, with sheet, shuffled-depth and bleed controls. |
+| [3D ink hard-negative check](docs/tools/ink3dhardneg.md) | Turns a public set of judged non-ink look-alikes into 2.5 mm crops and reports a 3D model's false alarms beside its hits on published text. |
 | [Acquisition recipe fidelity against a finer reference scan](docs/tools/sqrecipe.md) | Compares two CT acquisitions of one scroll region by region against a finer reference scan; one frozen PASS on PHerc0332, CT against CT. |
 | [Controlled benchmark gate](docs/tools/gate.md) | Checks recorded benchmark scores against the declared pass rules and required controls. |
 | [Controlled ink AUC scoring](docs/tools/auc.md) | Scores an ink map against labeled ink and background with a reverse-depth control; kit.aucreport adds curves, AP, tiles and a shifted-label null. |
@@ -194,10 +197,11 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Planning and prizes</b> (4)</summary>
+<summary><b>Planning and prizes</b> (5)</summary>
 
 | Tool | What it does |
 | --- | --- |
+| [3D ink reserved-region checker](docs/tools/ink3dreserve.md) | Says whether a training crop touches the 3D Ink Detection Prize's reserved regions, placing it by open-data volume ids, never by a typed scroll name. |
 | [Local setup checker](docs/tools/doctor.md) | Checks the machine and installed tools before a pipeline run. |
 | [Pipeline planning and cost estimates](docs/tools/plan.md) | Prints the official pipeline commands for a scroll without running them. |
 | [Public prize snapshot](docs/tools/prizes.md) | Lists public prize requirements from a dated local snapshot. |
