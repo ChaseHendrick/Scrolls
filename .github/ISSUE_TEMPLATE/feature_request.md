@@ -22,4 +22,5 @@ Link dated public sources for research claims. Distinguish a hypothesis from a m
 ## Checks
 
 - [ ] I searched existing issues and read CONTRIBUTING.md.
+- [ ] This is about the public tools, benchmarks or docs here, not unreleased work or a prize submission (see CONTRIBUTING.md).
 - [ ] I included no private findings, candidate images or descriptions, credentials, datasets, or weights.

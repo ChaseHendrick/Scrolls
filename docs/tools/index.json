@@ -16484,6 +16484,292 @@
    ]
   },
   {
+   "id": "scrollfast",
+   "name": "scrollfast",
+   "tagline": "ScrollSim v2 renders, faster and bit for bit",
+   "summary": "A drop-in kit.scrollsim2.Scroll2 that renders the same bytes in less time and makes the noink twin of a crop from the same geometry pass, at about 2.4 times the speed of rendering both.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Compute and cost",
+   "commands": [
+    "python -m kit.scrollfast bench"
+   ],
+   "imports": [
+    "from kit.scrollfast import FastScroll2"
+   ],
+   "code": [
+    {
+     "path": "kit/scrollfast.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_scrollfast.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-02",
+    "commit": "eeab147"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`scrollfast`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Compute and cost",
+    "Run": "`python -m kit.scrollfast bench`; library `from kit.scrollfast import FastScroll2`",
+    "Code": "`kit/scrollfast.py`",
+    "Tests": "`tests/test_scrollfast.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy. No scroll data",
+    "Runs on": "CPU. A 256^3 benchmark crop: 54.7 s, or 51.1 s with its noink twin, against 63.2 s and 122.0 s for kit.scrollsim2 (measured 2026-12-02, 4-core x86_64 container, [record](../evidence/2026-12-02-scrollfast-bench/README.md))",
+    "Network": "None",
+    "Writes": "Nothing (prints only)",
+    "Go-ahead": "Not needed",
+    "Released": "Not yet (this change)",
+    "Checked": "2026-12-02 against commit `eeab147`"
+   },
+   "page": "docs/tools/scrollfast.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 30,
+     "end_line": 39,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 40,
+     "end_line": 54,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 55,
+     "end_line": 60,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 61,
+     "end_line": 72,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 73,
+     "end_line": 81,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 82,
+     "end_line": 85,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 86,
+     "end_line": 104,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 105,
+     "end_line": 111,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 112,
+     "end_line": 117,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 118,
+     "end_line": 121,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 122,
+     "end_line": 131,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 132,
+     "end_line": 135,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 136,
+     "end_line": 139,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 140,
+     "end_line": 143,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "scrollgallery",
+   "name": "scrollgallery",
+   "tagline": "one page that shows many scrolls at once",
+   "summary": "A static HTML gallery that shows every scrollsim2 (or scrollsim) sim in a folder as a card: the truth center surface as a height map, its parameters, and a link to open it in VC3D. It is the contact sheet for a whole sweep of sims.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit.scrollgallery SIM_ROOT [SIM_ROOT ...] --out gallery.html"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "kit/scrollgallery.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_scrollgallery.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed (local file rendering, no scan data unless you point it at real exports)"
+   },
+   "checked": {
+    "date": "2026-11-30",
+    "commit": "65a88a6"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`scrollgallery`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit.scrollgallery SIM_ROOT [SIM_ROOT ...] --out gallery.html`",
+    "Code": "`kit/scrollgallery.py`",
+    "Tests": "`tests/test_scrollgallery.py`",
+    "Needs": "Python 3.10 or newer, numpy, Pillow (the render needs it; the loader does not)",
+    "Runs on": "CPU; one page over dozens of sims in seconds (the surface tifs are small)",
+    "Network": "None",
+    "Writes": "The `--out` HTML file only",
+    "Go-ahead": "Not needed (local file rendering, no scan data unless you point it at real exports)",
+    "Released": "Public (this PR) since 2026-11-30",
+    "Checked": "2026-11-30 against commit `65a88a6` (11 tests pass in seconds on CPU)"
+   },
+   "page": "docs/tools/scrollgallery.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 27,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 28,
+     "end_line": 37,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 38,
+     "end_line": 48,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 49,
+     "end_line": 54,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 55,
+     "end_line": 68,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 69,
+     "end_line": 78,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 79,
+     "end_line": 82,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 83,
+     "end_line": 91,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 92,
+     "end_line": 99,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 100,
+     "end_line": 106,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 107,
+     "end_line": 110,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 111,
+     "end_line": 120,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 121,
+     "end_line": 124,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 125,
+     "end_line": 128,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 129,
+     "end_line": 132,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "scrollsim2",
    "name": "scrollsim2",
    "tagline": "a full-scale synthetic scroll with exact truth",
@@ -16644,7 +16930,7 @@
     {
      "name": "Related",
      "start_line": 857,
-     "end_line": 863,
+     "end_line": 865,
      "applicable": true
     }
    ]
@@ -24956,6 +25242,142 @@
      "name": "Related",
      "start_line": 226,
      "end_line": 230,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "zerogpu-spend",
+   "name": "zerogpu-spend",
+   "tagline": "spend one daily ZeroGPU window on a gradio Space's batched GPU blocks",
+   "summary": "One command that spends a day's ZeroGPU minutes on a gradio Space serving batched GPU blocks: it sizes each `/blocks` call to the quota left, stops at a floor before Hugging Face starts billing, sleeps once to the daily reset when needed, resumes from the ledger and can upload the run folder.",
+   "status": "Current",
+   "kind": [
+    "script"
+   ],
+   "area": "Compute and cost",
+   "commands": [
+    "python3 scripts/zerogpu/spend.py --space USER/SPACE (--blocks BLOCKS.json | --grid Z0 Z1 N Y0 X0) --out RUN_DIR [--dry-run] [--upload REPO]"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "scripts/zerogpu/spend.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_zerogpu_spend.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed to run it, but the daily window belongs to the account whose token it uses, so tell everyone who shares that quota; past the daily quota Hugging Face bills, which the floor is there to prevent"
+   },
+   "checked": {
+    "date": "2026-11-30",
+    "commit": "65a88a6"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`zerogpu-spend`",
+    "Status": "Current",
+    "Kind": "script",
+    "Area": "Compute and cost",
+    "Run": "`python3 scripts/zerogpu/spend.py --space USER/SPACE (--blocks BLOCKS.json | --grid Z0 Z1 N Y0 X0) --out RUN_DIR [--dry-run] [--upload REPO]`",
+    "Code": "`scripts/zerogpu/spend.py`",
+    "Tests": "`tests/test_zerogpu_spend.py`",
+    "Needs": "Python 3.10 or newer. Standard library only, except a live run: `huggingface_hub` and `gradio_client` for the Space calls, the quota read and the upload (written against huggingface_hub 2.4.0 and gradio_client 2.7.2; the quota read falls back to the Hub's REST endpoint when huggingface_hub predates 2.0). A Hugging Face token that can read the ZeroGPU quota (the Billing: read billing usage permission) and reach the Space",
+    "Runs on": "Any machine with Python and access to huggingface.co; the GPU work runs on the Space's ZeroGPU, not locally. Local wall time is one `/blocks` call's wait per batch, minutes at most. The window it spends is 2,400 s a day on our PRO account. The per-block cost defaults come from our private run of 26 Nov 2026: about 22 quota s per block",
+    "Network": "huggingface.co only: the Space's `/blocks` endpoint through gradio_client, the ZeroGPU quota (huggingface_hub's `get_zero_gpu_quota`, else the Hub's REST endpoint), one Space runtime wake call, and with `--upload` the dataset upload. `--dry-run` uses none",
+    "Writes": "`RUN_DIR/blocks/` (one file per block the Space returned, from the response zip), `RUN_DIR/ledger.jsonl` (one row per block, one `batch_error` row per failed batch), `RUN_DIR/summary.json`; with `--upload`, the same folder under `jobs/zerogpu-spend/RUN_NAME` in that dataset repo. The script itself reads and writes no scan data",
+    "Go-ahead": "Not needed to run it, but the daily window belongs to the account whose token it uses, so tell everyone who shares that quota; past the daily quota Hugging Face bills, which the floor is there to prevent",
+    "Released": "Public with this pull request (branch `claude/zerogpu-spend-public-1130`, 30 Nov 2026), not on `main` yet",
+    "Checked": "2026-11-30 against commit `65a88a6`"
+   },
+   "page": "docs/tools/zerogpu-spend.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 44,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 45,
+     "end_line": 62,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 63,
+     "end_line": 78,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 79,
+     "end_line": 109,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 110,
+     "end_line": 115,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 116,
+     "end_line": 137,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 138,
+     "end_line": 165,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 166,
+     "end_line": 174,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 175,
+     "end_line": 178,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 179,
+     "end_line": 188,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 189,
+     "end_line": 192,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 193,
+     "end_line": 196,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 197,
+     "end_line": 200,
      "applicable": true
     }
    ]
