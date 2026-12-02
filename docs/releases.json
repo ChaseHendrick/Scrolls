@@ -901,6 +901,18 @@
           "evidence": "[results](docs/tools/simgan.md#results), [tests](tests/test_simgan.py)"
         },
         {
+          "id": "simpaint",
+          "name": "simpaint: learned CT texture over Hard Cases layouts",
+          "line": "Paints Hard Cases sheet layouts with the Synthetic-Slices v0.2 learned texture, as 2D tiles or z-coherent stacks, with every sheet label exact.",
+          "area": "Training",
+          "released": "2026-12-02",
+          "version": "1.0",
+          "summary": "Feeds the exact Hard Cases sheet lines to vincentl065's Synthetic-Slices v0.2 generator (code MIT, installed at a pinned commit; weights CC BY-NC 4.0, fetched at run time and checked by sha256, never copied), so the papyrus texture is learned while the geometry stays exact. A volume mode paints a z stack from one starting noise with churn 0, giving 3D-coherent texture that the 2D-only generator does not offer. The Paris4 style is never drawn. Synthetic data; no real-data claim.",
+          "command": "python -m kit.simpaint tiles TILES.npz PAINTED.npz --device cuda",
+          "page": "docs/tools/simpaint.md",
+          "evidence": "[tests](tests/test_simpaint.py)"
+        },
+        {
           "id": "accelbench",
           "name": "accelbench: time a faster version only after its output matches",
           "released": "2026-11-18",

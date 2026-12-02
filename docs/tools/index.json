@@ -7246,7 +7246,7 @@
     {
      "name": "Related",
      "start_line": 181,
-     "end_line": 187,
+     "end_line": 188,
      "applicable": true
     }
    ]
@@ -17924,6 +17924,150 @@
      "name": "Related",
      "start_line": 246,
      "end_line": 250,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "simpaint",
+   "name": "simpaint",
+   "tagline": "learned CT texture over ScrollSim's exact layouts",
+   "summary": "Paints ScrollSim Hard Cases sheet layouts with Synthetic-Slices' learned diffusion texture (their v0.2 generator), as 2D tiles or as z-coherent 3D stacks, so the texture is learned while every sheet label stays exact.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Training",
+   "commands": [
+    "python -m kit.simpaint tiles|volume|check"
+   ],
+   "imports": [
+    "from kit import simpaint"
+   ],
+   "code": [
+    {
+     "path": "kit/simpaint.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_simpaint.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed on your own machine"
+   },
+   "checked": {
+    "date": "2026-12-02",
+    "commit": "eeab147"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`simpaint`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Training",
+    "Run": "`python -m kit.simpaint tiles|volume|check`; library: `from kit import simpaint`",
+    "Code": "`kit/simpaint.py`",
+    "Tests": "`tests/test_simpaint.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy, torch, safetensors, huggingface_hub, scikit-image, opencv-python-headless; the `synthetic_slices` package at commit `bf8d26f502ed38c188c409d7f3011a7a11c4cf89` (`pip install --no-deps git+https://github.com/vincentl065/Synthetic-Slices@bf8d26f502ed38c188c409d7f3011a7a11c4cf89`)",
+    "Runs on": "GPU (cuda) or CPU. CPU in a 4-core cloud container: about 2.8 s per 256 px tile per sampling step (2 tiles, 2 steps, 2 Dec 2026), so the default 32 steps take about 1.5 minutes a tile; their README gives 34 s a tile on 8 CPU threads",
+    "Network": "huggingface.co once per weight file (`vincentl065/Synthetic-Slices`), cached by huggingface_hub; github.com for the package install",
+    "Writes": "`tiles`: one `.npz` (the shard with `image` painted, `image_phys` kept, `style`, `credit`); `volume`: one `.npz` with `ct`, `sheet`, `lines`",
+    "Go-ahead": "Not needed on your own machine",
+    "Released": "Scrolls kit (2 Dec 2026)",
+    "Checked": "2026-12-02 against commit `eeab147` plus this module (12 tests; the quick start below run on CPU with the real package and weights)"
+   },
+   "page": "docs/tools/simpaint.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 38,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 39,
+     "end_line": 49,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 50,
+     "end_line": 60,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 61,
+     "end_line": 89,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 90,
+     "end_line": 103,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 104,
+     "end_line": 107,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 108,
+     "end_line": 111,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 112,
+     "end_line": 122,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 123,
+     "end_line": 126,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 127,
+     "end_line": 130,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 131,
+     "end_line": 140,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 141,
+     "end_line": 144,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 145,
+     "end_line": 148,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 149,
+     "end_line": 152,
      "applicable": true
     }
    ]
