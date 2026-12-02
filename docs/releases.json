@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2026-12-01",
+      "released": "2026-12-02",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -851,6 +851,18 @@
           "command": "python -m kit.simink3d make bench --workers 4",
           "page": "docs/tools/simink3d.md",
           "evidence": "[baselines](docs/benchmarks/scrollsim-ink3d/README.md), [tests](tests/test_simink3d.py)"
+        },
+        {
+          "id": "scrollcarb",
+          "name": "ScrollSim carbonization physics",
+          "line": "Opt-in compaction, charred skin, fused contacts and ink crackle on ScrollSim's synthetic scroll, with the truth kept exact.",
+          "area": "Training",
+          "released": "2026-12-02",
+          "version": "1.0",
+          "summary": "A subclass of ScrollSim v2's Scroll2 with four opt-in carbonization effects: compaction with an outer-hotter gradient (each winding thinned and pulled in, so contacts stay closed), a charred skin under each face, fused contacts that fill the dip between touching windings, and ink crackle on a Voronoi tiling of the deposit. Labels, surfaces and ink truth follow the compacted sheet; with every effect off a scroll is scrollsim2's own, bit for bit. Each effect cites its published source or is labeled an untested idea; the ranges are wide limits, not a calibration. Synthetic data: scores on it say nothing about a real scroll.",
+          "command": "python -m kit.scrollcarb show",
+          "page": "docs/tools/scrollcarb.md",
+          "evidence": "[sources](docs/logs/2026-12-02-carbonization.md), [tests](tests/test_scrollcarb.py)"
         },
         {
           "id": "hardcases",

@@ -440,6 +440,8 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 **Scrolls kit**: The grouped release entry for command-line tools maintained in this repository. It links each listed tool to its command, documentation and evidence; standalone products keep their own entries. The public [release registry](docs/releases.json) identifies the group as `scrolls-kit`.
 
+**ScrollSim carbonization (scrollcarb)**: `python -m kit.scrollcarb`, opt-in carbonization effects on ScrollSim v2 (compaction with an outer-hotter gradient, a charred skin, fused contacts between touching windings, ink crackle) in a subclass of its `Scroll2`; off by default, truth exact. Synthetic: the ranges are not a calibration ([page](docs/tools/scrollcarb.md)).
+
 **ScrollSim v2 (scrollsim2)**: `python -m kit.scrollsim2`, a simulator that renders a synthetic rolled, pressed and crushed papyrus scroll at full scale (100 plus windings) block by block, with the exact winding of every voxel and the sheet's center and recto surfaces as truth. Its output is synthetic data, not real CT; it is not yet calibrated against real scrolls ([page](docs/tools/scrollsim2.md)).
 
 **Scroll Text Reader**: Formerly Greek Letter Reader. The `scrolls-letterread` tool proposes Greek letters with LineNet or words with explicitly installed local Tesseract language packs. Both routes record model provenance and controls; neither verifies a reading ([guide](docs/letter-reader.md)).
