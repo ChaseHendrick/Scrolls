@@ -12,6 +12,7 @@ For a documentation-only change, say which links and facts were checked.
 
 - [ ] I read CONTRIBUTING.md and CODE_OF_CONDUCT.md.
 - [ ] This PR contains no credentials, private research, candidate images or descriptions, maps, renders, meshes, masks, labels, datasets, or weights.
+- [ ] This change is within the scope in CONTRIBUTING.md: public tools, public-data benchmarks or docs, not a prize submission or nonpublic work.
 - [ ] Research claims have dated public sources and clearly stated controls and limitations; no reading or novelty claim is implied by model output alone.
 - [ ] Third-party notices are preserved, and I have the right to contribute these changes under Apache-2.0 (with any separately licensed material identified).
 - [ ] Relevant tests and documentation are updated, or I explained why they do not apply.
