@@ -144,7 +144,7 @@ CPU, 4-core cloud container, 2 Dec 2026: 2 tiles of 256 px at 2 steps in 11 s of
 
 ## History
 
-- 2026-12-02: released in the Scrolls kit, with its own tests and a stand-in package for the painting flow.
+- 2026-12-02: released in the Scrolls kit (`b0c57d6`), with its own tests and a stand-in package for the painting flow.
 
 ## Related
 

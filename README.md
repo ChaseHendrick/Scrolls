@@ -182,13 +182,14 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Training</b> (4)</summary>
+<summary><b>Training</b> (5)</summary>
 
 | Tool | What it does |
 | --- | --- |
 | [Label suggestions from reader disagreement](docs/tools/labelsuggest.md) | Ranks tiles by where readers' ink maps disagree, so a person labels there first; beat random tiles on two scrolls, not shown to beat simple picks. |
 | [Segmentation model comparison tools (experimental)](docs/tools/segzoo.md) | Lists segmentation model families and provides training and controlled scoring scripts. |
 | [simgan: a learned real CT look for simulated sheet tiles](docs/tools/simgan.md) | Trains a small generator that repaints Hard Cases tiles with the texture of real CT while keeping every sheet in place, so the exact labels still hold. |
+| [simpaint: learned CT texture over Hard Cases layouts](docs/tools/simpaint.md) | Paints Hard Cases sheet layouts with the Synthetic-Slices v0.2 learned texture, as 2D tiles or z-coherent stacks, with every sheet label exact. |
 | [Training-run comparison for label suggestions](docs/tools/altrain.md) | Tests whether fine-tuning on suggested tiles beats random tiles; on three fragments it did not. |
 
 </details>
