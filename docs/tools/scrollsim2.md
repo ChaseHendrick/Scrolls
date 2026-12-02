@@ -856,6 +856,8 @@ Stage registry: no stage option. The registry's stages read a real scroll; Scrol
 
 ## Related
 
+- [scrollfast](scrollfast.md): the same renders, bit for bit, faster, and the noink twin from one geometry pass.
+
 - [ScrollSim Hard Cases](hardcases.md): exact 3D layouts of folds, cracks, delamination, contact, crushing, edges and spiral centres, as training tiles or blocks.
 - [simgan](simgan.md): repaints Hard Cases tiles with a texture learned from real CT, labels unchanged.
 - [scrollcarb](scrollcarb.md): opt-in carbonization physics on this module (compaction with an outer-hotter gradient, charred skin, fused contacts, ink crackle), a subclass that leaves this file and its defaults unchanged.

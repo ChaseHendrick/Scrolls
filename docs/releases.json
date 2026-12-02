@@ -853,12 +853,24 @@
           "evidence": "[baselines](docs/benchmarks/scrollsim-ink3d/README.md), [tests](tests/test_simink3d.py)"
         },
         {
+          "id": "scrollfast",
+          "name": "ScrollSim 3.2: faster renders and a one-pass no-ink twin",
+          "line": "Renders the same ScrollSim bytes faster and makes an inked crop's no-ink twin from the same geometry pass.",
+          "area": "Compute and cost",
+          "released": "2026-12-02",
+          "version": "3.2",
+          "summary": "FastScroll2 is a drop-in kit.scrollsim2.Scroll2: the density renders on a smaller halo and the no-ink twin comes from the same geometry pass with the same noise. On a published ScrollSim 3D ink benchmark crop (256^3, 4-core CPU): 1.16x for the crop alone, 2.39x for the crop and its twin, every hash equal to the published manifest. Synthetic data: scores on it say nothing about a real scroll.",
+          "command": "python -m kit.scrollfast bench --crop t01",
+          "page": "docs/tools/scrollfast.md",
+          "evidence": "[bench](docs/evidence/2026-12-02-scrollfast-bench/README.md), [tests](tests/test_scrollfast.py)"
+        },
+        {
           "id": "scrollcarb",
-          "name": "ScrollSim carbonization physics",
+          "name": "ScrollSim 3.3: carbonization physics",
           "line": "Opt-in compaction, charred skin, fused contacts and ink crackle on ScrollSim's synthetic scroll, with the truth kept exact.",
           "area": "Training",
           "released": "2026-12-02",
-          "version": "1.0",
+          "version": "3.3",
           "summary": "A subclass of ScrollSim v2's Scroll2 with four opt-in carbonization effects: compaction with an outer-hotter gradient (each winding thinned and pulled in, so contacts stay closed), a charred skin under each face, fused contacts that fill the dip between touching windings, and ink crackle on a Voronoi tiling of the deposit. Labels, surfaces and ink truth follow the compacted sheet; with every effect off a scroll is scrollsim2's own, bit for bit. Each effect cites its published source or is labeled an untested idea; the ranges are wide limits, not a calibration. Synthetic data: scores on it say nothing about a real scroll.",
           "command": "python -m kit.scrollcarb show",
           "page": "docs/tools/scrollcarb.md",

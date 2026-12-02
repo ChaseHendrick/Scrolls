@@ -177,6 +177,7 @@ The table below is generated from the pages by `python -m kit.tooldocs index`; e
 | [mpsparity](mpsparity.md) | Current | `python -m kit.mpsparity run` | Not needed | `kit.mpsparity` checks that a torch network computes and trains the same on one device (Apple's MPS, or CUDA) as on another (the CPU), with forward, gradient and short-training checks that each carry a control that must be able to fail. |
 | [run-local](run-local.md) | Current | `python -m kit run local` | Not needed | `python -m kit run local` runs a command on this machine and appends its wall time, CPU time and an estimated electricity cost to an experiment's ledger record; `python -m kit run backfill` adds past runs from a JSON list of logged durations. |
 | [runlength](runlength.md) | Current | `python -m kit.runlength cpu` | Not needed | `python -m kit.runlength cpu` turns one task timed in a 4-core cloud container into the wall time and a timeout for a job on a measured cloud CPU flavor, from slowdown tables that [cpudiag](cpudiag.md) measured, instead of dividing core-seconds by vCPUs. |
+| [scrollfast](scrollfast.md) | Experimental | `python -m kit.scrollfast bench` | Not needed | A drop-in kit.scrollsim2.Scroll2 that renders the same bytes in less time and makes the noink twin of a crop from the same geometry pass, at about 2.4 times the speed of rendering both. |
 
 ### Records and provenance
 
