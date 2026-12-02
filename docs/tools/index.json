@@ -16022,6 +16022,150 @@
    ]
   },
   {
+   "id": "scrollfast",
+   "name": "scrollfast",
+   "tagline": "ScrollSim v2 renders, faster and bit for bit",
+   "summary": "A drop-in kit.scrollsim2.Scroll2 that renders the same bytes in less time and makes the noink twin of a crop from the same geometry pass, at about 2.4 times the speed of rendering both.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Compute and cost",
+   "commands": [
+    "python -m kit.scrollfast bench"
+   ],
+   "imports": [
+    "from kit.scrollfast import FastScroll2"
+   ],
+   "code": [
+    {
+     "path": "kit/scrollfast.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_scrollfast.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-02",
+    "commit": "eeab147"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`scrollfast`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Compute and cost",
+    "Run": "`python -m kit.scrollfast bench`; library `from kit.scrollfast import FastScroll2`",
+    "Code": "`kit/scrollfast.py`",
+    "Tests": "`tests/test_scrollfast.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy. No scroll data",
+    "Runs on": "CPU. A 256^3 benchmark crop: 54.7 s, or 51.1 s with its noink twin, against 63.2 s and 122.0 s for kit.scrollsim2 (measured 2026-12-02, 4-core x86_64 container, [record](../evidence/2026-12-02-scrollfast-bench/README.md))",
+    "Network": "None",
+    "Writes": "Nothing (prints only)",
+    "Go-ahead": "Not needed",
+    "Released": "Not yet (this change)",
+    "Checked": "2026-12-02 against commit `eeab147`"
+   },
+   "page": "docs/tools/scrollfast.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 30,
+     "end_line": 39,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 40,
+     "end_line": 54,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 55,
+     "end_line": 60,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 61,
+     "end_line": 72,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 73,
+     "end_line": 81,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 82,
+     "end_line": 85,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 86,
+     "end_line": 104,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 105,
+     "end_line": 111,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 112,
+     "end_line": 117,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 118,
+     "end_line": 121,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 122,
+     "end_line": 131,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 132,
+     "end_line": 135,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 136,
+     "end_line": 139,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 140,
+     "end_line": 143,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "scrollsim2",
    "name": "scrollsim2",
    "tagline": "a full-scale synthetic scroll with exact truth",
@@ -16182,7 +16326,7 @@
     {
      "name": "Related",
      "start_line": 857,
-     "end_line": 863,
+     "end_line": 865,
      "applicable": true
     }
    ]

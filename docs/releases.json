@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2026-12-01",
+      "released": "2026-12-02",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -851,6 +851,18 @@
           "command": "python -m kit.simink3d make bench --workers 4",
           "page": "docs/tools/simink3d.md",
           "evidence": "[baselines](docs/benchmarks/scrollsim-ink3d/README.md), [tests](tests/test_simink3d.py)"
+        },
+        {
+          "id": "scrollfast",
+          "name": "ScrollSim 3.2: faster renders and a one-pass no-ink twin",
+          "line": "Renders the same ScrollSim bytes faster and makes an inked crop's no-ink twin from the same geometry pass.",
+          "area": "Compute and cost",
+          "released": "2026-12-02",
+          "version": "3.2",
+          "summary": "FastScroll2 is a drop-in kit.scrollsim2.Scroll2: the density renders on a smaller halo and the no-ink twin comes from the same geometry pass with the same noise. On a published ScrollSim 3D ink benchmark crop (256^3, 4-core CPU): 1.16x for the crop alone, 2.39x for the crop and its twin, every hash equal to the published manifest. Synthetic data: scores on it say nothing about a real scroll.",
+          "command": "python -m kit.scrollfast bench --crop t01",
+          "page": "docs/tools/scrollfast.md",
+          "evidence": "[bench](docs/evidence/2026-12-02-scrollfast-bench/README.md), [tests](tests/test_scrollfast.py)"
         },
         {
           "id": "hardcases",
