@@ -135,7 +135,7 @@ See the [record](../evidence/2026-12-02-scrollfast-bench/README.md): 1.16x on on
 
 ## History
 
-- 2026-12-02: first version.
+- 2026-12-02: first version ([PR 419](https://github.com/ChaseHendrick/Scrolls/pull/419)).
 
 ## Related
 
