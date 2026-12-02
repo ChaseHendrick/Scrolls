@@ -16169,7 +16169,7 @@
    "id": "scrollgallery",
    "name": "scrollgallery",
    "tagline": "one page that shows many scrolls at once",
-   "summary": "A static HTML gallery that renders every scrollsim2 (or scrollsim) sim in a folder as a card: the truth center surface as a height map (brightness is depth, hue is the winding number), the parameters, and a link to open the scroll in VC3D when the vc3d export exists. VC3D opens one project at a time; this page is the contact sheet for a whole sweep of sims.",
+   "summary": "A static HTML gallery that shows every scrollsim2 (or scrollsim) sim in a folder as a card: the truth center surface as a height map, its parameters, and a link to open it in VC3D. It is the contact sheet for a whole sweep of sims.",
    "status": "Experimental",
    "kind": [
     "kit module"
@@ -16248,55 +16248,61 @@
     {
      "name": "Python API",
      "start_line": 69,
-     "end_line": 77,
+     "end_line": 78,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 78,
-     "end_line": 81,
+     "start_line": 79,
+     "end_line": 82,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 82,
-     "end_line": 90,
+     "start_line": 83,
+     "end_line": 91,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 91,
-     "end_line": 98,
+     "start_line": 92,
+     "end_line": 99,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 100,
+     "end_line": 106,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 99,
-     "end_line": 102,
+     "start_line": 107,
+     "end_line": 110,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 103,
-     "end_line": 112,
-     "applicable": true
-    },
-    {
-     "name": "Tests",
-     "start_line": 113,
-     "end_line": 116,
-     "applicable": true
-    },
-    {
-     "name": "History",
-     "start_line": 117,
+     "start_line": 111,
      "end_line": 120,
      "applicable": true
     },
     {
-     "name": "Related",
+     "name": "Tests",
      "start_line": 121,
      "end_line": 124,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 125,
+     "end_line": 128,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 129,
+     "end_line": 132,
      "applicable": true
     }
    ]

@@ -1,6 +1,6 @@
 # scrollgallery: one page that shows many scrolls at once
 
-A static HTML gallery that renders every scrollsim2 (or scrollsim) sim in a folder as a card: the truth center surface as a height map (brightness is depth, hue is the winding number), the parameters, and a link to open the scroll in VC3D when the vc3d export exists. VC3D opens one project at a time; this page is the contact sheet for a whole sweep of sims.
+A static HTML gallery that shows every scrollsim2 (or scrollsim) sim in a folder as a card: the truth center surface as a height map, its parameters, and a link to open it in VC3D. It is the contact sheet for a whole sweep of sims.
 
 | Field | Value |
 | --- | --- |
@@ -74,6 +74,7 @@ usage: python -m kit.scrollgallery [-h] ROOTS [ROOTS ...] --out OUT [--stride N]
 | `render_surface(folder, stride, tile)` | a PNG data URI or `None` | | Reads the tifxyz surface; `None` when missing |
 | `build_page(cards)` | the HTML string | | One self-contained page, no JavaScript |
 | `run(roots, out, ...)` | `{"cards": N, "out": path}` | | The CLI body; returns the card count |
+| `main(argv=None)` | exit code | | The command line |
 
 ## Inputs
 
@@ -96,6 +97,13 @@ The `--out` HTML file: a grid of cards, each with an embedded PNG, a parameter t
 | `ModuleNotFoundError: PIL` | Pillow is not installed | `uv pip install --python <venv> Pillow` |
 | Zero cards | No folder under ROOTS holds a `truth.json` | Check the path |
 
+## How it works
+
+1. Walk each root for `truth.json` and read the sim's parameters (`load_sim`).
+2. Read the truth center surface's `z.tif`, `valid.tif` and, when present, `winding.npy`; stride and thumbnail them (`render_surface`).
+3. Color each pixel: brightness from z, hue from the winding number; invalid pixels dark. Encode the image as a PNG data URI.
+4. Write one self-contained HTML page of cards, newest first (`build_page`), with a VC3D link when an export sits beside the sim.
+
 ## Cost and time
 
 CPU only; seconds for dozens of sims (each surface tif is a few MB).
@@ -116,7 +124,7 @@ CPU only; seconds for dozens of sims (each surface tif is a few MB).
 
 ## History
 
-- 2026-11-30: first version, released beside the ScrollSim 3.0 sheet-ends update.
+- 2026-11-30: first version (`b52eb02`, [PR 412](https://github.com/ChaseHendrick/Scrolls/pull/412)), released beside the ScrollSim 3.0 sheet-ends update.
 
 ## Related
 
