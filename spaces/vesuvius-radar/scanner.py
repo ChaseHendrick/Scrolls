@@ -22,6 +22,7 @@ import json
 import math
 import os
 import re
+import socket
 import sys
 import threading
 import time
@@ -436,19 +437,27 @@ def apply_scroll_floor(cfg: dict, item: dict) -> dict:
 
 # ---------------------------------------------------------------- villa weight (radar.json villa_weight)
 
-def villa_weight(i: dict, cfg: dict) -> float:
-    """The factor on an item's score from radar.json villa_weight: villa pull requests and issues are common and would
-    look more important than they are, so they rank lower (still listed). A merged pull request that touches our core areas
-    (core_terms in its title, summary or labels) keeps merged_core_weight. Every other item: 1."""
+def is_villa(i: dict, cfg: dict) -> bool:
+    """True for a pull request or issue on a radar.json villa_weight repository (ScrollPrize/villa): the items the
+    villa weight lowers and the page's "Hide villa pull requests and issues" box leaves out."""
     vw = cfg.get("villa_weight") or {}
     repos = {r.lower() for r in vw.get("repos", [])}
     if i.get("source") != "github" or i.get("kind") not in vw.get("kinds", ("pr", "issue")) or not repos:
+        return False
+    rid = str(i.get("id") or "").lower()
+    return rid.startswith("github:") and rid[7:].split("#", 1)[0] in repos
+
+
+def villa_weight(i: dict, cfg: dict) -> float:
+    """The factor on an item's score from radar.json villa_weight: villa pull requests and issues are common and would
+    look more important than they are, so they rank lower (still listed). A merged pull request that touches our core areas
+    (core_terms in its title or labels) keeps merged_core_weight. Every other item: 1."""
+    if not is_villa(i, cfg):
         return 1.0
-    rid = str(i.get("id") or "")
-    if not rid.startswith("github:") or rid[7:].split("#", 1)[0] not in repos:
-        return 1.0
+    vw = cfg["villa_weight"]
     if i.get("kind") == "pr" and i.get("state") == "merged":
-        text = " ".join([str(i.get("title") or ""), str(i.get("summary") or "")] + [str(x) for x in i.get("labels") or []])
+        text = " ".join([str(i.get("title") or "")] + [str(x) for x in i.get("labels") or []])  # not the summary: long
+        # descriptions name core terms in passing (a build fix that mentions tifxyz), which let routine changes through
         if any(t in text.lower() for t in vw.get("core_terms", [])):
             return float(vw.get("merged_core_weight", 1.0))
     return float(vw.get("weight", 1.0))
@@ -638,8 +647,25 @@ def _gh_get(url):
 GH_ERRORS = (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError, ValueError)
 
 
+def notes_bad(notes: list[str]) -> bool:
+    """True when a check's notes report a failure, which marks the source partial (not healthy) on the page."""
+    return any(re.search(r"HTTP \d|Error|rate limited|skipped|timed out|network error", n) for n in notes)
+
+
+def dns_failed(e) -> bool:
+    """True when a fetch failed because the host name did not resolve. Hugging Face Spaces refuse to resolve some hosts
+    (www.youtube.com among them), so from the Space such a feed can never answer, though it does from a laptop."""
+    return isinstance(e, urllib.error.URLError) and not isinstance(e, urllib.error.HTTPError) \
+        and isinstance(getattr(e, "reason", None), socket.gaierror)
+
+
 def _why(e) -> str:
-    return f"HTTP {e.code}" if isinstance(e, urllib.error.HTTPError) else f"network error ({type(e).__name__})"
+    if isinstance(e, urllib.error.HTTPError):
+        return f"HTTP {e.code}"
+    if dns_failed(e):
+        return "network error (URLError: host name did not resolve)"
+    reason = getattr(e, "reason", None)  # say why (refused, timed out, certificate), not just the exception's name
+    return f"network error ({type(e).__name__}" + (f": {reason}" if reason else "") + ")"
 
 
 # ---------------------------------------------------------------- GitHub: who made the latest update
@@ -1155,7 +1181,12 @@ def c_blog(sc, ctx):
         try:
             root = ET.fromstring(FETCH.get(url))
         except GH_ERRORS as e:
-            notes.append(f"{name}: {_why(e)}")
+            if isinstance(f, dict) and f.get("dns_blocked_ok") and dns_failed(e):
+                # A host this runtime refuses to resolve (YouTube on a Hugging Face Space) is a known gap, not a failing
+                # source: say so without marking the check partial. Any other failure of the same feed still does.
+                notes.append(f"{name}: not reachable from this host (its name does not resolve here); read it locally")
+            else:
+                notes.append(f"{name}: {_why(e)}")
             continue
         except ET.ParseError:
             notes.append(f"{name}: skipped, the answer was not RSS")
@@ -1239,8 +1270,7 @@ def collect(source: str, since: dt.datetime, cfg: dict | None = None, scorer: Sc
         prog(f"scoring {len(items)} items")
         finish(items, scorer, sem, prog, head)
         items = [i for i in items if i["rule"] >= cfg["keep_score"]]
-        bad = any(re.search(r"HTTP \d|Error|rate limited|skipped|timed out|network error", n) for n in info["notes"])
-        row.update(state="partial" if bad else "ok", read=info["read"], kept=len(items), notes=info["notes"])
+        row.update(state="partial" if notes_bad(info["notes"]) else "ok", read=info["read"], kept=len(items), notes=info["notes"])
     except Exception as e:  # noqa: BLE001
         items = []
         row.update(state="error", notes=[f"{type(e).__name__}: {e}"])
