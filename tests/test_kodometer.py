@@ -6,7 +6,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import numpy as np
+try:
+    import numpy as np
+    HAVE_NP = True
+except ImportError:
+    np = None
+    HAVE_NP = False
 
 try:
     import scipy  # noqa: F401
@@ -16,9 +21,12 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "kodometer"))
-import kod  # noqa: E402
+kod = None
+if HAVE_NP:
+    import kod  # noqa: E402
 
 
+@unittest.skipUnless(HAVE_NP, "needs numpy")
 class FwhmTest(unittest.TestCase):
     def test_gaussian_width(self):
         t = np.arange(-kod.T_HALF, kod.T_HALF + 1e-9, kod.T_STEP)
@@ -32,6 +40,7 @@ class FwhmTest(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_SCIPY, "scipy is not installed")
+@unittest.skipUnless(HAVE_NP, "needs numpy")
 class SampleTest(unittest.TestCase):
     def test_plane_sheet_thickness(self):
         vol = np.zeros((40, 40, 40), np.uint8)
@@ -43,6 +52,7 @@ class SampleTest(unittest.TestCase):
         self.assertAlmostEqual(float(kod.fwhm(prof, t)[0]), 6.0, delta=0.6)
 
 
+@unittest.skipUnless(HAVE_NP, "needs numpy")
 class ReadoutTest(unittest.TestCase):
     def run_fixture(self, joins):
         rng = np.random.default_rng(11)
@@ -121,6 +131,7 @@ class ReadoutTest(unittest.TestCase):
         self.assertEqual(kod.chain(XY[:, ::-1])[3], -1)
 
 
+@unittest.skipUnless(HAVE_NP, "needs numpy")
 class VerdictTest(unittest.TestCase):
     def test_table(self):
         def band(p, per, power):
@@ -141,6 +152,7 @@ class VerdictTest(unittest.TestCase):
         self.assertEqual(V(band(0.5, 20, 0.8), band(0.5, 20.0, 0.8))[0], "DIES")
 
 
+@unittest.skipUnless(HAVE_NP, "needs numpy")
 class PvalueHitTest(unittest.TestCase):
     def test_pvalue_counts_ties_and_adds_one(self):
         self.assertAlmostEqual(kod.pvalue(5.0, [1.0, 5.0, 6.0, 2.0]), 3 / 5)
@@ -159,6 +171,7 @@ class PvalueHitTest(unittest.TestCase):
         self.assertFalse(kod.is_hit(0.001, 17.9, 20.0))
 
 
+@unittest.skipUnless(HAVE_NP, "needs numpy")
 class ColumnTest(unittest.TestCase):
     def test_min_rows(self):
         T = np.full((1, 4, 3), np.nan)
