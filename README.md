@@ -280,14 +280,15 @@ Every command is in [`docs/tools/cli.md`](docs/tools/cli.md), and every tool has
 
 ## Open prizes
 
-Checked November 26, 2026. Deadlines are at 11:59 pm Pacific. [Official rules, eligible scrolls and submission forms](https://scrollprize.org/prizes)
+Checked December 3, 2026. Deadlines are at 11:59 pm Pacific. [Official rules, eligible scrolls and submission forms](https://scrollprize.org/prizes)
 
 | Prize | Deadline | What qualifies |
 | --- | --- | --- |
 | 2027 Grand Prize | June 25, 2027 | Unroll the recto of an eligible scroll and make at least 70% of the preserved characters in each counted column individually legible. The rules specify an exception for small disconnected outer patches. |
+| [3D Ink Detection Prize ($150,000)](https://scrollprize.org/prizes#3d-ink-detection-prize) | January 10, 2027 | Detect ink directly in CT cubes up to 2.5 mm per side. The organizers expect at least ten consecutive letters in each of at least five evaluation regions. |
 | First Letters | June 25, 2027 | Show ten legible letters within one 4 cm² area. The organizers list 17 eligible scrolls and will give awards for up to five more scrolls. |
 | Scroll 1 Title | June 25, 2027 | Submit the flattened title-region mesh and a render in which papyrologists can read the title. |
-| Progress Prizes | November 30, 2026 is the next cutoff | Monthly awards for open contributions that help read the scrolls. Multiple entries per month are welcome. |
+| Progress Prizes | December 31, 2026 is the next cutoff | Monthly awards for open contributions that help read the scrolls. Multiple entries per month are welcome. |
 
 ## Novel findings
 
