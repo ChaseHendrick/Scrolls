@@ -2168,67 +2168,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 218,
+     "end_line": 222,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 219,
-     "end_line": 247,
-     "applicable": true
-    },
-    {
-     "name": "Inputs",
-     "start_line": 248,
+     "start_line": 223,
      "end_line": 251,
      "applicable": true
     },
     {
-     "name": "Outputs",
+     "name": "Inputs",
      "start_line": 252,
-     "end_line": 262,
+     "end_line": 255,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 256,
+     "end_line": 266,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 263,
-     "end_line": 276,
+     "start_line": 267,
+     "end_line": 280,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 277,
-     "end_line": 286,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 287,
+     "start_line": 281,
      "end_line": 290,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "Cost and time",
      "start_line": 291,
-     "end_line": 300,
+     "end_line": 294,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 295,
+     "end_line": 304,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 301,
-     "end_line": 308,
+     "start_line": 305,
+     "end_line": 312,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 309,
-     "end_line": 320,
+     "start_line": 313,
+     "end_line": 324,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 321,
-     "end_line": 327,
+     "start_line": 325,
+     "end_line": 331,
      "applicable": true
     }
    ]
@@ -7192,61 +7192,61 @@
     {
      "name": "Python API",
      "start_line": 107,
-     "end_line": 127,
+     "end_line": 128,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 128,
-     "end_line": 131,
+     "start_line": 129,
+     "end_line": 132,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 132,
-     "end_line": 140,
+     "start_line": 133,
+     "end_line": 141,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 141,
-     "end_line": 153,
+     "start_line": 142,
+     "end_line": 154,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 154,
-     "end_line": 157,
+     "start_line": 155,
+     "end_line": 158,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 158,
-     "end_line": 161,
+     "start_line": 159,
+     "end_line": 162,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 162,
-     "end_line": 171,
+     "start_line": 163,
+     "end_line": 172,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 172,
-     "end_line": 175,
+     "start_line": 173,
+     "end_line": 176,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 176,
-     "end_line": 180,
+     "start_line": 177,
+     "end_line": 181,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 181,
-     "end_line": 188,
+     "start_line": 182,
+     "end_line": 189,
      "applicable": true
     }
    ]
@@ -8700,6 +8700,153 @@
    ]
   },
   {
+   "id": "ink3daug",
+   "name": "ink3daug",
+   "tagline": "CT domain randomization for synthetic 3D crops",
+   "summary": "Gives each synthetic 3D crop a random draw of scanner effects (blur, resolution change, noise, gain field, contrast and histogram, quantization, a phase-retrieval mismatch) at fixed voxels, labels unchanged, from wide hand-set ranges that are not fitted to any scan.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Training",
+   "commands": [
+    "python -m kit ink3daug",
+    "python -m kit.ink3daug show",
+    "python -m kit.ink3daug draw",
+    "python -m kit.ink3daug shard"
+   ],
+   "imports": [
+    "from kit import ink3daug"
+   ],
+   "code": [
+    {
+     "path": "kit/ink3daug.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_ink3daug.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-04",
+    "commit": "99fe291"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`ink3daug`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Training",
+    "Run": "`python -m kit ink3daug`; `from kit import ink3daug`; `python -m kit.ink3daug show`, `python -m kit.ink3daug draw`, `python -m kit.ink3daug shard`",
+    "Code": "`kit/ink3daug.py`",
+    "Tests": "`tests/test_ink3daug.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy; torch for `apply_torch`",
+    "Runs on": "CPU or GPU. numpy `apply` on a 256^3 uint8 crop with every family on: about 4 s on one core (7.9 s for a crop and its twin; cloud container, 2 Dec 2026); `apply_torch` 4.3 s on CPU for the same crop",
+    "Network": "None",
+    "Writes": "`shard SRC DST`: a new shard folder (crops and `manifest.json`); nothing else",
+    "Go-ahead": "Not needed",
+    "Released": "2026-12-04, with ScrollSim 4",
+    "Checked": "2026-12-04 against commit `99fe291`"
+   },
+   "page": "docs/tools/ink3daug.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 33,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 34,
+     "end_line": 44,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 45,
+     "end_line": 55,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 56,
+     "end_line": 63,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 64,
+     "end_line": 102,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 103,
+     "end_line": 118,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 119,
+     "end_line": 122,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 123,
+     "end_line": 132,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 133,
+     "end_line": 147,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 148,
+     "end_line": 156,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 157,
+     "end_line": 160,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 161,
+     "end_line": 170,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 171,
+     "end_line": 174,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 175,
+     "end_line": 178,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 179,
+     "end_line": 183,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "ink3dcrop",
    "name": "ink3dcrop",
    "tagline": "score a 3D ink prediction on one CT crop, with controls that can fail",
@@ -9157,6 +9304,160 @@
      "name": "Related",
      "start_line": 200,
      "end_line": 203,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "ink3dsynth",
+   "name": "ink3dsynth",
+   "tagline": "synthetic 3D ink training crops from ScrollSim",
+   "summary": "Cuts prize-sized CT crops (at most 256^3) with exact per-voxel 3D ink, sheet, recto-side and no-ink-twin targets from many ScrollSim scrolls and Hard Cases layouts, as training data for 3D ink models (it does not show that such training helps on real CT).",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Training",
+   "commands": [
+    "python -m kit ink3dsynth",
+    "python -m kit hardink",
+    "python -m kit.ink3dsynth config",
+    "python -m kit.ink3dsynth shard",
+    "python -m kit.ink3dsynth check",
+    "python -m kit.hardink crop",
+    "python -m kit.hardink shard",
+    "python -m kit.hardink check"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "kit/ink3dsynth.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/hardink.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_ink3dsynth.py",
+    "tests/test_hardink.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed on a local CPU"
+   },
+   "checked": {
+    "date": "2026-12-04",
+    "commit": "99fe291"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`ink3dsynth`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Training",
+    "Run": "`python -m kit ink3dsynth`, `python -m kit hardink`, `python -m kit.ink3dsynth config`, `python -m kit.ink3dsynth shard`, `python -m kit.ink3dsynth check`, `python -m kit.hardink crop`, `python -m kit.hardink shard`, `python -m kit.hardink check`",
+    "Code": "`kit/ink3dsynth.py`, `kit/hardink.py`",
+    "Tests": "`tests/test_ink3dsynth.py`, `tests/test_hardink.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy; Pillow for font glyphs (else stroke glyphs). No scroll data",
+    "Runs on": "CPU. A 64^3 shard of one scroll with 2 crops: 15 s; three 64^3 hard-case crops: 4.3 s (one core of a 4-core cloud container, 4 Dec 2026)",
+    "Network": "None",
+    "Writes": "`shard OUT`: `OUT/sSEED-cII.npz` per crop and `OUT/manifest.json`",
+    "Go-ahead": "Not needed on a local CPU",
+    "Released": "2026-12-04, with ScrollSim 4",
+    "Checked": "2026-12-04 against commit `99fe291`"
+   },
+   "page": "docs/tools/ink3dsynth.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 37,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 38,
+     "end_line": 47,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 48,
+     "end_line": 56,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 57,
+     "end_line": 66,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 67,
+     "end_line": 159,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 160,
+     "end_line": 187,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 188,
+     "end_line": 191,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 192,
+     "end_line": 213,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 214,
+     "end_line": 230,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 231,
+     "end_line": 238,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 239,
+     "end_line": 242,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 243,
+     "end_line": 252,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 253,
+     "end_line": 258,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 259,
+     "end_line": 262,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 263,
+     "end_line": 268,
      "applicable": true
     }
    ]

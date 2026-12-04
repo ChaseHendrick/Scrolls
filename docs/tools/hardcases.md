@@ -109,8 +109,9 @@ No options. Prints the kinds, recipe, extras and scale as JSON.
 | Function | Returns | Raises | Notes |
 | --- | --- | --- | --- |
 | `Layout(kind, seed, size=(1, 256, 256), extras=None)` | a layout | `SimError` | `field(z, y, x)` gives (f, masks); `levels`, `thick`; `describe()` a dict; EXTRAS overrides `EXTRAS` shares |
-| `raster(lay, plane='z', origin=(0, 0, 0), shape=(256, 256), eps=0.25)` | dict of arrays | `SimError` (plane) | plane `z` (axial), `y` (side, z by x) or `vol`; keys `sheet`, `lines`, `q`, `air`, `crack`, `opening`, `crushed`, `zone`, `levels`, `thick` |
-| `render(r, seed, crushed=0, inclusions=False, debris=False)` | uint8 array | | physics CT of a raster, 2D or 3D |
+| `raster(lay, plane='z', origin=(0, 0, 0), shape=(256, 256), eps=0.25, extra=False)` | dict of arrays | `SimError` (plane) | EXTRA (off by default) adds the field f, its gradient, the nearest level k, the in-sheet coordinate s (arc length round a fold) and the masks; plane `z` (axial), `y` (side, z by x) or `vol`; keys `sheet`, `lines`, `q`, `air`, `crack`, `opening`, `crushed`, `zone`, `levels`, `thick` |
+| `render(r, seed, crushed=0, inclusions=False, debris=False, ink=None)` | uint8 array | | physics CT of a raster, 2D or 3D; INK (from `kit.hardink.paint`, off by default) paints ScrollSim's ink layer before the scan blur and takes no draws, so the same seed without it is the no-ink twin |
+| `sheet_gone(lay, m, k, z, y, x)` | bool array | | where sheet K is missing although the field puts it there: receded from a crack, past a ragged end, beyond the last sheet |
 | `tile(seed, k, size=256, recipe=None, side=0.3, extras=None)` | dict | `SimError` after 20 failed draws | one tile with Synthetic-Slices fields |
 | `tiles(n, seed, size=256, recipe=None, side=0.3, k0=0, progress=None, dense_look=None)` | shard dict | `SimError` | deterministic in (seed, k); DENSE_LOOK, a dict of `fill`, `core` and any `REAL_KEYS` bounds, draws the tiles inside `dense()` and `realism()` |
 | `realism(**bounds)` | context manager | `SimError` (unknown setting, bounds out of range) | (lo, hi) draw bounds for `sd`, `psf`, `ply_w`, `rim`, `gap` and a `pitch` factor (`REAL_KEYS` holds the defaults); none set gives the default tiles bit for bit; setting `pitch`, even to (1, 1), takes one extra draw and so changes later draws |

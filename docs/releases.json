@@ -985,6 +985,30 @@
           "evidence": "[cost and time](docs/tools/simfarm.md#cost-and-time), [tests](tests/test_simfarm.py)"
         },
         {
+          "id": "ink3dsynth",
+          "name": "ink3dsynth: synthetic 3D ink training crops (ScrollSim 4)",
+          "line": "Cuts prize-sized synthetic CT crops with exact per-voxel ink, sheet, recto-side and no-ink-twin targets from ScrollSim scrolls and Hard Cases layouts.",
+          "area": "Training",
+          "released": "2026-12-04",
+          "version": "1.0",
+          "summary": "Draws a different ScrollSim scroll per seed (crushing, contacts, sheet physics, ink strength and texture, letter size, scan model) and cuts crops of at most 256^3 with exact targets: the CT, winding labels, ink labelled by the sheet it sits on (neighbour-sheet ink is the one-sheet negative), a no-ink twin of the same box as a paired hard negative, and a recto-side offset. An opt-in hard box choice leans toward contacts, crushing, tight bends and sheet ends, and kit.hardink cuts the same format from Hard Cases folds, contacts and crushed mush, with ink kept on its own sheet round a fold. A training-data generator at generic defaults: nothing shows yet that training on it helps ink detection on real CT. Synthetic data only.",
+          "command": "python -m kit ink3dsynth shard OUT --first 0 --scrolls 2 --crops 2 --crop 64 --workers 2",
+          "page": "docs/tools/ink3dsynth.md",
+          "evidence": "[tests](tests/test_ink3dsynth.py), [tests](tests/test_hardink.py)"
+        },
+        {
+          "id": "ink3daug",
+          "name": "ink3daug: CT domain randomization for synthetic 3D crops (ScrollSim 4)",
+          "line": "Gives each synthetic 3D crop a random draw of scanner effects at fixed voxels, so labels and the no-ink twin pairing hold.",
+          "area": "Training",
+          "released": "2026-12-04",
+          "version": "1.0",
+          "summary": "Applies, in scan order and each with its own probability, an optional phase-retrieval mismatch, blur, a resolution change, white, correlated and ring noise, a gain field, an optional histogram map toward a reference you build, a window, gamma and quantization. One JSON draw fixes every random choice, so a crop and its no-ink twin get the same draw. numpy and torch paths agree. The default ranges are wide and set by hand, not fitted to any scan; nothing shows that training with them helps on real CT.",
+          "command": "python -m kit ink3daug shard SHARD OUT --seed 0",
+          "page": "docs/tools/ink3daug.md",
+          "evidence": "[tests](tests/test_ink3daug.py)"
+        },
+        {
           "id": "accelbench",
           "name": "accelbench: time a faster version only after its output matches",
           "released": "2026-11-18",
