@@ -7,7 +7,7 @@ Plans thousands of seeded ScrollSim scenes from one JSON spec, renders them in p
 | Id | `simfarm` |
 | Status | Experimental |
 | Kind | kit module |
-| Area | Surfaces and tracing |
+| Area | Training |
 | Run | `python -m kit simfarm plan`, `python -m kit simfarm estimate`, `python -m kit simfarm run`, `python -m kit simfarm status`, `python -m kit simfarm verify`, `python -m kit simfarm index`, `python -m kit simfarm jobs` (also `python -m kit.simfarm ...`); library `from kit import simfarm` |
 | Code | `kit/simfarm.py` |
 | Tests | `tests/test_simfarm.py` |
@@ -17,7 +17,7 @@ Plans thousands of seeded ScrollSim scenes from one JSON spec, renders them in p
 | Writes | `plan OUT`: `OUT/manifest.json`. `run OUT`: per item `OUT/shards/ID.zarr` (or `.npz`) and its record `OUT/shards/ID.json`, or for the scrolls kind `OUT/scrolls/ID/` (a whole `scrollsim2 make` folder). `index OUT`: `OUT/dataset.jsonl`, `OUT/README.md`. Temp files under `KIT_SIMFARM_TMP` or the system temp folder, removed after each shard |
 | Go-ahead | Not needed on a local CPU. Running the printed `hf jobs run` lines rents compute on your Hugging Face account (hard rule 11) |
 | Released | 2026-12-04, with ScrollSim 4 |
-| Checked | 2026-12-04 on the ScrollSim 4 branch (17 tests pass; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02) |
+| Checked | 2026-12-04 against commit `56cea24` plus this module (17 tests pass; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02) |
 
 ## What it does
 
@@ -336,9 +336,9 @@ Stage registry: no stage option. The registry's stages read a real scroll; simfa
 
 ## History
 
-- 2026-12-02: patches render with kit.scrollfast (twin from one geometry pass, density halo), bit for bit the same shards, 2.3 times cheaper with a twin.
-- 2026-12-04: released publicly with ScrollSim 4.
-- 2026-11-25: first version: plan, estimate, run, status, verify, index and jobs; the patches, scrolls and hardcases kinds; coarse-label probes and grouped renders.
+- 2026-12-02: patches render with kit.scrollfast (twin from one geometry pass, density halo), bit for bit the same shards, 2.3 times cheaper with a twin (released in [PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)).
+- 2026-12-04: released publicly with ScrollSim 4 ([PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)).
+- 2026-11-25: first version: plan, estimate, run, status, verify, index and jobs; the patches, scrolls and hardcases kinds; coarse-label probes and grouped renders (released in [PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)).
 
 ## Related
 
