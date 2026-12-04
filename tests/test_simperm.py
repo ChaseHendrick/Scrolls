@@ -102,8 +102,14 @@ class StatusAndCheck(unittest.TestCase):
         self.assertFalse(sp.gates({"blur": {"p": 0.3}, "noise": {"p": 0.001}, "split": {"p": 0.5}})["planted_blur"])
         self.assertFalse(sp.gates({"blur": {"p": 0.001}, "noise": {"p": 0.001}, "split": {"p": 0.001}})["self_split"])
 
-    def test_no_pass_before_calibration(self):
-        self.assertIsNone(sp.ADMIT_GROUPS)
+    def test_admit_groups_pinned_to_the_calibration_record(self):
+        import json
+        import os
+        rec = json.load(open(os.path.join(os.path.dirname(__file__), "..", "docs", "evidence",
+                                          "srs2-calibration-1126", "record.json")))
+        self.assertEqual(rec["freeze"], "srs2-null-calibration-1126")
+        self.assertLessEqual(rec["metrics"]["false_fail_max"], 0.08)
+        self.assertEqual(sp.ADMIT_GROUPS, rec["metrics"]["admit_groups"])
 
     def _record(self):
         rng = np.random.default_rng(9)

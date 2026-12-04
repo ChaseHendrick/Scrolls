@@ -25,7 +25,7 @@ SRS-1 ([simscore](simscore.md)) judges a simulated set with three critics (a fea
 
 A real **unit** is one reference slice the generator was not fitted to. The simulated tiles are cut, in file order, into **sim units** with about as many windows as the median slice. Units are dealt to 3 folds (real and sim separately, so each fold holds both). Each critic scores fold k with a model trained real against sim on fold k + 1 only (the ring design); a unit's score is its windows' mean, averaged over the training seeds. Within each fold the units are ranked; the real units' rank sum, standardized, gives Z per critic, and T is the largest Z. The p-value is T's rank among 9,999 within-fold relabelings, drawn once and shared by all critics so the max is taken inside each draw. FAIL when p is at most 0.05.
 
-Three planted tests run on every score and make the record VOID when they go wrong: the set blurred (sigma 1.0) and the set with noise (sd 0.08) must FAIL, and the set split against itself must not (p above 0.01). A PASS also needs a reference with at least `ADMIT_GROUPS` eligible slices, which only the preregistered calibration can set; until then a would-be PASS is INCONCLUSIVE.
+Three planted tests run on every score and make the record VOID when they go wrong: the set blurred (sigma 1.0) and the set with noise (sd 0.08) must FAIL, and the set split against itself must not (p above 0.01). A PASS also needs a reference with at least `ADMIT_GROUPS` eligible slices, which only the preregistered calibration can set. The calibration passed on 4 Dec 2026 and set it to 6 ([record](../evidence/srs2-calibration-1126/README.md)); with fewer eligible slices a would-be PASS is INCONCLUSIVE.
 
 A PASS means no critic separated the set's units from the reference's slices at alpha 0.05, on a reference where the same judge caught a blurred and a noisy copy of the set. It is Model output, not proof that a set is real. Gray values only; no labels are scored.
 
@@ -192,7 +192,7 @@ Under exchangeable units each fold's held-out scores do not depend on that fold'
 - **Parse:** `status`, `result.p`, `result.t`, `gates`; `check --json` gives `ok` and `problems`.
 - **Rerun:** safe; overwrites `--out`.
 - **Success:** exit 0 and `check` ok.
-- **Not a pass:** INCONCLUSIVE, SMOKE or VOID; any status before `ADMIT_GROUPS` is set.
+- **Not a pass:** INCONCLUSIVE, SMOKE or VOID.
 - **Go-ahead:** Nothing for scoring; a public claim of realism follows the standard's text.
 - **Never:** call a PASS proof of realism; tune a generator on the scored slices; run the frozen calibration seeds outside the frozen run.
 
@@ -203,6 +203,7 @@ Under exchangeable units each fold's held-out scores do not depend on that fold'
 ## History
 
 - 2026-11-26: first version (draft SRS-2), with its calibration preregistration (this branch, based on `de415de`).
+- 2026-12-04: frozen null calibration PASS (false FAIL at most 0.075 in every cell); `ADMIT_GROUPS` set to 6 and pinned to the record by a test (`5196bc5`).
 
 ## Related
 

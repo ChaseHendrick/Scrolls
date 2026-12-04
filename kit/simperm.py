@@ -77,7 +77,7 @@ SETTINGS = {"alpha": ALPHA, "perms": PERMS, "perm_seed": PERM_SEED, "fold_seed":
 
 # Set by the preregistered calibration (docs/prereg/2026-11-26-srs2-null-calibration.md); None until it has run and
 # passed review, so no SRS-2 draft record can PASS before then.
-ADMIT_GROUPS = None
+ADMIT_GROUPS = 6   # srs2-null-calibration-1126 PASS, 4 Dec 2026: docs/evidence/srs2-calibration-1126/record.json
 
 
 class PermError(ValueError):
