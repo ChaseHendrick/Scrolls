@@ -35,7 +35,9 @@ An independent session (not an author, checked by session) reviewed the freeze a
 6. Replicate draw seeds were also used in development; only the pool seeds are fresh. Read "fresh seeds" in the preregistration as fresh pool seeds.
 7. The `--freeze` guard checks only the two seed options. The run used every other option at its default (see the command below).
 8. Versions: numpy 2.5.3, scipy 1.18.1, Python 3.13, 4 workers on a 4-core x86 cloud container.
-9. Runtime: 360 s wall, 609 s CPU (`kit run local`, 0.0065 kWh, cost 0).
+9. Runtime: 360 s wall, 609 s CPU (`kit run local`, 0.0065 kWh, cost 0), feature extraction included; the record's `seconds` (190.4) counts only the calibration loop.
+
+A second review of the collected head (`31e80e9`, GO-WITH-NOTES, same reviewer) replayed the frozen command at `2540ae6` in a clean worktree: every metric and every cell's `p_sha256` matched; only `seconds` differed. That replay ran the spent seeds outside the frozen run as a verification at the author's request; it read nothing new and does not bear on the verdict.
 
 ## Technical breaks (disclosed; preregistration decision 3)
 

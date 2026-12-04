@@ -105,8 +105,9 @@ class StatusAndCheck(unittest.TestCase):
     def test_admit_groups_pinned_to_the_calibration_record(self):
         import json
         import os
-        rec = json.load(open(os.path.join(os.path.dirname(__file__), "..", "docs", "evidence",
-                                          "srs2-calibration-1126", "record.json")))
+        with open(os.path.join(os.path.dirname(__file__), "..", "docs", "evidence", "srs2-calibration-1126",
+                               "record.json")) as f:
+            rec = json.load(f)
         self.assertEqual(rec["freeze"], "srs2-null-calibration-1126")
         self.assertLessEqual(rec["metrics"]["false_fail_max"], 0.08)
         self.assertEqual(sp.ADMIT_GROUPS, rec["metrics"]["admit_groups"])
