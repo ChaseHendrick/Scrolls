@@ -17242,7 +17242,8 @@
     }
    ],
    "tests": [
-    "tests/test_scrollsim2.py"
+    "tests/test_scrollsim2.py",
+    "tests/test_scrollsim2_crush.py"
    ],
    "go_ahead": {
     "needed": false,
@@ -17260,13 +17261,13 @@
     "Area": "Surfaces and tracing",
     "Run": "`python -m kit.scrollsim2 make`, `estimate`, `pyramid`, `verify`, `publish`, `vc3d`, `nps`, `library`, `g1`, `g1-compare`, `info`; library `from kit import scrollsim2`",
     "Code": "`kit/scrollsim2.py`",
-    "Tests": "`tests/test_scrollsim2.py`",
+    "Tests": "`tests/test_scrollsim2.py`, `tests/test_scrollsim2_crush.py` (crushed and folded scrolls)",
     "Needs": "Python 3.10 or newer, numpy, scipy (ndimage), zarr 3 for `make` (it writes zarr format 2); all in `pip install -e \".[maps]\"`. No scroll data",
     "Runs on": "CPU, any core count (forked workers, at most 16 by default). Smoke scroll (64 x 208 x 208, 4.8 turns): 7.2 s wall on 4 workers, 98 MB peak per process (measured 2026-11-18, 4-core cloud container)",
     "Network": "None",
     "Writes": "`make OUT`: `OUT/ct.zarr`, `OUT/truth/labels.zarr` (levels as the CT), `OUT/truth.json`, `OUT/truth/make-key.json`, `OUT/truth/done.txt`, with `--truth contact,uvw` `OUT/truth/contact.zarr` and `OUT/truth/uvw.zarr`, and with `--surfaces` `OUT/truth/surfaces/spiral-center/` and `spiral-recto/`; with ink on, `OUT/truth/ink.zarr` and an `ink.tif` in each surface folder. `publish SRC DST`: a copy in `DST`. `pyramid OUT`: rewrites CT and label levels 1 and up. `vc3d SIM OUT`: `OUT/scrollsim2.volpkg.json`, `OUT/volumes/` (links, or copies with `--copy`), `OUT/paths/`",
     "Go-ahead": "Not needed on a local CPU. A rented run follows hard rule 11",
-    "Released": "Public `main` since 2026-11-18",
+    "Released": "Public `main` since 2026-11-18; ScrollSim 4 (crushed and folded scrolls) 2026-12-04",
     "Checked": "2026-11-30 against commit `fcfe266` (72 tests pass, about 8 minutes on the M5 Pro)"
    },
    "page": "docs/tools/scrollsim2.md",
@@ -17274,103 +17275,103 @@
     {
      "name": "What it does",
      "start_line": 22,
-     "end_line": 120,
+     "end_line": 128,
      "applicable": true
     },
     {
      "name": "Realism: in progress",
-     "start_line": 121,
-     "end_line": 144,
+     "start_line": 129,
+     "end_line": 152,
      "applicable": true
     },
     {
      "name": "When to use it",
-     "start_line": 145,
-     "end_line": 157,
+     "start_line": 153,
+     "end_line": 165,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 158,
-     "end_line": 168,
+     "start_line": 166,
+     "end_line": 176,
      "applicable": true
     },
     {
      "name": "Tutorials",
-     "start_line": 169,
-     "end_line": 358,
+     "start_line": 177,
+     "end_line": 366,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 359,
-     "end_line": 392,
+     "start_line": 367,
+     "end_line": 400,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 393,
-     "end_line": 576,
+     "start_line": 401,
+     "end_line": 584,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 577,
-     "end_line": 617,
+     "start_line": 585,
+     "end_line": 625,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 618,
-     "end_line": 676,
+     "start_line": 626,
+     "end_line": 687,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 677,
-     "end_line": 710,
+     "start_line": 688,
+     "end_line": 721,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 711,
-     "end_line": 791,
+     "start_line": 722,
+     "end_line": 802,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 792,
-     "end_line": 818,
+     "start_line": 803,
+     "end_line": 829,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 819,
-     "end_line": 825,
+     "start_line": 830,
+     "end_line": 836,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 826,
-     "end_line": 838,
+     "start_line": 837,
+     "end_line": 849,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 839,
-     "end_line": 842,
+     "start_line": 850,
+     "end_line": 853,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 843,
-     "end_line": 856,
+     "start_line": 854,
+     "end_line": 868,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 857,
-     "end_line": 865,
+     "start_line": 869,
+     "end_line": 877,
      "applicable": true
     }
    ]
