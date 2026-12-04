@@ -115,6 +115,21 @@ class KolleTest(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE, "needs numpy, scipy and zarr")
+class BlockTest(unittest.TestCase):
+    def test_default_kinds_unchanged_and_new_kinds_block_independent(self):
+        from kit import scrollsim2 as s2
+        sc = s2.Scroll2(s2.params(dict(BASE, **KOLLE), preset="crushed"))
+        self.assertEqual(sorted(sc.truth_block(8, 12, 60, 100, 60, 100)), ["contact", "labels", "u", "v", "w"])
+        kinds = ("turn", "kolle")
+        whole = sc.truth_block(8, 16, 60, 140, 60, 140, kinds=kinds)
+        for z0 in (8, 12):
+            for y0 in (60, 100):
+                part = sc.truth_block(z0, z0 + 4, y0, y0 + 40, 60, 140, kinds=kinds)
+                for k, v in part.items():
+                    np.testing.assert_array_equal(v, whole[k][z0 - 8:z0 - 4, y0 - 60:y0 - 20], err_msg=k)
+
+
+@unittest.skipUnless(HAVE, "needs numpy, scipy and zarr")
 class MakeTest(unittest.TestCase):
     def test_make_writes_and_verifies_turn_and_kolle(self):
         import zarr

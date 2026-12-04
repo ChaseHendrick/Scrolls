@@ -219,6 +219,7 @@ INCOMPLETE = 75                # make's exit code when it stopped early (deadlin
 TRUTH_KINDS = ("contact", "uvw", "turn", "kolle")   # truth/contact.zarr (uint8), truth/uvw.zarr (u, v, w float32),
 # truth/turn.zarr (turn, wind float32: ScrollSim 4) and truth/kolle.zarr (uint8: ScrollSim 4)
 KOLLE_CODES = {"air": 0, "sheet": 1, "join": 2, "glue": 3}
+DEFAULT_TRUTH = ("contact", "uvw")  # what truth_points and truth_block give when KINDS is not named (as before 4.0)
 PRESS_CONTACT = 0.5                # press above which a sheet voxel lies in a contact zone (as truth.json pressed_share)
 
 
@@ -1752,7 +1753,7 @@ class Scroll2(Roll):
 
 
     # ------------------------------------------------------------------ truth extras (contact map, material coords)
-    def truth_points(self, out, kinds=TRUTH_KINDS):
+    def truth_points(self, out, kinds=DEFAULT_TRUTH):
         """Exact truth at output points OUT (N, 3) as x, y, z: a dict with `labels` (winding id + 1, 0 air, as
         density_block), and per KINDS `contact` (0 air, 1 sheet apart, 2 sheet in a pressed contact zone) and `u`,
         `v`, `w` (arc length from the inner end, rolled height, signed offset from the winding's center surface along
@@ -1807,7 +1808,7 @@ class Scroll2(Roll):
         f = np.where(ok, (rho - r0) / np.where(ok, np.maximum(r1 - r0, 1e-9), 1.0), np.nan)
         return np.where(ok, (th0 + 2 * math.pi * f) / (2 * math.pi), np.nan)
 
-    def truth_block(self, z0, z1, y0, y1, x0, x1, kinds=TRUTH_KINDS, air=None):
+    def truth_block(self, z0, z1, y0, y1, x0, x1, kinds=DEFAULT_TRUTH, air=None):
         """truth_points on every voxel center of the box, as arrays (z, y, x). Each value is a function of the voxel's
         position only (no filter, no halo), so any block split gives the same arrays. AIR (from scan_block) skips a
         box no sheet reaches."""
