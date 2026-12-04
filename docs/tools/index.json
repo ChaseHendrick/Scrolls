@@ -17239,6 +17239,10 @@
     {
      "path": "kit/scrollsim2.py",
      "symbols": []
+    },
+    {
+     "path": "scripts/scrollsim4/",
+     "symbols": []
     }
    ],
    "tests": [
@@ -17261,7 +17265,7 @@
     "Kind": "kit module",
     "Area": "Surfaces and tracing",
     "Run": "`python -m kit.scrollsim2 make`, `estimate`, `pyramid`, `verify`, `publish`, `vc3d`, `nps`, `library`, `g1`, `g1-compare`, `info`; library `from kit import scrollsim2`",
-    "Code": "`kit/scrollsim2.py`",
+    "Code": "`kit/scrollsim2.py`; `scripts/scrollsim4/` (the measurements behind What's new in 4.0)",
     "Tests": "`tests/test_scrollsim2.py`, `tests/test_scrollsim2_crush.py` (crushed and folded scrolls), `tests/test_scrollsim2_truth4.py` (turn and kollesis truth)",
     "Needs": "Python 3.10 or newer, numpy, scipy (ndimage), zarr 3 for `make` (it writes zarr format 2); all in `pip install -e \".[maps]\"`. No scroll data",
     "Runs on": "CPU, any core count (forked workers, at most 16 by default). Smoke scroll (64 x 208 x 208, 4.8 turns): 7.2 s wall on 4 workers, 98 MB peak per process (measured 2026-11-18, 4-core cloud container)",

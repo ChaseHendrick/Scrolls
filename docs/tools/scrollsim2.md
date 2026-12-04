@@ -9,7 +9,7 @@ ScrollSim v2 renders a synthetic rolled, pressed and crushed papyrus scroll at f
 | Kind | kit module |
 | Area | Surfaces and tracing |
 | Run | `python -m kit.scrollsim2 make`, `estimate`, `pyramid`, `verify`, `publish`, `vc3d`, `nps`, `library`, `g1`, `g1-compare`, `info`; library `from kit import scrollsim2` |
-| Code | `kit/scrollsim2.py` |
+| Code | `kit/scrollsim2.py`; `scripts/scrollsim4/` (the measurements behind What's new in 4.0) |
 | Tests | `tests/test_scrollsim2.py`, `tests/test_scrollsim2_crush.py` (crushed and folded scrolls), `tests/test_scrollsim2_truth4.py` (turn and kollesis truth) |
 | Needs | Python 3.10 or newer, numpy, scipy (ndimage), zarr 3 for `make` (it writes zarr format 2); all in `pip install -e ".[maps]"`. No scroll data |
 | Runs on | CPU, any core count (forked workers, at most 16 by default). Smoke scroll (64 x 208 x 208, 4.8 turns): 7.2 s wall on 4 workers, 98 MB peak per process (measured 2026-11-18, 4-core cloud container) |
@@ -887,7 +887,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; Scrol
 
 ## History
 
-- 2026-12-04: ScrollSim 4.0 truth: `make --truth turn` (continuous turn coordinate) and `--truth kolle` (kollesis truth), `kolle_glue` and `kolle_glue_w` (glue band, off by default, unchanged bit for bit at 0); measured table in What's new in 4.0.
+- 2026-12-04: ScrollSim 4.0 truth (`ecae5f9`): `make --truth turn` (continuous turn coordinate) and `--truth kolle` (kollesis truth), `kolle_glue` and `kolle_glue_w` (glue band, off by default, unchanged bit for bit at 0); measured table in What's new in 4.0.
 - 2026-12-04: ScrollSim 4 ([PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)): crushed and folded scrolls (`flat`, `flat_core`, `buckle`, `overturn` and their lengths; presets `crushed` and `folded`), off by default and unchanged bit for bit at `flat` 0; `truth.json` gains `crush`. simfarm released alongside.
 - 2026-11-30: ScrollSim 3.0 (`fcfe266`): sheet ends (`ends`, `end_len`, `end_full`, `end_taper`, `end_sag`, `end_inherit`), off by default and unchanged bit for bit at `ends` 0; `truth.json` gains `sheet_ends`; the realism section reports every measured attempt, including those that did not help.
 - 2026-11-25: realism statistics version 3: contact statistics of pressed and touching sheets, contact columns with a shuffle control, z-to-in-plane noise ratio, masked-fill share, finite-value checks, and hold-out and scan-id guards in `g1-compare`. Renders are unchanged. Released with [ScrollSim Hard Cases](hardcases.md).
