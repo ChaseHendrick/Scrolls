@@ -18864,7 +18864,7 @@
     "Writes": "`plan OUT`: `OUT/manifest.json`. `run OUT`: per item `OUT/shards/ID.zarr` (or `.npz`) and its record `OUT/shards/ID.json`, or for the scrolls kind `OUT/scrolls/ID/` (a whole `scrollsim2 make` folder). `index OUT`: `OUT/dataset.jsonl`, `OUT/README.md`. Temp files under `KIT_SIMFARM_TMP` or the system temp folder, removed after each shard",
     "Go-ahead": "Not needed on a local CPU. Running the printed `hf jobs run` lines rents compute on your Hugging Face account (hard rule 11)",
     "Released": "2026-12-04, with ScrollSim 4",
-    "Checked": "2026-12-04 on the ScrollSim 4 branch (17 tests pass; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02)"
+    "Checked": "2026-12-04 on the ScrollSim 4 branch (20 tests pass; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02)"
    },
    "page": "docs/tools/simfarm.md",
    "sections": [
@@ -18907,55 +18907,61 @@
     {
      "name": "Inputs",
      "start_line": 210,
-     "end_line": 236,
+     "end_line": 238,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 237,
-     "end_line": 262,
+     "start_line": 239,
+     "end_line": 264,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 263,
-     "end_line": 298,
+     "start_line": 265,
+     "end_line": 300,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 299,
-     "end_line": 302,
+     "start_line": 301,
+     "end_line": 304,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 303,
-     "end_line": 320,
+     "start_line": 305,
+     "end_line": 322,
      "applicable": true
     },
     {
-     "name": "For agents",
-     "start_line": 321,
+     "name": "Scale",
+     "start_line": 323,
      "end_line": 332,
      "applicable": true
     },
     {
-     "name": "Tests",
+     "name": "For agents",
      "start_line": 333,
-     "end_line": 336,
+     "end_line": 344,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 345,
+     "end_line": 348,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 337,
-     "end_line": 342,
+     "start_line": 349,
+     "end_line": 355,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 343,
-     "end_line": 347,
+     "start_line": 356,
+     "end_line": 360,
      "applicable": true
     }
    ]
