@@ -1,0 +1,926 @@
+#!/usr/bin/env python3
+"""simfarm: ScrollSim datasets at scale. Plan thousands of seeded synthetic scenes from one spec, render them in
+parallel on one machine or across many batch jobs, and get a sharded dataset with exact truth, a manifest, a
+dataset card and a loader.
+
+ScrollSim v2 (kit.scrollsim2) renders one scroll, block by block. simfarm runs many: a spec names the kind of item,
+how many, the fixed parameters and the ones to vary (uniform, log-uniform, integer, normal or a list), and every
+item's parameters and seed come from a hash of the spec's seed and the item's index. So any machine, shard split or
+order renders the same dataset bit for bit, and a stopped run picks up where it left off.
+
+Kinds of item:
+- patches: one scroll's geometry per item, then PER_ITEM sheet-holding boxes rendered from it with the same code as
+  `scrollsim2 make` (each box equals the same crop of a full make, bit for bit), stacked into one shard with the
+  winding labels and any truth extras (contact, u, v, w, ink, the noink twin's CT). Building the geometry once per
+  item and rendering only the boxes makes a patch dataset far cheaper than whole volumes.
+- scrolls: one whole `scrollsim2 make` per item (OME-Zarr pyramid, labels, optional surfaces).
+- hardcases: one shard of ScrollSim Hard Cases 2D tiles per item (kit.hardcases).
+
+  python -m kit.simfarm plan SPEC.json OUT            write OUT/manifest.json: every item's parameters and seed
+  python -m kit.simfarm estimate SPEC.json [--workers N] [--hours H]   time item 0, extrapolate, size the jobs
+  python -m kit.simfarm run OUT [--shard I/N|auto] [--workers N] [--max-items K]   render this shard's items
+  python -m kit.simfarm status OUT                    items done, patches written, core time, time left
+  python -m kit.simfarm verify OUT                    every finished shard opens and matches its record
+  python -m kit.simfarm index OUT                     dataset.jsonl (one row per patch or tile) and README.md card
+  python -m kit.simfarm jobs OUT --jobs N [--flavor F] [--timeout 30m] [--bucket NS/NAME] [--repo URL]
+                                                      one `hf jobs run` line per shard (printed, never run)
+
+A score on simulated data is model output on synthetic data and says nothing about a real scroll (kit.scrollsim2's
+tool page, "Realism: in progress"). numpy and scipy; zarr for the zarr shard format and the scrolls kind.
+"""
+import argparse
+import hashlib
+import json
+import math
+import os
+import shutil
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+SCHEMA = 1
+KINDS = ("patches", "scrolls", "hardcases")
+DISTS = ("uniform", "loguniform", "int", "normal", "choice")
+FORMATS = ("zarr", "npz")
+INCOMPLETE = 75          # run's exit code when it stopped with items of its shard left: run it again
+SHARD_ENVS = (("SLURM_ARRAY_TASK_ID", "SLURM_ARRAY_TASK_COUNT"), ("KIT_SHARD", "KIT_SHARDS"),
+              ("JOB_COMPLETION_INDEX", "KIT_SHARDS"))
+SPEC_DEFAULTS = {
+    "name": "scrollsim-dataset",
+    "kind": "patches",
+    "items": 1,
+    "seed": 0,
+    "preset": "",
+    "set": {},
+    "vary": {},
+    "format": "zarr",
+    "license": "cc-by-4.0",
+    "patch": {"size": [64, 64, 64], "per_item": 16, "truth": [], "min_sheet": 0.05, "max_tries": 4,
+              "noink_twin": False, "group": 1},
+    "scroll": {"block": 128, "chunk": 64, "levels": 2, "surfaces": False, "truth": []},
+    "hardcases": {"per_item": 200, "size": 256, "side": 0.3, "kinds": []},
+}
+
+
+class FarmError(ValueError):
+    pass
+
+
+def _np():
+    import numpy
+    return numpy
+
+
+def _sim():
+    from kit import scrollsim2
+    return scrollsim2
+
+
+def _canon(x):
+    return json.loads(json.dumps(x, sort_keys=True))
+
+
+def _sha(x):
+    return hashlib.sha256(json.dumps(x, sort_keys=True).encode()).hexdigest()
+
+
+# ------------------------------------------------------------------------------------------------------------ spec
+def load_spec(spec):
+    """SPEC (a dict, or a path to a JSON file) with the defaults filled in and every field checked."""
+    if not isinstance(spec, dict):
+        try:
+            spec = json.loads(Path(spec).read_text())
+        except (OSError, ValueError) as e:
+            raise FarmError(f"spec {spec}: {e}")
+    unknown = sorted(set(spec) - set(SPEC_DEFAULTS))
+    if unknown:
+        raise FarmError(f"unknown spec field(s) {unknown}; known: {sorted(SPEC_DEFAULTS)}")
+    s = _canon(SPEC_DEFAULTS)
+    for k, v in _canon(spec).items():
+        if isinstance(s.get(k), dict) and k not in ("set", "vary"):
+            bad = sorted(set(v) - set(s[k]))
+            if bad:
+                raise FarmError(f"unknown {k} field(s) {bad}; known: {sorted(s[k])}")
+            s[k].update(v)
+        else:
+            s[k] = v
+    if s["kind"] not in KINDS:
+        raise FarmError(f"kind is one of {', '.join(KINDS)}")
+    if s["format"] not in FORMATS:
+        raise FarmError(f"format is one of {', '.join(FORMATS)}")
+    if not isinstance(s["items"], int) or s["items"] < 1:
+        raise FarmError("items is a whole number of 1 or more")
+    if not isinstance(s["seed"], int) or s["seed"] < 0:
+        raise FarmError("seed is a whole number of 0 or more")
+    for k, d in s["vary"].items():
+        _check_dist(k, d)
+    pt = s["patch"]
+    size = pt["size"]
+    pt["size"] = [int(size)] * 3 if isinstance(size, (int, float)) else [int(v) for v in size]
+    if len(pt["size"]) != 3 or min(pt["size"]) < 8:
+        raise FarmError("patch size is one size or three sizes (z, y, x) of 8 voxels or more")
+    if int(pt["per_item"]) < 1 or int(pt["max_tries"]) < 1 or int(pt["group"]) < 1:
+        raise FarmError("patch per_item, max_tries and group are 1 or more")
+    if not 0 <= float(pt["min_sheet"]) < 1:
+        raise FarmError("patch min_sheet lies in 0 to 1")
+    if s["kind"] == "scrolls" and s["format"] != "zarr":
+        raise FarmError("the scrolls kind writes OME-Zarr only")
+    if s["kind"] == "hardcases" and s["vary"]:
+        raise FarmError("vary applies to scrollsim2 parameters; the hardcases kind draws its own layouts")
+    lib = "library" in s["set"] or "library" in s["vary"]
+    if lib and "nc" not in str(s["license"]).lower():
+        raise FarmError("a texture library is cut from real CT; open-data scans are CC BY-NC 4.0, so set license "
+                        "to cc-by-nc-4.0")
+    if s["kind"] != "hardcases":
+        draw(s, 0)                   # refuse a bad parameter now, not in a batch job hours later
+    return s
+
+
+def _check_dist(k, d):
+    if not isinstance(d, dict) or len(d) != 1 or next(iter(d)) not in DISTS:
+        raise FarmError(f"vary {k}: one of {{{', '.join(DISTS)}: ...}}")
+    (t, a), = d.items()
+    if t == "choice":
+        if not isinstance(a, list) or not a:
+            raise FarmError(f"vary {k}: choice takes a list of values")
+        return
+    if not isinstance(a, list) or len(a) not in (2, 4) or not all(isinstance(x, (int, float)) for x in a):
+        raise FarmError(f"vary {k}: {t} takes [low, high] (normal: [mean, sd] or [mean, sd, low, high])")
+    if t != "normal" and (len(a) != 2 or a[0] > a[1]):
+        raise FarmError(f"vary {k}: {t} takes [low, high] with low <= high")
+    if t == "loguniform" and a[0] <= 0:
+        raise FarmError(f"vary {k}: loguniform needs low above 0")
+    if t == "normal" and a[1] < 0:
+        raise FarmError(f"vary {k}: normal needs sd 0 or more")
+
+
+def _sample(rng, d):
+    np = _np()
+    (t, a), = d.items()
+    if t == "uniform":
+        return round(float(rng.uniform(a[0], a[1])), 6)
+    if t == "loguniform":
+        return round(float(math.exp(rng.uniform(math.log(a[0]), math.log(a[1])))), 6)
+    if t == "int":
+        return int(rng.integers(int(a[0]), int(a[1]) + 1))
+    if t == "normal":
+        v = float(rng.normal(a[0], a[1]))
+        if len(a) == 4:
+            v = float(np.clip(v, a[2], a[3]))
+        return round(v, 6)
+    return _canon(a[int(rng.integers(len(a)))])
+
+
+def item_seed(spec_seed, i):
+    """The scroll seed of item I: a hash of the spec's seed and the index, so items never share a scroll."""
+    h = hashlib.sha256(f"simfarm/{spec_seed}/{i}".encode()).digest()
+    return int.from_bytes(h[:4], "little") & 0x7FFFFFFF
+
+
+def draw(spec, i):
+    """Item I's scrollsim2 parameters (the OVER of scrollsim2.params): SET, then VARY drawn from the item's own
+    random stream (keys in sorted order), and the seed from item_seed unless SET or VARY fixes it."""
+    np = _np()
+    over = _canon(spec["set"])
+    rng = np.random.default_rng([int(spec["seed"]), int(i), 11])
+    for k in sorted(spec["vary"]):
+        over[k] = _sample(rng, spec["vary"][k])
+    over.setdefault("seed", item_seed(spec["seed"], i))
+    if spec["kind"] != "hardcases":
+        try:
+            _sim().params(over, spec["preset"] or None)
+        except Exception as e:  # scrollsim2.SimError, or a type error from a bad value
+            raise FarmError(f"item {i}: {e}")
+    return over
+
+
+def item_id(i):
+    return f"i{i:06d}"
+
+
+# ------------------------------------------------------------------------------------------------------------ plan
+def plan(spec, out):
+    """Write OUT/manifest.json. A second plan of the same spec is a no-op; another spec into the same OUT is refused."""
+    s = load_spec(spec)
+    out = Path(out)
+    man = {"tool": "kit.simfarm", "schema": SCHEMA, "spec": s, "spec_sha256": _sha(s),
+           "scrollsim2_code_sha256": _sim().code_sha256(), "simfarm_code_sha256": code_sha256(),
+           "items": [{"id": item_id(i), "index": i, "over": draw(s, i) if s["kind"] != "hardcases" else {}}
+                     for i in range(s["items"])]}
+    path = out / "manifest.json"
+    if path.exists():
+        old = json.loads(path.read_text())
+        if old.get("spec_sha256") != man["spec_sha256"]:
+            raise FarmError(f"{out} holds another spec; plan into a new folder")
+        if old.get("scrollsim2_code_sha256") != man["scrollsim2_code_sha256"]:
+            raise FarmError(f"{out} was planned with other scrollsim2 code; its items would not match")
+        return {"out": str(out), "items": len(old["items"]), "kind": s["kind"], "planned": "already"}
+    out.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(man, indent=1) + "\n")
+    os.replace(tmp, path)
+    return {"out": str(out), "items": len(man["items"]), "kind": s["kind"], "planned": "new",
+            "spec_sha256": man["spec_sha256"]}
+
+
+def load_manifest(out):
+    try:
+        man = json.loads((Path(out) / "manifest.json").read_text())
+    except (OSError, ValueError) as e:
+        raise FarmError(f"{out}: no manifest ({e}); run plan first")
+    if man.get("schema") != SCHEMA:
+        raise FarmError(f"{out}: manifest schema {man.get('schema')}, this code reads {SCHEMA}")
+    return man
+
+
+def code_sha256():
+    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+
+# ------------------------------------------------------------------------------------------------------------ shards
+def parse_shard(text, environ=None):
+    """'I/N' (0-based I), or 'auto': the batch system's array index (SLURM_ARRAY_TASK_ID and _COUNT, KIT_SHARD and
+    KIT_SHARDS, or an indexed Kubernetes Job's JOB_COMPLETION_INDEX with KIT_SHARDS); 1 shard when none is set."""
+    env = os.environ if environ is None else environ
+    if text in (None, "", "auto"):
+        for ki, kn in SHARD_ENVS:
+            if env.get(ki) not in (None, "") and env.get(kn) not in (None, ""):
+                return int(env[ki]), int(env[kn])
+        return 0, 1
+    try:
+        i, n = (int(x) for x in str(text).split("/"))
+    except ValueError:
+        raise FarmError("--shard is I/N (0-based I) or auto")
+    if not 0 <= i < n:
+        raise FarmError("--shard I/N needs 0 <= I < N")
+    return i, n
+
+
+def shard_items(man, i, n):
+    """The items of shard I of N: every Nth item from I, so shards stay balanced whatever N is."""
+    return [it for it in man["items"] if it["index"] % n == i]
+
+
+def _rec_path(out, iid):
+    return Path(out) / "shards" / f"{iid}.json"
+
+
+def _data_path(out, iid, fmt):
+    return Path(out) / "shards" / (f"{iid}.zarr" if fmt == "zarr" else f"{iid}.npz")
+
+
+def is_done(out, man, it):
+    s = man["spec"]
+    if s["kind"] == "scrolls":
+        try:
+            return bool(json.loads((Path(out) / "scrolls" / it["id"] / "truth.json").read_text()).get("complete"))
+        except (OSError, ValueError):
+            return False
+    return _rec_path(out, it["id"]).is_file() and _data_path(out, it["id"], s["format"]).exists()
+
+
+# ------------------------------------------------------------------------------------------------------------ patches
+def _box_origins(rng, shape, size):
+    return [int(rng.integers(0, max(1, shape[a] - size[a] + 1))) for a in range(3)]
+
+
+PROBES = 64        # cheap draws per render: a box no sheet reaches, or whose coarse labels show too little sheet
+
+
+def _coarse_share(sc, b, step):
+    """The labeled share of box B from its exact labels on a grid of every STEP voxels: a probe that costs about
+    1/STEP^3 of a render, so a box with too little sheet is redrawn before anything is rendered."""
+    np = _np()
+    axes = [np.arange(b[2 * a] + step // 2, b[2 * a + 1], step, dtype=np.float64) for a in range(3)]
+    zz, yy, xx = np.meshgrid(*axes, indexing="ij")
+    pts = np.stack([xx.ravel(), yy.ravel(), zz.ravel()], 1)
+    return float((sc.truth_points(pts, kinds=())["labels"] > 0).mean())
+
+
+def _box(rng, sc, shape, span, h, min_sheet, step):
+    """A box of SPAN voxels: the first of PROBES draws that sheet can reach and whose coarse share reaches
+    MIN_SHEET, else the draw with the largest coarse share. Returns the box and the probes it took."""
+    best = None
+    for k in range(PROBES):
+        z, y, x = _box_origins(rng, shape, span)
+        b = (z, z + span[0], y, y + span[1], x, x + span[2])
+        if sc.block_is_air(b[0] - h, b[1] + h, b[2] - h, b[3] + h, b[4] - h, b[5] + h):
+            continue
+        sh = _coarse_share(sc, b, step) if min_sheet > 0 else 1.0
+        if best is None or sh > best[1]:
+            best = (b, sh)
+        if sh >= min_sheet:
+            return b, k + 1
+    if best is None:
+        raise FarmError(f"no box of {list(span)} voxels reaches the sheet in {PROBES} draws; shrink the patch or "
+                        "raise the scroll's shape")
+    return best[0], PROBES
+
+
+def render_patches(spec, it, progress=None):
+    """Item IT's patches: arrays stacked along a first axis, and one record per patch. Each render's origin comes
+    from the item's own random stream; a box no sheet can reach, or whose labels on a coarse grid hold less than
+    min_sheet, is drawn again before rendering, and a rendered box below min_sheet is drawn again up to max_tries
+    renders. With group G, each render is a box of G patches per axis cut into G^3 adjacent patches, so the margin
+    every render needs for its filters (scrollsim2's halo) is shared; a patch is still the same crop of a full
+    make, bit for bit."""
+    np = _np()
+    sim = _sim()
+    pt = spec["patch"]
+    size = pt["size"]
+    G = int(pt["group"])
+    span = [G * v for v in size]
+    t0 = time.time()
+    over = it["over"]
+    p = sim.params(over, spec["preset"] or None)
+    if any(p["shape"][a] < span[a] for a in range(3)):
+        raise FarmError(f"{it['id']}: patch size {size} times group {G} exceeds the scroll shape {p['shape']}")
+    from kit.scrollfast import FastScroll2          # scrollsim2's renderer, same output bit for bit, faster
+    sc = FastScroll2(dict(p))
+    sc.prepare()
+    sc.textures()
+    twin = bool(pt["noink_twin"])     # the twin's CT comes from the scroll's own geometry pass (scan_block twin)
+    if twin and not sc.ink_on:
+        raise FarmError("noink_twin needs the ink writer on (ink_um or ink_depth_um above 0)")
+    kinds = sim.truth_kinds(pt["truth"])
+    t_init = time.time() - t0
+    rng = np.random.default_rng([int(spec["seed"]), int(it["index"]), 23])
+    h = sc.halo()
+    shape = (sc.Z, sc.Y, sc.X)
+    min_sheet = float(pt["min_sheet"])
+    step = max(2, min(span) // 8)
+    arrays = {k: [] for k in ["ct", "labels"] + (["contact"] if "contact" in kinds else [])
+              + (["u", "v", "w"] if "uvw" in kinds else []) + (["ink"] if sc.ink_on else [])
+              + (["ct_noink"] if twin else [])}
+    recs = []
+    renders = probes = 0
+    want = int(pt["per_item"])
+    while len(recs) < want:
+        best = None
+        for _ in range(int(pt["max_tries"])):
+            b, k = _box(rng, sc, shape, span, h, min_sheet, step)
+            probes += k
+            t = time.time()
+            twin_ct = None
+            if twin:
+                ct, labels, air, ink, twin_ct = sc.scan_block(*b, with_ink=True, twin=True)
+            elif sc.ink_on:
+                ct, labels, air, ink = sc.scan_block(*b, with_ink=True)
+            else:
+                ct, labels, air = sc.scan_block(*b)
+                ink = None
+            renders += 1
+            share = float((labels > 0).mean())
+            got = {"b": b, "ct": ct, "labels": labels, "ink": ink, "air": air, "share": share, "s": time.time() - t,
+                   "twin_ct": twin_ct}
+            if best is None or share > best["share"]:
+                best = got
+            if share >= min_sheet:
+                break
+        g = best
+        b = g["b"]
+        t = time.time()
+        tr = sc.truth_block(*b, kinds=kinds, air=g["air"]) if kinds else {}
+        twin_ct = g["twin_ct"]
+        cut_s = (g["s"] + time.time() - t) / G ** 3
+        for dz in range(G):
+            for dy in range(G):
+                for dx in range(G):
+                    if len(recs) >= want:
+                        break
+                    sl = (slice(dz * size[0], (dz + 1) * size[0]), slice(dy * size[1], (dy + 1) * size[1]),
+                          slice(dx * size[2], (dx + 1) * size[2]))
+                    lab = g["labels"][sl]
+                    arrays["ct"].append(g["ct"][sl])
+                    arrays["labels"].append(lab)
+                    if g["ink"] is not None:
+                        arrays["ink"].append(g["ink"][sl])
+                    for key in ("contact", "u", "v", "w"):
+                        if key in tr:
+                            arrays[key].append(tr[key][sl])
+                    if twin_ct is not None:
+                        arrays["ct_noink"].append(twin_ct[sl])
+                    share = float((lab > 0).mean())
+                    rec = {"row": len(recs), "origin": [b[0] + dz * size[0], b[2] + dy * size[1], b[4] + dx * size[2]],
+                           "size": list(size), "sheet_share": round(share, 4),
+                           "windings": int(len(np.unique(lab[lab > 0]))), "seconds": round(cut_s, 3)}
+                    if "contact" in tr:
+                        c = tr["contact"][sl]
+                        rec["pressed_share"] = round(float((c == 2).sum() / max(1, (c > 0).sum())), 4)
+                    if share < min_sheet:
+                        rec["below_min_sheet"] = True
+                    recs.append(rec)
+        if progress:
+            progress(f"PROGRESS {it['id']} {len(recs)}/{want} patches")
+    stacked = {key: np.stack(v) for key, v in arrays.items() if v}
+    info = {"seconds_init": round(t_init, 2), "seconds": round(time.time() - t0, 2), "renders": renders,
+            "probes": probes, "halo": int(h), "turns": round(sc.theta_end / (2 * math.pi), 2), "shape": list(shape),
+            "voxel_um": float(p["voxel_um"]), "ink_on": bool(sc.ink_on)}
+    return stacked, recs, info
+
+
+ARRAY_NOTES = {
+    "ct": "uint8 CT, as scrollsim2 make's ct.zarr level 0",
+    "labels": "uint16 winding number plus 1 (0 air), as truth/labels.zarr level 0",
+    "contact": "uint8: 0 air, 1 sheet apart from its neighbor, 2 sheet in a pressed contact zone",
+    "u": "float32 arc length along the sheet from its inner end, voxels (NaN off the sheet)",
+    "v": "float32 height in the rolled frame, voxels (NaN off the sheet)",
+    "w": "float32 signed offset from the winding's center surface, recto side positive, voxels (NaN off the sheet)",
+    "ink": "uint8 3D ink truth, 1 inside the ink",
+    "ct_noink": "uint8 CT of the noink twin: same scroll and noise, no ink painted",
+    "image": "uint8 2D hard-case tile (kit.hardcases)",
+}
+
+
+def _write_shard(out, iid, fmt, arrays, rec):
+    """Write the shard's data in a local temp folder, copy it into OUT/shards with plain writes, check every file's
+    size, then write the record last: a shard counts as done only once its record is on disk."""
+    np = _np()
+    shards = Path(out) / "shards"
+    shards.mkdir(parents=True, exist_ok=True)
+    final = _data_path(out, iid, fmt)
+    tmpd = Path(tempfile.mkdtemp(prefix=f"simfarm-{iid}-", dir=os.environ.get("KIT_SIMFARM_TMP") or None))
+    try:
+        if fmt == "npz":
+            src = tmpd / final.name
+            np.savez_compressed(src, **arrays)
+        else:
+            import zarr
+            src = tmpd / final.name
+            g = zarr.open_group(str(src), mode="w", zarr_format=2)
+            for k, a in arrays.items():
+                ch = (1,) + a.shape[1:] if a.ndim >= 3 else a.shape
+                z = g.create_array(k, shape=a.shape, chunks=ch, dtype=a.dtype,
+                                   fill_value=float("nan") if a.dtype.kind == "f" else 0)
+                z[...] = a
+            g.attrs["simfarm"] = {"item": iid, "arrays": {k: ARRAY_NOTES.get(k, "") for k in arrays}}
+        if final.exists():
+            shutil.rmtree(final) if final.is_dir() else final.unlink()
+        if src.is_dir():
+            shutil.copytree(src, final)
+        else:
+            shutil.copyfile(src, final)
+        for f in ([src] if src.is_file() else [q for q in src.rglob("*") if q.is_file()]):
+            dst = final if src.is_file() else final / f.relative_to(src)
+            if not dst.is_file() or dst.stat().st_size != f.stat().st_size:
+                raise FarmError(f"{dst}: copy did not land")
+    finally:
+        shutil.rmtree(tmpd, ignore_errors=True)
+    rp = _rec_path(out, iid)
+    tmp = rp.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(rec, indent=1) + "\n")
+    os.replace(tmp, rp)
+
+
+def do_item(out, man, it, workers=1, environ=None, progress=None):
+    """Render one item into OUT and return its record."""
+    s = man["spec"]
+    t0 = time.time()
+    if s["kind"] == "scrolls":
+        sim = _sim()
+        sc = s["scroll"]
+        dst = Path(out) / "scrolls" / it["id"]
+        resume = dst.exists() and any(dst.iterdir())
+        doc = sim.make(dst, over=it["over"], preset=s["preset"] or None, workers=workers, block=int(sc["block"]),
+                       levels=int(sc["levels"]), chunk=int(sc["chunk"]), surfaces=bool(sc["surfaces"]),
+                       progress=progress, resume=resume, environ=environ, truth=sc["truth"])
+        return {"id": it["id"], "complete": bool(doc.get("complete")), "seconds": round(time.time() - t0, 2),
+                "turns": doc.get("turns")}
+    if s["kind"] == "hardcases":
+        from kit import hardcases
+        hc = s["hardcases"]
+        rec_kinds = {k: 1.0 for k in hc["kinds"]} or None
+        n = int(hc["per_item"])
+        sh = hardcases.tiles(n, int(s["seed"]), int(hc["size"]), rec_kinds, float(hc["side"]),
+                             k0=int(it["index"]) * n)
+        layout = sh.pop("layout")
+        kinds, planes = sh.pop("kind"), sh.pop("plane")
+        rows = [{"row": r, "kind": str(kinds[r]), "plane": str(planes[r]), "layout": json.loads(str(layout[r]))}
+                for r in range(n)]
+        rec = {"id": it["id"], "index": it["index"], "kind": "hardcases", "count": n, "rows": rows,
+               "arrays": {k: [str(v.dtype), list(v.shape)] for k, v in sh.items()},
+               "seconds": round(time.time() - t0, 2), "tile0": int(it["index"]) * n}
+        _write_shard(out, it["id"], s["format"], sh, rec)
+        return rec
+    arrays, rows, info = render_patches(s, it, progress)
+    rec = {"id": it["id"], "index": it["index"], "kind": "patches", "count": len(rows), "over": it["over"],
+           "rows": rows, "arrays": {k: [str(v.dtype), list(v.shape)] for k, v in arrays.items()}, **info}
+    rec["seconds"] = round(time.time() - t0, 2)
+    _write_shard(out, it["id"], s["format"], arrays, rec)
+    return rec
+
+
+def _work(out, iid):
+    """One item in a worker process (spawned, so no thread or open file of the parent is inherited)."""
+    man = load_manifest(out)
+    it = next(x for x in man["items"] if x["id"] == iid)
+    return do_item(out, man, it)
+
+
+def run(out, shard="auto", workers=1, max_items=None, environ=None, progress=print):
+    """Render the items of SHARD not yet done. Patches and hardcases items run WORKERS at a time, one spawned process each;
+    a scrolls item runs alone with WORKERS block workers. A job deadline (scrollsim2's KIT_JOB_DEADLINE, the epoch
+    second the job's timeout ends, less KIT_JOB_SPARE_S) stops new items once the slowest item so far would not
+    finish in time; MAX_ITEMS stops after that many. Returns a summary; 'complete' is false while items are left."""
+    progress = progress or (lambda m: None)
+    man = load_manifest(out)
+    s = man["spec"]
+    i, n = parse_shard(shard, environ)
+    mine = shard_items(man, i, n)
+    todo = [it for it in mine if not is_done(out, man, it)]
+    deadline, spare = _sim()._deadline(environ)
+    t0 = time.time()
+    done, failed, slow = [], [], 0.0
+    stopped = None
+    limit = len(todo) if max_items is None else min(len(todo), int(max_items))
+
+    def room():
+        return deadline is None or time.time() + 1.2 * slow + spare < deadline
+
+    if s["kind"] == "scrolls" or int(workers) <= 1:
+        for it in todo[:limit]:
+            if not room():
+                stopped = "deadline"
+                break
+            t = time.time()
+            try:
+                rec = do_item(out, man, it, workers=workers if s["kind"] == "scrolls" else 1, environ=environ,
+                              progress=progress)
+            except Exception as e:
+                failed.append({"id": it["id"], "error": f"{type(e).__name__}: {e}"})
+                continue
+            slow = max(slow, time.time() - t)
+            if rec.get("complete", True):
+                done.append(it["id"])
+            else:                                  # a scrolls item stopped at the deadline: resume it next run
+                stopped = "deadline"
+                break
+            progress(f"PROGRESS {len(done)}/{len(todo)} items")
+    else:
+        import concurrent.futures as cf
+        import multiprocessing as mp
+        _sim().single_thread_blas()          # each worker one BLAS thread; the spawned workers inherit it
+        ctx = mp.get_context("spawn")
+        queue = list(todo[:limit])
+        live = {}
+        with cf.ProcessPoolExecutor(max_workers=int(workers), mp_context=ctx) as ex:
+            while queue or live:
+                while queue and len(live) < int(workers):
+                    if not room():
+                        stopped = "deadline"
+                        queue = []
+                        break
+                    it = queue.pop(0)
+                    live[ex.submit(_work, str(out), it["id"])] = (it, time.time())
+                if not live:
+                    break
+                fin, _ = cf.wait(list(live), return_when=cf.FIRST_COMPLETED)
+                for f in fin:
+                    it, t = live.pop(f)
+                    try:
+                        f.result()
+                        done.append(it["id"])
+                        slow = max(slow, time.time() - t)
+                    except Exception as e:
+                        failed.append({"id": it["id"], "error": f"{type(e).__name__}: {e}"})
+                    progress(f"PROGRESS {len(done)}/{len(todo)} items")
+    if stopped is None and max_items is not None and limit < len(todo):
+        stopped = "max_items"
+    left = sum(1 for it in mine if not is_done(out, man, it))
+    return {"tool": "kit.simfarm run", "out": str(out), "shard": f"{i}/{n}", "items_in_shard": len(mine),
+            "rendered": len(done), "failed": failed, "left": left, "stopped": stopped, "complete": left == 0,
+            "seconds": round(time.time() - t0, 1), "workers": int(workers)}
+
+
+# ------------------------------------------------------------------------------------------------------------ status
+def _records(out, man):
+    recs = {}
+    for it in man["items"]:
+        p = _rec_path(out, it["id"])
+        if p.is_file():
+            try:
+                recs[it["id"]] = json.loads(p.read_text())
+            except ValueError:
+                pass
+    return recs
+
+
+def status(out, workers=1):
+    man = load_manifest(out)
+    s = man["spec"]
+    done = [it for it in man["items"] if is_done(out, man, it)]
+    recs = _records(out, man)
+    secs = [r["seconds"] for r in recs.values() if "seconds" in r]
+    per = sum(secs) / len(secs) if secs else None
+    left = len(man["items"]) - len(done)
+    return {"tool": "kit.simfarm status", "out": str(out), "name": s["name"], "kind": s["kind"],
+            "items": len(man["items"]), "done": len(done), "left": left,
+            "rows": sum(r.get("count", 0) for r in recs.values()),
+            "core_seconds": round(sum(secs), 1), "seconds_per_item": None if per is None else round(per, 2),
+            "core_seconds_left": None if per is None else round(per * left, 0),
+            "wall_seconds_left_at_workers": None if per is None else round(per * left / max(1, int(workers)), 0)}
+
+
+def verify(out):
+    """Every finished shard opens, holds the arrays and row count its record names, with labels only where its
+    CT is defined; uvw finite on labeled voxels. Read-only."""
+    np = _np()
+    man = load_manifest(out)
+    s = man["spec"]
+    bad, checked = [], 0
+    if s["kind"] == "scrolls":
+        for it in man["items"]:
+            if is_done(out, man, it):
+                checked += 1
+                r = _sim().verify(Path(out) / "scrolls" / it["id"])
+                if not r.get("ok"):
+                    bad.append({"id": it["id"], "problem": r})
+        return {"tool": "kit.simfarm verify", "checked": checked, "bad": bad, "ok": not bad}
+    for iid, rec in _records(out, man).items():
+        checked += 1
+        try:
+            arrs = open_shard(out, iid, s["format"])
+            for k, (dt, shp) in rec["arrays"].items():
+                a = arrs[k]
+                if str(a.dtype) != dt or list(a.shape) != shp:
+                    bad.append({"id": iid, "problem": f"{k}: {a.dtype} {list(a.shape)}, record {dt} {shp}"})
+                    continue
+            if shp[0] != rec["count"]:
+                bad.append({"id": iid, "problem": "row count differs from the record"})
+            if "labels" in arrs and "u" in arrs:
+                lab = np.asarray(arrs["labels"][:])
+                u = np.asarray(arrs["u"][:])
+                if not np.isfinite(u[lab > 0]).all():
+                    bad.append({"id": iid, "problem": "u not finite on a labeled voxel"})
+        except Exception as e:
+            bad.append({"id": iid, "problem": f"{type(e).__name__}: {e}"})
+    return {"tool": "kit.simfarm verify", "checked": checked, "bad": bad, "ok": not bad}
+
+
+# ------------------------------------------------------------------------------------------------------------ data
+def open_shard(out, iid, fmt):
+    """A shard's arrays: a dict of zarr arrays (read on slicing) or of numpy arrays (npz)."""
+    p = _data_path(out, iid, fmt)
+    if fmt == "npz":
+        np = _np()
+        with np.load(p) as z:
+            return {k: z[k] for k in z.files}
+    import zarr
+    g = zarr.open_group(str(p), mode="r")
+    return {k: g[k] for k in g.array_keys()}
+
+
+class Patches:
+    """The finished rows of a simfarm dataset as one indexable sequence, for any training loop (a torch DataLoader
+    takes it as is): ds[i] is a dict of numpy arrays (the shard's arrays at that row) plus 'item', 'row' and
+    'origin'. ARRAYS limits which arrays are read. Shards open lazily, once per process."""
+
+    def __init__(self, out, arrays=None):
+        self.out = str(out)
+        man = load_manifest(out)
+        self.fmt = man["spec"]["format"]
+        self.kind = man["spec"]["kind"]
+        if self.kind == "scrolls":
+            raise FarmError("Patches reads the patches and hardcases kinds; open a scroll with zarr")
+        self.arrays = None if arrays is None else list(arrays)
+        self.index = []
+        for iid, rec in sorted(_records(out, man).items()):
+            for row in rec["rows"]:
+                self.index.append((iid, row["row"], row.get("origin")))
+        self._open = {}
+        self._pid = None
+
+    def __len__(self):
+        return len(self.index)
+
+    def _shard(self, iid):
+        if self._pid != os.getpid():
+            self._open, self._pid = {}, os.getpid()
+        if iid not in self._open:
+            self._open[iid] = open_shard(self.out, iid, self.fmt)
+        return self._open[iid]
+
+    def __getitem__(self, i):
+        np = _np()
+        if i < 0:
+            i += len(self)
+        iid, row, origin = self.index[i]
+        sh = self._shard(iid)
+        keys = [k for k in sh if self.arrays is None or k in self.arrays]
+        res = {k: np.asarray(sh[k][row]) for k in keys}
+        res.update(item=iid, row=row, origin=origin)
+        return res
+
+
+# ------------------------------------------------------------------------------------------------------------ index
+CARD_NOTE = ("These volumes are synthetic. They were made by ScrollSim v2 (kit.scrollsim2) through kit.simfarm and "
+             "are not real CT. The simulator is not yet calibrated against real scans: a score on this data is model "
+             "output on synthetic data and says nothing about a real scroll, and an ink map on it is never a reading.")
+
+
+def index(out):
+    """Write OUT/dataset.jsonl (one row per patch or tile, finished shards only) and OUT/README.md, a dataset card."""
+    man = load_manifest(out)
+    s = man["spec"]
+    recs = _records(out, man)
+    n = 0
+    lines = []
+    for iid in sorted(recs):
+        rec = recs[iid]
+        for row in rec["rows"]:
+            lines.append(json.dumps(dict({"shard": f"shards/{_data_path(out, iid, s['format']).name}", "item": iid},
+                                         **row), sort_keys=True))
+            n += 1
+    if s["kind"] == "scrolls":
+        for it in man["items"]:
+            if is_done(out, man, it):
+                lines.append(json.dumps({"scroll": f"scrolls/{it['id']}", "item": it["id"]}))
+                n += 1
+    (Path(out) / "dataset.jsonl").write_text("\n".join(lines) + ("\n" if lines else ""))
+    arrays = sorted({k for r in recs.values() for k in r.get("arrays", {})})
+    card = [
+        "---",
+        f"license: {s['license']}",
+        "tags:",
+        "- synthetic",
+        "- vesuvius-challenge",
+        "- scrollsim",
+        "pretty_name: " + s["name"],
+        "---",
+        "",
+        f"# {s['name']}",
+        "",
+        CARD_NOTE,
+        "",
+        f"- Kind: {s['kind']}. Items: {len(man['items'])}, finished: {len(recs) if s['kind'] != 'scrolls' else n}. "
+        f"Rows: {n}.",
+        f"- Made with `python -m kit.simfarm` from [Scrolls](https://github.com/ChaseHendrick/Scrolls); "
+        f"scrollsim2 code SHA-256 `{man['scrollsim2_code_sha256'][:16]}`, spec SHA-256 `{man['spec_sha256'][:16]}`.",
+        "- Rebuild: `python -m kit.simfarm plan spec.json OUT` with the spec below, then `run OUT`. The same spec and "
+        "code give the same data bit for bit.",
+        "",
+    ]
+    if arrays:
+        card += ["## Arrays", "", "Each shard holds these arrays, rows along the first axis:", ""]
+        card += [f"- `{k}`: {ARRAY_NOTES.get(k, '')}".rstrip(": ") for k in arrays]
+        card += ["", "`dataset.jsonl` has one line per row: its shard, item, row, origin in the item's scroll (z, y, x) "
+                 "and the sheet share. `manifest.json` has every item's parameters.", ""]
+    card += ["## Load it", "", "```python", "from kit.simfarm import Patches", "ds = Patches('.')", "x = ds[0]['ct']",
+             "```", "", "## Spec", "", "```json", json.dumps(s, indent=1), "```", ""]
+    (Path(out) / "README.md").write_text("\n".join(card))
+    return {"tool": "kit.simfarm index", "out": str(out), "rows": n, "arrays": arrays}
+
+
+# ------------------------------------------------------------------------------------------------------------ sizing
+def estimate(spec, workers=1, hours=None, progress=print):
+    """Render item 0 in a temp folder and extrapolate the whole dataset: core seconds, wall time at WORKERS, the
+    peak memory of one item's process, and (with HOURS) the number of jobs of WORKERS cores that finish in that time.
+    A probe for the run's caps, not a measurement of the run."""
+    s = load_spec(spec)
+    probe = dict(s)
+    if s["kind"] == "patches":
+        probe["patch"] = dict(s["patch"], per_item=min(4, int(s["patch"]["per_item"])))
+    if s["kind"] == "hardcases":
+        probe["hardcases"] = dict(s["hardcases"], per_item=min(20, int(s["hardcases"]["per_item"])))
+    with tempfile.TemporaryDirectory(prefix="simfarm-est-") as d:
+        probe["items"] = 1
+        plan(probe, d)
+        man = load_manifest(d)
+        t = time.time()
+        rec = do_item(d, man, man["items"][0], workers=workers, progress=progress)
+        wall = time.time() - t
+    if s["kind"] == "patches":
+        per_row = max(0.0, (rec["seconds"] - rec["seconds_init"]) / max(1, rec["count"]))
+        per_item = rec["seconds_init"] + per_row * int(s["patch"]["per_item"])
+    elif s["kind"] == "hardcases":
+        per_item = rec["seconds"] / rec["count"] * int(s["hardcases"]["per_item"])
+    else:
+        per_item = wall * max(1, int(workers))
+    core = per_item * s["items"]
+    w = max(1, int(workers))
+    res = {"tool": "kit.simfarm estimate", "kind": s["kind"], "items": s["items"],
+           "seconds_per_item_one_core": round(per_item, 2), "core_seconds": round(core, 0),
+           "wall_seconds_at_workers": round(core / w, 0), "workers": w, "peak_rss_mb": _sim()._peak_rss_mb(),
+           "note": "Interpretation: item 0's time on this machine times the item count, over the workers"}
+    if s["kind"] == "patches":
+        res["seconds_init"] = rec["seconds_init"]
+        res["seconds_per_patch"] = round(per_row, 3)
+        res["patches"] = s["items"] * int(s["patch"]["per_item"])
+    if hours:
+        res["jobs_for_hours"] = max(1, math.ceil(core / w / (float(hours) * 3600)))
+    return res
+
+
+def jobs(out, n, flavor="cpu-upgrade", timeout="30m", workers=None, image="python:3.12",
+         repo="https://github.com/ChaseHendrick/Scrolls", ref="main", bucket=None, mount="/out"):
+    """One `hf jobs run` command per shard (printed, never run). With BUCKET (NAMESPACE/NAME) each Job mounts that
+    Hugging Face bucket read-write at MOUNT and writes its shards there; OUT is then the dataset's folder inside the
+    bucket. Each Job sets KIT_JOB_DEADLINE from its own start and timeout, so it stops cleanly and a rerun of the same
+    line finishes the shard. The deadline counts from the Job's start, so setup time is inside it."""
+    secs = _timeout_s(timeout)
+    w = workers or {"cpu-basic": 2, "cpu-upgrade": 8, "cpu-performance": 32, "cpu-xl": 16}.get(flavor, 4)
+    dst = f"{mount}/{str(out).strip('/')}" if bucket else str(out)
+    vol = f" -v hf://buckets/{bucket}:{mount}" if bucket else ""
+    lines = []
+    for i in range(int(n)):
+        inner = (f"T0=$(date +%s) && pip install -q numpy scipy zarr pillow && "
+                 f"git clone -q --depth 1 -b {ref} {repo} /s && cd /s && "
+                 f"export KIT_JOB_DEADLINE=$(( T0 + {secs} )) KIT_SIMFARM_TMP=/tmp && "
+                 f"python -m kit.simfarm run {dst} --shard {i}/{n} --workers {w}")
+        lines.append(f"hf jobs run --detach --flavor {flavor} --timeout {timeout}{vol} --label simfarm-shard={i} "
+                     f"{image} bash -c '{inner}'")
+    return lines
+
+
+def _timeout_s(t):
+    t = str(t).strip()
+    mult = {"s": 1, "m": 60, "h": 3600, "d": 86400}
+    try:
+        return int(float(t[:-1]) * mult[t[-1]]) if t[-1] in mult else int(float(t))
+    except (ValueError, IndexError):
+        raise FarmError("--timeout is a number with s, m, h or d")
+
+
+# ------------------------------------------------------------------------------------------------------------ cli
+def build_parser(ap):
+    sub = ap.add_subparsers(dest="farm_cmd", required=True)
+    a = sub.add_parser("plan", help="write OUT/manifest.json from a spec")
+    a.add_argument("spec")
+    a.add_argument("out")
+    a = sub.add_parser("estimate", help="time item 0 and extrapolate the dataset")
+    a.add_argument("spec")
+    a.add_argument("--workers", type=int)
+    a.add_argument("--hours", type=float)
+    a = sub.add_parser("run", help="render this shard's items that are not done")
+    a.add_argument("out")
+    a.add_argument("--shard", default="auto")
+    a.add_argument("--workers", type=int)
+    a.add_argument("--max-items", type=int)
+    a = sub.add_parser("status", help="items done and time left")
+    a.add_argument("out")
+    a.add_argument("--workers", type=int, default=1)
+    a = sub.add_parser("verify", help="check every finished shard")
+    a.add_argument("out")
+    a = sub.add_parser("index", help="write dataset.jsonl and the README.md dataset card")
+    a.add_argument("out")
+    a = sub.add_parser("jobs", help="print one hf jobs run line per shard")
+    a.add_argument("out")
+    a.add_argument("--jobs", type=int, required=True)
+    a.add_argument("--flavor", default="cpu-upgrade")
+    a.add_argument("--timeout", default="30m")
+    a.add_argument("--workers", type=int)
+    a.add_argument("--image", default="python:3.12")
+    a.add_argument("--repo", default="https://github.com/ChaseHendrick/Scrolls")
+    a.add_argument("--ref", default="main")
+    a.add_argument("--bucket")
+    a.add_argument("--mount", default="/out")
+    return ap
+
+
+def _sim_default_workers():
+    return max(1, min(os.cpu_count() or 1, 16))
+
+
+def cmd(a):
+    """Run one parsed command; exit 0 done, 75 a run with items left, 2 refused, 1 failed items."""
+    try:
+        if a.farm_cmd == "plan":
+            r = plan(a.spec, a.out)
+        elif a.farm_cmd == "estimate":
+            r = estimate(a.spec, a.workers or _sim_default_workers(), a.hours, progress=lambda m: print(m, file=sys.stderr))
+        elif a.farm_cmd == "run":
+            r = run(a.out, a.shard, a.workers or _sim_default_workers(), a.max_items, progress=lambda m: print(m, file=sys.stderr))
+            print(json.dumps(r))
+            return 1 if r["failed"] else (0 if r["complete"] else INCOMPLETE)
+        elif a.farm_cmd == "status":
+            r = status(a.out, a.workers)
+        elif a.farm_cmd == "verify":
+            r = verify(a.out)
+            print(json.dumps(r))
+            return 0 if r["ok"] else 1
+        elif a.farm_cmd == "index":
+            r = index(a.out)
+        else:
+            for line in jobs(a.out, a.jobs, a.flavor, a.timeout, a.workers, a.image, a.repo, a.ref, a.bucket,
+                             a.mount):
+                print(line)
+            return 0
+    except Exception as e:
+        if not isinstance(e, (FarmError, ValueError)):
+            raise
+        print(f"kit.simfarm: {e}", file=sys.stderr)
+        return 2
+    print(json.dumps(r))
+    return 0
+
+
+def main(argv=None):
+    _sim().single_thread_blas()
+    ap = argparse.ArgumentParser(prog="python -m kit.simfarm", description=__doc__.split("\n")[0])
+    build_parser(ap)
+    return cmd(ap.parse_args(argv))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

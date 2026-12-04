@@ -18812,6 +18812,154 @@
    ]
   },
   {
+   "id": "simfarm",
+   "name": "simfarm",
+   "tagline": "ScrollSim datasets at scale",
+   "summary": "Plans thousands of seeded ScrollSim scenes from one JSON spec, renders them in parallel on one machine or as sharded batch jobs (Hugging Face Jobs, SLURM arrays), and writes a sharded dataset with exact truth, a manifest, a dataset card and a loader.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit simfarm plan",
+    "python -m kit simfarm estimate",
+    "python -m kit simfarm run",
+    "python -m kit simfarm status",
+    "python -m kit simfarm verify",
+    "python -m kit simfarm index",
+    "python -m kit simfarm jobs",
+    "python -m kit.simfarm ..."
+   ],
+   "imports": [
+    "from kit import simfarm"
+   ],
+   "code": [
+    {
+     "path": "kit/simfarm.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_simfarm.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed on a local CPU. Running the printed `hf jobs run` lines rents compute on your Hugging Face account (hard rule 11)"
+   },
+   "checked": null,
+   "license": null,
+   "fields": {
+    "Id": "`simfarm`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit simfarm plan`, `python -m kit simfarm estimate`, `python -m kit simfarm run`, `python -m kit simfarm status`, `python -m kit simfarm verify`, `python -m kit simfarm index`, `python -m kit simfarm jobs` (also `python -m kit.simfarm ...`); library `from kit import simfarm`",
+    "Code": "`kit/simfarm.py`",
+    "Tests": "`tests/test_simfarm.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy (ndimage); zarr 3 for the default zarr shards and the scrolls kind (it writes zarr format 2); all in `pip install -e \".[maps]\"`. No scroll data",
+    "Runs on": "CPU, one process per item. 64^3 patches with contact and u, v, w truth: about 1.6 to 1.7 core-seconds each with no scan model, 8.7 with `--scan lab` and 12.6 with `--scan synchrotron` at `group` 2 (measured 2026-11-25, 4-core cloud container; Cost and time)",
+    "Network": "None. `jobs` prints `hf jobs run` lines and runs nothing; the Jobs it describes clone this repository and pip packages",
+    "Writes": "`plan OUT`: `OUT/manifest.json`. `run OUT`: per item `OUT/shards/ID.zarr` (or `.npz`) and its record `OUT/shards/ID.json`, or for the scrolls kind `OUT/scrolls/ID/` (a whole `scrollsim2 make` folder). `index OUT`: `OUT/dataset.jsonl`, `OUT/README.md`. Temp files under `KIT_SIMFARM_TMP` or the system temp folder, removed after each shard",
+    "Go-ahead": "Not needed on a local CPU. Running the printed `hf jobs run` lines rents compute on your Hugging Face account (hard rule 11)",
+    "Released": "2026-12-04, with ScrollSim 4",
+    "Checked": "2026-12-04 on the ScrollSim 4 branch (17 tests pass; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02)"
+   },
+   "page": "docs/tools/simfarm.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 35,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 36,
+     "end_line": 47,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 48,
+     "end_line": 66,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 67,
+     "end_line": 78,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 79,
+     "end_line": 182,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 183,
+     "end_line": 209,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 210,
+     "end_line": 236,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 237,
+     "end_line": 262,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 263,
+     "end_line": 298,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 299,
+     "end_line": 302,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 303,
+     "end_line": 320,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 321,
+     "end_line": 332,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 333,
+     "end_line": 336,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 337,
+     "end_line": 342,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 343,
+     "end_line": 347,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "simgan",
    "name": "simgan",
    "tagline": "learn a real CT look for simulated sheet tiles",

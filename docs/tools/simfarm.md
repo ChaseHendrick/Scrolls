@@ -1,0 +1,347 @@
+# simfarm: ScrollSim datasets at scale
+
+Plans thousands of seeded ScrollSim scenes from one JSON spec, renders them in parallel on one machine or as sharded batch jobs (Hugging Face Jobs, SLURM arrays), and writes a sharded dataset with exact truth, a manifest, a dataset card and a loader.
+
+| Field | Value |
+| --- | --- |
+| Id | `simfarm` |
+| Status | Experimental |
+| Kind | kit module |
+| Area | Surfaces and tracing |
+| Run | `python -m kit simfarm plan`, `python -m kit simfarm estimate`, `python -m kit simfarm run`, `python -m kit simfarm status`, `python -m kit simfarm verify`, `python -m kit simfarm index`, `python -m kit simfarm jobs` (also `python -m kit.simfarm ...`); library `from kit import simfarm` |
+| Code | `kit/simfarm.py` |
+| Tests | `tests/test_simfarm.py` |
+| Needs | Python 3.10 or newer, numpy, scipy (ndimage); zarr 3 for the default zarr shards and the scrolls kind (it writes zarr format 2); all in `pip install -e ".[maps]"`. No scroll data |
+| Runs on | CPU, one process per item. 64^3 patches with contact and u, v, w truth: about 1.6 to 1.7 core-seconds each with no scan model, 8.7 with `--scan lab` and 12.6 with `--scan synchrotron` at `group` 2 (measured 2026-11-25, 4-core cloud container; Cost and time) |
+| Network | None. `jobs` prints `hf jobs run` lines and runs nothing; the Jobs it describes clone this repository and pip packages |
+| Writes | `plan OUT`: `OUT/manifest.json`. `run OUT`: per item `OUT/shards/ID.zarr` (or `.npz`) and its record `OUT/shards/ID.json`, or for the scrolls kind `OUT/scrolls/ID/` (a whole `scrollsim2 make` folder). `index OUT`: `OUT/dataset.jsonl`, `OUT/README.md`. Temp files under `KIT_SIMFARM_TMP` or the system temp folder, removed after each shard |
+| Go-ahead | Not needed on a local CPU. Running the printed `hf jobs run` lines rents compute on your Hugging Face account (hard rule 11) |
+| Released | 2026-12-04, with ScrollSim 4 |
+| Checked | 2026-12-04 on the ScrollSim 4 branch (17 tests pass; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02) |
+
+## What it does
+
+[scrollsim2](scrollsim2.md) renders one synthetic scroll, block by block, with exact winding labels. Training a sheet or winding model, or testing a tracer across many conditions, needs thousands of different scenes, not one. simfarm turns ScrollSim into a dataset generator:
+
+- **A spec, not a script.** One JSON file names the kind of item, how many, the scrollsim2 parameters held fixed (`set`) and those to vary (`vary`: uniform, log-uniform, integer, normal or a list of choices, over any scrollsim2 key, including `scan` and the sheet physics). `plan` writes every item's parameters and seed to `manifest.json` before anything renders, and refuses a bad parameter then, not hours into a batch job.
+- **Seeded and order free.** Item i's parameters, its scroll seed and its patch positions come from its own random stream (a hash of the spec's seed and i). So 1 shard or 100, in any order, on any machine, gives the same dataset bit for bit (tested), and a second run only renders what is missing.
+- **Patches without whole volumes.** The `patches` kind builds one scroll's geometry per item and renders only the boxes it keeps, with scrollsim2's own block renderer, so each patch equals the same crop of a full `scrollsim2 make`, bit for bit (tested), at a small share of its cost. Boxes no sheet reaches are skipped before rendering, a coarse grid of exact labels redraws boxes with too little sheet before any render, and `group` renders G x G x G adjacent patches at once so they share the margin every render needs for its filters (the halo, wide under the scan presets).
+- **Built for batch systems.** `run --shard I/N` (or `auto`, read from SLURM, `KIT_SHARD`, or an indexed Kubernetes Job) takes every Nth item. A job deadline (`KIT_JOB_DEADLINE`) stops new items before the timeout; a shard counts as done only once its record is written after its data, so a killed job leaves nothing half done. `jobs` prints one `hf jobs run` line per shard that mounts a Hugging Face bucket for the output.
+- **Ready to train on.** `index` writes `dataset.jsonl` (one line per patch: shard, origin, sheet share, pressed share, windings) and a dataset card that says the data is synthetic; `Patches(OUT)` is an indexable sequence of dicts of numpy arrays that a PyTorch DataLoader takes as is.
+
+Kinds: `patches` (CT boxes with labels and optional contact, u, v, w, ink truth and the noink twin's CT), `scrolls` (one whole `scrollsim2 make` per item: OME-Zarr pyramid, labels, optional surfaces) and `hardcases` (one shard of [ScrollSim Hard Cases](hardcases.md) 2D tiles per item).
+
+What it is not: a calibrated stand-in for real CT. It runs ScrollSim, whose realism is still in progress (scrollsim2's "Realism: in progress"). A model trained on its data needs its own test on real labels; a score on its data says nothing about a real scroll, and an ink map on it is never a reading.
+
+## When to use it
+
+- To make a training or test set of many synthetic scenes with exact truth, varied over geometry, scan model and sheet physics.
+- To sweep a tracer or detector over many parameter settings with one record of every setting.
+- To spread a big render over many CPUs or batch jobs and resume it after a stop.
+
+Do not use it:
+
+- for one large scroll: run [scrollsim2](scrollsim2.md) `make` with many workers;
+- for single 2D hard-case shards: [hardcases](hardcases.md) `tiles` is enough;
+- as evidence about real CT: score on published labels with [auc](auc.md) and the real-data tools.
+
+## Quick start
+
+```bash
+cat > spec.json <<'J'
+{"name": "demo", "kind": "patches", "items": 4, "seed": 5,
+ "set": {"shape": [128, 384, 384]},
+ "vary": {"pitch": {"uniform": [11, 17]}, "contact_share": {"uniform": [0.2, 0.7]},
+          "scan": {"choice": ["", "synchrotron", "lab"]}},
+ "patch": {"size": 48, "per_item": 3, "truth": ["contact", "uvw"]}}
+J
+python -m kit simfarm plan spec.json demo
+python -m kit simfarm run demo --workers 4
+python -m kit simfarm verify demo
+python -m kit simfarm index demo
+python -c "from kit.simfarm import Patches; ds = Patches('demo'); print(len(ds), ds[0]['ct'].shape)"
+```
+
+It printed (25 Nov 2026, 4-core cloud container): `"complete": true` from `run` after 53 s, `"ok": true` from `verify`, `"rows": 12` and the arrays `contact, ct, labels, u, v, w` from `index`, then `12 (48, 48, 48)`. Success: `run` exits 0 with `complete` true, and `verify` prints `"ok": true`.
+
+## Checks and controls
+
+- **Patch equals a full make.** A test renders a `patches` item with the `lab` scan model, group 2 and contact and u, v, w truth, then makes the same scroll whole with `scrollsim2 make` and checks every patch's CT, labels, contact and w against the same crop, voxel for voxel. A patch that differed by one gray level fails it.
+- **Shards and order do not matter.** A test renders a dataset as one shard on 2 workers and as 2 shards (the second first) on 1 worker, and requires every array of every shard to be equal.
+- **Draws are per item.** Drawing items forwards and backwards gives the same parameters; 50 items get 50 different seeds; another spec seed changes them.
+- **Stops leave nothing half done.** A past deadline renders nothing (exit 75); `--max-items` stops after that many; a shard folder with no record is rendered again; `verify` fails when a record and its shard disagree.
+- **The noink twin differs only by ink.** With the ink writer on and `noink_twin`, the shard holds ink truth and a CT that differs from the twin's.
+
+Validation scope: software correctness and throughput only. simfarm adds no physics; the realism of what it renders is scrollsim2's, which is not yet calibrated against real CT. The throughput numbers are one 4-core cloud container and the HF Jobs prices that `hf jobs hardware` listed on 25 Nov 2026; no HF Job was run for this page.
+
+Claim label: Model output (synthetic data) for every array it writes; Sourced fact for the HF Jobs flavor list and prices (`hf jobs hardware`, 25 Nov 2026).
+
+## Commands and options
+
+### `python -m kit simfarm plan`
+
+```
+usage: python -m kit simfarm plan [-h] spec out
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `spec` | required | the spec JSON (Inputs) |
+| `out` | required | the dataset folder; created |
+
+### `python -m kit simfarm estimate`
+
+```
+usage: python -m kit simfarm estimate [-h] [--workers WORKERS] [--hours HOURS]
+                                      spec
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `spec` | required | the spec JSON |
+| `--workers WORKERS` | `none`: the CPU count, at most 16 | cores to divide the time by; default the CPU count, at most 16 |
+| `--hours HOURS` | none | also print how many jobs of WORKERS cores finish in HOURS |
+
+### `python -m kit simfarm run`
+
+```
+usage: python -m kit simfarm run [-h] [--shard SHARD] [--workers WORKERS]
+                                 [--max-items MAX_ITEMS]
+                                 out
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `out` | required | a planned dataset folder |
+| `--shard SHARD` | `auto` | `I/N` (0-based) or `auto`: the batch system's array index, else 0/1 |
+| `--workers WORKERS` | `none`: the CPU count, at most 16 | items at once (one process each); for the scrolls kind, block workers of the one make; default the CPU count, at most 16 |
+| `--max-items MAX_ITEMS` | none | stop after this many items (exit 75) |
+
+### `python -m kit simfarm status`
+
+```
+usage: python -m kit simfarm status [-h] [--workers WORKERS] out
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `out` | required | the dataset folder |
+| `--workers WORKERS` | `1` | cores for `wall_seconds_left_at_workers` |
+
+### `python -m kit simfarm verify`
+
+```
+usage: python -m kit simfarm verify [-h] out
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `out` | required | the dataset folder |
+
+### `python -m kit simfarm index`
+
+```
+usage: python -m kit simfarm index [-h] out
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `out` | required | the dataset folder |
+
+### `python -m kit simfarm jobs`
+
+```
+usage: python -m kit simfarm jobs [-h] --jobs JOBS [--flavor FLAVOR]
+                                  [--timeout TIMEOUT] [--workers WORKERS]
+                                  [--image IMAGE] [--repo REPO] [--ref REF]
+                                  [--bucket BUCKET] [--mount MOUNT]
+                                  out
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `out` | required | the dataset folder, inside the bucket when `--bucket` is set |
+| `--jobs JOBS` | required | number of Jobs, one shard each |
+| `--flavor FLAVOR` | `cpu-upgrade` | HF Jobs hardware; `cpu-upgrade` is 8 vCPU, 32 GB at 0.03 USD an hour (`hf jobs hardware`, 25 Nov 2026) |
+| `--timeout TIMEOUT` | `30m` | each Job's timeout; the deadline counts from the Job's start |
+| `--workers WORKERS` | none | workers per Job; default the flavor's vCPU count |
+| `--image IMAGE` | `python:3.12` | the Docker image; it needs git and pip |
+| `--repo REPO` | `https://github.com/ChaseHendrick/Scrolls` | the repository the Job clones |
+| `--ref REF` | `main` | the branch or tag it clones |
+| `--bucket BUCKET` | none | a Hugging Face bucket, NAMESPACE/NAME, mounted read-write for the output |
+| `--mount MOUNT` | `/out` | where the bucket is mounted |
+
+### Environment variables
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `KIT_SIMFARM_TMP` | the system temp folder | where each shard is written before it is copied into OUT; use a local disk when OUT is a network mount |
+| `KIT_JOB_DEADLINE` | none | epoch second the job's timeout ends; `run` starts no item that the slowest so far would not finish by then, less `KIT_JOB_SPARE_S` |
+| `KIT_JOB_SPARE_S` | 180 | seconds kept spare before the deadline |
+| `SLURM_ARRAY_TASK_ID`, `SLURM_ARRAY_TASK_COUNT`, `KIT_SHARD`, `KIT_SHARDS`, `JOB_COMPLETION_INDEX` | none | read by `--shard auto` |
+
+## Python API
+
+| Function | Returns | Raises | Notes |
+| --- | --- | --- | --- |
+| `load_spec(spec)` | the checked spec dict, defaults filled | `FarmError` | SPEC is a dict or a path to a JSON file; it draws item 0 to refuse a bad scrollsim2 parameter early |
+| `draw(spec, i)` | dict, item i's scrollsim2 parameters (the OVER of `scrollsim2.params`) | `FarmError` | `set`, then `vary` from the item's own stream (keys in sorted order), then `seed` from `item_seed` unless fixed |
+| `item_seed(spec_seed, i)` | int, 0 to 2^31 - 1 | nothing | SHA-256 of the spec seed and the index |
+| `item_id(i)` | str, `i000123` | nothing | the shard name |
+| `plan(spec, out)` | dict: `out`, `items`, `kind`, `planned` (`new` or `already`) | `FarmError` | refuses another spec or other scrollsim2 code in the same OUT |
+| `load_manifest(out)` | the manifest dict | `FarmError` | refuses another schema |
+| `code_sha256()` | str | nothing | SHA-256 of `kit/simfarm.py` |
+| `parse_shard(text, environ=None)` | (i, n) | `FarmError` | `I/N` or `auto` (SLURM, `KIT_SHARD`/`KIT_SHARDS`, `JOB_COMPLETION_INDEX`/`KIT_SHARDS`; else 0/1) |
+| `shard_items(man, i, n)` | list of manifest items | nothing | every Nth item from I |
+| `is_done(out, man, it)` | bool | nothing | record and data on disk; scrolls: `truth.json` complete |
+| `render_patches(spec, it, progress=None)` | (arrays dict, rows list, info dict) | `FarmError`, `scrollsim2.SimError` | no file written |
+| `do_item(out, man, it, workers=1, environ=None, progress=None)` | the item's record | as above | writes one shard, or one scroll |
+| `run(out, shard='auto', workers=1, max_items=None, environ=None, progress=print)` | the run summary (Outputs) | `FarmError` | failed items are listed, not raised |
+| `status(out, workers=1)` | dict (Outputs) | `FarmError` | read-only |
+| `verify(out)` | dict: `checked`, `bad`, `ok` | `FarmError` | read-only |
+| `open_shard(out, iid, fmt)` | dict of zarr arrays (read on slicing) or numpy arrays | zarr or numpy errors | |
+| `Patches(out, arrays=None)` | a sequence; `ds[i]` is a dict of numpy arrays plus `item`, `row`, `origin` | `FarmError` for the scrolls kind | shards open lazily, once per process; works as a PyTorch Dataset |
+| `index(out)` | dict: `rows`, `arrays` | `FarmError` | writes `dataset.jsonl` and `README.md` |
+| `estimate(spec, workers=1, hours=None, progress=print)` | dict (Outputs) | `FarmError` | renders item 0 (at most 4 patches) in a temp folder |
+| `jobs(out, n, flavor='cpu-upgrade', timeout='30m', workers=None, image='python:3.12', repo=..., ref='main', bucket=None, mount='/out')` | list of str | `FarmError` for a bad timeout | prints nothing, runs nothing |
+| `build_parser(ap)`, `cmd(a)`, `main(argv=None)` | parser; exit code | nothing | the command line |
+| `FarmError` | | | a `ValueError`; every refusal |
+
+## Inputs
+
+The spec, a JSON object. Every field is optional; unknown fields are refused.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `name` | `scrollsim-dataset` | the dataset's name, used in the card |
+| `kind` | `patches` | `patches`, `scrolls` or `hardcases` |
+| `items` | 1 | number of items (scrolls built; shards written) |
+| `seed` | 0 | the spec's seed; every item's draws and seed come from it and the item's index |
+| `preset` | `""` | a scrollsim2 preset (`smoke`, `pilot`) applied before `set` |
+| `set` | `{}` | scrollsim2 parameters held fixed (any key of `python -m kit.scrollsim2`'s `--set`, including `scan`) |
+| `vary` | `{}` | scrollsim2 parameters drawn per item: `{"uniform": [lo, hi]}`, `{"loguniform": [lo, hi]}` (lo above 0), `{"int": [lo, hi]}` (both included), `{"normal": [mean, sd]}` or `[mean, sd, lo, hi]` (clipped), `{"choice": [a, b, ...]}` |
+| `format` | `zarr` | shard format: `zarr` (format 2, one chunk per row) or `npz` |
+| `license` | `cc-by-4.0` | the card's license; must name NC when a texture library (cut from CC BY-NC open-data CT) is used |
+| `patch.size` | `[64, 64, 64]` | patch size, one number or z, y, x, voxels (8 or more) |
+| `patch.per_item` | 16 | patches per item |
+| `patch.truth` | `[]` | extra truth: `contact`, `uvw` |
+| `patch.min_sheet` | 0.05 | share of labeled voxels a render must reach; below it the box is drawn again |
+| `patch.max_tries` | 4 | renders per kept box at most; the fullest is kept and flagged `below_min_sheet` |
+| `patch.group` | 1 | G: each render is G x G x G adjacent patches |
+| `patch.noink_twin` | false | also store `ct_noink`, the noink twin's CT (needs the ink writer on) |
+| `scroll.block`, `chunk`, `levels`, `surfaces`, `truth` | 128, 64, 2, false, `[]` | `scrollsim2 make`'s options for the scrolls kind |
+| `hardcases.per_item`, `size`, `side`, `kinds` | 200, 256, 0.3, `[]` | `hardcases tiles` options; tiles are numbered from item index times per_item |
+
+The scrollsim2 parameters and their units are on the [scrollsim2 page](scrollsim2.md#inputs).
+
+## Outputs
+
+`run` prints one JSON line:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `shard` | str | `I/N` |
+| `items_in_shard` | int | items this shard owns |
+| `rendered` | int | items finished in this run |
+| `failed` | list | `{id, error}` for each item that raised |
+| `left` | int | items of the shard still not done |
+| `stopped` | str or null | `deadline` or `max_items` |
+| `complete` | bool | the shard is done |
+| `seconds` | float | wall time |
+
+`status`: `items`, `done`, `left`, `rows` (patches or tiles written), `core_seconds` (sum of item times), `seconds_per_item`, `core_seconds_left`, `wall_seconds_left_at_workers`. `estimate`: `seconds_per_item_one_core`, `core_seconds`, `wall_seconds_at_workers`, `peak_rss_mb` (one item's process), and for patches `seconds_init`, `seconds_per_patch`, `patches`; with `--hours`, `jobs_for_hours`.
+
+Each shard holds its arrays with rows along the first axis: `ct` (uint8), `labels` (uint16, winding plus 1, 0 air), `contact` (uint8: 0 air, 1 apart, 2 pressed), `u`, `v`, `w` (float32 voxels, NaN off the sheet), `ink` (uint8) and `ct_noink` (uint8) as asked; hardcases shards hold the [hardcases](hardcases.md#outputs) arrays. The record `shards/ID.json` has the item's parameters (`over`), one row per patch (`row`, `origin` z, y, x in the item's scroll, `size`, `sheet_share`, `windings`, `pressed_share`, `seconds`, `below_min_sheet`), and `seconds_init`, `seconds`, `renders`, `probes`, `halo`, `turns`, `shape`, `voxel_um`. `manifest.json` has the spec, its SHA-256, both code SHA-256s and every item's parameters.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | done: `run` finished its shard, `verify` found nothing wrong |
+| `1` | `run` had failed items (listed), or `verify` found a bad shard |
+| `2` | refused (`kit.simfarm: ...`) |
+| `75` | `run` stopped early (deadline or `--max-items`) with items left: run it again |
+
+## Failure modes
+
+| What you see | Why | What to do |
+| --- | --- | --- |
+| `unknown spec field(s)...; known:...` | a typo or a field from another version | use the fields under Inputs |
+| `kind is one of...` | an unknown kind | `patches`, `scrolls` or `hardcases` |
+| `format is one of...` | an unknown format | `zarr` or `npz` |
+| `items is a whole number of 1 or more` | items missing its number | give an integer |
+| `seed is a whole number of 0 or more` | a negative or non-integer seed | give an integer of 0 or more |
+| `patch size is one size or three sizes (z, y, x) of 8 voxels or more` | a bad size | one number or three, each 8 or more |
+| `patch per_item, max_tries and group are 1 or more` | a zero | raise it |
+| `patch min_sheet lies in 0 to 1` | out of range | a share, such as 0.05 |
+| `the scrolls kind writes OME-Zarr only` | `format` npz with scrolls | drop `format` |
+| `vary applies to scrollsim2 parameters; the hardcases kind draws its own layouts` | `vary` with hardcases | use `hardcases.kinds` |
+| `a texture library is cut from real CT; open-data scans are CC BY-NC 4.0, so set license to cc-by-nc-4.0` | `library` set without an NC license | set `license` to `cc-by-nc-4.0` |
+| `vary...: one of {...: ...}` | an unknown distribution | one of uniform, loguniform, int, normal, choice |
+| `vary...: choice takes a list of values` | an empty or non-list choice | give a list |
+| `vary...:...takes [low, high] (normal: [mean, sd] or [mean, sd, low, high])` | wrong numbers | as the message says |
+| `vary...:...takes [low, high] with low <= high` | reversed bounds | swap them |
+| `vary...: loguniform needs low above 0` | low of 0 or less | raise it |
+| `vary...: normal needs sd 0 or more` | negative sd | fix it |
+| `item N: ...` | scrollsim2 refused item N's drawn parameters (an unknown key, or pitch not above thick) | narrow the `vary` ranges |
+| `...holds another spec; plan into a new folder` | OUT was planned with another spec | use a new OUT |
+| `...was planned with other scrollsim2 code; its items would not match` | the code changed since `plan` | finish the dataset with the old code, or plan a new OUT |
+| `...: no manifest (...); run plan first` | `run` before `plan` | run `plan` |
+| `...: manifest schema..., this code reads...` | a manifest from another simfarm version | use that version |
+| `no box of...voxels reaches the sheet in...draws; shrink the patch or raise the scroll's shape` | the patch is large against the roll | smaller patches, or a larger `shape` |
+| `...: patch size...times group...exceeds the scroll shape...` | the box does not fit | smaller `size` or `group` |
+| `noink_twin needs the ink writer on (ink_um or ink_depth_um above 0)` | twin without ink | turn the ink writer on |
+| `...: copy did not land` | a write to a network mount lost a file | run again; the shard is redone |
+| `--shard is I/N (0-based I) or auto`, `--shard I/N needs 0 <= I < N` | a bad shard | `0/4` is the first of four |
+| `--timeout is a number with s, m, h or d` | a bad `jobs --timeout` | such as `30m` |
+| `Patches reads the patches and hardcases kinds; open a scroll with zarr` | `Patches` on a scrolls dataset | open `scrolls/ID/ct.zarr` with zarr |
+| `kit.simfarm: ...` | any refusal above, printed with exit 2 | read the rest of the line |
+| a `failed` entry in `run`'s output, exit 1 | an item raised (its error is listed) | fix the cause and run again; finished items are kept |
+
+## How it works
+
+`plan` checks the spec, draws every item's parameters with `numpy.random.default_rng([seed, i, 11])` over the `vary` keys in sorted order, adds a seed from a SHA-256 of the spec seed and the index, checks each item against `scrollsim2.params`, and writes the manifest. `run` takes the shard's items that are not done and runs up to `--workers` of them at once, each in its own spawned process (a scrolls item runs alone with `--workers` block workers inside `scrollsim2 make`). A patches item builds `scrollsim2.Scroll2` from its parameters, then for each render draws an origin from `default_rng([seed, i, 23])`, skips it when `block_is_air` says no sheet can reach the box with its halo, and redraws it when the exact labels on a grid of every max(2, span/8) voxels hold less than `min_sheet` (up to 64 cheap draws). It then calls `scan_block` (CT, labels, ink) and `truth_block` (contact, u, v, w), the functions `make` writes its volumes with, so a patch is the same crop of a full make. With `group` G the box is G patches per axis and is cut into G^3 rows. The shard is written in a temp folder, copied into OUT with a size check of every file, and its record is written last; `is_done` needs both.
+
+## Cost and time
+
+Measured 25 Nov 2026 in a 4-core cloud container, `run --workers 4`: 4 items of a 256 x 768 x 768 scroll each (pitch 11 to 17, contact share 0.2 to 0.7, seed 77), 8 patches of 64^3 per item with contact and u, v, w truth, 32 patches per arm. Core seconds are the sum of item times from `status`, including about 4 s per item to build the geometry and textures.
+
+| Scan model | Halo (voxels) | `group` 1: core s per patch | `group` 2: core s per patch | Patches per hour on 4 cores, `group` 2 |
+| --- | --- | --- | --- | --- |
+| none | 6 | 1.74 | 1.59 | 8,056 |
+| `lab` | 18 | 13.82 | 8.69 | 1,602 |
+| `synchrotron` | 31 | 27.01 | 12.63 | 1,079 |
+
+Grouping pays most where the halo is wide: 1.6 times faster under `lab` and 2.1 times under `synchrotron`. Most of the scan models' cost is `supersample` 2 (eight density samples per voxel); `--set supersample=1` trades partial volume for speed. Before the coarse-label probe, the quick start's 12 patches took 20 renders and 120 s; with it, 12 renders and 53 s.
+
+For comparison, the same scroll rendered whole by `scrollsim2 estimate --set 'shape=[256,768,768]' --sample 2` (no truth extras): 58 sheet blocks of 72, 286 core seconds with no scan model and 5,413 with `synchrotron`. So when a training set needs a few patches per scene, the patches kind costs about 13 core seconds per scene of 8 patches instead of 286 (22 times less), and about 101 instead of 5,413 (54 times less) under `synchrotron`. Interpretation: whole volumes remain the right tool when the whole scroll is wanted.
+
+Faster renderer (2 Dec 2026): the patches kind renders with [kit.scrollfast](scrollfast.md)'s FastScroll2, which equals scrollsim2's output bit for bit and takes the noink twin's CT from the scroll's own geometry pass (no second scroll, no second geometry pass) and renders the density on its own, smaller halo. On 128^3 patches with contact truth, ink and the noink twin (4 items, synchrotron and lab, measured 2 Dec 2026 on a 4-core container; the renderer's own public record is [scrollfast's](../evidence/2026-12-02-scrollfast-bench/README.md)): 185 core seconds per patch before, 81 after (2.3 times; lab 2.8, synchrotron 2.0), shards equal bit for bit; 59 with `group` 2, which left 10 of 32 patches under `min_sheet`. At the `cpu-upgrade` rate below that is about 0.39, 0.17 and 0.12 USD per 1,000 such patches (estimate, counting 8 vCPU as 4 container cores).
+
+Hugging Face Jobs (`hf jobs hardware`, 25 Nov 2026): `cpu-upgrade` is 8 vCPU and 32 GB for 0.03 USD an hour, `cpu-xl` 16 vCPU for 1.00 USD, `cpu-performance` 32 vCPU for 1.90 USD, so `cpu-upgrade` is the cheapest per core by far. Untested idea: if an 8 vCPU Job runs at least as fast as this 4-core container, a million plain 64^3 patches is about 125 Job-hours, under 4 USD; no Job has been timed yet. Each item's process peaked at about 420 MB here (256 x 768 x 768); a `pilot`-size scroll needs about 5.3 GB per process, so fit `--workers` to memory.
+
+## For agents
+
+- **Command:** `python -m kit simfarm plan SPEC.json OUT` then `python -m kit simfarm run OUT --workers N`; preflight with `python -m kit simfarm estimate SPEC.json --workers N --hours H`.
+- **Parse:** `run`'s JSON line: `complete`, `left`, `failed`, `stopped`. Progress lines `PROGRESS n/N items` go to stderr.
+- **Rerun:** always safe: `run` renders only what is not done; `plan` of the same spec is a no-op. `verify`, `status` and `index` are read-only except that `index` rewrites `dataset.jsonl` and `README.md`.
+- **Success:** exit 0, `complete` true, and `verify` `ok` true. Exit 75: stopped early, run again. Exit 1: read `failed`.
+- **Not a pass:** a model trained or a method scored on simfarm data says nothing about real CT until it passes a test on real labels.
+- **Go-ahead:** nothing for local CPU runs; launching the `jobs` lines rents compute (hard rule 11) and uploading a dataset to Hugging Face is a public post (hard rule 8).
+- **Never:** call the data real CT, mix it unlabeled into real training or test data, or describe an ink map on it as a reading.
+
+Stage registry: no stage option. The registry's stages read a real scroll; simfarm makes synthetic inputs for them.
+
+## Tests
+
+`python -m unittest tests.test_simfarm -v` (17 tests, about 2.5 minutes on 4 cores; the rendering tests skip without numpy, scipy and zarr). Covered: spec refusals, a bad parameter refused at plan, the NC license rule for texture libraries, per-item and order-free draws, shard parsing from SLURM and kit variables, `jobs` lines, a patch equal to the same crop of a full make (lab scan model, group 2, contact and w), two shards equal to one, deadline and `--max-items` stops and the redo of a shard without a record, `verify` catching a damaged record, npz shards with the loader, `index` and the card, the noink twin, the hardcases and scrolls kinds, and the command line including `estimate`. Not covered: a run on Hugging Face Jobs, writes through a bucket mount, more than a few items.
+
+## History
+
+- 2026-12-02: patches render with kit.scrollfast (twin from one geometry pass, density halo), bit for bit the same shards, 2.3 times cheaper with a twin.
+- 2026-12-04: released publicly with ScrollSim 4.
+- 2026-11-25: first version: plan, estimate, run, status, verify, index and jobs; the patches, scrolls and hardcases kinds; coarse-label probes and grouped renders.
+
+## Related
+
+- [scrollsim2](scrollsim2.md): the scroll it renders
+- [hardcases](hardcases.md): the 2D hard-case tiles of its hardcases kind
+- [Hugging Face Jobs](https://huggingface.co/docs/huggingface_hub/guides/jobs): where the `jobs` lines run
