@@ -32,7 +32,6 @@ It is a simulator: the texture is model output and the painted tiles are synthet
 import argparse
 import hashlib
 import json
-import os
 import sys
 import time
 
@@ -145,12 +144,10 @@ def paint_shard(shard, seed=1, device="auto", steps=32, style="random", batch=16
             img[part] = paint(net, S, shard["lines"][part], sty[part].tolist(), g, gen, dev, steps)
             if progress:
                 progress(f"PROGRESS guidance {g}: {k + len(part)}/{len(idx)} tiles, {time.time() - t0:.0f} s")
-    extra = []
     for j in range(n):
         lay = {"lines": shard["lines"][j], "crushed": int(shard["crushed"][j]), "crack": shard["crack"][j],
                "air": shard["air"][j]}
-        img[j], e = v3.paint_after(img[j], lay, int(seed), j, v3.RECIPE_S5)
-        extra.append(e)
+        img[j], _ = v3.paint_after(img[j], lay, int(seed), j, v3.RECIPE_S5)
     out = dict(shard)
     out["image_phys"] = shard["image"]
     out["image"] = img

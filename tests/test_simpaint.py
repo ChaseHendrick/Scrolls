@@ -9,7 +9,10 @@ import types
 import unittest
 from unittest import mock
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:          # pragma: no cover - the stdlib-only CI job has no numpy
+    raise unittest.SkipTest("needs numpy")
 
 from kit import simpaint
 
