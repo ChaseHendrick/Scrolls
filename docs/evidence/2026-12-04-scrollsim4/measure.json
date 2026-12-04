@@ -1,0 +1,105 @@
+{
+ "tool": "scripts/scrollsim4/measure.py",
+ "machine": {
+  "cpus": 4,
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+ },
+ "base": {
+  "shape": [
+   32,
+   320,
+   320
+  ],
+  "seed": 21,
+  "pitch": 12.0,
+  "thick": 5.0
+ },
+ "kolle": {
+  "kolle_every": 400.0,
+  "kolle_len": 120.0,
+  "kolle_glue": 0.8
+ },
+ "arms": {
+  "round": {
+   "render_s": 8.63,
+   "turn_kolle_truth_s": 4.58,
+   "round_trip_max_vox": 1.1368683772161603e-13,
+   "grad_rho_q05_50_95": [
+    1.0092,
+    1.5844,
+    1.995
+   ],
+   "sheet_thickness_kept_share": 0.0522,
+   "winding_length_ratio": 0.77098,
+   "turn_error_own_max": 2.5757174171303632e-14,
+   "turn_error_other_seed_median": 2.4656,
+   "crush": null
+  },
+  "stadium": {
+   "render_s": 10.12,
+   "turn_kolle_truth_s": 7.76,
+   "round_trip_max_vox": 4.547473508864641e-13,
+   "grad_rho_q05_50_95": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sheet_thickness_kept_share": 1.0,
+   "winding_length_ratio": 1.0,
+   "turn_error_own_max": 2.353672812205332e-14,
+   "turn_error_other_seed_median": 1.4936,
+   "crush": {
+    "flat_core_vox": 118.4,
+    "fold_stretch_q05_50_95": [
+     0.908,
+     1.006,
+     1.058
+    ]
+   }
+  },
+  "crushed": {
+   "render_s": 11.19,
+   "turn_kolle_truth_s": 7.63,
+   "round_trip_max_vox": 5.684341886080801e-13,
+   "grad_rho_q05_50_95": [
+    0.8788,
+    1.019,
+    1.1697
+   ],
+   "sheet_thickness_kept_share": 0.2161,
+   "winding_length_ratio": 1.02488,
+   "turn_error_own_max": 1.199040866595169e-14,
+   "turn_error_other_seed_median": 1.1427,
+   "crush": {
+    "flat_core_vox": 118.4,
+    "fold_stretch_q05_50_95": [
+     0.836,
+     1.026,
+     1.137
+    ]
+   }
+  },
+  "folded": {
+   "render_s": 10.86,
+   "turn_kolle_truth_s": 6.64,
+   "round_trip_max_vox": 7.958078640513122e-13,
+   "grad_rho_q05_50_95": [
+    0.7033,
+    1.0323,
+    1.7367
+   ],
+   "sheet_thickness_kept_share": 0.0555,
+   "winding_length_ratio": 1.11831,
+   "turn_error_own_max": 1.554312234475219e-14,
+   "turn_error_other_seed_median": 1.0245,
+   "crush": {
+    "flat_core_vox": 118.4,
+    "fold_stretch_q05_50_95": [
+     0.69,
+     1.073,
+     1.841
+    ]
+   }
+  }
+ }
+}
