@@ -152,10 +152,10 @@ class SpecTest(unittest.TestCase):
         self.assertEqual(got, list(range(10)))
 
     def test_jobs_lines(self):
-        lines = sf.jobs("sims/a", 3, flavor="cpu-xl", timeout="45m", bucket="me/sims")
+        lines = sf.jobs("sims/a", 3, flavor="cpu-xl", timeout="45m", volume="SRC")
         self.assertEqual(len(lines), 3)
         self.assertIn("--shard 2/3 --workers 16", lines[2])
-        self.assertIn("-v hf://buckets/me/sims:/out", lines[0])
+        self.assertIn("-v SRC:/out", lines[0])
         self.assertIn("/out/sims/a", lines[0])
         self.assertIn("T0=$(date +%s) && pip", lines[0])
         self.assertIn("KIT_JOB_DEADLINE=$(( T0 + 2700 ))", lines[0])

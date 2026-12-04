@@ -22,7 +22,7 @@ Kinds of item:
   python -m kit.simfarm status OUT                    items done, patches written, core time, time left
   python -m kit.simfarm verify OUT                    every finished shard opens and matches its record
   python -m kit.simfarm index OUT                     dataset.jsonl (one row per patch or tile) and README.md card
-  python -m kit.simfarm jobs OUT --jobs N [--flavor F] [--timeout 30m] [--bucket NS/NAME] [--repo URL]
+  python -m kit.simfarm jobs OUT --jobs N [--flavor F] [--timeout 30m] [--volume SRC] [--repo URL]
                                                       one `hf jobs run` line per shard (printed, never run)
 
 A score on simulated data is model output on synthetic data and says nothing about a real scroll (kit.scrollsim2's
@@ -813,15 +813,15 @@ def estimate(spec, workers=1, hours=None, progress=print):
 
 
 def jobs(out, n, flavor="cpu-upgrade", timeout="30m", workers=None, image="python:3.12",
-         repo="https://github.com/ChaseHendrick/Scrolls", ref="main", bucket=None, mount="/out"):
-    """One `hf jobs run` command per shard (printed, never run). With BUCKET (NAMESPACE/NAME) each Job mounts that
-    Hugging Face bucket read-write at MOUNT and writes its shards there; OUT is then the dataset's folder inside the
-    bucket. Each Job sets KIT_JOB_DEADLINE from its own start and timeout, so it stops cleanly and a rerun of the same
+         repo="https://github.com/ChaseHendrick/Scrolls", ref="main", volume=None, mount="/out"):
+    """One `hf jobs run` command per shard (printed, never run). With VOLUME (any storage `hf jobs run -v` takes,
+    such as your own Hugging Face bucket) each Job mounts it read-write at MOUNT and writes its shards there; OUT is
+    then the dataset's folder inside it. Each Job sets KIT_JOB_DEADLINE from its own start and timeout, so it stops cleanly and a rerun of the same
     line finishes the shard. The deadline counts from the Job's start, so setup time is inside it."""
     secs = _timeout_s(timeout)
     w = workers or {"cpu-basic": 2, "cpu-upgrade": 8, "cpu-performance": 32, "cpu-xl": 16}.get(flavor, 4)
-    dst = f"{mount}/{str(out).strip('/')}" if bucket else str(out)
-    vol = f" -v hf://buckets/{bucket}:{mount}" if bucket else ""
+    dst = f"{mount}/{str(out).strip('/')}" if volume else str(out)
+    vol = f" -v {volume}:{mount}" if volume else ""
     lines = []
     for i in range(int(n)):
         inner = (f"T0=$(date +%s) && pip install -q numpy scipy zarr pillow && "
@@ -873,7 +873,7 @@ def build_parser(ap):
     a.add_argument("--image", default="python:3.12")
     a.add_argument("--repo", default="https://github.com/ChaseHendrick/Scrolls")
     a.add_argument("--ref", default="main")
-    a.add_argument("--bucket")
+    a.add_argument("--volume", help="storage to mount read-write for the output (as hf jobs run -v takes)")
     a.add_argument("--mount", default="/out")
     return ap
 
@@ -902,7 +902,7 @@ def cmd(a):
         elif a.farm_cmd == "index":
             r = index(a.out)
         else:
-            for line in jobs(a.out, a.jobs, a.flavor, a.timeout, a.workers, a.image, a.repo, a.ref, a.bucket,
+            for line in jobs(a.out, a.jobs, a.flavor, a.timeout, a.workers, a.image, a.repo, a.ref, a.volume,
                              a.mount):
                 print(line)
             return 0

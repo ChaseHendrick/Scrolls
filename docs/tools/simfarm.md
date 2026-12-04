@@ -26,7 +26,7 @@ Plans thousands of seeded ScrollSim scenes from one JSON spec, renders them in p
 - **A spec, not a script.** One JSON file names the kind of item, how many, the scrollsim2 parameters held fixed (`set`) and those to vary (`vary`: uniform, log-uniform, integer, normal or a list of choices, over any scrollsim2 key, including `scan` and the sheet physics). `plan` writes every item's parameters and seed to `manifest.json` before anything renders, and refuses a bad parameter then, not hours into a batch job.
 - **Seeded and order free.** Item i's parameters, its scroll seed and its patch positions come from its own random stream (a hash of the spec's seed and i). So 1 shard or 100, in any order, on any machine, gives the same dataset bit for bit (tested), and a second run only renders what is missing.
 - **Patches without whole volumes.** The `patches` kind builds one scroll's geometry per item and renders only the boxes it keeps, with scrollsim2's own block renderer, so each patch equals the same crop of a full `scrollsim2 make`, bit for bit (tested), at a small share of its cost. Boxes no sheet reaches are skipped before rendering, a coarse grid of exact labels redraws boxes with too little sheet before any render, and `group` renders G x G x G adjacent patches at once so they share the margin every render needs for its filters (the halo, wide under the scan presets).
-- **Built for batch systems.** `run --shard I/N` (or `auto`, read from SLURM, `KIT_SHARD`, or an indexed Kubernetes Job) takes every Nth item. A job deadline (`KIT_JOB_DEADLINE`) stops new items before the timeout; a shard counts as done only once its record is written after its data, so a killed job leaves nothing half done. `jobs` prints one `hf jobs run` line per shard that mounts a Hugging Face bucket for the output.
+- **Built for batch systems.** `run --shard I/N` (or `auto`, read from SLURM, `KIT_SHARD`, or an indexed Kubernetes Job) takes every Nth item. A job deadline (`KIT_JOB_DEADLINE`) stops new items before the timeout; a shard counts as done only once its record is written after its data, so a killed job leaves nothing half done. `jobs` prints one `hf jobs run` line per shard, mounting storage you name (such as your own Hugging Face bucket) for the output.
 - **Ready to train on.** `index` writes `dataset.jsonl` (one line per patch: shard, origin, sheet share, pressed share, windings) and a dataset card that says the data is synthetic; `Patches(OUT)` is an indexable sequence of dicts of numpy arrays that a PyTorch DataLoader takes as is.
 
 Kinds: `patches` (CT boxes with labels and optional contact, u, v, w, ink truth and the noink twin's CT), `scrolls` (one whole `scrollsim2 make` per item: OME-Zarr pyramid, labels, optional surfaces) and `hardcases` (one shard of [ScrollSim Hard Cases](hardcases.md) 2D tiles per item).
@@ -154,13 +154,13 @@ usage: python -m kit simfarm index [-h] out
 usage: python -m kit simfarm jobs [-h] --jobs JOBS [--flavor FLAVOR]
                                   [--timeout TIMEOUT] [--workers WORKERS]
                                   [--image IMAGE] [--repo REPO] [--ref REF]
-                                  [--bucket BUCKET] [--mount MOUNT]
+                                  [--volume VOLUME] [--mount MOUNT]
                                   out
 ```
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `out` | required | the dataset folder, inside the bucket when `--bucket` is set |
+| `out` | required | the dataset folder, inside the mounted storage when `--volume` is set |
 | `--jobs JOBS` | required | number of Jobs, one shard each |
 | `--flavor FLAVOR` | `cpu-upgrade` | HF Jobs hardware; `cpu-upgrade` is 8 vCPU, 32 GB at 0.03 USD an hour (`hf jobs hardware`, 25 Nov 2026) |
 | `--timeout TIMEOUT` | `30m` | each Job's timeout; the deadline counts from the Job's start |
@@ -168,8 +168,8 @@ usage: python -m kit simfarm jobs [-h] --jobs JOBS [--flavor FLAVOR]
 | `--image IMAGE` | `python:3.12` | the Docker image; it needs git and pip |
 | `--repo REPO` | `https://github.com/ChaseHendrick/Scrolls` | the repository the Job clones |
 | `--ref REF` | `main` | the branch or tag it clones |
-| `--bucket BUCKET` | none | a Hugging Face bucket, NAMESPACE/NAME, mounted read-write for the output |
-| `--mount MOUNT` | `/out` | where the bucket is mounted |
+| `--volume VOLUME` | none | storage `hf jobs run -v` can mount (such as your own Hugging Face bucket), mounted read-write for the output |
+| `--mount MOUNT` | `/out` | where it is mounted |
 
 ### Environment variables
 
@@ -203,7 +203,7 @@ usage: python -m kit simfarm jobs [-h] --jobs JOBS [--flavor FLAVOR]
 | `Patches(out, arrays=None)` | a sequence; `ds[i]` is a dict of numpy arrays plus `item`, `row`, `origin` | `FarmError` for the scrolls kind | shards open lazily, once per process; works as a PyTorch Dataset |
 | `index(out)` | dict: `rows`, `arrays` | `FarmError` | writes `dataset.jsonl` and `README.md` |
 | `estimate(spec, workers=1, hours=None, progress=print)` | dict (Outputs) | `FarmError` | renders item 0 (at most 4 patches) in a temp folder |
-| `jobs(out, n, flavor='cpu-upgrade', timeout='30m', workers=None, image='python:3.12', repo=..., ref='main', bucket=None, mount='/out')` | list of str | `FarmError` for a bad timeout | prints nothing, runs nothing |
+| `jobs(out, n, flavor='cpu-upgrade', timeout='30m', workers=None, image='python:3.12', repo=..., ref='main', volume=None, mount='/out')` | list of str | `FarmError` for a bad timeout | prints nothing, runs nothing |
 | `build_parser(ap)`, `cmd(a)`, `main(argv=None)` | parser; exit code | nothing | the command line |
 | `FarmError` | | | a `ValueError`; every refusal |
 
