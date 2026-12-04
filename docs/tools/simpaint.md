@@ -16,7 +16,7 @@ Paints ScrollSim Hard Cases sheet layouts with Synthetic-Slices' learned diffusi
 | Network | huggingface.co once per weight file (`vincentl065/Synthetic-Slices`), cached by huggingface_hub; github.com for the package install |
 | Writes | `tiles`: one `.npz` (the shard with `image` painted, `image_phys` kept, `style`, `credit`); `volume`: one `.npz` with `ct`, `sheet`, `lines` |
 | Go-ahead | Not needed on your own machine |
-| Released | Scrolls kit (2 Dec 2026) |
+| Released | Scrolls kit (4 Dec 2026) |
 | Checked | 2026-12-02 against commit `eeab147` plus this module (12 tests; the quick start below run on CPU with the real package and weights) |
 
 ## What it does
@@ -144,7 +144,7 @@ CPU, 4-core cloud container, 2 Dec 2026: 2 tiles of 256 px at 2 steps in 11 s of
 
 ## History
 
-- 2026-12-02: released in the Scrolls kit (`b0c57d6`), with its own tests and a stand-in package for the painting flow.
+- 2026-12-04: released in the Scrolls kit (`b0c57d6`), with its own tests and a stand-in package for the painting flow.
 
 ## Related
 

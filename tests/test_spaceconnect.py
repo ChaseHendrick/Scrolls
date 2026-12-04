@@ -77,6 +77,13 @@ class Tools(unittest.TestCase):
         self.assertIn("https://a-c.hf.space/gradio_api/mcp/sse", code["mcp"])
         self.assertNotIn("HF_TOKEN", code["python"] + code["curl"] + code["mcp"])
 
+    def test_gradio_python_snippet_writes_python_booleans(self):
+        api = json.loads(json.dumps(API))
+        api["endpoints"][0]["args"] = {"mirror": False, "z": None, "on": True}
+        code = dict((t[0], t[3]) for t in sc._tools(api))
+        self.assertIn("mirror=False, z=None, on=True", code["python"])
+        self.assertIn("[false, null, true]", code["curl"])
+
     def test_zerogpu_snippets_pass_the_callers_token(self):
         code = dict((t[0], t[3]) for t in sc._tools(dict(API, zerogpu=True)))
         self.assertIn('Client("A/c", token=os.environ.get("HF_TOKEN"))', code["python"])

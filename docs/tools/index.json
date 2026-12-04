@@ -8700,6 +8700,468 @@
    ]
   },
   {
+   "id": "ink3dcrop",
+   "name": "ink3dcrop",
+   "tagline": "score a 3D ink prediction on one CT crop, with controls that can fail",
+   "summary": "Scores a 3D ink prediction on a crop of at most 2.5 mm a side against published 2D ink labels, in a thin slab around a published segment's surface, with one- and two-sheets-away, shuffled-depth and bleed controls, so 3D ink models can be compared on the prize's crop format.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Scoring and controls",
+   "commands": [
+    "python -m kit.ink3dcrop score",
+    "synth",
+    "controls"
+   ],
+   "imports": [
+    "from kit import ink3dcrop"
+   ],
+   "code": [
+    {
+     "path": "kit/ink3dcrop.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_ink3dcrop.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-01",
+    "commit": "eeab147"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`ink3dcrop`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Scoring and controls",
+    "Run": "`python -m kit.ink3dcrop score`, `synth`, `controls`; library `from kit import ink3dcrop`",
+    "Code": "`kit/ink3dcrop.py`",
+    "Tests": "`tests/test_ink3dcrop.py`",
+    "Needs": "Python 3.9 or newer, numpy, tifffile; zarr 3 for the organizers' zarr labels; `kit.tifxyz`, `kit.auc`, `kit.finite`, `kit.ink3dreserve`",
+    "Runs on": "CPU. One 256^3 crop with a 116,281-pixel scoring grid: about 1.5 s with 200 bootstrap draws (measured 2026-12-01, cloud container, PHerc0009B). Memory: the prediction plus about 200 MB",
+    "Network": "None (you fetch the crop, mesh and labels; Quick start shows how)",
+    "Writes": "Nothing, or the JSON record with `--out`; `synth OUT` writes a small synthetic crop",
+    "Go-ahead": "Not needed",
+    "Released": "Scrolls kit, 3D ink community tools (December 2026)",
+    "Checked": "2026-12-01 against commit `eeab147`"
+   },
+   "page": "docs/tools/ink3dcrop.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 43,
+     "end_line": 73,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 74,
+     "end_line": 83,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 84,
+     "end_line": 124,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 125,
+     "end_line": 144,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 145,
+     "end_line": 148,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 149,
+     "end_line": 169,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 170,
+     "end_line": 187,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 188,
+     "end_line": 191,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 192,
+     "end_line": 195,
+     "applicable": true
+    },
+    {
+     "name": "Results",
+     "start_line": 196,
+     "end_line": 199,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 200,
+     "end_line": 209,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 210,
+     "end_line": 213,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 214,
+     "end_line": 217,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 218,
+     "end_line": 222,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "ink3dhardneg",
+   "name": "ink3dhardneg",
+   "tagline": "how often does a 3D ink model fire on non-ink look-alikes?",
+   "summary": "Turns a public, cause-labelled hard-negative set (cracks, plain papyrus, neighbouring layers and inclusions that a 2D ink model marked as ink) into 3D crops of at most 2.5 mm, and reports a 3D model's false-alarm rate on them beside its hit rate on published text.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Scoring and controls",
+   "commands": [
+    "python -m kit.ink3dhardneg boxes",
+    "cut",
+    "score",
+    "baseline"
+   ],
+   "imports": [
+    "from kit import ink3dhardneg"
+   ],
+   "code": [
+    {
+     "path": "kit/ink3dhardneg.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_ink3dhardneg.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-01",
+    "commit": "460c687"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`ink3dhardneg`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Scoring and controls",
+    "Run": "`python -m kit.ink3dhardneg boxes`, `cut`, `score`, `baseline`; library `from kit import ink3dhardneg`",
+    "Code": "`kit/ink3dhardneg.py`",
+    "Tests": "`tests/test_ink3dhardneg.py`",
+    "Needs": "Python 3.9 or newer, numpy, tifffile; `kit.ink3dcrop`, `kit.ink3dreserve`, and `kit.vc3d_region` for `cut`; the set itself, [john6383/vesuvius-hard-negatives](https://huggingface.co/datasets/john6383/vesuvius-hard-negatives) (66 MB)",
+    "Runs on": "CPU. `score` on 68 cases: 22 s; `cut` reads 68 boxes of 256^3 from the open-data bucket, about 1.1 GB, a few minutes (measured 2026-12-01, cloud container)",
+    "Network": "`cut` only: the open-data bucket (vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com)",
+    "Writes": "`boxes --out`: a manifest; `cut OUT`: one `.npy` per case; `score` and `baseline --out`: a JSON record",
+    "Go-ahead": "Not needed",
+    "Released": "Scrolls kit, 3D ink community tools (December 2026)",
+    "Checked": "2026-12-01 against commit `460c687`"
+   },
+   "page": "docs/tools/ink3dhardneg.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 30,
+     "end_line": 39,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 40,
+     "end_line": 59,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 60,
+     "end_line": 68,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 69,
+     "end_line": 107,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 108,
+     "end_line": 123,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 124,
+     "end_line": 127,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 128,
+     "end_line": 136,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 137,
+     "end_line": 147,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 148,
+     "end_line": 151,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 152,
+     "end_line": 155,
+     "applicable": true
+    },
+    {
+     "name": "Results",
+     "start_line": 156,
+     "end_line": 159,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 160,
+     "end_line": 169,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 170,
+     "end_line": 173,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 174,
+     "end_line": 177,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 178,
+     "end_line": 181,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "ink3dreserve",
+   "name": "ink3dreserve",
+   "tagline": "does a training crop touch the 3D Ink Detection Prize's reserved regions?",
+   "summary": "Checks crop boxes and dataset manifests against the 3D Ink Detection Prize's reserved regions (the highest-z third of 13 listed volumes, plus every other scan of those scrolls), placing each crop by the open-data volume ids, never by a typed scroll name.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Planning and prizes",
+   "commands": [
+    "python -m kit.ink3dreserve show",
+    "check",
+    "check-manifest",
+    "build"
+   ],
+   "imports": [
+    "from kit import ink3dreserve"
+   ],
+   "code": [
+    {
+     "path": "kit/ink3dreserve.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/data/ink3d-reserved.json",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_ink3dreserve.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-01",
+    "commit": "eeab147"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`ink3dreserve`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Planning and prizes",
+    "Run": "`python -m kit.ink3dreserve show`, `check`, `check-manifest`, `build`; library `from kit import ink3dreserve`",
+    "Code": "`kit/ink3dreserve.py`, `kit/data/ink3d-reserved.json`",
+    "Tests": "`tests/test_ink3dreserve.py`",
+    "Needs": "Python 3.9 or newer, standard library only",
+    "Runs on": "Any CPU; a check takes well under a millisecond (12 tests in 0.013 s, measured 2026-12-01 in a cloud container)",
+    "Network": "None (`build` reads a local copy of the open-data `metadata.json`)",
+    "Writes": "Nothing, except `build`, which writes `kit/data/ink3d-reserved.json` (or `--out`)",
+    "Go-ahead": "Not needed",
+    "Released": "Scrolls kit, 3D ink community tools (December 2026)",
+    "Checked": "2026-12-01 against commit `eeab147`"
+   },
+   "page": "docs/tools/ink3dreserve.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 43,
+     "end_line": 61,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 62,
+     "end_line": 70,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 71,
+     "end_line": 118,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 119,
+     "end_line": 134,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 135,
+     "end_line": 140,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 141,
+     "end_line": 150,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 151,
+     "end_line": 167,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 168,
+     "end_line": 173,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 174,
+     "end_line": 177,
+     "applicable": true
+    },
+    {
+     "name": "Results",
+     "start_line": 178,
+     "end_line": 181,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 182,
+     "end_line": 191,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 192,
+     "end_line": 195,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 196,
+     "end_line": 199,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 200,
+     "end_line": 203,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "inkfilter",
    "name": "inkfilter",
    "tagline": "fixed image filters for surface volumes",
@@ -8827,6 +9289,155 @@
      "name": "Related",
      "start_line": 92,
      "end_line": 97,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "inkpreview",
+   "name": "inkpreview",
+   "tagline": "local model server that maps the view on screen with an ink model",
+   "summary": "`scripts/ane/inkpreview.py` is a local HTTP server that turns the layer stack under the window a viewer shows into an ink model's map of that window (model output, not a reading), on Core ML, TorchScript or inkrs, with a reversed-layer control view.",
+   "status": "Current",
+   "kind": [
+    "script folder"
+   ],
+   "area": "Viewers and apps",
+   "commands": [
+    "python3 scripts/ane/inkpreview.py serve",
+    "python3 scripts/ane/inkpreview.py snapshot",
+    "python3 scripts/ane/inkpreview.py check",
+    "python3 scripts/ane/inkpreview_inkrs_check.py",
+    "python scripts/ane/export_ckpt.py",
+    "python scripts/ane/convert.py",
+    "python scripts/ane/coreml_server.py"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "scripts/ane/",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_inkpreview.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed to run it on your own machine. Posting a preview picture or what it shows needs Chase's yes (the go-ahead rule, hard rule 8), and a preview of a prize-eligible scroll is never published or described (the possible-findings rule, hard rule 1)"
+   },
+   "checked": {
+    "date": "2026-11-13",
+    "commit": "aba138c"
+   },
+   "license": "This repository's Apache 2.0 ([LICENSE](../../LICENSE)). inkrs, used by the `inkrs` backend and not included here, is by Praveen Perera under MIT or Apache 2.0",
+   "fields": {
+    "Id": "`inkpreview`",
+    "Status": "Current",
+    "Kind": "script folder",
+    "Area": "Viewers and apps",
+    "Run": "`python3 scripts/ane/inkpreview.py serve`, `python3 scripts/ane/inkpreview.py snapshot`, `python3 scripts/ane/inkpreview.py check`, `python3 scripts/ane/inkpreview_inkrs_check.py`, `python scripts/ane/export_ckpt.py`, `python scripts/ane/convert.py`, `python scripts/ane/coreml_server.py`",
+    "Code": "`scripts/ane/`",
+    "Tests": "`tests/test_inkpreview.py`",
+    "Needs": "Python 3 with numpy (run here on Python 3.13.18 with numpy 2.5.3). Path mode also needs tifffile (layer TIFFs) or zarr (a zarr). One backend: `coreml` needs macOS 15 or later and a Python with coremltools (`COREML_PY`); `torchscript` needs torch; `inkrs` needs [inkrs](https://github.com/praveenperera/inkrs) (`pip install inkrs`, 0.2.0 on PyPI on 2026-11-13) and a Metal or CUDA GPU; `fake` needs nothing. `export_ckpt.py` needs torch and villa's `vesuvius` package; `convert.py` needs torch and coremltools. Model weights and scroll data are not in this repository",
+    "Runs on": "Any machine; the server listens on `127.0.0.1` only. With the `fake` backend (no model) on a synthetic stack, a cold 1920 by 1080 view took 3.8 s and a 96 px pan 0.3 to 0.5 s (measured 2026-11-13, cloud container, 4 shared vCPU). With a real model: Not measured here",
+    "Network": "None. It listens on `127.0.0.1` and contacts no host",
+    "Writes": "`serve` and `check`: nothing. `snapshot`: the file `--out`. `inkpreview_inkrs_check.py`: the file `--json`, when given. `export_ckpt.py`: `OUT.pt`. `convert.py`: `OUT.mlpackage`",
+    "Go-ahead": "Not needed to run it on your own machine. Posting a preview picture or what it shows needs Chase's yes (the go-ahead rule, hard rule 8), and a preview of a prize-eligible scroll is never published or described (the possible-findings rule, hard rule 1)",
+    "Released": "Public `main` since November 2026, with the change that added this page",
+    "License": "This repository's Apache 2.0 ([LICENSE](../../LICENSE)). inkrs, used by the `inkrs` backend and not included here, is by Praveen Perera under MIT or Apache 2.0",
+    "Checked": "2026-11-13 against commit `aba138c`"
+   },
+   "page": "docs/tools/inkpreview.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 23,
+     "end_line": 43,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 44,
+     "end_line": 59,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 60,
+     "end_line": 108,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 109,
+     "end_line": 120,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 121,
+     "end_line": 347,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 348,
+     "end_line": 373,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 374,
+     "end_line": 380,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 381,
+     "end_line": 425,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 426,
+     "end_line": 495,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 496,
+     "end_line": 516,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 517,
+     "end_line": 525,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 526,
+     "end_line": 535,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 536,
+     "end_line": 546,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 547,
+     "end_line": 550,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 551,
+     "end_line": 559,
      "applicable": true
     }
    ]
@@ -9297,6 +9908,150 @@
      "name": "Related",
      "start_line": 157,
      "end_line": 161,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "kodometer",
+   "name": "kodometer",
+   "tagline": "test whether sheet joins repeat along a roll in CT",
+   "summary": "Measures sheet thickness in the CT along a whole-scroll coil fit and asks whether it repeats at a sheet width (8 to 25 cm), against windings permuted in blocks; a development kill test for the \"kollesis odometer\" idea.",
+   "status": "Experimental",
+   "kind": [
+    "script folder"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python3 scripts/kodometer/kod.py profile",
+    "readout",
+    "fixture"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "scripts/kodometer",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_kodometer.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed for a CPU run on spent or development data; PHerc1447 is a Grand Prize scroll, so its results stay private"
+   },
+   "checked": {
+    "date": "2026-11-25",
+    "commit": "cc6e474c37"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`kodometer`",
+    "Status": "Experimental",
+    "Kind": "script folder",
+    "Area": "Surfaces and tracing",
+    "Run": "`python3 scripts/kodometer/kod.py profile`, `readout`, `fixture`",
+    "Code": "`scripts/kodometer`",
+    "Tests": "`tests/test_kodometer.py`",
+    "Needs": "Python 3.10 or newer (checked with 3.13), numpy (checked with 2.5.3); `profile` also needs scipy and tifffile. Data: coil folders (`coil-idNNNNN/{x,y,z}.tif`, one winding ring each, rows in z, columns at equal angle), and level 0 of a public OME-Zarr scan",
+    "Runs on": "Any CPU. `readout` with the full counts: about 9 minutes on 4 cores (estimated from 186 s for 6,534 tests on 4 cores, 24 Nov 2026). `profile`: Not measured before the frozen run; it holds one two-chunk slab in memory (about 5 to 7 GB for a PHerc1447 band); band A took 63 s and band B 80 s of fetch on 8 threads (25 Nov 2026)",
+    "Network": "`profile` reads uncompressed 128^3 chunks of `vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` (PHerc1447 20250521151220 level 0 is hard-coded as `VOLUME`); `readout` and `fixture` none",
+    "Writes": "`profile --out BAND.npz`; `readout --out RESULT.json`; `fixture --out DIR` (A.npz, B.npz)",
+    "Go-ahead": "Not needed for a CPU run on spent or development data; PHerc1447 is a Grand Prize scroll, so its results stay private",
+    "Released": "Private only",
+    "Checked": "2026-11-25 against commit `cc6e474c37`"
+   },
+   "page": "docs/tools/kodometer.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 30,
+     "end_line": 40,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 41,
+     "end_line": 50,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 51,
+     "end_line": 59,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 60,
+     "end_line": 87,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 88,
+     "end_line": 101,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 102,
+     "end_line": 105,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 106,
+     "end_line": 115,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 116,
+     "end_line": 129,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 130,
+     "end_line": 133,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 134,
+     "end_line": 137,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 138,
+     "end_line": 147,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 148,
+     "end_line": 151,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 152,
+     "end_line": 156,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 157,
+     "end_line": 159,
      "applicable": true
     }
    ]
@@ -11854,6 +12609,153 @@
    ]
   },
   {
+   "id": "mergedriver",
+   "name": "mergedriver",
+   "tagline": "git merge drivers for tables, registries and indexes that many branches append to",
+   "summary": "`python -m kit.mergedriver` installs git merge drivers that merge CSV tables by row, JSON registries by entry and Markdown indexes and JSON-lines logs by line, so two branches that each add a row no longer conflict, while a real conflict still stops the merge.",
+   "status": "Current",
+   "kind": [
+    "kit entry point",
+    "kit module"
+   ],
+   "area": "Releases and repository",
+   "commands": [
+    "python -m kit.mergedriver install",
+    "python -m kit.mergedriver status",
+    "python -m kit.mergedriver attributes"
+   ],
+   "imports": [
+    "from kit import mergedriver"
+   ],
+   "code": [
+    {
+     "path": "kit/mergedriver.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_mergedriver.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-11-18",
+    "commit": "f16c9e3"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`mergedriver`",
+    "Status": "Current",
+    "Kind": "kit entry point, kit module",
+    "Area": "Releases and repository",
+    "Run": "`python -m kit.mergedriver install`, `python -m kit.mergedriver status`, `python -m kit.mergedriver attributes`, `from kit import mergedriver`",
+    "Code": "`kit/mergedriver.py`",
+    "Tests": "`tests/test_mergedriver.py`",
+    "Needs": "Python 3.10 or newer (standard library only) and git 2.x on `PATH`; kit importable as `python3 -m kit.mergedriver` from the clone's top folder (a clone of this repository, or kit on `PYTHONPATH`)",
+    "Runs on": "Any machine; a merge of a file takes milliseconds",
+    "Network": "None",
+    "Writes": "`install`: `merge.kit-csv.*`, `merge.kit-json.*` and `merge.kit-lines.*` in the clone's `.git/config`. A driver run (git calls it): the merged file into git's OURS temporary file",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` from the PR that adds this page (2026-11-18)",
+    "Checked": "2026-11-18 against commit `f16c9e3`"
+   },
+   "page": "docs/tools/mergedriver.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 33,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 34,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 43,
+     "end_line": 63,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 64,
+     "end_line": 69,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 70,
+     "end_line": 97,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 98,
+     "end_line": 118,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 119,
+     "end_line": 122,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 123,
+     "end_line": 133,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 134,
+     "end_line": 153,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 154,
+     "end_line": 157,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 158,
+     "end_line": 161,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 162,
+     "end_line": 171,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 172,
+     "end_line": 179,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 180,
+     "end_line": 183,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 184,
+     "end_line": 186,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "meshaudit",
    "name": "meshaudit",
    "tagline": "audit published cross-scan transforms, meshes and render depth",
@@ -14297,13 +15199,13 @@
     {
      "name": "History",
      "start_line": 418,
-     "end_line": 431,
+     "end_line": 432,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 432,
-     "end_line": 440,
+     "start_line": 433,
+     "end_line": 441,
      "applicable": true
     }
    ]
@@ -16022,6 +16924,292 @@
    ]
   },
   {
+   "id": "scrollfast",
+   "name": "scrollfast",
+   "tagline": "ScrollSim v2 renders, faster and bit for bit",
+   "summary": "A drop-in kit.scrollsim2.Scroll2 that renders the same bytes in less time and makes the noink twin of a crop from the same geometry pass, at about 2.4 times the speed of rendering both.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Compute and cost",
+   "commands": [
+    "python -m kit.scrollfast bench"
+   ],
+   "imports": [
+    "from kit.scrollfast import FastScroll2"
+   ],
+   "code": [
+    {
+     "path": "kit/scrollfast.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_scrollfast.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-02",
+    "commit": "eeab147"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`scrollfast`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Compute and cost",
+    "Run": "`python -m kit.scrollfast bench`; library `from kit.scrollfast import FastScroll2`",
+    "Code": "`kit/scrollfast.py`",
+    "Tests": "`tests/test_scrollfast.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy. No scroll data",
+    "Runs on": "CPU. A 256^3 benchmark crop: 54.7 s, or 51.1 s with its noink twin, against 63.2 s and 122.0 s for kit.scrollsim2 (measured 2026-12-02, 4-core x86_64 container, [record](../evidence/2026-12-02-scrollfast-bench/README.md))",
+    "Network": "None",
+    "Writes": "Nothing (prints only)",
+    "Go-ahead": "Not needed",
+    "Released": "Not yet (this change)",
+    "Checked": "2026-12-02 against commit `eeab147`"
+   },
+   "page": "docs/tools/scrollfast.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 30,
+     "end_line": 39,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 40,
+     "end_line": 54,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 55,
+     "end_line": 60,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 61,
+     "end_line": 72,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 73,
+     "end_line": 81,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 82,
+     "end_line": 85,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 86,
+     "end_line": 104,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 105,
+     "end_line": 111,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 112,
+     "end_line": 117,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 118,
+     "end_line": 121,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 122,
+     "end_line": 131,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 132,
+     "end_line": 135,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 136,
+     "end_line": 139,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 140,
+     "end_line": 143,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "scrollgallery",
+   "name": "scrollgallery",
+   "tagline": "one page that shows many scrolls at once",
+   "summary": "A static HTML gallery that shows every scrollsim2 (or scrollsim) sim in a folder as a card: the truth center surface as a height map, its parameters, and a link to open it in VC3D. It is the contact sheet for a whole sweep of sims.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit.scrollgallery SIM_ROOT [SIM_ROOT ...] --out gallery.html"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "kit/scrollgallery.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_scrollgallery.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed (local file rendering, no scan data unless you point it at real exports)"
+   },
+   "checked": {
+    "date": "2026-11-30",
+    "commit": "65a88a6"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`scrollgallery`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit.scrollgallery SIM_ROOT [SIM_ROOT ...] --out gallery.html`",
+    "Code": "`kit/scrollgallery.py`",
+    "Tests": "`tests/test_scrollgallery.py`",
+    "Needs": "Python 3.10 or newer, numpy, Pillow (the render needs it; the loader does not)",
+    "Runs on": "CPU; one page over dozens of sims in seconds (the surface tifs are small)",
+    "Network": "None",
+    "Writes": "The `--out` HTML file only",
+    "Go-ahead": "Not needed (local file rendering, no scan data unless you point it at real exports)",
+    "Released": "Public (this PR) since 2026-11-30",
+    "Checked": "2026-11-30 against commit `65a88a6` (11 tests pass in seconds on CPU)"
+   },
+   "page": "docs/tools/scrollgallery.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 27,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 28,
+     "end_line": 37,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 38,
+     "end_line": 48,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 49,
+     "end_line": 54,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 55,
+     "end_line": 68,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 69,
+     "end_line": 78,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 79,
+     "end_line": 82,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 83,
+     "end_line": 91,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 92,
+     "end_line": 99,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 100,
+     "end_line": 106,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 107,
+     "end_line": 110,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 111,
+     "end_line": 120,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 121,
+     "end_line": 124,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 125,
+     "end_line": 128,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 129,
+     "end_line": 132,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "scrollsim2",
    "name": "scrollsim2",
    "tagline": "a full-scale synthetic scroll with exact truth",
@@ -16182,7 +17370,7 @@
     {
      "name": "Related",
      "start_line": 857,
-     "end_line": 863,
+     "end_line": 865,
      "applicable": true
     }
    ]
@@ -17929,6 +19117,158 @@
    ]
   },
   {
+   "id": "simink3dload",
+   "name": "simink3dload",
+   "tagline": "load the ScrollSim 3.1 synthetic 3D ink crops for training, and stage their dataset card",
+   "summary": "Reads the synthetic crops `kit.simink3d` makes into random training patches (numpy or PyTorch), refuses the benchmark's test split for training, and stages the crops as a dataset folder with a card that passes the scroll dataset card standard.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Ink maps and models",
+   "commands": [
+    "python -m kit.simink3dload info",
+    "sample",
+    "stage"
+   ],
+   "imports": [
+    "from kit import simink3dload"
+   ],
+   "code": [
+    {
+     "path": "kit/simink3dload.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_simink3dload.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed to run; uploading the staged dataset to Hugging Face needs the owner's yes"
+   },
+   "checked": {
+    "date": "2026-12-01",
+    "commit": "460c687"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`simink3dload`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Ink maps and models",
+    "Run": "`python -m kit.simink3dload info`, `sample`, `stage`; library `from kit import simink3dload`",
+    "Code": "`kit/simink3dload.py`",
+    "Tests": "`tests/test_simink3dload.py`",
+    "Needs": "Python 3.9 or newer, numpy; torch for `TorchDataset`; the crops from `python -m kit.simink3d make`",
+    "Runs on": "CPU. Patches come from memory-mapped crops: milliseconds each. `stage` copies or hard-links the crops (the test split is 1.3 GB) and hashes every file",
+    "Network": "None",
+    "Writes": "`sample --out`: one `.npz`; `stage OUT`: the dataset folder (`test/`, `train/`, `README.md`, `provenance.json`, `SHA256SUMS`)",
+    "Go-ahead": "Not needed to run; uploading the staged dataset to Hugging Face needs the owner's yes",
+    "Released": "Scrolls kit, 3D ink community tools (December 2026)",
+    "Checked": "2026-12-01 against commit `460c687`"
+   },
+   "page": "docs/tools/simink3dload.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 41,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 42,
+     "end_line": 57,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 58,
+     "end_line": 67,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 68,
+     "end_line": 99,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 100,
+     "end_line": 111,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 112,
+     "end_line": 115,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 116,
+     "end_line": 125,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 126,
+     "end_line": 139,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 140,
+     "end_line": 143,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 144,
+     "end_line": 147,
+     "applicable": true
+    },
+    {
+     "name": "Results",
+     "start_line": 148,
+     "end_line": 151,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 152,
+     "end_line": 161,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 162,
+     "end_line": 165,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 166,
+     "end_line": 169,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 170,
+     "end_line": 173,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "simpaint",
    "name": "simpaint",
    "tagline": "learned CT texture over ScrollSim's exact layouts",
@@ -17975,7 +19315,7 @@
     "Network": "huggingface.co once per weight file (`vincentl065/Synthetic-Slices`), cached by huggingface_hub; github.com for the package install",
     "Writes": "`tiles`: one `.npz` (the shard with `image` painted, `image_phys` kept, `style`, `credit`); `volume`: one `.npz` with `ct`, `sheet`, `lines`",
     "Go-ahead": "Not needed on your own machine",
-    "Released": "Scrolls kit (2 Dec 2026)",
+    "Released": "Scrolls kit (4 Dec 2026)",
     "Checked": "2026-12-02 against commit `eeab147` plus this module (12 tests; the quick start below run on CPU with the real package and weights)"
    },
    "page": "docs/tools/simpaint.md",
@@ -24486,6 +25826,142 @@
      "name": "Related",
      "start_line": 226,
      "end_line": 230,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "zerogpu-spend",
+   "name": "zerogpu-spend",
+   "tagline": "spend one daily ZeroGPU window on a gradio Space's batched GPU blocks",
+   "summary": "One command that spends a day's ZeroGPU minutes on a gradio Space serving batched GPU blocks: it sizes each `/blocks` call to the quota left, stops at a floor before Hugging Face starts billing, sleeps once to the daily reset when needed, resumes from the ledger and can upload the run folder.",
+   "status": "Current",
+   "kind": [
+    "script"
+   ],
+   "area": "Compute and cost",
+   "commands": [
+    "python3 scripts/zerogpu/spend.py --space USER/SPACE (--blocks BLOCKS.json | --grid Z0 Z1 N Y0 X0) --out RUN_DIR [--dry-run] [--upload REPO]"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "scripts/zerogpu/spend.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_zerogpu_spend.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed to run it, but the daily window belongs to the account whose token it uses, so tell everyone who shares that quota; past the daily quota Hugging Face bills, which the floor is there to prevent"
+   },
+   "checked": {
+    "date": "2026-11-30",
+    "commit": "65a88a6"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`zerogpu-spend`",
+    "Status": "Current",
+    "Kind": "script",
+    "Area": "Compute and cost",
+    "Run": "`python3 scripts/zerogpu/spend.py --space USER/SPACE (--blocks BLOCKS.json | --grid Z0 Z1 N Y0 X0) --out RUN_DIR [--dry-run] [--upload REPO]`",
+    "Code": "`scripts/zerogpu/spend.py`",
+    "Tests": "`tests/test_zerogpu_spend.py`",
+    "Needs": "Python 3.10 or newer. Standard library only, except a live run: `huggingface_hub` and `gradio_client` for the Space calls, the quota read and the upload (written against huggingface_hub 2.4.0 and gradio_client 2.7.2; the quota read falls back to the Hub's REST endpoint when huggingface_hub predates 2.0). A Hugging Face token that can read the ZeroGPU quota (the Billing: read billing usage permission) and reach the Space",
+    "Runs on": "Any machine with Python and access to huggingface.co; the GPU work runs on the Space's ZeroGPU, not locally. Local wall time is one `/blocks` call's wait per batch, minutes at most. The window it spends is 2,400 s a day on our PRO account. The per-block cost defaults come from our private run of 26 Nov 2026: about 22 quota s per block",
+    "Network": "huggingface.co only: the Space's `/blocks` endpoint through gradio_client, the ZeroGPU quota (huggingface_hub's `get_zero_gpu_quota`, else the Hub's REST endpoint), one Space runtime wake call, and with `--upload` the dataset upload. `--dry-run` uses none",
+    "Writes": "`RUN_DIR/blocks/` (one file per block the Space returned, from the response zip), `RUN_DIR/ledger.jsonl` (one row per block, one `batch_error` row per failed batch), `RUN_DIR/summary.json`; with `--upload`, the same folder under `jobs/zerogpu-spend/RUN_NAME` in that dataset repo. The script itself reads and writes no scan data",
+    "Go-ahead": "Not needed to run it, but the daily window belongs to the account whose token it uses, so tell everyone who shares that quota; past the daily quota Hugging Face bills, which the floor is there to prevent",
+    "Released": "Public with this pull request (branch `claude/zerogpu-spend-public-1130`, 30 Nov 2026), not on `main` yet",
+    "Checked": "2026-11-30 against commit `65a88a6`"
+   },
+   "page": "docs/tools/zerogpu-spend.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 44,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 45,
+     "end_line": 62,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 63,
+     "end_line": 78,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 79,
+     "end_line": 109,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 110,
+     "end_line": 115,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 116,
+     "end_line": 137,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 138,
+     "end_line": 165,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 166,
+     "end_line": 174,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 175,
+     "end_line": 178,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 179,
+     "end_line": 188,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 189,
+     "end_line": 192,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 193,
+     "end_line": 196,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 197,
+     "end_line": 200,
      "applicable": true
     }
    ]
