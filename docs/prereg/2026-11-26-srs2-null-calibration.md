@@ -122,3 +122,17 @@ SRS-1's null calibration (26 Nov 2026, [evidence](../evidence/srs1-calibration-1
 PHerc0343P judgement ([tool page](../tools/simcritic.md#results)) is not rescored here. No earlier permutation rule
 for the realism judge exists in this repository (searched `docs/` and `kit/` for "permutation" with "simcritic",
 26 Nov 2026).
+
+## Code hashes (frozen 4 Dec 2026)
+
+```code-sha256 readout
+e333aee612a9ae0fa518551af55774ebdd02b65a6f97e174d3c83a16d01e4bc4  kit/simperm.py
+7c57bd77d60093cb7c5845954734bc8d86862d81f6b6a39488fb1ed01448bca0  kit/simscore.py
+92f4071cbcbd49ec912ad86e86cad6bd6f4b56a0f129d0e481e932e315d55818  kit/simcritic.py
+ef8583e4becb3de25a1da7337841b92866b0abfb08cdd4d0951892d7b43cd019  kit/hardcases.py
+```
+
+```code-sha256 plumbing
+9a131ae75487a58e77e8574a8fa0267f06c86e633da16cbfe5f833adf6300437  kit/sentinel.py
+aec4f5057283b6e09a1ae199abc9a886c1b14fdfc42088dc8d5bdcd478466da6  kit/termstyle.py
+```
