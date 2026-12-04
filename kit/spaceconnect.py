@@ -115,6 +115,11 @@ KIND_FIELDS = {
 }
 
 
+def _pyval(v):
+    """An endpoint argument written as Python source: JSON, except True, False and None for booleans and null."""
+    return repr(v) if isinstance(v, (bool, type(None))) else json.dumps(v)
+
+
 def _q(s: str) -> str:
     return json.dumps(s)
 
@@ -210,7 +215,7 @@ def _tools(src):
                   if gpu else f"from gradio_client import Client\n\nclient = Client({_q(space)})")
         for ep in src["endpoints"]:
             args = ep.get("args", {})
-            kw = ", ".join(f"{a}={json.dumps(v)}" for a, v in args.items())
+            kw = ", ".join(f"{a}={_pyval(v)}" for a, v in args.items())
             out.append(("python", f"Python {ep['api']}", "python",
                         f"# pip install gradio_client\n{client}\n"
                         f"result = client.predict({kw + ', ' if kw else ''}api_name={_q(ep['api'])})"))

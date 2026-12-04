@@ -234,9 +234,13 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 **ink map (ink probability map)**: A model's per-pixel prediction of ink. It is model output, not a reading; only papyrologists decide what letters an image shows.
 
+**ink preview (ink preview api 1)**: An ink model's output for only the window of a segment a viewer has on screen, served by the local server `scripts/ane/inkpreview.py`. Ink preview api 1 is its HTTP protocol: a status request, and `POST /preview`, which in stack mode (the viewer uploads the layers under the view) answers 409 with the canvas rectangle to upload until every patch of the view is cached or uploaded; in path mode the server reads a surface volume from disk. A window backend (inkrs) tiles a whole window itself, and the window rule says which of its pixels equal the whole map's. A preview is model output, not a reading ([page](docs/tools/inkpreview.md)).
+
 **ink_9um**: The Vesuvius Challenge's cross-scroll ink models for scans at about 9 µm.
 
 **Inkfilter**: The released package that combines fixed image filters to make a map from a surface volume, with a reverse-depth control and no trained model. Its output is not a reading. See [Inkfilter](docs/tools/inkfilter.md).
+
+**inkrs**: Praveen Perera's GPU engine for villa's flat ink readers ([praveenperera/inkrs](https://github.com/praveenperera/inkrs), MIT or Apache 2.0; `inkrs` on PyPI). It keeps the model resident on the GPU (Metal or CUDA), tiles and blends a window itself and returns villa's uint8 map. The ink preview server uses it as one of its backends ([page](docs/tools/inkpreview.md)).
 
 **intercolumn**: The blank space between two columns of text.
 
@@ -307,6 +311,8 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 **MedNeXt**: A U-Net built from ConvNeXt blocks (large depthwise kernels), in sizes S, B, M and L. In the nnU-Net Revisited comparison it is the one family that scored above nnU-Net's ResEnc L on every dataset, at about twice the training time.
 
 **MedSAM2**: SAM 2 fine-tuned on 3D medical images and video. Its weights are licensed for research and education only, so nothing trained from it is released here.
+
+**merge driver**: A program git runs instead of its line merge for files listed in `.gitattributes`; [`kit.mergedriver`](docs/tools/mergedriver.md) merges CSV tables by row, JSON registries by entry and indexes by line, and falls back to git's line merge on a real conflict.
 
 **mesh**: A connected surface made of vertices and faces. Traced segments are stored as meshes, usually in tifxyz form.
 

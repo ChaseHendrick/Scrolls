@@ -853,6 +853,54 @@
           "evidence": "[baselines](docs/benchmarks/scrollsim-ink3d/README.md), [tests](tests/test_simink3d.py)"
         },
         {
+          "id": "ink3dreserve",
+          "name": "3D ink reserved-region checker",
+          "line": "Says whether a training crop touches the 3D Ink Detection Prize's reserved regions, placing it by open-data volume ids, never by a typed scroll name.",
+          "area": "Planning and prizes",
+          "released": "2026-12-01",
+          "version": "1.0",
+          "summary": "The prize's reserved regions (the highest-z third of 13 listed volumes, plus every other scan of those scrolls) as data built from the open-data metadata of 1 Dec 2026, with an index of its 133 volume and scan ids. check and check-manifest give OK, MARGIN (within a 3.0 mm margin below the reserved third), REFUSED or UNKNOWN. It fails closed: a store or path with no open-data id is UNKNOWN, a scroll name that disagrees with the index is refused, and the OME-Zarr level is read from the store path. A convenience check of one clause of the prize terms, not a ruling.",
+          "command": "python -m kit.ink3dreserve check --volume 20250521151220 --box 15000-15256,0-256,0-256",
+          "page": "docs/tools/ink3dreserve.md",
+          "evidence": "[tests](tests/test_ink3dreserve.py)"
+        },
+        {
+          "id": "ink3dcrop",
+          "name": "3D ink crop scorer",
+          "line": "Scores a 3D ink prediction on a crop of at most 2.5 mm against published labels, with sheet, shuffled-depth and bleed controls.",
+          "area": "Scoring and controls",
+          "released": "2026-12-01",
+          "version": "1.0",
+          "summary": "Reads a 3D ink prediction along a published segment's surface (used only to score), flattens a slab of plus or minus 2 voxels and scores it against the organizers' ink labels: AUC and recall at 5 % false positives, the AUC lost one and two sheets away, bleed onto neighboring sheets, and a shuffled-depth control that reads each pixel at random depths within one pitch. On synthetic crops a one-sheet model and a smeared model tie on AUC (1.0) while gap1 (0.42 against 0.0) and the depth control (0.118 against 0.009) tell them apart. On a real PHerc0009B crop the CT itself, as a null model, scores AUC 0.519. Model output on published labels, not a held-out test.",
+          "command": "python -m kit.ink3dcrop controls",
+          "page": "docs/tools/ink3dcrop.md",
+          "evidence": "[tests](tests/test_ink3dcrop.py)"
+        },
+        {
+          "id": "ink3dhardneg",
+          "name": "3D ink hard-negative check",
+          "line": "Turns a public set of judged non-ink look-alikes into 2.5 mm crops and reports a 3D model's false alarms beside its hits on published text.",
+          "area": "Scoring and controls",
+          "released": "2026-12-01",
+          "version": "1.0",
+          "summary": "Uses john6383's hard-negative set (50 judged look-alikes: cracks and gaps, plain papyrus, neighboring layers, inclusions; 18 positives on published text; CC BY-NC 4.0). Each case gets a 256^3 CT box centered on its mark, checked against the prize's reserved regions (all 68 pass), and a model's prediction is read along the case's surface: false-alarm rate, hit rate and the AUC separating positives from negatives, by cause and split. The CT itself as a null model fires on no case (separation AUC 0.567). The negatives are a team's judgment, not ground truth; every score is model output.",
+          "command": "python -m kit.ink3dhardneg boxes hard-negatives-v1",
+          "page": "docs/tools/ink3dhardneg.md",
+          "evidence": "[tests](tests/test_ink3dhardneg.py)"
+        },
+        {
+          "id": "simink3dload",
+          "name": "ScrollSim 3.1 crop loader and dataset card",
+          "line": "Training patches from the ScrollSim 3.1 synthetic 3D ink crops (numpy or PyTorch), test split refused, and a checked dataset card.",
+          "area": "Ink maps and models",
+          "released": "2026-12-01",
+          "version": "1.0",
+          "summary": "Reads crops made by kit.simink3d into deterministic patches (CT, ink and the five-way class map), a set share centered on ink, refusing the benchmark's test split for training; TorchDataset wraps the same for PyTorch. stage packs the made splits into a dataset folder with its card, provenance.json and SHA256SUMS and runs the card checker. Synthetic data: a model trained here has learned the simulator.",
+          "command": "python -m kit.simink3dload sample train --n 256 --size 64",
+          "page": "docs/tools/simink3dload.md",
+          "evidence": "[tests](tests/test_simink3dload.py)"
+        },
+        {
           "id": "scrollfast",
           "name": "ScrollSim 3.2: faster renders and a one-pass no-ink twin",
           "line": "Renders the same ScrollSim bytes faster and makes an inked crop's no-ink twin from the same geometry pass.",
@@ -1102,6 +1150,18 @@
           "evidence": "[checks and controls](docs/tools/selflabel.md#checks-and-controls), `tests/test_selflabel.py`, `tests/test_sl1667.py`",
           "line": "Tests whether a Greek letter model's corrections teach the letter classifier a scroll's hand.",
           "area": "Letters and titles"
+        },
+        {
+          "id": "mergedriver",
+          "name": "mergedriver: git merge drivers for tables, registries and indexes",
+          "released": "2026-11-18",
+          "version": "1.0",
+          "summary": "Git merge drivers that merge CSV tables by row (configurable key columns), JSON registries by entry and id without reformatting, and Markdown indexes and JSON-lines logs by line, so two branches that each add a row or entry do not conflict. A real conflict (the same field or line changed two ways) still falls back to git's line merge with markers, and a broken install falls back too. Install per clone; list files in .gitattributes.",
+          "command": "python -m kit.mergedriver install --csv-key date,job_id",
+          "page": "docs/tools/mergedriver.md",
+          "evidence": "[checks and controls](docs/tools/mergedriver.md#checks-and-controls)",
+          "line": "Stops git from reporting conflicts when two branches each add rows to the same table or index.",
+          "area": "Releases and repository"
         }
       ],
       "where": "main"
@@ -1381,6 +1441,22 @@
         "python scripts/inkrender/rv3blend_check.py parity --checkpoint CHECKPOINT.pt --input BOX.zarr --work work --out parity.json"
       ],
       "details": "Page: [docs/tools/inkrender.md](docs/tools/inkrender.md). villa: MIT; no villa file is copied and no checkpoint ships. Reader V3: domenicor046/reader-v3, MIT. Scans: Vesuvius Challenge open data, CC BY-NC 4.0.",
+      "where": "main"
+    },
+    {
+      "id": "inkpreview",
+      "title": "Ink preview server (an ink model's map of the view on screen)",
+      "line": "A local server that maps only the window a viewer shows with an ink model, on villa's flat inference grid, with a reversed-layer control view.",
+      "area": "Viewers and apps",
+      "page": "docs/tools/inkpreview.md",
+      "released": "2026-11-13",
+      "summary": "The ink preview server takes the rectangle of a segment's flat image that a viewer has on screen, cuts it into patches on the grid villa's flat ink inference uses for a whole map (128 px patches at stride 64 for ink_9um, last row and column flush to the edge), runs only those patches through an ink model and blends them, so a pan computes only the new strip. A client either gives a surface volume path or uploads the layer stack itself after a 409 reply that names the rectangle it needs (ink preview api 1: GET /health and POST /preview). Backends: inkrs (Metal or CUDA), Core ML on the Apple Neural Engine, TorchScript, and a fake test pattern. Variant r runs the same view with the layers reversed, the control. The shipped tests check the tiling against a whole-canvas map to 1e-6 with the fake model and against a stand-in inkrs module exactly; they never check a model's numbers, and inkpreview_inkrs_check.py checks real inkrs on your own machine. Limits: listens on 127.0.0.1 only; Core ML runs in float16 and is not bit-equal to villa's float32 maps; speed with a real model is not measured on the page. Code Apache 2.0. Model output, not a reading.",
+      "commands": [
+        "python3 scripts/ane/inkpreview.py serve --backend inkrs --model EXPORT.safetensors --model-name ink_9um",
+        "python3 scripts/ane/inkpreview.py check --segment SEGMENT",
+        "python3 scripts/ane/inkpreview_inkrs_check.py --model EXPORT.safetensors --segment SEGMENT"
+      ],
+      "details": "Page: [docs/tools/inkpreview.md](docs/tools/inkpreview.md); tests: `tests/test_inkpreview.py`. inkrs (by Praveen Perera, MIT or Apache 2.0) is not included; the inkrs backend needs `pip install inkrs`. Scans are the Vesuvius Challenge open data (CC BY-NC 4.0), read by the user, never rehosted.",
       "where": "main"
     }
   ]

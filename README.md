@@ -33,6 +33,7 @@ Every released tool, one line each; each name opens its guide. Generated from [`
 | [Unroll (interactive 3D scroll viewer)](docs/tools/unroll.md) | Virtually unrolls scroll scans in 3D in your browser, with ink layers, CT tools and an Ink Bench for comparing ink models (Space). |
 | [inkrender (Reader V3 ink maps much faster on one GPU, identical to villa's)](docs/tools/inkrender.md) | Moves villa's per-tile ink normalization to the GPU and blends whole Reader V3 maps on the GPU in one process, with a parity check against villa's command. |
 | [fibrs backend (faster AFV fiber tracing, checked to match Qual's)](docs/tools/fibrs-backend.md) | Switches AFV fiber tracing between Qual's AVF_SPLINE_GENERATOR and praveenperera's fibrs with the same flags, and checks two .afv files for identical fibers. |
+| [Ink preview server (an ink model's map of the view on screen)](docs/tools/inkpreview.md) | A local server that maps only the window a viewer shows with an ink model, on villa's flat inference grid, with a reversed-layer control view. |
 | [Ringleader (winding labels for every sheet in a z-slice, in one solve)](docs/tools/ringleader.md) | Labels every m7 sheet pixel of a z-slice with its winding in one solve; hands its surest labels to villa's spiral fit as relative windings (corrected in 1.2.0). |
 | [Fiber stop score (two opt-in settings for villa's beam fiber tracer)](docs/tools/fiber-stop-score.md) | Ends a beam fiber trace before it slides onto the next fiber; with the sheet-plane penalty it was tested with. villa draft PRs #2377 and #2265. |
 | [Umbilici (center lines of 35 Herculaneum scans)](docs/tools/umbilici.md) | Every public center line (umbilicus) we know of for 35 scans, 91 lines from seven sources, in 3D over the CT, with line ends outside the scroll hidden (Space). |
@@ -113,23 +114,26 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Ink maps and models</b> (5)</summary>
+<summary><b>Ink maps and models</b> (6)</summary>
 
 | Tool | What it does |
 | --- | --- |
 | [Checkpoint averaging](docs/tools/soup.md) | Averages compatible model checkpoints from one training run and refuses a mixture of different seeds. |
 | [Ink map ensemble](docs/tools/ensemble.md) | Combines ink maps of the same surface by weighted score or pixel rank, keeping only pixels predicted by every input. |
 | [Mac ink inference and verification scripts](docs/tools/mac-w045.md) | Runs public ink-model checks on a Mac with reverse-depth controls. |
+| [ScrollSim 3.1 crop loader and dataset card](docs/tools/simink3dload.md) | Training patches from the ScrollSim 3.1 synthetic 3D ink crops (numpy or PyTorch), test split refused, and a checked dataset card. |
 | [ScrollSim 3.1: a 3D ink benchmark](docs/tools/simink3d.md) | Synthetic scroll crops at 256^3 and 9 um with exact voxel ink and sheet truth, a scorer with controls that can fail, and published baseline scores. |
 | [v8in ink model runner](docs/tools/v8in-run.md) | Runs the released v8in ink model on layer images, including an optional reduced-precision Mac GPU mode. |
 
 </details>
 
 <details>
-<summary><b>Scoring and controls</b> (17)</summary>
+<summary><b>Scoring and controls</b> (19)</summary>
 
 | Tool | What it does |
 | --- | --- |
+| [3D ink crop scorer](docs/tools/ink3dcrop.md) | Scores a 3D ink prediction on a crop of at most 2.5 mm against published labels, with sheet, shuffled-depth and bleed controls. |
+| [3D ink hard-negative check](docs/tools/ink3dhardneg.md) | Turns a public set of judged non-ink look-alikes into 2.5 mm crops and reports a 3D model's false alarms beside its hits on published text. |
 | [Acquisition recipe fidelity against a finer reference scan](docs/tools/sqrecipe.md) | Compares two CT acquisitions of one scroll region by region against a finer reference scan; one frozen PASS on PHerc0332, CT against CT. |
 | [Controlled benchmark gate](docs/tools/gate.md) | Checks recorded benchmark scores against the declared pass rules and required controls. |
 | [Controlled ink AUC scoring](docs/tools/auc.md) | Scores an ink map against labeled ink and background with a reverse-depth control; kit.aucreport adds curves, AP, tiles and a shifted-label null. |
@@ -194,10 +198,11 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Planning and prizes</b> (4)</summary>
+<summary><b>Planning and prizes</b> (5)</summary>
 
 | Tool | What it does |
 | --- | --- |
+| [3D ink reserved-region checker](docs/tools/ink3dreserve.md) | Says whether a training crop touches the 3D Ink Detection Prize's reserved regions, placing it by open-data volume ids, never by a typed scroll name. |
 | [Local setup checker](docs/tools/doctor.md) | Checks the machine and installed tools before a pipeline run. |
 | [Pipeline planning and cost estimates](docs/tools/plan.md) | Prints the official pipeline commands for a scroll without running them. |
 | [Public prize snapshot](docs/tools/prizes.md) | Lists public prize requirements from a dated local snapshot. |
@@ -235,10 +240,11 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Releases and repository</b> (4)</summary>
+<summary><b>Releases and repository</b> (5)</summary>
 
 | Tool | What it does |
 | --- | --- |
+| [mergedriver: git merge drivers for tables, registries and indexes](docs/tools/mergedriver.md) | Stops git from reporting conflicts when two branches each add rows to the same table or index. |
 | [Recurring repository checks](docs/tools/routines.md) | Lists and runs the registered recurring repository checks and records their status locally. |
 | [Release list and README generator](docs/tools/releases.md) | Keeps the public release list, compact tool inventory and generated README section in step. |
 | [Stale repository reference check](docs/tools/stale.md) | Checks live documentation and registries for outdated references and pending work. |
@@ -274,14 +280,15 @@ Every command is in [`docs/tools/cli.md`](docs/tools/cli.md), and every tool has
 
 ## Open prizes
 
-Checked November 26, 2026. Deadlines are at 11:59 pm Pacific. [Official rules, eligible scrolls and submission forms](https://scrollprize.org/prizes)
+Checked December 3, 2026. Deadlines are at 11:59 pm Pacific. [Official rules, eligible scrolls and submission forms](https://scrollprize.org/prizes)
 
 | Prize | Deadline | What qualifies |
 | --- | --- | --- |
 | 2027 Grand Prize | June 25, 2027 | Unroll the recto of an eligible scroll and make at least 70% of the preserved characters in each counted column individually legible. The rules specify an exception for small disconnected outer patches. |
+| [3D Ink Detection Prize ($150,000)](https://scrollprize.org/prizes#3d-ink-detection-prize) | January 10, 2027 | Detect ink directly in CT cubes up to 2.5 mm per side. The organizers expect at least ten consecutive letters in each of at least five evaluation regions. |
 | First Letters | June 25, 2027 | Show ten legible letters within one 4 cm² area. The organizers list 17 eligible scrolls and will give awards for up to five more scrolls. |
 | Scroll 1 Title | June 25, 2027 | Submit the flattened title-region mesh and a render in which papyrologists can read the title. |
-| Progress Prizes | November 30, 2026 is the next cutoff | Monthly awards for open contributions that help read the scrolls. Multiple entries per month are welcome. |
+| Progress Prizes | December 31, 2026 is the next cutoff | Monthly awards for open contributions that help read the scrolls. Multiple entries per month are welcome. |
 
 ## Novel findings
 
