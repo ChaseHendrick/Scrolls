@@ -1,6 +1,6 @@
 """VolCodec lossless: a Python binding and command line for the volcodec_ng lossless chunk codec.
 
-volcodec_ng codes one 128^3 uint8 CT chunk (z-major) losslessly: each voxel is predicted from 40 causal neighbours
+volcodec_ng codes one 128^3 uint8 CT chunk (z-major) losslessly: each voxel is predicted from 40 causal neighbors
 with weights fitted per chunk, and the residual is rANS coded. Every voxel decodes exactly; the encoder writes the
 same bytes on every build. The C sources are in kit/volcodec_ng/ (MIT, Copyright Chase Hendrick); this module
 compiles them once with the system C compiler into a cache folder and calls them through ctypes:

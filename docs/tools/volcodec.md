@@ -21,7 +21,7 @@
 
 ## What it does
 
-VolCodec is Chase Hendrick's codec for scroll CT. Its lossless mode, volcodec_ng mode 6, codes one 128^3 uint8 chunk (2,097,152 voxels, z-major, the layout of an uncompressed zarr chunk) at a time: each voxel is predicted from 40 already decoded neighbours with weights fitted per chunk, and the prediction error is rANS coded with tables chosen by local activity. A constant chunk takes 13 bytes; a chunk that would not shrink is stored raw (mode 2). Decoding is integer only, so every machine decodes the same voxels, and the encoder writes the same bytes on every build.
+VolCodec is Chase Hendrick's codec for scroll CT. Its lossless mode, volcodec_ng mode 6, codes one 128^3 uint8 chunk (2,097,152 voxels, z-major, the layout of an uncompressed zarr chunk) at a time: each voxel is predicted from 40 already decoded neighbors with weights fitted per chunk, and the prediction error is rANS coded with tables chosen by local activity. A constant chunk takes 13 bytes; a chunk that would not shrink is stored raw (mode 2). Decoding is integer only, so every machine decodes the same voxels, and the encoder writes the same bytes on every build.
 
 The C sources were written for villa (villa PR [#2232](https://github.com/ScrollPrize/villa/pull/2232), closed unmerged on 23 Oct 2026). Here they stand alone: `kit volcodec` compiles them once with your C compiler and calls them through ctypes, so you can compress chunks, check the format and measure it on your data. It does not read or write zarr stores by itself and does not plug into VC3D.
 
