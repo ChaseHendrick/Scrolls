@@ -608,6 +608,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; simfa
 
 ## History
 
+- 2026-12-05: the dataset card gains a Gray values section, the panel `hist` draws (`b25b611`).
 - 2026-12-05: `estimate` reports `jit` and times the numba path when kit.simjit's kernels are on (`0e17e96`).
 - 2026-12-05: `ablate` and the spec field `off`: matched variants with one scrollsim2 stage switched off each, recorded in the manifest and described on the card (`18a6233`).
 - 2026-12-05: storage quantization (`quant`: int16 or int32 steps, float16, smallest integers, bit-packing, zarr v3 sharding with zstd and bitshuffle), `Patches(raw=True)`, bytes per item in `estimate`, and the benchmark (`fba45d6`).
