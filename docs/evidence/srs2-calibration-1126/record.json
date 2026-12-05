@@ -1,0 +1,133 @@
+{
+ "alpha": 0.05,
+ "by": {
+  "G12_K12": {
+   "G": 12,
+   "K": 12,
+   "false_fail": 0.025,
+   "oneseed_fail": 0.01,
+   "p_quartiles": [
+    0.2892,
+    0.5922,
+    0.8125
+   ],
+   "p_sha256": "bacc2d9ca6f2c12b1d2dbd01a6b54f4bf9b8a821b5e512f2f7b342da20cc7efd",
+   "power": {
+    "0.5": 0.83,
+    "0.8": 1.0
+   },
+   "srs1_false_fail": 0.305
+  },
+  "G12_K60": {
+   "G": 12,
+   "K": 60,
+   "false_fail": 0.045,
+   "oneseed_fail": 0.04,
+   "p_quartiles": [
+    0.2605,
+    0.4919,
+    0.7312
+   ],
+   "p_sha256": "423e9962ce99c52f6acf1d64eda24f7f43c11b90243877f5005ef60bc9398c14",
+   "power": {
+    "0.5": 1.0,
+    "0.8": 1.0
+   },
+   "srs1_false_fail": 0.28
+  },
+  "G24_K24": {
+   "G": 24,
+   "K": 24,
+   "false_fail": 0.075,
+   "oneseed_fail": 0.03,
+   "p_quartiles": [
+    0.2652,
+    0.5415,
+    0.7651
+   ],
+   "p_sha256": "2519cd070113d514f9da8eb729d4bf5d5721f0ae8052d723cd33ff480d8f63ad",
+   "power": {
+    "0.5": 0.99,
+    "0.8": 1.0
+   },
+   "srs1_false_fail": 0.235
+  },
+  "G24_K60": {
+   "G": 24,
+   "K": 60,
+   "false_fail": 0.05,
+   "oneseed_fail": 0.02,
+   "p_quartiles": [
+    0.2062,
+    0.4406,
+    0.736
+   ],
+   "p_sha256": "ff8059db8545b7e2049690527297eb45d4f10e377b46fd10db58a37d4a93c779",
+   "power": {
+    "0.5": 1.0,
+    "0.8": 1.0
+   },
+   "srs1_false_fail": 0.26
+  },
+  "G6_K6": {
+   "G": 6,
+   "K": 6,
+   "false_fail": 0.02,
+   "oneseed_fail": 0.04,
+   "p_quartiles": [
+    0.2621,
+    0.5857,
+    0.743
+   ],
+   "p_sha256": "9d141fb04ca45b16098392c363438fcd2a6413c07989f94ac39042ba3cb58d06",
+   "power": {
+    "0.5": 0.28,
+    "0.8": 0.98
+   },
+   "srs1_false_fail": 0.405
+  },
+  "G6_K60": {
+   "G": 6,
+   "K": 60,
+   "false_fail": 0.065,
+   "oneseed_fail": 0.07,
+   "p_quartiles": [
+    0.2288,
+    0.4877,
+    0.7127
+   ],
+   "p_sha256": "8bc1ef84692f99a0c54ab85482790d54f2519e72d71ef002cd0f76a410bd13ad",
+   "power": {
+    "0.5": 0.89,
+    "0.8": 1.0
+   },
+   "srs1_false_fail": 0.415
+  }
+ },
+ "critic": "feat",
+ "folds": 3,
+ "freeze": "srs2-null-calibration-1126",
+ "metrics": {
+  "admit_groups": 6,
+  "blur08_power_gmax": 1.0,
+  "false_fail_max": 0.075,
+  "srs1_false_fail_g6_max": 0.415
+ },
+ "oneseed_seed": 4622001,
+ "perms": 9999,
+ "pool": 400,
+ "pool_seeds": [
+  4621001,
+  4621400
+ ],
+ "power_reps": 100,
+ "prereg": "docs/prereg/2026-11-26-srs2-null-calibration.md",
+ "reps": 200,
+ "seconds": 190.4,
+ "sigmas": [
+  0.5,
+  0.8
+ ],
+ "standard": "SRS-2-draft",
+ "tiles_per_unit": 4
+}
