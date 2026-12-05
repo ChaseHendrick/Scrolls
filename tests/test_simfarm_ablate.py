@@ -21,6 +21,7 @@ SPEC = {"name": "abl", "kind": "patches", "items": 2, "seed": 5, "format": "npz"
         "patch": {"size": 16, "per_item": 2, "truth": ["contact", "uvw"]}}
 
 
+@unittest.skipUnless(HAVE, "needs numpy and scipy")
 class SpecTest(unittest.TestCase):
     def test_stages_are_scrollsim2_parameters(self):
         from kit import scrollsim2 as s2
