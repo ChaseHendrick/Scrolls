@@ -917,7 +917,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; Scrol
 
 ## History
 
-- 2026-12-05: scanner-style quantization (`quant`, off by default and unchanged bit for bit at 0): a float to 16-bit percentile window measured once on a fixed probe, a 16 to 8-bit window with gamma and position-hashed dither, seeded variation; `truth.json` gains `quantization` when on. Tests: `tests/test_scrollsim2_quant.py`.
+- 2026-12-05: scanner-style quantization (`14df7fa`; `quant`, off by default and unchanged bit for bit at 0): a float to 16-bit percentile window measured once on a fixed probe, a 16 to 8-bit window with gamma and position-hashed dither, seeded variation; `truth.json` gains `quantization` when on. Tests: `tests/test_scrollsim2_quant.py`.
 - 2026-12-04: ScrollSim 4.0 truth (`ecae5f9`): `make --truth turn` (continuous turn coordinate) and `--truth kolle` (kollesis truth), `kolle_glue` and `kolle_glue_w` (glue band, off by default, unchanged bit for bit at 0); measured table in What's new in 4.0.
 - 2026-12-04: ScrollSim 4 ([PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)): crushed and folded scrolls (`flat`, `flat_core`, `buckle`, `overturn` and their lengths; presets `crushed` and `folded`), off by default and unchanged bit for bit at `flat` 0; `truth.json` gains `crush`. simfarm released alongside.
 - 2026-11-30: ScrollSim 3.0 (`fcfe266`): sheet ends (`ends`, `end_len`, `end_full`, `end_taper`, `end_sag`, `end_inherit`), off by default and unchanged bit for bit at `ends` 0; `truth.json` gains `sheet_ends`; the realism section reports every measured attempt, including those that did not help.

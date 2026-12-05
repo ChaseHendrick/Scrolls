@@ -136,6 +136,7 @@ See the [record](../evidence/2026-12-02-scrollfast-bench/README.md): 1.16x on on
 
 ## History
 
+- 2026-12-05: equal bit for bit with scanner-style quantization on (`14df7fa`).
 - 2026-12-02: first version ([PR 419](https://github.com/ChaseHendrick/Scrolls/pull/419)).
 
 ## Related
