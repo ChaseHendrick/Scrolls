@@ -9,10 +9,10 @@
   overlaid and compared by the 1D Wasserstein distance and the Kolmogorov-Smirnov statistic.
 
   python -m kit simfarm preview SPEC [SPEC ...] OUT [--n 4] [--size 64]
-  python -m kit simfarm hist DATASET [--group G] [--split S] [--ref VOLUME.zarr] [--out PATH] [--rows 2000]
+  python -m kit simfarm hist DATASET [--group G] [--split S] [--ref VOLUME.zarr] [--path PATH] [--rows 2000]
 
-A histogram distance to a real volume compares gray-value distributions only; it is not a realism test and says
-nothing about whether a model trained on the data reads a real scroll. Drawing needs numpy and Pillow.
+A histogram distance to a real volume compares gray-value distributions only; it is not a realism test (no simulated
+set passes the realism judge, kit.simcritic, yet) and says nothing about whether a model trained on the data reads a real scroll. Drawing needs numpy and Pillow.
 """
 import json
 import math
@@ -304,7 +304,7 @@ def hist(out, group=None, split=None, ref=None, path=None, rows=2000, seed=0):
         gray_series.append(dict(res["ref"]["gray"], label="reference"))
     res["seconds"] = round(time.time() - t0, 1)
     res["note"] = ("Histograms of synthetic data. A distance to a reference compares gray-value distributions only; "
-                   "it is not a realism test.")
+                   "it is not a realism test, and no simulated set passes the realism judge (kit.simcritic) yet.")
     path = Path(path) if path else Path(out) / "hist.json"
     path.write_text(json.dumps(res, indent=1) + "\n")
     try:

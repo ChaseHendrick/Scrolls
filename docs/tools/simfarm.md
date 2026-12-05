@@ -155,7 +155,7 @@ usage: python -m kit simfarm merge [-h] [--link] src [src ...]
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `src` | required | two or more finished datasets, then OUT, a new folder |
+| `src` | required | one or more finished datasets, then OUT, a new folder |
 | `--link` | off | hard-link the shard files instead of copying them (same file system only) |
 
 ### `python -m kit simfarm preview`
@@ -250,6 +250,7 @@ Renders the same 16 synthetic patches in five layouts (Storage quantization) and
 | Function | Returns | Raises | Notes |
 | --- | --- | --- | --- |
 | `load_spec(spec)` | the checked spec dict, defaults filled | `FarmError` | SPEC is a dict or a path to a JSON file; it draws item 0 to refuse a bad scrollsim2 parameter early |
+| `spec_sha(s)` | str | | SHA-256 of a spec, leaving out fields added after the first public release (`LATER_FIELDS`) while they hold their default, so a dataset planned by earlier code still resumes, indexes and loads |
 | `get_item(man, i)` | dict | `FarmError` when I lies outside the plan | Item I from a listed manifest, or drawn from the spec for a streamed plan; the same dict either way |
 | `pack_size(man)` | int | | Items per shard file (`pack`, 1 by default) |
 | `n_units(man)` | int | | Shard files in the dataset: one per item, or one per `pack` items |
@@ -474,7 +475,7 @@ One dataset can hold several specs: `python -m kit simfarm plan crushed.json rou
 
 - **`preview SPEC... OUT --n 4`** renders a few small items per spec (a scrolls spec previews as small patches) and writes `preview.png`: one row per group, a CT slice per item with its exact labels outlined, and the group's gray-value histogram. It plans nothing, so a spec can be checked by eye in seconds before a big run.
 - **Card stats.** `index` adds a Stats section to the dataset card: per group and split, n, mean and the 5th, 50th and 95th percentiles of sheet share, windings, pressed share (per patch) and voxel size (per item), read from the records, plus `stats.png`. `stats OUT` prints the same as JSON.
-- **`hist OUT`** writes histograms of CT gray values (a seeded sample of rows), sheet share, windings, pressed share and the turn coordinate (where the dataset holds `turn`) per group and split, as `hist.json` and `hist.png`. With `--ref VOLUME.zarr` the volume's gray-value histogram is overlaid and each group and split is compared to it by the 1D Wasserstein distance (in gray levels) and the Kolmogorov-Smirnov statistic. This compares gray-value distributions only; it is not a realism test. The tests use synthetic stand-in volumes: one drawn from the dataset's own gray values (the control, distance near 0) and one shifted by 30 levels.
+- **`hist OUT`** writes histograms of CT gray values (a seeded sample of rows), sheet share, windings, pressed share and the turn coordinate (where the dataset holds `turn`) per group and split, as `hist.json` and `hist.png`. With `--ref VOLUME.zarr` the volume's gray-value histogram is overlaid and each group and split is compared to it by the 1D Wasserstein distance (in gray levels) and the Kolmogorov-Smirnov statistic. This compares gray-value distributions only; it is not a realism test: no simulated set passes the realism judge ([simcritic](simcritic.md)) yet. The tests use synthetic stand-in volumes: one drawn from the dataset's own gray values (the control, distance near 0) and one shifted by 30 levels.
 
 ### Merging datasets
 
@@ -484,7 +485,7 @@ One dataset can hold several specs: `python -m kit simfarm plan crushed.json rou
 
 The spec's `quant` stores arrays smaller without changing what they mean, and the loader reads them back:
 
-- Float arrays (`u`, `v`, `w`, `turn`, `wind`): `{"int16": STEP}` or `{"int32": STEP}` stores round(x / STEP), NaN kept as the type's smallest value. The worst-case error is half a step (plus float32 rounding of the value read back) for values within the type's range; values beyond it are clipped and counted, and the card says how many. `"float16"` has a relative error of at most 2^-11. Pick int32 for `u` (arc length runs to thousands of voxels).
+- Float arrays (`u`, `v`, `w`, `turn`, `wind`): `{"int16": STEP}` or `{"int32": STEP}` stores round(x / STEP), NaN kept as the type's smallest value; +inf and -inf are stored as NaN and counted (`inf_as_nan`). The worst-case error is half a step (plus float32 rounding of the value read back) for values within the type's range, which is plus or minus 32,767 steps for int16 (for example 32.8 turns at a step of 0.001 turns, or 327 voxels at 0.01 voxels); values beyond it are clipped and counted, and the card says how many. `"float16"` has a relative error of at most 2^-11 for magnitudes from about 6.1e-5 to 65504; smaller nonzero values lose more (`below_normal`) and larger ones become inf (`overflow`), both counted. Pick int32, or a larger step, for `u` (arc length runs to thousands of voxels) and for `turn` and `wind` on full-size scrolls (they count turns from the inner end and pass 100 on large ones).
 - Integer arrays: `"smallest"` stores the smallest unsigned type that holds the array (exact), and `"bitpack"` stores a 0/1 array such as `ink` 8 voxels a byte along the last axis (exact).
 - `"zarr": {"shard": true, "codec": "zstd", "level": 3, "bitshuffle": true}` writes each shard as zarr v3 with one shard per array and that codec; without zarr v3 it is written as before, and the record and card say so.
 - `Patches` returns every array in its rendered dtype; `Patches(..., raw=True)` gives the stored values. The card's Storage section states each setting and its worst-case error, and `estimate` reports `bytes_per_item` as the spec stores it and unquantized.
