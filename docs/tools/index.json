@@ -2168,67 +2168,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 218,
+     "end_line": 222,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 219,
-     "end_line": 247,
-     "applicable": true
-    },
-    {
-     "name": "Inputs",
-     "start_line": 248,
+     "start_line": 223,
      "end_line": 251,
      "applicable": true
     },
     {
-     "name": "Outputs",
+     "name": "Inputs",
      "start_line": 252,
-     "end_line": 262,
+     "end_line": 255,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 256,
+     "end_line": 266,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 263,
-     "end_line": 276,
+     "start_line": 267,
+     "end_line": 280,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 277,
-     "end_line": 286,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 287,
+     "start_line": 281,
      "end_line": 290,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "Cost and time",
      "start_line": 291,
-     "end_line": 300,
+     "end_line": 294,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 295,
+     "end_line": 304,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 301,
-     "end_line": 308,
+     "start_line": 305,
+     "end_line": 312,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 309,
-     "end_line": 320,
+     "start_line": 313,
+     "end_line": 324,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 321,
-     "end_line": 327,
+     "start_line": 325,
+     "end_line": 331,
      "applicable": true
     }
    ]
@@ -7192,61 +7192,61 @@
     {
      "name": "Python API",
      "start_line": 107,
-     "end_line": 127,
+     "end_line": 128,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 128,
-     "end_line": 131,
+     "start_line": 129,
+     "end_line": 132,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 132,
-     "end_line": 140,
+     "start_line": 133,
+     "end_line": 141,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 141,
-     "end_line": 153,
+     "start_line": 142,
+     "end_line": 154,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 154,
-     "end_line": 157,
+     "start_line": 155,
+     "end_line": 158,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 158,
-     "end_line": 161,
+     "start_line": 159,
+     "end_line": 162,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 162,
-     "end_line": 171,
+     "start_line": 163,
+     "end_line": 172,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 172,
-     "end_line": 175,
+     "start_line": 173,
+     "end_line": 176,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 176,
-     "end_line": 180,
+     "start_line": 177,
+     "end_line": 181,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 181,
-     "end_line": 187,
+     "start_line": 182,
+     "end_line": 189,
      "applicable": true
     }
    ]
@@ -8700,6 +8700,153 @@
    ]
   },
   {
+   "id": "ink3daug",
+   "name": "ink3daug",
+   "tagline": "CT domain randomization for synthetic 3D crops",
+   "summary": "Gives each synthetic 3D crop a random draw of scanner effects (blur, resolution change, noise, gain field, contrast and histogram, quantization, a phase-retrieval mismatch) at fixed voxels, labels unchanged, from wide hand-set ranges that are not fitted to any scan.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Training",
+   "commands": [
+    "python -m kit ink3daug",
+    "python -m kit.ink3daug show",
+    "python -m kit.ink3daug draw",
+    "python -m kit.ink3daug shard"
+   ],
+   "imports": [
+    "from kit import ink3daug"
+   ],
+   "code": [
+    {
+     "path": "kit/ink3daug.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_ink3daug.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-04",
+    "commit": "99fe291"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`ink3daug`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Training",
+    "Run": "`python -m kit ink3daug`; `from kit import ink3daug`; `python -m kit.ink3daug show`, `python -m kit.ink3daug draw`, `python -m kit.ink3daug shard`",
+    "Code": "`kit/ink3daug.py`",
+    "Tests": "`tests/test_ink3daug.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy; torch for `apply_torch`",
+    "Runs on": "CPU or GPU. numpy `apply` on a 256^3 uint8 crop with every family on: about 4 s on one core (7.9 s for a crop and its twin; cloud container, 2 Dec 2026); `apply_torch` 4.3 s on CPU for the same crop",
+    "Network": "None",
+    "Writes": "`shard SRC DST`: a new shard folder (crops and `manifest.json`); nothing else",
+    "Go-ahead": "Not needed",
+    "Released": "2026-12-04, with ScrollSim 4",
+    "Checked": "2026-12-04 against commit `99fe291`"
+   },
+   "page": "docs/tools/ink3daug.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 33,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 34,
+     "end_line": 44,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 45,
+     "end_line": 55,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 56,
+     "end_line": 63,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 64,
+     "end_line": 102,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 103,
+     "end_line": 118,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 119,
+     "end_line": 122,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 123,
+     "end_line": 132,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 133,
+     "end_line": 147,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 148,
+     "end_line": 156,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 157,
+     "end_line": 160,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 161,
+     "end_line": 170,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 171,
+     "end_line": 174,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 175,
+     "end_line": 178,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 179,
+     "end_line": 183,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "ink3dcrop",
    "name": "ink3dcrop",
    "tagline": "score a 3D ink prediction on one CT crop, with controls that can fail",
@@ -9157,6 +9304,160 @@
      "name": "Related",
      "start_line": 200,
      "end_line": 203,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "ink3dsynth",
+   "name": "ink3dsynth",
+   "tagline": "synthetic 3D ink training crops from ScrollSim",
+   "summary": "Cuts prize-sized CT crops (at most 256^3) with exact per-voxel 3D ink, sheet, recto-side and no-ink-twin targets from many ScrollSim scrolls and Hard Cases layouts, as training data for 3D ink models (it does not show that such training helps on real CT).",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Training",
+   "commands": [
+    "python -m kit ink3dsynth",
+    "python -m kit hardink",
+    "python -m kit.ink3dsynth config",
+    "python -m kit.ink3dsynth shard",
+    "python -m kit.ink3dsynth check",
+    "python -m kit.hardink crop",
+    "python -m kit.hardink shard",
+    "python -m kit.hardink check"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "kit/ink3dsynth.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/hardink.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_ink3dsynth.py",
+    "tests/test_hardink.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed on a local CPU"
+   },
+   "checked": {
+    "date": "2026-12-04",
+    "commit": "99fe291"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`ink3dsynth`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Training",
+    "Run": "`python -m kit ink3dsynth`, `python -m kit hardink`, `python -m kit.ink3dsynth config`, `python -m kit.ink3dsynth shard`, `python -m kit.ink3dsynth check`, `python -m kit.hardink crop`, `python -m kit.hardink shard`, `python -m kit.hardink check`",
+    "Code": "`kit/ink3dsynth.py`, `kit/hardink.py`",
+    "Tests": "`tests/test_ink3dsynth.py`, `tests/test_hardink.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy; Pillow for font glyphs (else stroke glyphs). No scroll data",
+    "Runs on": "CPU. A 64^3 shard of one scroll with 2 crops: 15 s; three 64^3 hard-case crops: 4.3 s (one core of a 4-core cloud container, 4 Dec 2026)",
+    "Network": "None",
+    "Writes": "`shard OUT`: `OUT/sSEED-cII.npz` per crop and `OUT/manifest.json`",
+    "Go-ahead": "Not needed on a local CPU",
+    "Released": "2026-12-04, with ScrollSim 4",
+    "Checked": "2026-12-04 against commit `99fe291`"
+   },
+   "page": "docs/tools/ink3dsynth.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 37,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 38,
+     "end_line": 47,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 48,
+     "end_line": 56,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 57,
+     "end_line": 66,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 67,
+     "end_line": 159,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 160,
+     "end_line": 187,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 188,
+     "end_line": 191,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 192,
+     "end_line": 213,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 214,
+     "end_line": 230,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 231,
+     "end_line": 238,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 239,
+     "end_line": 242,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 243,
+     "end_line": 252,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 253,
+     "end_line": 258,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 259,
+     "end_line": 262,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 263,
+     "end_line": 268,
      "applicable": true
     }
    ]
@@ -17032,37 +17333,37 @@
     {
      "name": "How it works",
      "start_line": 112,
-     "end_line": 117,
+     "end_line": 119,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 118,
-     "end_line": 121,
+     "start_line": 120,
+     "end_line": 123,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 122,
-     "end_line": 131,
+     "start_line": 124,
+     "end_line": 133,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 132,
-     "end_line": 135,
+     "start_line": 134,
+     "end_line": 137,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 136,
-     "end_line": 139,
+     "start_line": 138,
+     "end_line": 143,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 140,
-     "end_line": 143,
+     "start_line": 144,
+     "end_line": 148,
      "applicable": true
     }
    ]
@@ -17210,6 +17511,150 @@
    ]
   },
   {
+   "id": "scrollinf",
+   "name": "scrollinf",
+   "tagline": "an infinite synthetic scroll, rendered lazily",
+   "summary": "A ScrollSim-style rolled sheet with no end in z: any box at any height is rendered on demand from the seed and the voxel position, with exact truth, seamless across chunk borders, and a patch stream that never repeats.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Training",
+   "commands": [
+    "python -m kit.scrollinf block Z0 Z1"
+   ],
+   "imports": [
+    "from kit.scrollinf import InfiniteScroll, patches, torch_dataset"
+   ],
+   "code": [
+    {
+     "path": "kit/scrollinf.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_scrollinf.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-05",
+    "commit": "1dde49f"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`scrollinf`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Training",
+    "Run": "`python -m kit.scrollinf block Z0 Z1`; library `from kit.scrollinf import InfiniteScroll, patches, torch_dataset`",
+    "Code": "`kit/scrollinf.py`",
+    "Tests": "`tests/test_scrollinf.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy; torch only for `torch_dataset`. No scroll data",
+    "Runs on": "CPU, one core. One 64^3 chunk inside the roll: 0.59 s; one 64 x 256 x 256 slab (the whole default section): 13.2 s (4-core x86_64 container, 5 Dec 2026, one run each)",
+    "Network": "None",
+    "Writes": "Nothing, or one `.npz` with `block --out`",
+    "Go-ahead": "Not needed",
+    "Released": "Not yet (this change)",
+    "Checked": "2026-12-05 against commit `1dde49f`"
+   },
+   "page": "docs/tools/scrollinf.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 33,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 34,
+     "end_line": 39,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 40,
+     "end_line": 65,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 66,
+     "end_line": 71,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 72,
+     "end_line": 86,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 87,
+     "end_line": 99,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 100,
+     "end_line": 117,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 118,
+     "end_line": 121,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 122,
+     "end_line": 145,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 146,
+     "end_line": 149,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 150,
+     "end_line": 153,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 154,
+     "end_line": 163,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 164,
+     "end_line": 167,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 168,
+     "end_line": 171,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 172,
+     "end_line": 176,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "scrollsim2",
    "name": "scrollsim2",
    "tagline": "a full-scale synthetic scroll with exact truth",
@@ -17239,10 +17684,16 @@
     {
      "path": "kit/scrollsim2.py",
      "symbols": []
+    },
+    {
+     "path": "scripts/scrollsim4/",
+     "symbols": []
     }
    ],
    "tests": [
-    "tests/test_scrollsim2.py"
+    "tests/test_scrollsim2.py",
+    "tests/test_scrollsim2_crush.py",
+    "tests/test_scrollsim2_truth4.py"
    ],
    "go_ahead": {
     "needed": false,
@@ -17259,14 +17710,14 @@
     "Kind": "kit module",
     "Area": "Surfaces and tracing",
     "Run": "`python -m kit.scrollsim2 make`, `estimate`, `pyramid`, `verify`, `publish`, `vc3d`, `nps`, `library`, `g1`, `g1-compare`, `info`; library `from kit import scrollsim2`",
-    "Code": "`kit/scrollsim2.py`",
-    "Tests": "`tests/test_scrollsim2.py`",
+    "Code": "`kit/scrollsim2.py`; `scripts/scrollsim4/` (the measurements behind What's new in 4.0)",
+    "Tests": "`tests/test_scrollsim2.py`, `tests/test_scrollsim2_crush.py` (crushed and folded scrolls), `tests/test_scrollsim2_truth4.py` (turn and kollesis truth)",
     "Needs": "Python 3.10 or newer, numpy, scipy (ndimage), zarr 3 for `make` (it writes zarr format 2); all in `pip install -e \".[maps]\"`. No scroll data",
     "Runs on": "CPU, any core count (forked workers, at most 16 by default). Smoke scroll (64 x 208 x 208, 4.8 turns): 7.2 s wall on 4 workers, 98 MB peak per process (measured 2026-11-18, 4-core cloud container)",
     "Network": "None",
-    "Writes": "`make OUT`: `OUT/ct.zarr`, `OUT/truth/labels.zarr` (levels as the CT), `OUT/truth.json`, `OUT/truth/make-key.json`, `OUT/truth/done.txt`, with `--truth contact,uvw` `OUT/truth/contact.zarr` and `OUT/truth/uvw.zarr`, and with `--surfaces` `OUT/truth/surfaces/spiral-center/` and `spiral-recto/`; with ink on, `OUT/truth/ink.zarr` and an `ink.tif` in each surface folder. `publish SRC DST`: a copy in `DST`. `pyramid OUT`: rewrites CT and label levels 1 and up. `vc3d SIM OUT`: `OUT/scrollsim2.volpkg.json`, `OUT/volumes/` (links, or copies with `--copy`), `OUT/paths/`",
+    "Writes": "`make OUT`: `OUT/ct.zarr`, `OUT/truth/labels.zarr` (levels as the CT), `OUT/truth.json`, `OUT/truth/make-key.json`, `OUT/truth/done.txt`, with `--truth contact,uvw,turn,kolle` `OUT/truth/contact.zarr`, `OUT/truth/uvw.zarr`, `OUT/truth/turn.zarr` and `OUT/truth/kolle.zarr`, and with `--surfaces` `OUT/truth/surfaces/spiral-center/` and `spiral-recto/`; with ink on, `OUT/truth/ink.zarr` and an `ink.tif` in each surface folder. `publish SRC DST`: a copy in `DST`. `pyramid OUT`: rewrites CT and label levels 1 and up. `vc3d SIM OUT`: `OUT/scrollsim2.volpkg.json`, `OUT/volumes/` (links, or copies with `--copy`), `OUT/paths/`",
     "Go-ahead": "Not needed on a local CPU. A rented run follows hard rule 11",
-    "Released": "Public `main` since 2026-11-18",
+    "Released": "Public `main` since 2026-11-18; ScrollSim 4 (crushed and folded scrolls) 2026-12-04",
     "Checked": "2026-11-30 against commit `fcfe266` (72 tests pass, about 8 minutes on the M5 Pro)"
    },
    "page": "docs/tools/scrollsim2.md",
@@ -17274,103 +17725,103 @@
     {
      "name": "What it does",
      "start_line": 22,
-     "end_line": 120,
-     "applicable": true
-    },
-    {
-     "name": "Realism: in progress",
-     "start_line": 121,
-     "end_line": 144,
-     "applicable": true
-    },
-    {
-     "name": "When to use it",
-     "start_line": 145,
-     "end_line": 157,
-     "applicable": true
-    },
-    {
-     "name": "Quick start",
-     "start_line": 158,
      "end_line": 168,
      "applicable": true
     },
     {
-     "name": "Tutorials",
+     "name": "Realism: in progress",
      "start_line": 169,
-     "end_line": 358,
+     "end_line": 192,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 193,
+     "end_line": 205,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 206,
+     "end_line": 216,
+     "applicable": true
+    },
+    {
+     "name": "Tutorials",
+     "start_line": 217,
+     "end_line": 406,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 359,
-     "end_line": 392,
+     "start_line": 407,
+     "end_line": 440,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 393,
-     "end_line": 576,
+     "start_line": 441,
+     "end_line": 624,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 577,
-     "end_line": 617,
+     "start_line": 625,
+     "end_line": 671,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 618,
-     "end_line": 676,
+     "start_line": 672,
+     "end_line": 738,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 677,
-     "end_line": 710,
+     "start_line": 739,
+     "end_line": 773,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 711,
-     "end_line": 791,
+     "start_line": 774,
+     "end_line": 864,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 792,
-     "end_line": 818,
+     "start_line": 865,
+     "end_line": 891,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 819,
-     "end_line": 825,
+     "start_line": 892,
+     "end_line": 898,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 826,
-     "end_line": 838,
+     "start_line": 899,
+     "end_line": 911,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 839,
-     "end_line": 842,
+     "start_line": 912,
+     "end_line": 917,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 843,
-     "end_line": 856,
+     "start_line": 918,
+     "end_line": 934,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 857,
-     "end_line": 865,
+     "start_line": 935,
+     "end_line": 944,
      "applicable": true
     }
    ]
@@ -18812,6 +19263,190 @@
    ]
   },
   {
+   "id": "simfarm",
+   "name": "simfarm",
+   "tagline": "ScrollSim datasets at scale",
+   "summary": "Plans thousands of seeded ScrollSim scenes from one JSON spec, renders them in parallel on one machine or as sharded batch jobs (Hugging Face Jobs, SLURM arrays), and writes a sharded dataset with exact truth, a manifest, a dataset card and a loader.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Training",
+   "commands": [
+    "python -m kit simfarm plan",
+    "python -m kit simfarm estimate",
+    "python -m kit simfarm run",
+    "python -m kit simfarm status",
+    "python -m kit simfarm verify",
+    "python -m kit simfarm index",
+    "python -m kit simfarm jobs",
+    "python -m kit simfarm merge",
+    "python -m kit simfarm preview",
+    "python -m kit simfarm hist",
+    "python -m kit simfarm stats",
+    "python -m kit simfarm ablate",
+    "python -m kit.simfarm ..."
+   ],
+   "imports": [
+    "from kit import simfarm"
+   ],
+   "code": [
+    {
+     "path": "kit/simfarm.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/simfarm_viz.py",
+     "symbols": []
+    },
+    {
+     "path": "scripts/simfarm/",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_simfarm.py",
+    "tests/test_simfarm_scale.py",
+    "tests/test_simfarm_groups.py",
+    "tests/test_simfarm_specs.py",
+    "tests/test_simfarm_split.py",
+    "tests/test_simfarm_viz.py",
+    "tests/test_simfarm_merge.py",
+    "tests/test_simfarm_quant.py",
+    "tests/test_simfarm_ablate.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed on a local CPU. Running the printed `hf jobs run` lines rents compute on your Hugging Face account (hard rule 11)"
+   },
+   "checked": {
+    "date": "2026-12-05",
+    "commit": "56cea24"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`simfarm`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Training",
+    "Run": "`python -m kit simfarm plan`, `python -m kit simfarm estimate`, `python -m kit simfarm run`, `python -m kit simfarm status`, `python -m kit simfarm verify`, `python -m kit simfarm index`, `python -m kit simfarm jobs`, `python -m kit simfarm merge`, `python -m kit simfarm preview`, `python -m kit simfarm hist`, `python -m kit simfarm stats`, `python -m kit simfarm ablate` (also `python -m kit.simfarm ...`); library `from kit import simfarm`",
+    "Code": "`kit/simfarm.py`; `kit/simfarm_viz.py` (preview, stats, hist); `scripts/simfarm/` (the quantization benchmark)",
+    "Tests": "`tests/test_simfarm.py`, `tests/test_simfarm_scale.py`, `tests/test_simfarm_groups.py`, `tests/test_simfarm_specs.py`, `tests/test_simfarm_split.py`, `tests/test_simfarm_viz.py`, `tests/test_simfarm_merge.py`, `tests/test_simfarm_quant.py`, `tests/test_simfarm_ablate.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy (ndimage); zarr 3 for the default zarr shards and the scrolls kind (it writes zarr format 2); all in `pip install -e \".[maps]\"`. No scroll data",
+    "Runs on": "CPU, one process per item. 64^3 patches with contact and u, v, w truth: about 1.6 to 1.7 core-seconds each with no scan model, 8.7 with `--scan lab` and 12.6 with `--scan synchrotron` at `group` 2 (measured 2026-11-25, 4-core cloud container; Cost and time)",
+    "Network": "None. `jobs` prints `hf jobs run` lines and runs nothing; the Jobs it describes clone this repository and pip packages",
+    "Writes": "`plan OUT`: `OUT/manifest.json`. `run OUT`: per item `OUT/shards/ID.zarr` (or `.npz`) and its record `OUT/shards/ID.json`, or for the scrolls kind `OUT/scrolls/ID/` (a whole `scrollsim2 make` folder). `index OUT`: `OUT/dataset.jsonl`, `OUT/README.md`. Temp files under `KIT_SIMFARM_TMP` or the system temp folder, removed after each shard",
+    "Go-ahead": "Not needed on a local CPU. Running the printed `hf jobs run` lines rents compute on your Hugging Face account (hard rule 11)",
+    "Released": "2026-12-04, with ScrollSim 4",
+    "Checked": "2026-12-05 against commit `56cea24` plus this module and the scale work (20 tests pass; 1e4 and 1e5 item runs on Hugging Face Jobs; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02)"
+   },
+   "page": "docs/tools/simfarm.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 35,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 36,
+     "end_line": 47,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 48,
+     "end_line": 66,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 67,
+     "end_line": 78,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 79,
+     "end_line": 263,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 264,
+     "end_line": 327,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 328,
+     "end_line": 359,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 360,
+     "end_line": 385,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 386,
+     "end_line": 459,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 460,
+     "end_line": 463,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 464,
+     "end_line": 481,
+     "applicable": true
+    },
+    {
+     "name": "Groups",
+     "start_line": 482,
+     "end_line": 571,
+     "applicable": true
+    },
+    {
+     "name": "Scale",
+     "start_line": 572,
+     "end_line": 590,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 591,
+     "end_line": 602,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 603,
+     "end_line": 608,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 609,
+     "end_line": 623,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 624,
+     "end_line": 628,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "simgan",
    "name": "simgan",
    "tagline": "learn a real CT look for simulated sheet tiles",
@@ -19264,6 +19899,292 @@
      "name": "Related",
      "start_line": 170,
      "end_line": 173,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "simjit",
+   "name": "simjit",
+   "tagline": "optional numba kernels for ScrollSim renders, bit for bit",
+   "summary": "Compiled versions of the lookups a profile found hottest in kit.scrollfast's render, used when numba is installed, with the same output bit for bit and a numpy fallback when it is not.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Compute and cost",
+   "commands": [
+    "python -m kit.simjit bench"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "kit/simjit.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_simjit.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-05",
+    "commit": "0e17e96"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`simjit`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Compute and cost",
+    "Run": "`python -m kit.simjit bench`; used by kit.scrollfast (and so simfarm) when numba is installed",
+    "Code": "`kit/simjit.py`",
+    "Tests": "`tests/test_simjit.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy; numba optional (`pip install -e \".[jit]\"` or `pip install numba`; BSD license per its package metadata; measured with 0.68.1). No scroll data",
+    "Runs on": "CPU. A 64^3 block: 0.38 s with the kernels against 0.67 s without; 128^3: 2.35 s against 3.94 s (4-core x86_64 container, 5 Dec 2026, [record](../evidence/2026-12-05-simjit/README.md))",
+    "Network": "None",
+    "Writes": "Nothing (prints only); numba's own cache in `kit/__pycache__`",
+    "Go-ahead": "Not needed",
+    "Released": "Not yet (this change)",
+    "Checked": "2026-12-05 against commit `0e17e96`"
+   },
+   "page": "docs/tools/simjit.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 27,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 28,
+     "end_line": 33,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 34,
+     "end_line": 41,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 42,
+     "end_line": 47,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 48,
+     "end_line": 59,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 60,
+     "end_line": 69,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 70,
+     "end_line": 73,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 74,
+     "end_line": 77,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 78,
+     "end_line": 85,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 86,
+     "end_line": 89,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 90,
+     "end_line": 99,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 100,
+     "end_line": 109,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 110,
+     "end_line": 113,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 114,
+     "end_line": 117,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 118,
+     "end_line": 122,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "simpaint",
+   "name": "simpaint",
+   "tagline": "learned CT texture over ScrollSim's exact layouts",
+   "summary": "Paints ScrollSim Hard Cases sheet layouts with Synthetic-Slices' learned diffusion texture (their v0.2 generator), as 2D tiles or as z-coherent 3D stacks, so the texture is learned while every sheet label stays exact.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Training",
+   "commands": [
+    "python -m kit.simpaint tiles|volume|check"
+   ],
+   "imports": [
+    "from kit import simpaint"
+   ],
+   "code": [
+    {
+     "path": "kit/simpaint.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_simpaint.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed on your own machine"
+   },
+   "checked": {
+    "date": "2026-12-02",
+    "commit": "eeab147"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`simpaint`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Training",
+    "Run": "`python -m kit.simpaint tiles|volume|check`; library: `from kit import simpaint`",
+    "Code": "`kit/simpaint.py`",
+    "Tests": "`tests/test_simpaint.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy, torch, safetensors, huggingface_hub, scikit-image, opencv-python-headless; the `synthetic_slices` package at commit `bf8d26f502ed38c188c409d7f3011a7a11c4cf89` (`pip install --no-deps git+https://github.com/vincentl065/Synthetic-Slices@bf8d26f502ed38c188c409d7f3011a7a11c4cf89`)",
+    "Runs on": "GPU (cuda) or CPU. CPU in a 4-core cloud container: about 2.8 s per 256 px tile per sampling step (2 tiles, 2 steps, 2 Dec 2026), so the default 32 steps take about 1.5 minutes a tile; their README gives 34 s a tile on 8 CPU threads",
+    "Network": "huggingface.co once per weight file (`vincentl065/Synthetic-Slices`), cached by huggingface_hub; github.com for the package install",
+    "Writes": "`tiles`: one `.npz` (the shard with `image` painted, `image_phys` kept, `style`, `credit`); `volume`: one `.npz` with `ct`, `sheet`, `lines`",
+    "Go-ahead": "Not needed on your own machine",
+    "Released": "Scrolls kit (4 Dec 2026)",
+    "Checked": "2026-12-02 against commit `eeab147` plus this module (12 tests; the quick start below run on CPU with the real package and weights)"
+   },
+   "page": "docs/tools/simpaint.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 38,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 39,
+     "end_line": 49,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 50,
+     "end_line": 60,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 61,
+     "end_line": 89,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 90,
+     "end_line": 103,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 104,
+     "end_line": 107,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 108,
+     "end_line": 111,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 112,
+     "end_line": 122,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 123,
+     "end_line": 126,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 127,
+     "end_line": 130,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 131,
+     "end_line": 140,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 141,
+     "end_line": 144,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 145,
+     "end_line": 148,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 149,
+     "end_line": 152,
      "applicable": true
     }
    ]

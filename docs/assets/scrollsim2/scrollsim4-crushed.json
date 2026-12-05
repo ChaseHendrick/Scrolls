@@ -1,0 +1,71 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "scrollsim4-crushed",
+  "label": "Synthetic demo",
+  "alt": "Six panels of one synthetic axial slice, 448 by 448 voxels, in three columns. Left: an elliptical spiral of papyrus windings whose sheets thin along the short axis. Middle: the same scroll flattened onto a straight core, a stadium shape whose sheets keep about their thickness, with a gentle buckle. Right: the flattened stack sheared into wavy folds. Below each, the same slice with each winding in one of six repeating colors.",
+  "caption": "Synthetic demo: ScrollSim 4 crushed and folded scrolls beside the earlier affine squash, density above and exact winding labels below. No scan data.",
+  "license": "Apache-2.0",
+  "release_id": null,
+  "data": null,
+  "sources": [],
+  "outputs": [
+    {
+      "file": "scrollsim4-crushed.png",
+      "bytes": 301590,
+      "sha256": "44e920758be2eec246d86b3b5b2f22e5527f171a820a6b2e95c81e8939dd58a6",
+      "width": 1408,
+      "height": 988,
+      "kind": "still",
+      "format": "png"
+    }
+  ],
+  "inputs": [],
+  "made": "2026-12-05",
+  "tool": {
+    "scripts": [
+      "common.py",
+      "scrollsim4_crushed.py"
+    ],
+    "scripts_sha256": "81ee14d270b704f48373d169865bfb28d38bd4fb819337ab0308ba12110bca58",
+    "base_commit": "ac42f9acb9adc4acf5906ffd3a98e8a1774c7f64"
+  },
+  "command": "python scripts/media/scrollsim4_crushed.py --out-dir docs/assets/scrollsim2",
+  "scrollsim2": {
+    "base": {
+      "shape": [
+        16,
+        448,
+        448
+      ],
+      "pitch": 12.0,
+      "thick": 5.0,
+      "seed": 11,
+      "contact_share": 0.3,
+      "warp": 3.0
+    },
+    "presets": [
+      null,
+      "crushed",
+      "folded"
+    ],
+    "crush": {
+      "round": null,
+      "crushed": {
+        "flat_core_vox": 165.76,
+        "fold_stretch_q05_50_95": [
+          0.947,
+          1.011,
+          1.086
+        ]
+      },
+      "folded": {
+        "flat_core_vox": 165.76,
+        "fold_stretch_q05_50_95": [
+          0.77,
+          1.03,
+          1.46
+        ]
+      }
+    }
+  }
+}

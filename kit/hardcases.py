@@ -392,6 +392,10 @@ class Layout:
         s_arc = np.sign(rho - R)
         best = d_arc
         sign = s_arc
+        # in-sheet coordinate (kit.hardink's ink page): arc length along the offset sheet through the point, rho * ang
+        # on the arc (rho = R + f there), the arc's end plus the distance along the arm on a ray; continuous round the
+        # fold, so a folded sheet keeps one page
+        arc_s = np.where(on_arc, rho * ang, 0.0)
         for sgn in (-1.0, 1.0):
             ea = R * math.cos(h)
             eb = sgn * R * math.sin(h)
@@ -407,9 +411,10 @@ class Layout:
             better = d_ray < best
             best = np.where(better, d_ray, best)
             sign = np.where(better, s_ray, sign)
+            arc_s = np.where(better, sgn * ((R + s_ray * d_ray) * h + np.maximum(t, 0)), arc_s)
         f = sign * best
         # the fold zone: the arc and two pitches beyond its ends
-        return f, {"u": a, "zone_fold": (np.abs(ang) <= h + 0.35) & (rho < R + 6 * self.p0)}
+        return f, {"u": a, "s": arc_s, "zone_fold": (np.abs(ang) <= h + 0.35) & (rho < R + 6 * self.p0)}
 
     def _init_hairpin(self, rng):
         self._init_fold(rng, math.pi, THICK_MIN / 2 + 0.6, THICK_MIN / 2 + 2.5)
@@ -615,12 +620,32 @@ def _grid(np, plane, origin, shape):
     raise SimError(f"unknown plane {plane!r}")
 
 
-def raster(lay, plane="z", origin=(0, 0, 0), shape=(256, 256), eps=0.25):
+def sheet_gone(lay, m, k, z, y, x):
+    """Where sheet K (an index per position) is missing although the field puts it there: receded from a crack's
+    edge by a few voxels each, past a ragged end at the scroll's edge, or beyond the last sheet. M: the field's masks."""
+    np = _np()
+    gone = np.zeros(np.shape(k), bool)
+    if "opening_air" in m:
+        # sheets recede from the crack edge by a few voxels each
+        rec = lay.k_recede[k, (m["crack_b"] > 0).astype(int)]
+        gone |= (m["crack_half"] > 0) & (np.abs(m["crack_b"]) <= m["crack_half"] + rec)
+    if lay.kind == "edge":
+        u = m["u"]
+        for kk, (e0, w, wa, sgn) in lay.e_ends.items():
+            end = e0 + wa * w(z, y, x)
+            gone |= (k == kk) & (sgn * (u - end) > 0)
+        gone |= k > lay.e_last
+    return gone
+
+
+def raster(lay, plane="z", origin=(0, 0, 0), shape=(256, 256), eps=0.25, extra=False):
     """Rasterize LAY on a grid. Returns a dict of arrays of SHAPE: sheet (uint16, sheet id plus 1 in every sheet
     voxel, 0 in gaps and air), lines (uint16, id plus 1 on each sheet's median line in the grid's plane, or its
     median surface for a 'vol' grid), q (float32, position across the sheet, -1 to 1, nan outside sheets), air,
     crack, opening (bool), crushed (uint8 0/1 mask of the crushed look), and gpar (float32, |grad f| along the
-    grid's in-plane axes), plus levels and thick."""
+    grid's in-plane axes), plus levels and thick. EXTRA (off by default; kit.hardink's ink) adds the field itself: f,
+    its gradient grad (3, ...) and gmag, the nearest level index k, the in-sheet coordinate s (arc length round a
+    fold, else the along-stack u), the field's masks m and the grid positions zyx."""
     np = _np()
     z, y, x = _grid(np, plane, origin, shape)
     z, y, x = np.broadcast_arrays(z, y, x)
@@ -652,17 +677,9 @@ def raster(lay, plane="z", origin=(0, 0, 0), shape=(256, 256), eps=0.25):
     if "opening_air" in m:
         air |= m["opening_air"]
         crack |= m["crack"]
-        # sheets recede from the crack edge by a few voxels each
-        rec = lay.k_recede[k, (m["crack_b"] > 0).astype(int)]
-        gone |= (m["crack_half"] > 0) & (np.abs(m["crack_b"]) <= m["crack_half"] + rec)
     if "opening" in m:
         opening |= m["opening"]
-    if lay.kind == "edge":
-        u = m["u"]
-        for kk, (e0, w, wa, sgn) in lay.e_ends.items():
-            end = e0 + wa * w(z, y, x)
-            gone |= (k == kk) & (sgn * (u - end) > 0)
-        gone |= k > lay.e_last
+    gone |= sheet_gone(lay, m, k, z, y, x)
     inside = (np.abs(d) < t / 2) & ~air & ~opening & ~gone
     sheet = np.where(inside, k + 1, 0).astype(np.uint16)
     q = np.where(inside, 2 * d / t, np.nan).astype(np.float32)
@@ -692,6 +709,8 @@ def raster(lay, plane="z", origin=(0, 0, 0), shape=(256, 256), eps=0.25):
     zone |= crushed.astype(np.uint8) * ZONES["crushed"]
     out = {"sheet": sheet, "lines": lines, "q": q, "air": air, "crack": crack, "opening": opening,
            "crushed": crushed, "zone": zone, "levels": lv, "thick": th}
+    if extra:
+        out.update(f=f, grad=np.stack(gs), gmag=gmag, k=k, s=m.get("s", m["u"]), m=m, zyx=(z, y, x))
     if plane != "vol":
         out = {kk: (vv.reshape(shape) if hasattr(vv, "shape") and vv.ndim and vv.size == shape[0] * shape[1]
                     else vv) for kk, vv in out.items()}
@@ -717,10 +736,16 @@ def line_separation(lines):
 
 # physics render -------------------------------------------------------------------------------------------------
 
-def render(r, seed, crushed=0, inclusions=False, debris=False):
+def render(r, seed, crushed=0, inclusions=False, debris=False, ink=None):
     """CT (uint8) of a rasterized layout R (2D or 3D), with randomized papyrus, scan and noise settings drawn from
     SEED. Two plies per sheet, a fibre texture, gap debris, the crushed look where R['crushed'] is set, the crack and
-    the air beyond an edge kept dark, inclusions and debris, then point spread, phase rim, noise and gain."""
+    the air beyond an edge kept dark, inclusions and debris, then point spread, phase rim, noise and gain.
+
+    INK (off by default; kit.hardink.paint makes it) paints scrollsim2's ink layer model before the scan blur: arrays
+    `deposit` and `depth` (coverage times each voxel's partial volume of the deposit on the recto face and of the
+    absorbed layer inside it), `rho` (ink density relative to papyrus), `tex` and `grain` (the share of the fibre
+    texture replaced by a fine grain in the absorbed layer). It takes no draws from SEED's stream, so the same seed
+    without INK is the noink twin: the two differ only near the ink."""
     np = _np()
     nd = _ndi()
     rng = np.random.default_rng([int(seed), 104729])
@@ -742,7 +767,15 @@ def render(r, seed, crushed=0, inclusions=False, debris=False):
     fib /= fib.std() + 1e-9
     big = nd.gaussian_filter(rng.normal(size=shape), rng.uniform(6, 20))
     big /= big.std() + 1e-9
-    dens = dens * np.clip(1 + rng.uniform(0.1, 0.35) * fib + rng.uniform(0.05, 0.2) * big, 0.2, 2.0)
+    fib_a = rng.uniform(0.1, 0.35)
+    big_a = rng.uniform(0.05, 0.2)
+    base = dens
+    dens = dens * np.clip(1 + fib_a * fib + big_a * big, 0.2, 2.0)
+    if ink is not None:                                   # the ink's absorbed layer: grain and density inside the face
+        twin = dens
+        m = ink["tex"] * ink["depth"]
+        fx = fib if not ink["tex"] else (1 - m) * fib + m * ink["grain"]
+        dens = base * np.clip(1 + fib_a * fx + big_a * big, 0.2, 2.0) * (1 + ink["rho"] * ink["depth"])
     # gap debris and fill
     fill = rng.uniform(*_rb("gap"))
     blobs = nd.gaussian_filter(rng.normal(size=shape), rng.uniform(1.5, 4.0))
@@ -750,13 +783,18 @@ def render(r, seed, crushed=0, inclusions=False, debris=False):
     gapv = fill * np.clip(0.6 + 0.4 * big, 0, 2) + rng.uniform(0.0, 0.25) * blobs
     air = r["air"] | r["crack"]
     dens = np.where(inside, dens, np.where(air, 0.0, gapv))
+    if ink is not None:                                   # the deposit on the recto face, density 1 + rho
+        twin = np.where(inside, twin, np.where(air, 0.0, gapv))
+        dens = dens + (1 + ink["rho"]) * ink["deposit"]
     # crushed look: blur across sheets, lower local contrast, grain
     cr = r["crushed"].astype(bool) if crushed else np.zeros(shape, bool)
     if cr.any():
         sig = rng.uniform(1.2, 2.6)
         bl = nd.gaussian_filter(dens, sig)
         c = rng.uniform(0.55, 0.8)
-        bl = bl.mean() + c * (bl - bl.mean()) + 0.08 * nd.gaussian_filter(rng.normal(size=shape), 0.7)
+        # the twin's mean, so painting ink changes the crushed look only near the ink
+        mu = bl.mean() if ink is None else nd.gaussian_filter(twin, sig).mean()
+        bl = mu + c * (bl - mu) + 0.08 * nd.gaussian_filter(rng.normal(size=shape), 0.7)
         soft = nd.gaussian_filter(cr.astype(float), 6) if cr.ndim else cr
         dens = dens * (1 - soft) + bl * soft
     if inclusions:

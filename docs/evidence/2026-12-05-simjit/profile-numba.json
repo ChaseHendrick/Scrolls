@@ -1,0 +1,157 @@
+{
+ "scrollfast_block_64x128x128": {
+  "total_s": 1.309,
+  "top": [
+   {
+    "function": "scrollfast.py:114(voxels)",
+    "calls": 6,
+    "tottime_s": 0.273,
+    "share": 0.208
+   },
+   {
+    "function": "scrollsim2.py:1493(locate_turn)",
+    "calls": 6,
+    "tottime_s": 0.103,
+    "share": 0.078
+   },
+   {
+    "function": "~:0(<built-in method numpy._core._multiarray_umath.interp>)",
+    "calls": 36,
+    "tottime_s": 0.1,
+    "share": 0.077
+   },
+   {
+    "function": "scrollfast.py:71(_lookup3)",
+    "calls": 24,
+    "tottime_s": 0.082,
+    "share": 0.063
+   },
+   {
+    "function": "scrollfast.py:90(_disp)",
+    "calls": 7,
+    "tottime_s": 0.075,
+    "share": 0.057
+   },
+   {
+    "function": "scrollsim2.py:1307(hole_at)",
+    "calls": 24,
+    "tottime_s": 0.074,
+    "share": 0.057
+   },
+   {
+    "function": "scrollfast.py:81(_tex_at)",
+    "calls": 48,
+    "tottime_s": 0.073,
+    "share": 0.056
+   },
+   {
+    "function": "scrollsim2.py:1281(_fz)",
+    "calls": 96,
+    "tottime_s": 0.049,
+    "share": 0.037
+   },
+   {
+    "function": "scrollfast.py:61(R_at)",
+    "calls": 24,
+    "tottime_s": 0.045,
+    "share": 0.034
+   },
+   {
+    "function": "scrollsim2.py:553(hashed_normal)",
+    "calls": 1,
+    "tottime_s": 0.043,
+    "share": 0.033
+   },
+   {
+    "function": "scrollsim2.py:1231(_squash)",
+    "calls": 7,
+    "tottime_s": 0.04,
+    "share": 0.03
+   },
+   {
+    "function": "shape_base.py:378(stack)",
+    "calls": 16,
+    "tottime_s": 0.036,
+    "share": 0.028
+   }
+  ]
+ },
+ "simfarm_item_8_patches_32": {
+  "total_s": 3.153,
+  "top": [
+   {
+    "function": "~:0(<built-in method scipy.ndimage._nd_image.correlate1d>)",
+    "calls": 50,
+    "tottime_s": 1.705,
+    "share": 0.541
+   },
+   {
+    "function": "scrollsim2.py:1470(textures)",
+    "calls": 229,
+    "tottime_s": 0.497,
+    "share": 0.158
+   },
+   {
+    "function": "scrollfast.py:114(voxels)",
+    "calls": 34,
+    "tottime_s": 0.146,
+    "share": 0.046
+   },
+   {
+    "function": "~:0(<method 'astype' of 'numpy.ndarray' objects>)",
+    "calls": 936,
+    "tottime_s": 0.096,
+    "share": 0.03
+   },
+   {
+    "function": "scrollsim2.py:1493(locate_turn)",
+    "calls": 34,
+    "tottime_s": 0.06,
+    "share": 0.019
+   },
+   {
+    "function": "scrollfast.py:90(_disp)",
+    "calls": 81,
+    "tottime_s": 0.055,
+    "share": 0.018
+   },
+   {
+    "function": "scrollfast.py:81(_tex_at)",
+    "calls": 228,
+    "tottime_s": 0.048,
+    "share": 0.015
+   },
+   {
+    "function": "~:0(<built-in method numpy._core._multiarray_umath.interp>)",
+    "calls": 190,
+    "tottime_s": 0.047,
+    "share": 0.015
+   },
+   {
+    "function": "_methods.py:148(_var)",
+    "calls": 11,
+    "tottime_s": 0.047,
+    "share": 0.015
+   },
+   {
+    "function": "scrollsim2.py:1307(hole_at)",
+    "calls": 114,
+    "tottime_s": 0.044,
+    "share": 0.014
+   },
+   {
+    "function": "scrollfast.py:71(_lookup3)",
+    "calls": 114,
+    "tottime_s": 0.041,
+    "share": 0.013
+   },
+   {
+    "function": "~:0(<method 'reduce' of 'numpy.ufunc' objects>)",
+    "calls": 502,
+    "tottime_s": 0.039,
+    "share": 0.013
+   }
+  ]
+ },
+ "jit": "1"
+}

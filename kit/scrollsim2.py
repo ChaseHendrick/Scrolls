@@ -92,6 +92,18 @@ BASE = {
     "end_inherit": 0.3,        # share of a sag that the windings further out inherit
     "end_sag": 0.0,            # 0 to 1: how far the next winding outward drops into the gap a tear leaves
     "squash": 0.5,             # minor over major axis of the global crush (1: round)
+    # Crushed and folded scrolls (ScrollSim 4). flat or flat_core above 0 replaces the affine squash (squash must be
+    # 1) with a stadium flattening that keeps every winding's length and every sheet's thickness exactly; buckle and
+    # overturn then fold the flattened stack. 0 (the default): every volume as before, bit for bit.
+    "flat": 0.0,               # length of the flat core the hollow collapses onto, as a share of the box's smaller side
+    "flat_core": 0.0,          # that length in voxels, used instead of flat when above 0
+    "buckle": 0.0,             # amplitude of the stack's buckling wave (shear across the sheets), voxels
+    "buckle_len": 160.0,       # its wavelength along the stack, voxels
+    "overturn": 0.0,           # amplitude of the overturning shear along the stack, voxels; large values fold sheets back
+    "overturn_len": 60.0,      # its wavelength across the stack, voxels
+    "fold_var": 0.6,           # relative smooth variation of buckle and overturn (0: uniform)
+    "fold_corr": 120.0,        # correlation length of that variation and of the folds' drift in z, voxels
+    "fold_drift": 1.0,         # rms phase drift of the folds over fold_corr in z, radians
     "warp": 5.0,               # rms of the smooth displacement, voxels
     "warp_corr": 96.0,         # its correlation length, voxels
     "margin": 10.0,            # air kept between the roll and the box edge (rolled frame), voxels
@@ -134,6 +146,9 @@ EXTRA = {
     "kolle_len": 1875.0,   # overlap length of each join, voxels (1.5 cm at 8 um)
     "kolle_jitter": 0.38,  # relative jitter (uniform) of each spacing and overlap
     "kolle_thick": 2.0,    # thickness factor inside an overlap
+    "kolle_glue": 0.0,     # ScrollSim 4: density of the glue band between the two overlapped sheets of a join, as a
+                           # share of a ply's peak (0: none, every volume as before); an assumption, not a measurement
+    "kolle_glue_w": 0.6,   # the glue band's Gaussian sigma across the sheet, voxels (an assumption)
     "debris": 0.0,         # share of 8^3 cells holding a bright inclusion, shown in the gaps only; 0 off
     "debris_r": 1.0,       # inclusion radius (Gaussian sigma), voxels
     "debris_amp": 1.2,     # inclusion peak density (a ply's peak is about 1)
@@ -167,6 +182,18 @@ EXTRA = {
     "ink_space": 0.18,     # share of letter places left blank (word spaces)
     "ink_stroke": 0.12,    # stroke width of the procedural glyphs, share of the letter height
     "ink_glyphs": "auto",  # auto (DejaVu Sans Greek capitals via Pillow when found, else strokes), font or strokes
+    # Scanner-style quantization ("Scanner-style quantization" on the tool page). Off by default (quant 0), so the CT is
+    # rounded and clipped to 0 to 255 as before, bit for bit. On: the float render is windowed to 16 bit by
+    # percentiles of a fixed probe, then windowed again to 8 bit with a gamma and optional dithering.
+    "quant": 0,            # 1: the scanner-style chain; 0: off
+    "quant_lo": 0.01,      # percentile of the probe mapped to 16-bit 0 (the 2026 scrollprize.org FAQ: 0.01)
+    "quant_hi": 99.99,     # percentile mapped to 16-bit 65535 (the FAQ: 99.99; 0.1 and 99.9 for Scrolls 1 and 2)
+    "quant_lo8": 0.0,      # percentile of the probe's 16-bit values mapped to 8-bit 0 (an assumption)
+    "quant_hi8": 100.0,    # percentile mapped to 8-bit 255 (an assumption; 0 and 100 keep the whole 16-bit range)
+    "quant_gamma": 1.0,    # power applied to the 0 to 1 windowed value (1: linear; an assumption)
+    "quant_dither": 0.0,   # amplitude of uniform dither added before the 8-bit rounding, in 8-bit steps (0 off)
+    "quant_var": 0.0,      # seeded variation: relative sd of the percentile tails and of the gamma, per scroll
+    "quant_probe": 32,     # edge of each of the probe's cubes, voxels
 }
 DEFAULTS = dict(json.loads(json.dumps(BASE)), **EXTRA)
 PRESETS = {
@@ -175,6 +202,11 @@ PRESETS = {
     # one full cross-section at a short height: about 125 windings at the defaults (mean step about 10.4 voxels at
     # 45 percent contacts), crush axis along x so the box is about half as tall as wide
     "pilot": {"shape": [1024, 1728, 3264], "alpha": 0.0},
+    # ScrollSim 4: a crushed scroll, flattened onto a core 0.37 of the box's smaller side, its stack buckled; and the
+    # same with overturned folds, where sheets fold back and rays from the axis cross one sheet several times. Chosen
+    # by eye on renders; not a fit to any scan.
+    "crushed": {"squash": 1.0, "flat": 0.37, "buckle": 6.0},
+    "folded": {"squash": 1.0, "flat": 0.37, "buckle": 4.0, "overturn": 9.0, "overturn_len": 70.0},
 }
 HASH_SALT = {"noise": 13, "nps": 200}
 NPS_SIGMAS = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0)   # noise bands: G(s_j) - G(s_j+1) of white noise; the last is G(4)
@@ -196,7 +228,10 @@ SCANS = {
 POINTS_PER_PASS = 1 << 18      # voxels evaluated at once by density_block
 INCOMPLETE = 75                # make's exit code when it stopped early (deadline or --max-blocks): resume it
 # Truth extras: optional exact volumes beside the CT (make --truth), and the label pyramid.
-TRUTH_KINDS = ("contact", "uvw")   # truth/contact.zarr (uint8) and truth/uvw.zarr (u, v, w float32)
+TRUTH_KINDS = ("contact", "uvw", "turn", "kolle")   # truth/contact.zarr (uint8), truth/uvw.zarr (u, v, w float32),
+# truth/turn.zarr (turn, wind float32: ScrollSim 4) and truth/kolle.zarr (uint8: ScrollSim 4)
+KOLLE_CODES = {"air": 0, "sheet": 1, "join": 2, "glue": 3}
+DEFAULT_TRUTH = ("contact", "uvw")  # what truth_points and truth_block give when KINDS is not named (as before 4.0)
 PRESS_CONTACT = 0.5                # press above which a sheet voxel lies in a contact zone (as truth.json pressed_share)
 
 
@@ -254,6 +289,7 @@ def params(over=None, preset=None):
     _check_library(p)
     _check_physics(p)
     _check_ink(p)
+    _check_quant(p)
     if int(p["supersample"]) < 1:
         raise SimError("supersample is 1 or more")
     for k in ("psf_z", "psf_xy", "noise_corr", "edge"):
@@ -274,7 +310,34 @@ def params(over=None, preset=None):
         raise SimError("ends lies at 0 or above; end_len and end_taper above 0")
     if not all(0.0 <= float(p[k]) <= 1.0 for k in ("end_sag", "end_full", "end_inherit")):
         raise SimError("end_sag, end_full and end_inherit lie in 0 to 1")
+    _check_crush(p)
     return p
+
+
+def crushed(p):
+    """True when P asks for a crushed scroll (flat or flat_core above 0)."""
+    return float(p.get("flat", 0.0)) > 0 or float(p.get("flat_core", 0.0)) > 0
+
+
+def _check_crush(p):
+    if not 0.0 <= float(p["flat"]) < 1.0 or float(p["flat_core"]) < 0:
+        raise SimError("flat lies in 0 to below 1; flat_core is 0 or more")
+    for k in ("buckle", "overturn", "fold_var", "fold_drift"):
+        if float(p[k]) < 0:
+            raise SimError(f"{k} is 0 or more")
+    for k in ("buckle_len", "overturn_len", "fold_corr"):
+        if float(p[k]) <= 0:
+            raise SimError(f"{k} is above 0")
+    if not crushed(p):
+        if float(p["buckle"]) > 0 or float(p["overturn"]) > 0:
+            raise SimError("buckle and overturn fold a crushed scroll: set flat (or flat_core) above 0, or use "
+                           "--preset crushed")
+        return
+    if float(p["squash"]) != 1.0:
+        raise SimError("a crushed scroll needs squash 1: the stadium flattening replaces the affine squash "
+                       "(--preset crushed sets it)")
+    if float(p["alpha"]) >= 0:
+        raise SimError("a crushed scroll draws its crush axis from the seed: alpha must stay below 0")
 
 
 def _check_scan(p):
@@ -337,6 +400,8 @@ def _check_physics(p):
     need(0 <= v["kolle_jitter"] < 1, "kolle_jitter lies in 0 to below 1")
     need(1 <= v["kolle_thick"] <= 3, "kolle_thick lies in 1 to 3")
     need(v["kolle_len"] >= 8, "kolle_len is 8 voxels or more")
+    need(float(p["kolle_glue"]) >= 0 and float(p["kolle_glue_w"]) > 0, "kolle_glue is 0 or more; kolle_glue_w above 0")
+    need(float(p["kolle_glue"]) == 0 or v["kolle_every"] > 0, "kolle_glue needs joins: set kolle_every above 0")
     if v["kolle_every"] > 0:
         j = v["kolle_jitter"]
         need(v["kolle_len"] * (1 + j) < v["kolle_every"] * (1 - j), "kolle_len must stay below the join spacing: "
@@ -384,6 +449,76 @@ def _check_ink(p):
         raise SimError("ink_space lies in 0 to below 1")
     if p["ink_glyphs"] not in ("auto", "font", "strokes"):
         raise SimError("ink_glyphs is auto, font or strokes")
+
+
+QUANT_GRID = 3      # the quantization probe is QUANT_GRID x QUANT_GRID cubes at mid height
+QUANT_SALT = 61     # stream of the window's seeded variation
+QUANT_DITHER_SALT = 610   # hash salt of the dither
+
+
+def _check_quant(p):
+    """Refuse quantization values out of range."""
+    if int(p["quant"]) not in (0, 1):
+        raise SimError("quant is 0 or 1")
+    lo, hi, lo8, hi8 = (float(p[k]) for k in ("quant_lo", "quant_hi", "quant_lo8", "quant_hi8"))
+    if not (0 <= lo < hi <= 100 and 0 <= lo8 < hi8 <= 100):
+        raise SimError("quant_lo below quant_hi and quant_lo8 below quant_hi8, all in 0 to 100")
+    if float(p["quant_gamma"]) <= 0 or float(p["quant_dither"]) < 0 or float(p["quant_var"]) < 0:
+        raise SimError("quant_gamma is above 0; quant_dither and quant_var are 0 or more")
+    if float(p["quant_dither"]) > 2:
+        raise SimError("quant_dither lies in 0 to 2 (8-bit steps)")
+    if int(p["quant_probe"]) < 8:
+        raise SimError("quant_probe is 8 voxels or more")
+
+
+def quant_window(p, vals):
+    """The quantization window of parameters P from the probe's float gray values VALS: the percentiles quant_lo,
+    quant_hi (float to 16 bit) and quant_lo8, quant_hi8 (16 bit to 8 bit) and quant_gamma, each varied by quant_var
+    from the [seed, QUANT_SALT] stream (the tails scaled by exp(quant_var n), the gamma likewise)."""
+    np = _np()
+    var = float(p["quant_var"])
+    n = np.random.default_rng([int(p["seed"]), QUANT_SALT]).standard_normal(5)
+
+    def tail(lo, hi, a, b):
+        lo2 = min(lo * math.exp(var * a), 49.0)
+        hi2 = max(100 - (100 - hi) * math.exp(var * b), 51.0)
+        return lo2, hi2
+
+    lo, hi = tail(float(p["quant_lo"]), float(p["quant_hi"]), n[0], n[1])
+    flo, fhi = (float(x) for x in np.percentile(vals, [lo, hi]))
+    if not fhi > flo:
+        fhi = flo + 1.0
+    u16 = np.clip(np.rint((vals - flo) / (fhi - flo) * 65535.0), 0, 65535)
+    lo8, hi8 = tail(float(p["quant_lo8"]), float(p["quant_hi8"]), n[2], n[3])
+    if float(p["quant_lo8"]) == 0 and float(p["quant_hi8"]) == 100:
+        a16, b16 = 0.0, 65535.0
+    else:
+        a16, b16 = (float(x) for x in np.percentile(u16, [lo8, hi8]))
+        if not b16 > a16:
+            b16 = a16 + 1.0
+    gamma = float(p["quant_gamma"]) * math.exp(var * n[4])
+    return {"lo": round(flo, 6), "hi": round(fhi, 6), "lo16": a16, "hi16": b16, "gamma": round(gamma, 6),
+            "dither": float(p["quant_dither"]), "percentiles": [round(lo, 6), round(hi, 6), round(lo8, 6),
+                                                                round(hi8, 6)]}
+
+
+def quantize(v, win, seed, box):
+    """The scanner-style chain on float gray values V over the box (Z0, Z1, Y0, Y1, X0, X1): to 16 bit (uint16
+    values, win lo and hi mapped to 0 and 65535, clipped), then to 8 bit (win lo16 and hi16 mapped to 0 and 1,
+    clipped, raised to win gamma, times 255, plus the dither hashed by position, rounded and clipped). Returns uint8."""
+    np = _np()
+    u16 = np.clip(np.rint((v.astype(np.float64) - win["lo"]) * (65535.0 / (win["hi"] - win["lo"]))), 0, 65535)
+    t = np.clip((u16 - win["lo16"]) / (win["hi16"] - win["lo16"]), 0.0, 1.0)
+    if win["gamma"] != 1.0:
+        t = t ** win["gamma"]
+    t = t * 255.0
+    if win["dither"] > 0:
+        Z0, Z1, Y0, Y1, X0, X1 = box
+        z = np.arange(Z0, Z1)[:, None, None]
+        y = np.arange(Y0, Y1)[None, :, None]
+        x = np.arange(X0, X1)[None, None, :]
+        t = t + win["dither"] * (_u01(np, _hash3(np, seed, QUANT_DITHER_SALT, z, y, x), 0) - 0.5)
+    return np.clip(np.rint(t), 0, 255).astype(np.uint8)
 
 
 def noink(over=None):
@@ -798,6 +933,64 @@ def ink_share(np, d, lo, hi, a, b):
     return _box2_cdf(np, hi - d, a, b) - _box2_cdf(np, lo - d, a, b)
 
 
+# ------------------------------------------------------------------ crushed scrolls (ScrollSim 4)
+# A crushed scroll maps the rolled radius rho to the distance d = rho - L / pi from a flat core segment of length L,
+# and the rolled angle to the arclength around that level curve, a stadium. A stadium at distance d has perimeter
+# 2 L + 2 pi d = 2 pi rho, so every winding keeps its length exactly, and because d is a distance (gradient 1) every
+# sheet keeps its thickness and every gap along the sheet normal. The folds are two shears with unit Jacobian and
+# closed-form inverses (the buckle across the stack, then the overturn along it), so the map stays a bijection.
+
+def stadium_sigma(np, u, v, L):
+    """Distance d of flat points (u, v) from the core segment [-L/2, L/2] x {0} and their arclength position sigma
+    around the stadium at that distance, counter-clockwise from the +u point, in [-d pi / 2, P - d pi / 2)."""
+    a = np.abs(u) - L / 2
+    flat = a <= 0
+    d = np.where(flat, np.abs(v), np.hypot(np.maximum(a, 0), v))
+    sig = np.empty_like(d)
+    top = flat & (v >= 0)
+    bot = flat & (v < 0)
+    sig[top] = d[top] * math.pi / 2 + (L / 2 - u[top])
+    sig[bot] = 3 * d[bot] * math.pi / 2 + L + (u[bot] + L / 2)
+    rc = ~flat & (u > 0)
+    sig[rc] = d[rc] * np.arctan2(v[rc], u[rc] - L / 2)
+    lc = ~flat & (u <= 0)
+    de = np.mod(np.arctan2(v[lc], u[lc] + L / 2), 2 * math.pi)
+    sig[lc] = d[lc] * math.pi / 2 + L + d[lc] * (de - math.pi / 2)
+    return d, sig
+
+
+def stadium_point(np, d, sig, L):
+    """The flat point at distance d and arclength sig (any real; wrapped) around the stadium."""
+    P = 2 * L + 2 * math.pi * d
+    s = np.mod(sig + d * math.pi / 2, np.maximum(P, 1e-12)) - d * math.pi / 2
+    u = np.empty_like(d)
+    v = np.empty_like(d)
+    b1 = d * math.pi / 2
+    rc = s < b1
+    top = (s >= b1) & (s < b1 + L)
+    lc = (s >= b1 + L) & (s < 3 * b1 + L)
+    bot = s >= 3 * b1 + L
+    dd = np.maximum(d, 1e-12)
+    be = s[rc] / dd[rc]
+    u[rc], v[rc] = L / 2 + d[rc] * np.cos(be), d[rc] * np.sin(be)
+    u[top], v[top] = L / 2 - (s[top] - b1[top]), d[top]
+    de = math.pi / 2 + (s[lc] - b1[lc] - L) / dd[lc]
+    u[lc], v[lc] = -L / 2 + d[lc] * np.cos(de), d[lc] * np.sin(de)
+    u[bot], v[bot] = -L / 2 + (s[bot] - 3 * b1[bot] - L), -d[bot]
+    return u, v
+
+
+def seam_sigma(np, d, beta, L):
+    """Arclength of the point where the ray at flat-frame angle beta from the origin meets the stadium at d."""
+    cb, sb = abs(math.cos(beta)), abs(math.sin(beta))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t_flat = np.where(sb > 1e-12, d / max(sb, 1e-12), np.inf)
+        t_cap = (L * cb + np.sqrt(np.maximum(4 * d * d - (L * sb) ** 2, 0))) / 2
+    t = np.where(t_flat * cb <= L / 2, t_flat, t_cap)
+    u, v = t * math.cos(beta), t * math.sin(beta)
+    return stadium_sigma(np, np.atleast_1d(u), np.atleast_1d(v), L)[1]
+
+
 class Roll:
     """The geometry and the truth of one rolled, pressed and crushed sheet, rebuilt exactly from its parameters.
     Every random field comes from the seed in a fixed order, so the same parameters give the same scroll."""
@@ -811,6 +1004,9 @@ class Roll:
         self.alpha = float(rng.uniform(0, math.pi))            # direction of the crush's major axis
         pitch, r0 = float(p["pitch"]), float(p["r0"])
         rmax = 0.5 * min(X, Y) - float(p["margin"]) - 2.5 * float(p["warp"])
+        self.crushed = crushed(p)
+        if self.crushed:                                        # draws nothing from rng: other fields stay as they are
+            r0, rmax = self._crush_setup(p)
         if rmax < r0 + 2 * pitch:
             raise SimError("the box holds less than two windings; raise shape or lower pitch")
         turns = int(math.ceil((rmax - r0) / (pitch * (1 - p["contact_share"]) * (1 - p["pitch_sd"]))))
@@ -921,6 +1117,110 @@ class Roll:
         return self.end[i, j]
 
     # ------------------------------------------------------------------ frames
+    # ------------------------------------------------------------------ crushed scrolls
+    def _crush_setup(self, p):
+        """The flat core, the fold fields (their own generator) and the box's room; returns (r0, rmax): the inner
+        end sits 0.6 of a thickness off the core (the collapsed hollow), r0 is not used."""
+        np = _np()
+        Z, Y, X = p["shape"]
+        self.L = float(p["flat_core"]) if float(p["flat_core"]) > 0 else float(p["flat"]) * min(Y, X)
+        A = float(p["buckle"]) * (1 + 2 * float(p["fold_var"]))
+        C = float(p["overturn"]) * (1 + 2 * float(p["fold_var"]))
+        room = float(p["margin"]) + 2.5 * float(p["warp"])
+        ca, sa = abs(math.cos(self.alpha)), abs(math.sin(self.alpha))
+        dmax = min((X / 2 - room - ca * (self.L / 2 + C) - sa * A) / (ca + sa),
+                   (Y / 2 - room - sa * (self.L / 2 + C) - ca * A) / (ca + sa))
+        if dmax < 2 * float(p["pitch"]):
+            raise SimError("the box holds less than two windings around the flat core; raise shape or lower flat")
+        rng = np.random.default_rng([int(p["seed"]), 23])
+        self._fstep = 8.0
+        self._ext = ext = int(max(X, Y) * 1.5)
+        nz = int(math.ceil(Z / GZ)) + 3
+        nu = int(2 * ext / self._fstep) + 3
+        sig = (float(p["fold_corr"]) / self._fstep, float(p["fold_corr"]) / GZ)
+        self._A = np.clip(1 + float(p["fold_var"]) * _field(rng, (nu, nz), sig), 0, None) * float(p["buckle"])
+        self._C = np.clip(1 + float(p["fold_var"]) * _field(rng, (nu, nz), sig), 0, None) * float(p["overturn"])
+        drift = float(p["fold_drift"]) * Z / max(float(p["fold_corr"]), 1.0)
+        self._fph = np.stack([rng.uniform(0, 2 * math.pi) + drift * np.cumsum(rng.standard_normal(nz)) /
+                              math.sqrt(max(nz, 1)) for _ in range(2)], 0)
+        self.seam_beta = -self.alpha                            # flat-frame angle of the output +x direction
+        return self.L / math.pi + 0.6 * float(p["thick"]), dmax + self.L / math.pi
+
+    def _grid_uz(self, grid, coord, z):
+        np = _np()
+        fi = (np.asarray(coord, np.float64) + self._ext) / self._fstep + 1
+        return _bilerp(np, grid, fi, np.asarray(z, np.float64) / GZ + 1)
+
+    def _fold_phase(self, which, z):
+        np = _np()
+        return np.interp(np.asarray(z, np.float64) / GZ + 1, np.arange(self._fph.shape[1]), self._fph[which])
+
+    def _to_flat(self, q):
+        """Output points after the warp (x, y, z) -> flat stadium frame (u, v) before the folds."""
+        np = _np()
+        ca, sa = math.cos(self.alpha), math.sin(self.alpha)
+        dx, dy = q[:, 0] - self.center[0], q[:, 1] - self.center[1]
+        u2 = dx * ca + dy * sa
+        v1 = -dx * sa + dy * ca
+        z = q[:, 2]
+        lam, mu = float(self.p["buckle_len"]), float(self.p["overturn_len"])
+        u = u2 - self._grid_uz(self._C, v1, z) * np.sin(2 * math.pi * v1 / mu + self._fold_phase(1, z))
+        v = v1 - self._grid_uz(self._A, u, z) * np.sin(2 * math.pi * u / lam + self._fold_phase(0, z))
+        return u, v
+
+    def _from_flat(self, u, v, z):
+        np = _np()
+        lam, mu = float(self.p["buckle_len"]), float(self.p["overturn_len"])
+        v1 = v + self._grid_uz(self._A, u, z) * np.sin(2 * math.pi * u / lam + self._fold_phase(0, z))
+        u2 = u + self._grid_uz(self._C, v1, z) * np.sin(2 * math.pi * v1 / mu + self._fold_phase(1, z))
+        ca, sa = math.cos(self.alpha), math.sin(self.alpha)
+        return self.center[0] + u2 * ca - v1 * sa, self.center[1] + u2 * sa + v1 * ca
+
+    def _crush_rolled(self, out):
+        np = _np()
+        L = self.L
+        q = out + self._disp(out)
+        u, v = self._to_flat(q)
+        d, sig = stadium_sigma(np, u, v, L)
+        s0 = seam_sigma(np, d, self.seam_beta, L)
+        P = np.maximum(2 * L + 2 * math.pi * d, 1e-12)
+        phi = 2 * math.pi * np.mod(sig - s0, P) / P
+        rho = d + L / math.pi
+        return np.stack([self.center[0] + rho * np.cos(phi), self.center[1] + rho * np.sin(phi), q[:, 2]], 1)
+
+    def _crush_flat_of_rolled(self, rolled):
+        np = _np()
+        L = self.L
+        dx, dy = rolled[:, 0] - self.center[0], rolled[:, 1] - self.center[1]
+        rho = np.hypot(dx, dy)
+        phi = np.mod(np.arctan2(dy, dx), 2 * math.pi)
+        d = np.maximum(rho - L / math.pi, 0.0)
+        P = 2 * L + 2 * math.pi * d
+        with np.errstate(invalid="ignore"):
+            sig = seam_sigma(np, d, self.seam_beta, L) + phi / (2 * math.pi) * P
+            return stadium_point(np, d, sig, L)
+
+    def crush_report(self, n=4000, seed=0):
+        """Quantiles (5, 50, 95 %) of the along-sheet stretch the folds add (output length over rolled length) on
+        the sheet; 1 everywhere without folds and warp."""
+        np = _np()
+        if not self.crushed:
+            return None
+        rng = np.random.default_rng(seed)
+        th = rng.uniform(2 * math.pi, self.theta_end - 0.05, n)
+        z = rng.uniform(0, self.Z - 1, n)
+        h = 0.5
+        pts = []
+        for dt in (-h, h):
+            t = th + dt / np.maximum(self.R_at(th, z), 1.0)
+            r = self.R_at(t, z)
+            pts.append(self.forward(np.stack([self.center[0] + r * np.cos(t), self.center[1] + r * np.sin(t), z], 1))[0])
+        st = np.hypot(*(pts[1][:, :2] - pts[0][:, :2]).T) / (2 * h)
+        ok = np.isfinite(st)
+        return {"flat_core_vox": round(self.L, 2),
+                "fold_stretch_q05_50_95": [round(float(x), 3) for x in np.percentile(st[ok], [5, 50, 95])]
+                if ok.any() else None}
+
     def _disp(self, xyz):
         """D at output points xyz (N, 3) as x, y, z."""
         np = _np()
@@ -941,13 +1241,22 @@ class Roll:
     def rolled(self, out):
         """Rolled-frame points (x, y, z) of output points (N, 3)."""
         np = _np()
+        if self.crushed:
+            return self._crush_rolled(out)
         q = out + self._disp(out)
         return np.concatenate([self._squash(q[:, :2], inverse=True), q[:, 2:3]], 1)
 
     def forward(self, rolled, iters=12):
         """Output points of rolled-frame points (fixed point of out = squash(rolled) - D(out)) and the residual."""
         np = _np()
-        q = np.concatenate([self._squash(rolled[:, :2]), rolled[:, 2:3]], 1)
+        if self.crushed:                                        # rows that are not finite stay NaN
+            q = np.full(rolled.shape, np.nan)
+            ok = np.isfinite(rolled).all(1)
+            u, v = self._crush_flat_of_rolled(rolled[ok])
+            x, y = self._from_flat(u, v, rolled[ok, 2])
+            q[ok] = np.stack([x, y, rolled[ok, 2]], 1)
+        else:
+            q = np.concatenate([self._squash(rolled[:, :2]), rolled[:, 2:3]], 1)
         out = q.copy()
         for _ in range(iters):
             out = q - self._disp(out)
@@ -1052,8 +1361,15 @@ class Roll:
         return dens, lab, th[np.clip(lab, 0, self.max_k), idx]
 
     def winding_id(self, theta, out_xy, cl, z_out):
-        """Winding numbers in the output frame: one step across the +x half-plane from the center line."""
+        """Winding numbers in the output frame: one step across the +x half-plane from the center line. A crushed
+        scroll steps across the image of the flat-frame ray toward output +x instead (the same half-plane without
+        folds and warp), found exactly from each point's own rolled angle."""
         np = _np()
+        if self.crushed:
+            o = np.stack([out_xy[:, 0], out_xy[:, 1], np.asarray(z_out, np.float64)], 1)
+            rp = self.rolled(o)
+            phi = np.mod(np.arctan2(rp[:, 1] - self.center[1], rp[:, 0] - self.center[0]), 2 * math.pi)
+            return np.rint((theta - phi) / (2 * math.pi)).astype(np.int64) + 1
         cx, cy = self._center_at(cl, z_out)
         phi = np.mod(np.arctan2(out_xy[:, 1] - cy, out_xy[:, 0] - cx), 2 * math.pi)
         return np.rint((theta - phi) / (2 * math.pi)).astype(np.int64) + 1    # the inner partial turn is 0 or 1
@@ -1239,6 +1555,8 @@ class Scroll2(Roll):
                 recto, hit = self._ink_apply(ik, ok, d, half, sig, s, z, hole, tr, recto, dens)
                 inked |= hit
             dens += np.where(ok, amp * (recto + verso), 0)
+            if self._glue > 0:                                  # the glue band of a join (ScrollSim 4)
+                dens += self.glue_density(ok, d, s)
             band = np.abs(d) <= half + HALFMAX * sig
             near = ok & band & (np.abs(d) < best)
             best = np.where(near, np.abs(d), best)
@@ -1287,6 +1605,8 @@ class Scroll2(Roll):
             self._cup_field()
         if self.p2["library"]:
             self._library()
+        if int(self.p2["quant"]):
+            self.quant_window()
 
     def _cup_field(self):
         """Beam hardening's cupping, on a coarse grid (CUP_Z x CUP_XY x CUP_XY voxels): for each grid point the
@@ -1411,6 +1731,17 @@ class Scroll2(Roll):
         """The CT (uint8) and labels of the box, rendered with a halo so no filter sees the block edge. WITH_INK adds
         a fourth value, the 3D ink truth of the box (uint8, 1 inside the ink)."""
         np = _np()
+        v, labels, air, inkv, box, h = self._scan_float(z0, z1, y0, y1, x0, x1, air)
+        ct = self.to_gray(v, box)
+        core = (slice(h, h + z1 - z0), slice(h, h + y1 - y0), slice(h, h + x1 - x0))
+        if with_ink:
+            return ct[core], labels[core], bool(air), inkv[core].astype(np.uint8)
+        return ct[core], labels[core], bool(air)
+
+    def _scan_float(self, z0, z1, y0, y1, x0, x1, air=None):
+        """The scan model on the box and its halo, before the gray values are rounded: (gray values as float32,
+        labels, air, ink truth, the halo box (Z0, Z1, Y0, Y1, X0, X1), the halo)."""
+        np = _np()
         nd = _ndi()
         p = self.p2
         h = self.halo()
@@ -1469,11 +1800,51 @@ class Scroll2(Roll):
             if s1 is not None:
                 band = band - nd.gaussian_filter(w, s1, mode="nearest")
             v = v + np.float32(sd / nps_band_gain(j)) * band
-        ct = np.clip(np.rint(v), 0, 255).astype(np.uint8)
-        core = (slice(h, h + z1 - z0), slice(h, h + y1 - y0), slice(h, h + x1 - x0))
-        if with_ink:
-            return ct[core], labels[core], bool(air), inkv[core].astype(np.uint8)
-        return ct[core], labels[core], bool(air)
+        return v, labels, air, inkv, (Z0, Z1, Y0, Y1, X0, X1), h
+
+    # ------------------------------------------------------------------ scanner-style quantization (off by default)
+    def to_gray(self, v, box):
+        """Gray values (uint8) of the float gray values V on the box (Z0, Z1, Y0, Y1, X0, X1). With quant 0 (the
+        default) V rounded and clipped to 0 to 255, as every release before; with quant 1 the scanner-style chain
+        (`quantize`) with the scroll's fixed window (`quant_window`)."""
+        np = _np()
+        if not int(self.p2["quant"]):
+            return np.clip(np.rint(v), 0, 255).astype(np.uint8)
+        return quantize(v, self.quant_window(), self.p2["seed"], box)
+
+    def quant_probe(self):
+        """The fixed probe boxes the quantization window is measured on: QUANT_GRID x QUANT_GRID cubes of edge
+        quant_probe at mid height, centered at the quarter points of the box in y and x (z0, z1, y0, y1, x0, x1)."""
+        e = int(self.p2["quant_probe"])
+        Z, Y, X = self.p2["shape"]
+        zc = Z // 2
+        out = []
+        for i in range(1, QUANT_GRID + 1):
+            for j in range(1, QUANT_GRID + 1):
+                yc, xc = Y * i // (QUANT_GRID + 1), X * j // (QUANT_GRID + 1)
+                z0, y0, x0 = max(0, zc - e // 2), max(0, yc - e // 2), max(0, xc - e // 2)
+                out.append((z0, min(Z, z0 + e), y0, min(Y, y0 + e), x0, min(X, x0 + e)))
+        return out
+
+    def quant_window(self):
+        """The scroll's quantization window, measured once on the fixed probe (`quant_probe`) with the seeded
+        variation drawn from the [seed, QUANT_SALT] stream, so every block uses the same window: a dict of lo and hi
+        (float gray values mapped to 0 and 65535), lo16 and hi16 (16-bit values mapped to 0 and 255), gamma and
+        dither. The probe is rendered without the ink writer, so a scroll and its noink twin share the window."""
+        if getattr(self, "_quant", None) is None:
+            np = _np()
+            p = self.p2
+            vals = []
+            ink_on, self.ink_on = self.ink_on, False     # measured without ink: a scroll and its noink twin share it
+            try:
+                for b in self.quant_probe():
+                    v, _, _, _, _, h = self._scan_float(*b)
+                    vals.append(v[h:v.shape[0] - h, h:v.shape[1] - h, h:v.shape[2] - h].ravel())
+            finally:
+                self.ink_on = ink_on
+            vals = np.concatenate(vals).astype(np.float64)
+            self._quant = quant_window(p, vals)
+        return self._quant
 
     # ------------------------------------------------------------------ texture library
     def _library(self):
@@ -1518,7 +1889,7 @@ class Scroll2(Roll):
 
 
     # ------------------------------------------------------------------ truth extras (contact map, material coords)
-    def truth_points(self, out, kinds=TRUTH_KINDS):
+    def truth_points(self, out, kinds=DEFAULT_TRUTH):
         """Exact truth at output points OUT (N, 3) as x, y, z: a dict with `labels` (winding id + 1, 0 air, as
         density_block), and per KINDS `contact` (0 air, 1 sheet apart, 2 sheet in a pressed contact zone) and `u`,
         `v`, `w` (arc length from the inner end, rolled height, signed offset from the winding's center surface along
@@ -1548,9 +1919,32 @@ class Scroll2(Roll):
             res["u"] = np.where(sheet, self.s_at(th), np.nan).astype(np.float32)
             res["v"] = np.where(sheet, z, np.nan).astype(np.float32)
             res["w"] = w.astype(np.float32)
+        if "turn" in kinds:
+            res["turn"] = np.where(sheet, th / (2 * math.pi), np.nan).astype(np.float32)
+            res["wind"] = self.wind_field(rolled).astype(np.float32)
+        if "kolle" in kinds:
+            join = sheet & self.in_kollesis(self.s_at(th))
+            glue = join & (np.abs(np.nan_to_num(w)) <= HALFMAX * float(self.p2["kolle_glue_w"])) & (self._glue > 0)
+            res["kolle"] = np.where(glue, 3, np.where(join, 2, np.where(sheet, 1, 0))).astype(np.uint8)
         return res
 
-    def truth_block(self, z0, z1, y0, y1, x0, x1, kinds=TRUTH_KINDS, air=None):
+    def wind_field(self, rolled):
+        """The continuous turn coordinate at rolled points (N, 3), in turns from the sheet's inner end: theta / 2 pi on
+        every winding's center surface, linear in the rolled radius between a winding and the next one out at the
+        same angle, NaN inside the innermost winding and beyond the outermost. Its integer steps are one winding;
+        its level sets are the spiral's own surfaces, so a winding solver can be scored against it everywhere, gaps
+        included."""
+        np = _np()
+        rho, phi, z, j = self.locate_turn(rolled)
+        th0 = phi + 2 * math.pi * j
+        th1 = th0 + 2 * math.pi
+        ok = (j >= 0) & (th0 >= 0) & (th1 <= self.theta_end)
+        r0 = self.R_at(np.where(ok, th0, 0.0), z)
+        r1 = self.R_at(np.where(ok, th1, 0.0), z)
+        f = np.where(ok, (rho - r0) / np.where(ok, np.maximum(r1 - r0, 1e-9), 1.0), np.nan)
+        return np.where(ok, (th0 + 2 * math.pi * f) / (2 * math.pi), np.nan)
+
+    def truth_block(self, z0, z1, y0, y1, x0, x1, kinds=DEFAULT_TRUTH, air=None):
         """truth_points on every voxel center of the box, as arrays (z, y, x). Each value is a function of the voxel's
         position only (no filter, no halo), so any block split gives the same arrays. AIR (from scan_block) skips a
         box no sheet reaches."""
@@ -1562,6 +1956,10 @@ class Scroll2(Roll):
             res["contact"] = np.zeros(shape, np.uint8)
         if "uvw" in kinds:
             res.update({k: np.full(shape, np.nan, np.float32) for k in "uvw"})
+        if "turn" in kinds:
+            res.update({k: np.full(shape, np.nan, np.float32) for k in ("turn", "wind")})
+        if "kolle" in kinds:
+            res["kolle"] = np.zeros(shape, np.uint8)
         if air is None:
             air = self.block_is_air(z0, z1, y0, y1, x0, x1)
         if air:
@@ -1584,6 +1982,7 @@ class Scroll2(Roll):
         np = _np()
         p = self.p2
         self.kolleseis = np.zeros((0, 2))
+        self._glue = float(p["kolle_glue"])
         self._ply = None
         self._crack_p = float(p["cracks"]) * (2 * float(p["crack_len"])) ** 2 / 1e4
         self._phys_vox = any(float(p[k]) > 0 for k in ("debris", "strands", "dust", "bubbles"))
@@ -1621,6 +2020,14 @@ class Scroll2(Roll):
             out.append((pos, pos + L * (1 + j * float(rng.uniform(-1, 1)))))
             pos += every * (1 + j * float(rng.uniform(-1, 1)))
         return np.array(out, np.float64).reshape(-1, 2)
+
+    def glue_density(self, ok, d, s):
+        """The glue band's density: a Gaussian of sigma kolle_glue_w about the winding's center surface (between the
+        verso of one sheet and the recto of the next), only inside a join's overlap and where OK holds."""
+        np = _np()
+        gw = float(self.p2["kolle_glue_w"])
+        m = ok & self.in_kollesis(s)
+        return np.where(m, self._glue * np.exp(-0.5 * (np.where(m, d, 0.0) / gw) ** 2), 0.0)
 
     def in_kollesis(self, s):
         """True where along-sheet positions s lie inside a join's overlap."""
@@ -2619,6 +3026,13 @@ def _write_truth_extras(out, b, air):
         g = zarr.open_group(str(out / "truth" / "uvw.zarr"), mode="r+")
         for k in "uvw":
             _write_checked(out / "truth" / "uvw.zarr" / k, g[k], b, got[k])
+    if "turn" in got:
+        g = zarr.open_group(str(out / "truth" / "turn.zarr"), mode="r+")
+        for k in ("turn", "wind"):
+            _write_checked(out / "truth" / "turn.zarr" / k, g[k], b, got[k])
+    if "kolle" in got:
+        g = zarr.open_group(str(out / "truth" / "kolle.zarr"), mode="r+")
+        _write_checked(out / "truth" / "kolle.zarr" / "0", g["0"], b, got["kolle"])
 
 
 def _ome(name, voxel_um, levels):
@@ -2699,7 +3113,8 @@ def _verify_truth(out, report):
         if bad:
             rep["bad"][lev] = bad[:4]
     lab0 = on_disk(lp / "0") if "0" in names else set()
-    for d in (out / "truth" / "contact.zarr" / "0", *(out / "truth" / "uvw.zarr" / k for k in "uvw")):
+    for d in (out / "truth" / "contact.zarr" / "0", *(out / "truth" / "uvw.zarr" / k for k in "uvw"),
+              out / "truth" / "turn.zarr" / "turn", out / "truth" / "kolle.zarr" / "0"):
         if (d / ".zarray").is_file() and on_disk(d) != lab0:
             rep["bad"][str(d.relative_to(out))] = sorted(on_disk(d) ^ lab0)[:4]
     rep["ok"] = not rep["missing_levels"] and not rep["bad"]
@@ -2762,8 +3177,11 @@ def publish(src, dst, levels=None, labels=True):
         tr = Path("truth")
         dirs += [tr / "labels.zarr" / n for n in ["0"] + [n for n in names if n != "0"]
                  if (src / tr / "labels.zarr" / n).is_dir()]
-        dirs += [d for d in (tr / "contact.zarr" / "0", *(tr / "uvw.zarr" / k for k in "uvw")) if (src / d).is_dir()]
-        files += [tr / g / f for g in ("labels.zarr", "contact.zarr", "uvw.zarr") for f in (".zgroup", ".zattrs")]
+        dirs += [d for d in (tr / "contact.zarr" / "0", *(tr / "uvw.zarr" / k for k in "uvw"),
+                             tr / "turn.zarr" / "turn", tr / "turn.zarr" / "wind", tr / "kolle.zarr" / "0")
+                 if (src / d).is_dir()]
+        files += [tr / g / f for g in ("labels.zarr", "contact.zarr", "uvw.zarr", "turn.zarr", "kolle.zarr")
+                  for f in (".zgroup", ".zattrs")]
     if labels and (src / "truth" / "ink.zarr" / "0").is_dir():      # the ink writer's truth
         dirs.append(Path("truth") / "ink.zarr" / "0")
         files += [Path("truth") / "ink.zarr" / ".zgroup", Path("truth") / "ink.zarr" / ".zattrs"]
@@ -3073,6 +3491,21 @@ def _make_truth_arrays(out, key, shape, chunk, p):
         g.attrs["axes"] = {"u": "arc length along the sheet from its inner end", "v": "height in the rolled frame",
                            "w": "signed offset from the winding's center surface along the rolled radius, recto "
                                 "(inner) side positive"}
+    if "turn" in key["truth"]:
+        g = zarr.open_group(str(out / "truth" / "turn.zarr"), mode="w", zarr_format=2)
+        for k in ("turn", "wind"):
+            g.create_array(k, shape=shape, chunks=ch, dtype="float32", fill_value=float("nan"))
+        g.attrs["units"] = "turns from the sheet's inner end"
+        g.attrs["arrays"] = {"turn": "on sheet voxels: the voxel's own winding angle theta / 2 pi (NaN in air)",
+                             "wind": "everywhere between the innermost and outermost winding: theta / 2 pi on each "
+                                     "winding's center surface, linear in the rolled radius between a winding and the "
+                                     "next one out (NaN outside)"}
+    if "kolle" in key["truth"]:
+        g = zarr.open_group(str(out / "truth" / "kolle.zarr"), mode="w", zarr_format=2)
+        g.create_array("0", shape=shape, chunks=ch, dtype="uint8", fill_value=0)
+        g.attrs["multiscales"] = _ome("scrollsim2-kolle", p["voxel_um"], 1)
+        g.attrs["values"] = {"0": "air", "1": "sheet outside a join", "2": "sheet inside a join's overlap",
+                             "3": "the glue band of a join (kolle_glue above 0)"}
 
 
 def _map_resume(pool, sc, out, shapes, blocks, done, workers, deadline, spare, max_blocks, progress, t0, t_init,
@@ -3150,6 +3583,7 @@ def _map_resume(pool, sc, out, shapes, blocks, done, workers, deadline, spare, m
            "params": sc.p2, "preset": preset, "complete": complete,
            "turns": round(sc.theta_end / (2 * math.pi), 2), "alpha": sc.alpha, "sheet_length_vox": round(sc.s_end, 1),
            "pressed_share": round(pressed, 4), "r_outer_rolled": round(sc.r_outer, 1),
+           "crush": sc.crush_report(),
            "sheet_ends": {"tears": sc.tears, "ended_share": round(float(sc.end[ANG:sc.n_end].mean()), 4)
                           if sc.n_end > ANG else 0.0},
            "scan_model": scan_report(sc.p2), "truth_volumes": list(key.get("truth", [])),
@@ -3167,6 +3601,8 @@ def _map_resume(pool, sc, out, shapes, blocks, done, workers, deadline, spare, m
                    "scroll. " + ("Ink is off (the ink_* parameters turn it on)." if not sc.ink_on else
                                  "Its ink is a simple layer model, not calibrated against real ink." if not
                                  int(sc.p2["ink_off"]) else "This is the noink twin: ink truth, no ink in the CT.")}
+    if int(sc.p2["quant"]):                             # recorded only when on, so truth.json is as before when off
+        doc_s["quantization"] = sc.quant_window()
     doc.update(doc_s)
     (out / "truth.json").write_text(json.dumps(doc, indent=1) + "\n")
     return doc
@@ -3262,7 +3698,7 @@ def main(argv=None):
             a.add_argument("--resume", action="store_true")
             a.add_argument("--max-blocks", type=int)
             a.add_argument("--order", choices=["zyx", "middle"], default="zyx")
-            a.add_argument("--truth", default="", help="extra truth volumes, comma-separated: contact,uvw")
+            a.add_argument("--truth", default="", help="extra truth volumes, comma-separated: contact,uvw,turn,kolle")
             a.add_argument("--noink", action="store_true", help="the noink twin: ink truth only, no ink in the CT")
         else:
             a.add_argument("--sample", type=int, default=4)

@@ -9,14 +9,14 @@ ScrollSim v2 renders a synthetic rolled, pressed and crushed papyrus scroll at f
 | Kind | kit module |
 | Area | Surfaces and tracing |
 | Run | `python -m kit.scrollsim2 make`, `estimate`, `pyramid`, `verify`, `publish`, `vc3d`, `nps`, `library`, `g1`, `g1-compare`, `info`; library `from kit import scrollsim2` |
-| Code | `kit/scrollsim2.py` |
-| Tests | `tests/test_scrollsim2.py` |
+| Code | `kit/scrollsim2.py`; `scripts/scrollsim4/` (the measurements behind What's new in 4.0) |
+| Tests | `tests/test_scrollsim2.py`, `tests/test_scrollsim2_crush.py` (crushed and folded scrolls), `tests/test_scrollsim2_truth4.py` (turn and kollesis truth) |
 | Needs | Python 3.10 or newer, numpy, scipy (ndimage), zarr 3 for `make` (it writes zarr format 2); all in `pip install -e ".[maps]"`. No scroll data |
 | Runs on | CPU, any core count (forked workers, at most 16 by default). Smoke scroll (64 x 208 x 208, 4.8 turns): 7.2 s wall on 4 workers, 98 MB peak per process (measured 2026-11-18, 4-core cloud container) |
 | Network | None |
-| Writes | `make OUT`: `OUT/ct.zarr`, `OUT/truth/labels.zarr` (levels as the CT), `OUT/truth.json`, `OUT/truth/make-key.json`, `OUT/truth/done.txt`, with `--truth contact,uvw` `OUT/truth/contact.zarr` and `OUT/truth/uvw.zarr`, and with `--surfaces` `OUT/truth/surfaces/spiral-center/` and `spiral-recto/`; with ink on, `OUT/truth/ink.zarr` and an `ink.tif` in each surface folder. `publish SRC DST`: a copy in `DST`. `pyramid OUT`: rewrites CT and label levels 1 and up. `vc3d SIM OUT`: `OUT/scrollsim2.volpkg.json`, `OUT/volumes/` (links, or copies with `--copy`), `OUT/paths/` |
+| Writes | `make OUT`: `OUT/ct.zarr`, `OUT/truth/labels.zarr` (levels as the CT), `OUT/truth.json`, `OUT/truth/make-key.json`, `OUT/truth/done.txt`, with `--truth contact,uvw,turn,kolle` `OUT/truth/contact.zarr`, `OUT/truth/uvw.zarr`, `OUT/truth/turn.zarr` and `OUT/truth/kolle.zarr`, and with `--surfaces` `OUT/truth/surfaces/spiral-center/` and `spiral-recto/`; with ink on, `OUT/truth/ink.zarr` and an `ink.tif` in each surface folder. `publish SRC DST`: a copy in `DST`. `pyramid OUT`: rewrites CT and label levels 1 and up. `vc3d SIM OUT`: `OUT/scrollsim2.volpkg.json`, `OUT/volumes/` (links, or copies with `--copy`), `OUT/paths/` |
 | Go-ahead | Not needed on a local CPU. A rented run follows hard rule 11 |
-| Released | Public `main` since 2026-11-18 |
+| Released | Public `main` since 2026-11-18; ScrollSim 4 (crushed and folded scrolls) 2026-12-04 |
 | Checked | 2026-11-30 against commit `fcfe266` (72 tests pass, about 8 minutes on the M5 Pro) |
 
 ## What it does
@@ -27,7 +27,7 @@ What works today:
 
 - **Full-scale geometry.** A whole cross-section of about 125 windings (the `pilot` preset, 1,024 x 1,728 x 3,264 voxels). The turn just inside each voxel is found by binary search, so a voxel costs about log2(turns) lookups instead of one per turn; a test holds it equal to the slow all-turns lookup. Fiber textures come from small periodic tiles, so a sheet millions of voxels long fits in memory. A fixed crush axis (`alpha` 0) lets the box be about half as tall as wide.
 - **Block-by-block rendering.** Every block renders with a halo that covers each filter, and noise is a hash of the voxel's position, so any block size gives the same volume bit for bit (test). Blocks that hold no sheet are detected and skipped. Workers write chunk-aligned blocks in parallel, each write is checked on disk, and a stopped run resumes where it left off.
-- **Exact truth.** `truth/labels.zarr` holds every sheet voxel's winding number (plus 1; 0 is air), numbered from the center line with one step across a fixed half-plane, with a pyramid of the same levels as the CT (each cell takes its most common nonzero label). `--truth contact,uvw` adds a contact map (each sheet voxel apart from its neighbor or pressed against it) and material coordinates (u along the sheet, v up the roll, w across the sheet). `--surfaces` writes the whole sheet's center and recto surfaces as tifxyz, each with `winding.npy`, the winding number of every vertex. `truth.json` records the parameters, turns, center line and render timings, and the same parameters always rebuild the same scroll.
+- **Exact truth.** `truth/labels.zarr` holds every sheet voxel's winding number (plus 1; 0 is air), numbered from the center line with one step across a fixed half-plane, with a pyramid of the same levels as the CT (each cell takes its most common nonzero label). `--truth contact,uvw` adds a contact map (each sheet voxel apart from its neighbor or pressed against it) and material coordinates (u along the sheet, v up the roll, w across the sheet); ScrollSim 4 adds `turn` (a continuous turn coordinate, gaps included) and `kolle` (kollesis joins and their glue band). `--surfaces` writes the whole sheet's center and recto surfaces as tifxyz, each with `winding.npy`, the winding number of every vertex. `truth.json` records the parameters, turns, center line and render timings, and the same parameters always rebuild the same scroll.
 
 - **CT scan model** (version 2 of the output, 2026-11-18). All off by default, so a release-1 render is unchanged bit for bit. `--scan synchrotron` and `--scan lab` switch on a starting set; `--set` tunes each part:
   - *Partial volume*: `supersample` averages sub-samples into each voxel.
@@ -117,6 +117,54 @@ What works today:
 All the pictures above are made by `python scripts/media/scrollsim2_demo.py --work WORK --out-dir docs/assets/scrollsim2` (add `--only NAME ...` for some of them).
 
 What it is not: a calibrated stand-in for a real scroll. A score on its volumes is model output on synthetic data and says nothing about a real scroll. Never call an ink map made on it a reading.
+
+- **Crushed and folded scrolls** (ScrollSim 4, off by default). The affine squash of earlier releases thins every sheet along the crush's short axis and cannot fold a sheet back. `flat` above 0 with `squash` 1 maps the rolled spiral onto a stadium around a flat core instead (`--preset crushed` sets this and adds a buckle): the hollow collapses onto a segment `flat` of the box's smaller side long, and with no `buckle` or `overturn` every winding keeps its length (a stadium at distance d from the core has perimeter 2 pi times its rolled radius) and every sheet keeps its thickness and every gap along the normal (the map is a distance map). `buckle` then shears the stack across the sheets in a wave along it, and `overturn` (`--preset folded`) shears it along the sheets in a wave across them, so where it is large limbs lie over and rays from the axis cross one sheet several times. Both shears have closed-form inverses, so the map stays exact: labels, surfaces, contact and ink truth come out as for any other scroll, and kit.scrollfast and simfarm render crushed scrolls unchanged. Winding ids step across the image of the flat frame's +x ray. `truth.json` gains `crush` (core length and the along-sheet stretch the folds add, 5th, 50th and 95th percentiles). The presets are chosen by eye on renders, not fitted to any scan.
+
+![Synthetic demo: ScrollSim 4 crushed and folded scrolls beside the earlier affine squash, density above and exact winding labels below](../assets/scrollsim2/scrollsim4-crushed.png)
+
+*Synthetic demo: the affine squash (left), the stadium flattening (`--preset crushed`, middle) and overturned folds (`--preset folded`, right), one seed, density above and exact winding labels below. No scan data.*
+
+Checks (`tests/test_scrollsim2_crush.py`, each able to fail): output to rolled to output round trips under 1e-6 voxels on 3,000 random points for both presets; without warp and folds a rolled circle maps to a curve of the same length within 0.1 % and the rolled radius has gradient 1 within 1e-4 (sheet thickness kept), while the folded preset moves it by more than 0.05 (the control); the binary-search labels equal the all-turns reference; kit.scrollfast equals Scroll2 bit for bit on a folded block; with `flat` 0 the existing scrollsim2, scrollfast and simink3d tests pass unchanged.
+
+- **Turn coordinate** (ScrollSim 4, `make --truth turn`). `truth/turn.zarr` holds two float32 volumes in turns from the sheet's inner end: `turn`, each sheet voxel's own winding angle over 2 pi (NaN in air), and `wind`, a continuous field everywhere between the innermost and outermost winding that equals theta / 2 pi on every winding's center surface and runs linearly in the rolled radius to the next winding out. Its integer steps are one winding and its level sets are the spiral's own surfaces, so a spiral tracer or winding solver can be scored against it in the gaps too, not only on labelled sheet voxels. `labels.zarr` (an integer winding per sheet voxel) and `uvw.zarr` (position along the sheet) are unchanged.
+- **Kollesis truth and glue band** (ScrollSim 4, `make --truth kolle`, `kolle_glue`). The glued joins (`kolle_every`, `kolle_len`, `kolle_thick`) now have a truth volume, `truth/kolle.zarr` (0 air, 1 sheet, 2 sheet inside a join's overlap, 3 the glue band), and `kolle_glue` above 0 adds a glue layer of Gaussian sigma `kolle_glue_w` along the middle of each overlap, between the verso of one sheet and the recto of the next. The glue never moves a label. Its density and width are assumptions, not measurements; overlap lengths of 1 to 2 cm are sourced below, join spacing is not.
+
+![Synthetic demo: ScrollSim 4 truth on a crushed scroll: kollesis joins with a glue band, and the continuous turn coordinate](../assets/scrollsim2/scrollsim4-truth.png)
+
+*Synthetic demo: one crushed seed with joins every 500 voxels (far closer than real sheet widths, to show several in one slice) and `kolle_glue` 0.9: density, kollesis truth, and the turn coordinate `wind` as a ramp that repeats each turn. No scan data.*
+
+### What's new in 4.0
+
+Measured with `python scripts/scrollsim4/measure.py` on one 32 x 320 x 320 synthetic scroll per arm (seed 21, joins and glue on), 4-core cloud container, 4 Dec 2026, while other tests ran (times are rough); [record](../evidence/2026-12-04-scrollsim4/measure.json). Every number is a property of the simulator, not of any real scroll.
+
+| Feature | Check | Round (affine squash, the control) | Stadium (crushed, no buckle) | `--preset crushed` | `--preset folded` |
+| --- | --- | --- | --- | --- | --- |
+| Crushed scrolls keep sheet thickness | median of the rolled radius's gradient (1: thickness kept), warp off | 1.5844 | 1.0 | 1.019 | 1.0323 |
+| | share of points within 1 % of 1 | 0.0522 | 1.0 | 0.2161 | 0.0555 |
+| Crushed scrolls keep winding length | a rolled circle's length after the map over 2 pi rho, warp off | 0.77098 | 1.0 | 1.02488 | 1.11831 |
+| Exact map | output to rolled to output, worst of 20,000 points (voxels) | 1.1e-13 | 4.5e-13 | 5.7e-13 | 8.0e-13 |
+| Turn coordinate | worst error on the scroll's own center surface (turns) | 2.6e-14 | 2.4e-14 | 1.2e-14 | 1.6e-14 |
+| | control: median error against another seed's surface (turns) | 2.4656 | 1.4936 | 1.1427 | 1.0245 |
+| Cost | one 32 x 256 x 256 block of the 32 x 320 x 320 scroll, CT (s) | 8.63 | 10.12 | 11.19 | 10.86 |
+| | its turn and kollesis truth (s) | 4.58 | 7.76 | 7.63 | 6.64 |
+
+Reading: the stadium keeps thickness and length exactly where the affine squash thins sheets (median gradient 1.5844) and shortens windings (0.77098); buckles and folds bend sheets on purpose, so they keep neither exactly (the folded preset stretches the sheet by 0.69 to 1.841 between its 5th and 95th percentiles). Crushed renders cost about 1.1 to 1.3 times a round one. Also in 4.0: [simfarm](simfarm.md) (datasets at scale) and [simpaint](simpaint.md) (learned texture over Hard Cases layouts). Realism is unchanged by 4.0: no simulated set passes the realism judge (below).
+
+### Scanner-style quantization
+
+Off by default (`quant` 0): the CT is the float render rounded and clipped to 0 to 255, as in every release before, bit for bit. With `--set quant=1` the render goes through the chain a scan's release goes through instead: the float gray values are windowed to 16 bit by two percentiles, then windowed again to 8 bit, with a gamma and optional dithering.
+
+- Float to 16 bit: the `quant_lo` and `quant_hi` percentiles of a fixed probe map to 0 and 65,535, clipped. Sourced fact: the Vesuvius Challenge FAQ (https://scrollprize.org/faq, read 2026-12-05) says its 16-bit `.tif` slices map the raw float range to 0 to 2^16 - 1 with "the 0.01 percentile and 99.99 percentile as the window min and max" for the fragments and later scans, and 0.1 and 99.9 for Scrolls 1 and 2, and that the minimum was not clamped at zero, so air stays gray and noisy. The defaults 0.01 and 99.99 follow it.
+- 16 bit to 8 bit: the `quant_lo8` and `quant_hi8` percentiles of the probe's 16-bit values map to 0 and 1, clipped, raised to `quant_gamma` (scikit-image names the two steps `rescale_intensity` and `adjust_gamma`: https://scikit-image.org/docs/stable/api/skimage.exposure.html, read 2026-12-05), times 255, plus `quant_dither` times a uniform value in -0.5 to 0.5 hashed by voxel position, then rounded and clipped. These values are assumptions: the FAQ does not state how the 8-bit OME-Zarr volumes are windowed. The defaults 0 and 100 keep the whole 16-bit range (a plain divide by 257), gamma 1, no dither.
+- One window per scroll: the probe is `QUANT_GRID` x `QUANT_GRID` (3 x 3) cubes of edge `quant_probe` at mid height, centered at the quarter points in y and x, rendered once at set-up (`Scroll2.quant_window()`, before workers fork) without the ink writer, so every block, the scroll and its noink twin all use the same window. A block's values do not depend on which block came first or on its halo; the dither is a function of position, so blocks meet seamlessly.
+- Seeded variation: `quant_var` above 0 scales each percentile tail and the gamma by exp(`quant_var` n), n standard normal from the `[seed, 61]` stream, so items of a dataset get different windows; `truth.json` records the window as `quantization` (only when on).
+
+```bash
+python -m kit.scrollsim2 make /tmp/q --preset smoke --set quant=1 --set quant_gamma=0.8 --set quant_dither=1 --set quant_var=0.2
+python -c "import json; print(json.load(open('/tmp/q/truth.json'))['quantization'])"
+```
+
+[scrollfast](scrollfast.md) applies the same chain and stays equal bit for bit (`tests/test_scrollsim2_quant.py`). The labels and every truth volume do not change.
 
 ## Realism: in progress
 
@@ -415,7 +463,7 @@ usage: python -m kit.scrollsim2 make [-h] [--levels LEVELS] [--chunk CHUNK]
 | `--resume` | finish a stopped run with the same settings |
 | `--max-blocks N` | stop after N new blocks (a timing probe; exit 75) |
 | `--order zyx|middle` | block order: index order, or blocks nearest the center first |
-| `--truth contact,uvw` | extra truth volumes beside the CT, comma-separated (default none): `contact` writes `truth/contact.zarr`, `uvw` writes `truth/uvw.zarr`; `--resume` needs the same list |
+| `--truth contact,uvw,turn,kolle` | extra truth volumes beside the CT, comma-separated (default none): `contact` writes `truth/contact.zarr`, `uvw` writes `truth/uvw.zarr`, `turn` writes `truth/turn.zarr` (`turn`, `wind`), `kolle` writes `truth/kolle.zarr`; `--resume` needs the same list |
 | `--noink` | the noink twin: same parameters and seed, ink truth written, no ink in the CT (sets `ink_off` 1) |
 | `--preset NAME` | `smoke` or `pilot` |
 | `--scan NAME` | a scan preset, `synchrotron` or `lab` (same as `--set scan=NAME`); applied after `--preset`, before `--set` |
@@ -581,8 +629,12 @@ usage: python -m kit.scrollsim2 info [-h] sim
 | `SimError()` | | | The error every refusal raises (a `ValueError`) |
 | `params(over=None, preset=None)` | dict of every parameter | `SimError` on an unknown key, preset or scan preset, or a value out of range | DEFAULTS, then the preset, then the scan preset named by `scan`, then OVER |
 | `hashed_normal(seed, z0, z1, y0, y1, x0, x1, salt=HASH_SALT['noise'])` | float32 array (z, y, x) | | Standard normal noise on the box, a function of each voxel's position and the seed only |
-| `Roll(p)` | object | `SimError` when the box holds less than two windings | The sheet geometry: radius, thickness, contacts, delamination, holes and displacement fields; `voxels_all_turns(out)` is the slow reference lookup |
-| `Scroll2(p)` | object | `SimError` as `params`, or when the box is too short in y for a fixed crush | Full-scale lookups and rendering: `voxels(out, width=1.0, ink=True)` (density, turn, theta, 3D ink truth, distance), `scan_block(z0, z1, y0, y1, x0, x1, air=None, with_ink=False)` returns (CT uint8, labels uint16, air flag) and with `with_ink` the box's ink truth (uint8) fourth, `truth_block(z0, z1, y0, y1, x0, x1, kinds=TRUTH_KINDS, air=None)` returns a dict of `labels` and the extra truth arrays of the box (`contact` uint8; `u`, `v`, `w` float32, NaN in air), `truth_points(out, kinds)` the same at any points (N, 3) as x, y, z, `surface(step, which)`; ink: `ink_on`, `ink_cover(s, z)` (page coverage 0 to 1 at sheet coordinates), `ink_surface(surf)` (uint8 ink truth on a surface grid), `ink_report()` (the `ink` record of `truth.json`) |
+| `crushed(p)` | bool | | True when P asks for a crushed scroll (`flat` or `flat_core` above 0) |
+| `stadium_sigma(np, u, v, L)` | (d, sigma) arrays | | Distance of flat-frame points from the core segment of length L and their arclength around the stadium at that distance |
+| `stadium_point(np, d, sig, L)` | (u, v) arrays | | The inverse: the flat-frame point at distance d and arclength sig |
+| `seam_sigma(np, d, beta, L)` | array | | Arclength where the ray at flat-frame angle beta meets the stadium at d (the winding seam) |
+| `Roll(p)` | object | `SimError` when the box holds less than two windings (or, crushed, two around the flat core) | The sheet geometry: radius, thickness, contacts, delamination, holes and displacement fields; `voxels_all_turns(out)` is the slow reference lookup |
+| `Scroll2(p)` | object | `SimError` as `params`, or when the box is too short in y for a fixed crush | Full-scale lookups and rendering: `voxels(out, width=1.0, ink=True)` (density, turn, theta, 3D ink truth, distance), `scan_block(z0, z1, y0, y1, x0, x1, air=None, with_ink=False)` returns (CT uint8, labels uint16, air flag) and with `with_ink` the box's ink truth (uint8) fourth, `truth_block(z0, z1, y0, y1, x0, x1, kinds=DEFAULT_TRUTH, air=None)` returns a dict of `labels` and the extra truth arrays of the box (`contact` uint8; `u`, `v`, `w` float32, NaN in air; with `kinds` naming them, `turn` and `wind` float32 and `kolle` uint8), `wind_field(rolled)` the continuous turn coordinate at rolled points, `glue_density(ok, d, s)` the glue band's density, `truth_points(out, kinds)` the same at any points (N, 3) as x, y, z, `surface(step, which)`; ink: `ink_on`, `ink_cover(s, z)` (page coverage 0 to 1 at sheet coordinates), `ink_surface(surf)` (uint8 ink truth on a surface grid), `ink_report()` (the `ink` record of `truth.json`) |
 | `noink(over=None)` | dict | | OVER with `ink_off` 1: the noink twin's parameters |
 | `ink_glyphs(mode='auto', advance=0.8, stroke=0.12)` | (float32 atlas (24, 48, W), source) | `SimError` for `font` when Pillow or DejaVu Sans is missing | The glyph atlas: coverage 0 to 1 per glyph; source `font:DejaVuSans` or `strokes` |
 | `ink_share(np, d, lo, hi, a, b)` | float array | | Share of a voxel at normal coordinate D, whose extent along the normal is a box of width A plus one of width B, inside the slab [LO, HI] (the exact partial volume of a flat layer) |
@@ -597,6 +649,8 @@ usage: python -m kit.scrollsim2 info [-h] sim
 | `phase_model(p)` | dict or None | | The phase filter for parameters P: `a_object_vox2`, `a_recon_vox2`, `ratio`, the fitted `gaussians`, `max_error`, `halo`; None when `phase_mm` is 0 |
 | `apply_phase(v, ph)` | float32 array | | Applies a `phase_model` filter to a gray volume |
 | `scan_report(p)` | dict | | The derived scan model, as `truth.json` `scan_model` records it |
+| `quant_window(p, vals)` | dict: `lo`, `hi`, `lo16`, `hi16`, `gamma`, `dither`, `percentiles` | | The scanner-style quantization window of parameters P from the probe's float gray values VALS, with the seeded variation (`quant_var`); `Scroll2.quant_window()` measures it once on the scroll's probe (`Scroll2.quant_probe()`, a list of boxes) |
+| `quantize(v, win, seed, box)` | uint8 array | | Float gray values V over BOX (Z0, Z1, Y0, Y1, X0, X1) through the window WIN: to 16 bit, then to 8 bit with gamma and dither hashed by position; `Scroll2.to_gray(v, box)` picks it when `quant` is 1 and plain rounding otherwise |
 | `measure_nps(vol, tile=32, share=0.25, mask=None)` | dict: freq, psd, count, variance, tiles | `SimError` on a crop smaller than a tile, a mask of another shape, or no tile inside the mask | Label-free noise power spectrum of a crop |
 | `fit_nps(freq, psd, count=None, tile=32)` | dict: nps, variance_fit, relative_error | | Band sds whose summed spectrum fits a measured one |
 | `ramp_nps(total_sd, cutoff=0.5, n=32)` | list | | Band sds for filtered back-projection noise (a Hann-windowed ramp) |
@@ -626,6 +680,9 @@ None from disk. Parameters come from `--preset` (`smoke`, 64 x 208 x 208; `pilot
 | `thick`, `thick_sd` | 7, 0.15 | winding thickness (two plies) and its variation |
 | `contact_share`, `zone`, `touch` | 0.45, 150, 0.85 | share of interfaces pressed together, the contact field's correlation length, spacing at full contact as a share of thickness |
 | `delam`, `holes` | 1.5, 0.02 | largest ply separation, share of the sheet missing |
+| `flat`, `flat_core` | 0, 0 | crushed scroll (ScrollSim 4): length of the flat core as a share of the box's smaller side, or in voxels when `flat_core` is above 0; needs `squash` 1 and `alpha` below 0 (0: off) |
+| `buckle`, `buckle_len`, `overturn`, `overturn_len` | 0, 160, 0, 60 | crushed only: buckling shear across the stack and overturning shear along it (voxels) and their wavelengths |
+| `fold_var`, `fold_corr`, `fold_drift` | 0.6, 120, 1 | relative variation of the fold amplitudes, its correlation length (voxels) and the folds' phase drift in z (radians) |
 | `ends`, `end_len`, `end_full`, `end_taper` | 0, 60, 0.5, 20 | sheet ends: tears per 1,000 voxels of sheet length (0: none), mean missing length, share cutting the whole height, edge taper (voxels) |
 | `end_sag`, `end_inherit` | 0, 0.3 | how far (0 to 1) the next winding outward drops into a tear's gap, and the share of that drop the windings further out keep |
 | `squash`, `alpha` | 0.5, -1 | minor over major axis of the crush, and its angle (below 0: drawn from the seed) |
@@ -638,6 +695,7 @@ None from disk. Parameters come from `--preset` (`smoke`, 64 x 208 x 208; `pilot
 | `library`, `lib_gain` | `""`, 1 | path to a texture library `.npz` from `library` (empty: none), and the scale of its residuals in units of the `bright` minus `air` contrast; `make` records the library's sha256 so `--resume` refuses a changed file |
 | `wave_amp`, `wave_len` | 0, 40 | rms radial ripple of each winding (voxels, 0 off, at most `thick`) and its peak wavelength along z and along the sheet (32 voxels or more) |
 | `kolle_every`, `kolle_len`, `kolle_jitter`, `kolle_thick` | 0, 1875, 0.38, 2 | mean spacing of the sheet joins along the sheet (voxels, 0 off), overlap length (1.5 cm at 8 um), uniform relative jitter of both, thickness factor in the overlap (1 to 3) |
+| `kolle_glue`, `kolle_glue_w` | 0, 0.6 | ScrollSim 4: the glue band inside each join, density as a share of a ply's peak (0: none) and Gaussian sigma across the sheet in voxels; assumptions, not measurements; needs `kolle_every` |
 | `debris`, `debris_r`, `debris_amp` | 0, 1, 1.2 | share of 8^3 cells holding a bright inclusion (0 off), its radius (sigma, voxels) and peak density (a ply's peak is about 1) |
 | `strands`, `strand_len`, `strand_amp` | 0, 24, 0.5 | share of 16^3 cells holding a loose fiber strand (0 off), its length and peak density |
 | `dust` | 0 | mean density of fine dust in the gaps (0 off) |
@@ -666,6 +724,10 @@ CT scan model keys (all off at the defaults):
 | `cupping` | 0 | share of sheet contrast lost where the mean path through the roll is longest (below 1) |
 | `axis_yx` | `[]` | rotation axis (y, x) the rings center on; `[]` is the box center |
 | `slab_z`, `slab_gain` | 0, 0 | acquisition slab height (0: one slab) and the sd of each slab's gain step |
+| `quant` | 0 | 1: scanner-style quantization ("Scanner-style quantization" above); 0 is plain rounding, as before |
+| `quant_lo`, `quant_hi` | 0.01, 99.99 | probe percentiles mapped to 16-bit 0 and 65,535 (the FAQ's values) |
+| `quant_lo8`, `quant_hi8`, `quant_gamma` | 0, 100, 1 | probe percentiles of the 16-bit values mapped to 8-bit 0 and 255, and the gamma (assumptions) |
+| `quant_dither`, `quant_var`, `quant_probe` | 0, 0, 32 | dither amplitude in 8-bit steps (0 to 2), seeded variation of the window, edge of the probe cubes (8 voxels or more) |
 
 Scan presets (a starting point, not a calibration):
 
@@ -700,6 +762,7 @@ Scan presets (a starting point, not a calibration):
 | `render` | object | blocks, blocks done, air blocks, `stopped` (`deadline`, `max_blocks` or null), seconds per phase, `peak_rss_mb`, `verified` |
 | `surface_residual_vox` | float | worst surface round-trip error (with `--surfaces`) |
 | `ink` | object | `{"on": false}` when ink is off; else `painted` (false for the noink twin), `twin`, the `ink_*` params, `thickness_vox`, `depth_vox`, `glyphs` and `atlas_sha256`, `lines_per_column`, `places_per_line`, `pattern_share` (share of the sheet's area inked, from about a million random sheet points), `pattern_cover_mean`, `source`, `note` |
+| `quantization` | object | with `quant` 1 only: the window (`lo`, `hi`, `lo16`, `hi16`, `gamma`, `dither`, `percentiles`) |
 | `ink_surface_share` | float | share of valid recto surface points inked (ink on, with `--surfaces`) |
 
 | Exit code | Meaning |
@@ -713,6 +776,16 @@ Scan presets (a starting point, not a calibration):
 | What you see | Why | What to do |
 | --- | --- | --- |
 | `...: chunk(s)...did not land after...writes` | a chunk file never appeared on disk (for example through a network mount) | render to a local disk, then `publish` |
+| `flat lies in 0 to below 1; flat_core is 0 or more` | a crush length out of range | `flat` below 1, `flat_core` 0 or more |
+| `a crushed scroll needs squash 1: the stadium flattening replaces the affine squash (--preset crushed sets it)` | `flat` set with the default squash 0.5 | add `--set squash=1`, or use `--preset crushed` |
+| `a crushed scroll draws its crush axis from the seed: alpha must stay below 0` | `flat` with a fixed `alpha` (for example the pilot preset) | leave `alpha` at -1 |
+| `buckle and overturn fold a crushed scroll: set flat (or flat_core) above 0, or use --preset crushed` | folds without a crush | set `flat`, or use `--preset folded` |
+| `quant is 0 or 1` | another value for `quant` | 0 (off) or 1 |
+| `quant_lo below quant_hi and quant_lo8 below quant_hi8, all in 0 to 100` | a window percentile out of order or range | percentiles in 0 to 100, low below high |
+| `quant_gamma is above 0; quant_dither and quant_var are 0 or more` | a gamma of 0 or less, or a negative dither or variation | fix the value |
+| `quant_dither lies in 0 to 2 (8-bit steps)` | a dither wider than two 8-bit steps | 0 to 2 |
+| `quant_probe is 8 voxels or more` | probe cubes too small for stable percentiles | 8 or more |
+| `the box holds less than two windings around the flat core; raise shape or lower flat` | the flat core and folds leave too little room | a larger `shape`, a smaller `flat`, `buckle` or `overturn` |
 | `supersample is 1 or more` | `supersample` below 1 | set 1 or more |
 | `tex_z and tex_s are 16 or more` | texture tile too small | set 16 or more |
 | `shape is three sizes of 16 voxels or more` | bad `shape` | give three sizes of at least 16 |
@@ -838,10 +911,15 @@ Stage registry: no stage option. The registry's stages read a real scroll; Scrol
 
 ## Tests
 
+`python -m unittest tests.test_scrollsim2_quant -v` (about 2 minutes): quantization off equals plain rounding of the same float render, on changes the CT and not the labels, kit.scrollfast equal bit for bit with the twin, one window whatever block renders first, block independence with dither, the probe spans 0 to 255, seeded variation, dither and gamma on a ramp, and the refusals.
+
 `python -m unittest tests.test_scrollsim2 -v` (about 7 minutes on 4 cores; skips without numpy and scipy, and the make tests skip without zarr). Covered: lookup equality, determinism, parameter refusals, the narrow fixed-axis box, position-hashed noise, block independence, air skipping, make and its pyramid, stop and resume, deadline stop, lost-chunk detection and repair, publish, estimate, the worker cap and BLAS threads; the truth extras (label pyramid rule, contact share, u, v and w signs and bounds, their block independence, `--truth` on the command line and its resume check); the sheet physics (defaults off and refusals, the ripple's short-scale power with exact lookup and surfaces, thicker joins, gap debris without labels, cracks, bubbles and ply variation, block independence with every feature on); the scan model (presets and refusals, block independence with every part on, phase against an exact FFT filter, phase edges by retrieval mismatch, noise measured and fitted back, cupping, slabs and rings, make with the scan model and the `nps` command), the texture library (build, refusals, the residual it adds, block independence) and the realism statistics (determinism, distances, the spread judgment, resampling, the three commands; version 3's contact statistics on pressed against separate sheets, the contact column lift against its shuffle, anisotropic noise, mask fill, the hold-out and scan-id guards), all on synthetic inputs. ; ink off by default and its refusals, the partial-volume share, inked voxels at the recto face, the gray excess against the ink's mass, the noink twin, `ink.tif` against the 3D truth and the inked shares, and block independence with ink on. Not covered: the `pilot` preset at full size, ink at full scale, the `font` refusal on a machine without the font, a `make` run with a library, and any realism of the volumes against real CT.
 
 ## History
 
+- 2026-12-05: scanner-style quantization (`14df7fa`; `quant`, off by default and unchanged bit for bit at 0): a float to 16-bit percentile window measured once on a fixed probe, a 16 to 8-bit window with gamma and position-hashed dither, seeded variation; `truth.json` gains `quantization` when on. Tests: `tests/test_scrollsim2_quant.py`.
+- 2026-12-04: ScrollSim 4.0 truth (`ecae5f9`): `make --truth turn` (continuous turn coordinate) and `--truth kolle` (kollesis truth), `kolle_glue` and `kolle_glue_w` (glue band, off by default, unchanged bit for bit at 0); measured table in What's new in 4.0.
+- 2026-12-04: ScrollSim 4 ([PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)): crushed and folded scrolls (`flat`, `flat_core`, `buckle`, `overturn` and their lengths; presets `crushed` and `folded`), off by default and unchanged bit for bit at `flat` 0; `truth.json` gains `crush`. simfarm released alongside.
 - 2026-11-30: ScrollSim 3.0 (`fcfe266`): sheet ends (`ends`, `end_len`, `end_full`, `end_taper`, `end_sag`, `end_inherit`), off by default and unchanged bit for bit at `ends` 0; `truth.json` gains `sheet_ends`; the realism section reports every measured attempt, including those that did not help.
 - 2026-11-25: realism statistics version 3: contact statistics of pressed and touching sheets, contact columns with a shuffle control, z-to-in-plane noise ratio, masked-fill share, finite-value checks, and hold-out and scan-id guards in `g1-compare`. Renders are unchanged. Released with [ScrollSim Hard Cases](hardcases.md).
 - 2026-11-18: eight more pictures and GIFs: pressed sheets, truth layers, sheet physics, the ink writer with its noink twin, and the surface swinging in 3D, all synthetic ([PR #367](https://github.com/ChaseHendrick/Scrolls/pull/367)).
@@ -857,6 +935,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; Scrol
 ## Related
 
 - [scrollfast](scrollfast.md): the same renders, bit for bit, faster, and the noink twin from one geometry pass.
+- [scrollinf](scrollinf.md): a simpler rolled sheet with no end in z, rendered lazily, for streaming patches without a dataset on disk.
 
 - [ScrollSim Hard Cases](hardcases.md): exact 3D layouts of folds, cracks, delamination, contact, crushing, edges and spiral centres, as training tiles or blocks.
 - [simgan](simgan.md): repaints Hard Cases tiles with a texture learned from real CT, labels unchanged.

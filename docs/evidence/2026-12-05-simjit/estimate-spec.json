@@ -1,0 +1,2 @@
+{"name": "est", "kind": "patches", "items": 100, "seed": 2, "format": "npz", "set": {"shape": [128, 320, 320]},
+ "patch": {"size": 64, "per_item": 8, "truth": ["contact", "uvw"], "group": 2}}
