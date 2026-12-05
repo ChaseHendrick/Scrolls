@@ -236,6 +236,10 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 **ink preview (ink preview api 1)**: An ink model's output for only the window of a segment a viewer has on screen, served by the local server `scripts/ane/inkpreview.py`. Ink preview api 1 is its HTTP protocol: a status request, and `POST /preview`, which in stack mode (the viewer uploads the layers under the view) answers 409 with the canvas rectangle to upload until every patch of the view is cached or uploaded; in path mode the server reads a surface volume from disk. A window backend (inkrs) tiles a whole window itself, and the window rule says which of its pixels equal the whole map's. A preview is model output, not a reading ([page](docs/tools/inkpreview.md)).
 
+**ink3daug (`kit ink3daug`)**: CT domain randomization for synthetic 3D crops: each crop gets a random draw of scanner effects (blur, resolution change, noise, gain, contrast, quantization, a phase-retrieval mismatch) at fixed voxels, so labels and the no-ink twin pairing hold; hand-set default ranges, not fitted to any scan ([page](docs/tools/ink3daug.md)).
+
+**ink3dsynth (`kit ink3dsynth`, `kit hardink`)**: Synthetic 3D ink training crops (at most 256^3) from ScrollSim scrolls and Hard Cases layouts, with exact per-voxel ink, sheet, recto-side and no-ink-twin targets. A training-data generator; nothing shows yet that training on it helps on real CT ([page](docs/tools/ink3dsynth.md)).
+
 **ink_9um**: The Vesuvius Challenge's cross-scroll ink models for scans at about 9 µm.
 
 **Inkfilter**: The released package that combines fixed image filters to make a map from a surface volume, with a reverse-depth control and no trained model. Its output is not a reading. See [Inkfilter](docs/tools/inkfilter.md).

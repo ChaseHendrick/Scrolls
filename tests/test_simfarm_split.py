@@ -32,6 +32,7 @@ class SplitTest(unittest.TestCase):
             with self.assertRaises(sf.FarmError):
                 sf.load_spec(dict(TILES, split=bad))
 
+    @unittest.skipUnless(HAVE, "needs numpy and scipy (plan draws scrollsim2 parameters)")
     def test_a_split_changes_no_item(self):
         base = {"name": "p", "kind": "patches", "items": 6, "seed": 4, "set": {"shape": [48, 176, 176]},
                 "vary": {"pitch": {"uniform": [12, 16]}}, "patch": {"size": 16, "per_item": 1}}

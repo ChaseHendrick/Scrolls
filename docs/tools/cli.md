@@ -121,6 +121,9 @@ Each command's `--help` line, its actions, its handler and the page that documen
 | `stages` | none | `stagereg.main` (in `kit/stagereg.py`) | [stagereg](stagereg.md) | the stage registry: every option of every stage (ours, community, team), its licence and maturity, and what a workflow would pick (list, show, pick, check) |
 | `hardcases` | none | `hardcases.cmd_hardcases` (in `kit/hardcases.py`) | [hardcases](hardcases.md) | ScrollSim Hard Cases: exact 3D layouts of folds, cracks, delamination, contact, crushed areas, edges and spiral centres, with a zone map |
 | `simfarm` | none | `simfarm.cmd` (in `kit/simfarm.py`) | [simfarm](simfarm.md) | ScrollSim datasets at scale: plan seeded scenes from a spec, render them in parallel or as sharded batch jobs, then verify, index and load them |
+| `ink3dsynth` | none | `ink3dsynth.main` (in `kit/ink3dsynth.py`) | [ink3dsynth](ink3dsynth.md) | synthetic 3D ink training crops from ScrollSim scrolls, with exact ink, sheet and no-ink twin targets (config, shard, check) |
+| `hardink` | none | `hardink.main` (in `kit/hardink.py`) | [ink3dsynth](ink3dsynth.md) | synthetic 3D ink training crops from ScrollSim Hard Cases layouts (folds, contacts, crushing) in ink3dsynth's format (crop, shard, check) |
+| `ink3daug` | none | `ink3daug._main` (in `kit/ink3daug.py`) | [ink3daug](ink3daug.md) | CT domain randomization for synthetic 3D crops at fixed voxels, labels unchanged (show, draw, shard) |
 | `doctor` | none | `cmd_doctor` | [doctor](doctor.md) | check GPU, disk, tools and villa paths |
 | `plan` | none | `cmd_plan` | [plan](plan.md) | print a First Letters run plan for an eligible scroll |
 | `cost` | none | `cmd_cost` | [plan](plan.md) | estimate run cost in USD |
