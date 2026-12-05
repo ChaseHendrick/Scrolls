@@ -1,0 +1,16 @@
+{
+  "claim_label": "Model output",
+  "credit": "Spiral fits by Chase Hendrick with villa spiral-fitting at e2254ebe and winding-phase ladders (millerandmuller/winding-phase, MIT), scored against published hand-traced segments of PHerc1667 (w028 to w041) and PHerc0139 (w023 to w040), Vesuvius Challenge open data; first drawn for villa PR 2308",
+  "exact": [
+    {"section": "PHerc1667, three seeds, count 680"},
+    {"label": "seed 1", "no hints": 35.6, "ladders, count 680": 45.9, "shifted by one (control)": 19.7},
+    {"label": "seed 2", "no hints": 34.1, "ladders, count 680": 46.8, "shifted by one (control)": 17.7},
+    {"label": "seed 3", "no hints": 37.7, "ladders, count 680": 47.2, "shifted by one (control)": 18.9},
+    {"section": "PHerc0139, one seed"},
+    {"label": "one seed", "no hints": 43.6, "ladders, default count": 55.6, "ladders, count 680": 57.5}
+  ],
+  "neighbours": [
+    {"label": "no hints", "one apart (right)": 51.5, "merged onto one winding": 12.7, "two or more apart": 35.9},
+    {"label": "ladders (count 680)", "one apart (right)": 61.3, "merged onto one winding": 16.0, "two or more apart": 22.7}
+  ]
+}
