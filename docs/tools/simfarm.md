@@ -7,7 +7,7 @@ Plans thousands of seeded ScrollSim scenes from one JSON spec, renders them in p
 | Id | `simfarm` |
 | Status | Experimental |
 | Kind | kit module |
-| Area | Surfaces and tracing |
+| Area | Training |
 | Run | `python -m kit simfarm plan`, `python -m kit simfarm estimate`, `python -m kit simfarm run`, `python -m kit simfarm status`, `python -m kit simfarm verify`, `python -m kit simfarm index`, `python -m kit simfarm jobs` (also `python -m kit.simfarm ...`); library `from kit import simfarm` |
 | Code | `kit/simfarm.py` |
 | Tests | `tests/test_simfarm.py` |
@@ -17,7 +17,7 @@ Plans thousands of seeded ScrollSim scenes from one JSON spec, renders them in p
 | Writes | `plan OUT`: `OUT/manifest.json`. `run OUT`: per item `OUT/shards/ID.zarr` (or `.npz`) and its record `OUT/shards/ID.json`, or for the scrolls kind `OUT/scrolls/ID/` (a whole `scrollsim2 make` folder). `index OUT`: `OUT/dataset.jsonl`, `OUT/README.md`. Temp files under `KIT_SIMFARM_TMP` or the system temp folder, removed after each shard |
 | Go-ahead | Not needed on a local CPU. Running the printed `hf jobs run` lines rents compute on your Hugging Face account (hard rule 11) |
 | Released | 2026-12-04, with ScrollSim 4 |
-| Checked | 2026-12-05 on the ScrollSim 4 branch (20 tests pass; 1e4 and 1e5 item runs on Hugging Face Jobs; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02) |
+| Checked | 2026-12-05 against commit `56cea24` plus this module and the scale work (20 tests pass; 1e4 and 1e5 item runs on Hugging Face Jobs; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02) |
 
 ## What it does
 
@@ -185,6 +185,15 @@ usage: python -m kit simfarm jobs [-h] --jobs JOBS [--flavor FLAVOR]
 | Function | Returns | Raises | Notes |
 | --- | --- | --- | --- |
 | `load_spec(spec)` | the checked spec dict, defaults filled | `FarmError` | SPEC is a dict or a path to a JSON file; it draws item 0 to refuse a bad scrollsim2 parameter early |
+| `get_item(man, i)` | dict | `FarmError` when I lies outside the plan | Item I from a listed manifest, or drawn from the spec for a streamed plan; the same dict either way |
+| `pack_size(man)` | int | | Items per shard file (`pack`, 1 by default) |
+| `n_units(man)` | int | | Shard files in the dataset: one per item, or one per `pack` items |
+| `unit_id(man, u)` | str | | The file name stem of unit U (the item id with `pack` 1, else `pNNNNNN`) |
+| `unit_items(man, u)` | list of dict | | The items unit U holds, in order |
+| `shard_units(man, i, n)` | range | | The units of shard I of N: every Nth unit from I |
+| `is_unit_done(out, man, u)` | bool | | True once unit U's data and its record are both written |
+| `render_item(s, it, progress=None)` | (arrays, record) | `FarmError` | A patches or hardcases item's arrays and record, not yet written |
+| `do_unit(out, man, u, workers=1, environ=None, progress=None)` | record | `FarmError` | Renders unit U: one item, or a pack rendered item by item from each item's own seed, rows concatenated in item order |
 | `draw(spec, i)` | dict, item i's scrollsim2 parameters (the OVER of `scrollsim2.params`) | `FarmError` | `set`, then `vary` from the item's own stream (keys in sorted order), then `seed` from `item_seed` unless fixed |
 | `item_seed(spec_seed, i)` | int, 0 to 2^31 - 1 | nothing | SHA-256 of the spec seed and the index |
 | `item_id(i)` | str, `i000123` | nothing | the shard name |
@@ -266,6 +275,11 @@ Each shard holds its arrays with rows along the first axis: `ct` (uint8), `label
 
 | What you see | Why | What to do |
 | --- | --- | --- |
+| `pack is a whole number of 1 or more` | a bad `pack` | set 1 or more |
+| `plan is one of list, streamed` | a bad `plan` | `list` (every item in the manifest) or `streamed` (the spec only) |
+| `the scrolls kind writes one folder per item; pack must be 1` | `pack` above 1 with the scrolls kind | leave `pack` at 1 |
+| `item I is outside 0 to N` | an item index beyond the plan | ask for 0 to items minus 1 |
+| `ID: arrays [...] differ from the pack's [...]; items that vary the ink writer or the twin cannot share a pack` | a pack mixes items with and without ink or the twin | keep the ink writer and twin fixed in `set`, or use `pack` 1 |
 | `unknown spec field(s)...; known:...` | a typo or a field from another version | use the fields under Inputs |
 | `kind is one of...` | an unknown kind | `patches`, `scrolls` or `hardcases` |
 | `format is one of...` | an unknown format | `zarr` or `npz` |
@@ -357,10 +371,10 @@ Stage registry: no stage option. The registry's stages read a real scroll; simfa
 
 ## History
 
-- 2026-12-02: patches render with kit.scrollfast (twin from one geometry pass, density halo), bit for bit the same shards, 2.3 times cheaper with a twin.
-- 2026-12-04: scale: packed shards (`pack`), streamed plans (`plan`), records read from one listing, a numpy loader index; patches carry every truth array scrollsim2 returns.
-- 2026-12-04: released publicly with ScrollSim 4.
-- 2026-11-25: first version: plan, estimate, run, status, verify, index and jobs; the patches, scrolls and hardcases kinds; coarse-label probes and grouped renders.
+- 2026-12-02: patches render with kit.scrollfast (twin from one geometry pass, density halo), bit for bit the same shards, 2.3 times cheaper with a twin (released in [PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)).
+- 2026-12-04: scale: packed shards (`pack`), streamed plans (`plan`), records read from one listing, a numpy loader index; patches carry every truth array scrollsim2 returns. ([PR 429](https://github.com/ChaseHendrick/Scrolls/pull/429))
+- 2026-12-04: released publicly with ScrollSim 4 ([PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)).
+- 2026-11-25: first version: plan, estimate, run, status, verify, index and jobs; the patches, scrolls and hardcases kinds; coarse-label probes and grouped renders (released in [PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)).
 
 ## Related
 

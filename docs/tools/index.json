@@ -2168,67 +2168,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 218,
+     "end_line": 219,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 219,
-     "end_line": 247,
+     "start_line": 220,
+     "end_line": 248,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 248,
-     "end_line": 251,
+     "start_line": 249,
+     "end_line": 252,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 252,
-     "end_line": 262,
+     "start_line": 253,
+     "end_line": 263,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 263,
-     "end_line": 276,
+     "start_line": 264,
+     "end_line": 277,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 277,
-     "end_line": 286,
+     "start_line": 278,
+     "end_line": 287,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 287,
-     "end_line": 290,
+     "start_line": 288,
+     "end_line": 291,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 291,
-     "end_line": 300,
+     "start_line": 292,
+     "end_line": 301,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 301,
-     "end_line": 308,
+     "start_line": 302,
+     "end_line": 309,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 309,
-     "end_line": 320,
+     "start_line": 310,
+     "end_line": 321,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 321,
-     "end_line": 327,
+     "start_line": 322,
+     "end_line": 328,
      "applicable": true
     }
    ]
@@ -17317,61 +17317,61 @@
     {
      "name": "Python API",
      "start_line": 585,
-     "end_line": 625,
+     "end_line": 629,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 626,
-     "end_line": 687,
+     "start_line": 630,
+     "end_line": 691,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 688,
-     "end_line": 721,
+     "start_line": 692,
+     "end_line": 725,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 722,
-     "end_line": 802,
+     "start_line": 726,
+     "end_line": 811,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 803,
-     "end_line": 829,
+     "start_line": 812,
+     "end_line": 838,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 830,
-     "end_line": 836,
+     "start_line": 839,
+     "end_line": 845,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 837,
-     "end_line": 849,
+     "start_line": 846,
+     "end_line": 858,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 850,
-     "end_line": 853,
+     "start_line": 859,
+     "end_line": 862,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 854,
-     "end_line": 868,
+     "start_line": 863,
+     "end_line": 877,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 869,
-     "end_line": 877,
+     "start_line": 878,
+     "end_line": 886,
      "applicable": true
     }
    ]
@@ -18821,7 +18821,7 @@
    "kind": [
     "kit module"
    ],
-   "area": "Surfaces and tracing",
+   "area": "Training",
    "commands": [
     "python -m kit simfarm plan",
     "python -m kit simfarm estimate",
@@ -18848,13 +18848,16 @@
     "needed": false,
     "text": "Not needed on a local CPU. Running the printed `hf jobs run` lines rents compute on your Hugging Face account (hard rule 11)"
    },
-   "checked": null,
+   "checked": {
+    "date": "2026-12-05",
+    "commit": "56cea24"
+   },
    "license": null,
    "fields": {
     "Id": "`simfarm`",
     "Status": "Experimental",
     "Kind": "kit module",
-    "Area": "Surfaces and tracing",
+    "Area": "Training",
     "Run": "`python -m kit simfarm plan`, `python -m kit simfarm estimate`, `python -m kit simfarm run`, `python -m kit simfarm status`, `python -m kit simfarm verify`, `python -m kit simfarm index`, `python -m kit simfarm jobs` (also `python -m kit.simfarm ...`); library `from kit import simfarm`",
     "Code": "`kit/simfarm.py`",
     "Tests": "`tests/test_simfarm.py`",
@@ -18864,7 +18867,7 @@
     "Writes": "`plan OUT`: `OUT/manifest.json`. `run OUT`: per item `OUT/shards/ID.zarr` (or `.npz`) and its record `OUT/shards/ID.json`, or for the scrolls kind `OUT/scrolls/ID/` (a whole `scrollsim2 make` folder). `index OUT`: `OUT/dataset.jsonl`, `OUT/README.md`. Temp files under `KIT_SIMFARM_TMP` or the system temp folder, removed after each shard",
     "Go-ahead": "Not needed on a local CPU. Running the printed `hf jobs run` lines rents compute on your Hugging Face account (hard rule 11)",
     "Released": "2026-12-04, with ScrollSim 4",
-    "Checked": "2026-12-05 on the ScrollSim 4 branch (20 tests pass; 1e4 and 1e5 item runs on Hugging Face Jobs; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02)"
+    "Checked": "2026-12-05 against commit `56cea24` plus this module and the scale work (20 tests pass; 1e4 and 1e5 item runs on Hugging Face Jobs; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02)"
    },
    "page": "docs/tools/simfarm.md",
    "sections": [
@@ -18901,67 +18904,67 @@
     {
      "name": "Python API",
      "start_line": 183,
-     "end_line": 209,
+     "end_line": 218,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 210,
-     "end_line": 238,
+     "start_line": 219,
+     "end_line": 247,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 239,
-     "end_line": 264,
+     "start_line": 248,
+     "end_line": 273,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 265,
-     "end_line": 300,
+     "start_line": 274,
+     "end_line": 314,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 301,
-     "end_line": 304,
+     "start_line": 315,
+     "end_line": 318,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 305,
-     "end_line": 322,
+     "start_line": 319,
+     "end_line": 336,
      "applicable": true
     },
     {
      "name": "Scale",
-     "start_line": 323,
-     "end_line": 341,
+     "start_line": 337,
+     "end_line": 355,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 342,
-     "end_line": 353,
+     "start_line": 356,
+     "end_line": 367,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 354,
-     "end_line": 357,
+     "start_line": 368,
+     "end_line": 371,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 358,
-     "end_line": 364,
+     "start_line": 372,
+     "end_line": 378,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 365,
-     "end_line": 369,
+     "start_line": 379,
+     "end_line": 383,
      "applicable": true
     }
    ]
