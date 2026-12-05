@@ -538,7 +538,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; simfa
 
 ## History
 
-- 2026-12-05: storage quantization (`quant`: int16 or int32 steps, float16, smallest integers, bit-packing, zarr v3 sharding with zstd and bitshuffle), `Patches(raw=True)`, bytes per item in `estimate`, and the benchmark (`e5f6a7b`).
+- 2026-12-05: storage quantization (`quant`: int16 or int32 steps, float16, smallest integers, bit-packing, zarr v3 sharding with zstd and bitshuffle), `Patches(raw=True)`, bytes per item in `estimate`, and the benchmark (`fba45d6`).
 - 2026-12-05: `merge` joins finished datasets into one grouped dataset (`542ef49`).
 - 2026-12-05: `preview` contact sheets, card stats (`stats`, `stats.png`) and `hist` with a reference volume, in `kit/simfarm_viz.py` (`a90526a`).
 - 2026-12-05: splits per item (`split`), `Patches(split=...)`, `MixSampler` for weighted group mixing (`28c3b90`).
