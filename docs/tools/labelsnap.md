@@ -14,11 +14,11 @@
 | Needs | Python 3.10 or newer (run here on 3.13) and numpy; kit's `snap`, `snaptruth`, `vc3d_region`, `vc3d_audit`, `vc3d_io` and `villafmt`. Optional: tifffile (mesh TIFFs; without it kit's own reader), numcodecs (blosc or zstd chunks). No scipy, no zarr package |
 | Runs on | Any CPU. The synthetic quick start (720 vertices) took about 3 s with `--self-check` on a shared 4-core cloud container (measured 2026-10-29). On real meshes the snap reads a profile of 97 samples per vertex; about 1 s per 1,000 vertices on a local zarr is expected from kit snap's face mode (Interpretation; not measured on a whole segment) |
 | Network | None for a local `--volume`. An `https://` or `s3://` volume is read anonymously over HTTPS, chunk by chunk, with kit's chunk cache in memory; nothing of it is written to disk |
-| Writes | `OUT/snapped.tifxyz/` (x, y, z.tif, meta.json), `OUT/abstain.tif`, `OUT/reason.tif`, `OUT/confidence.tif`, `OUT/surface_label.zarr/` (unless `--no-label`), `OUT/review.json`, `OUT/review.tsv`, `OUT/labelsnap.json`. It refuses an `OUT` that is not empty. `check` writes nothing |
+| Writes | `OUT/snapped.tifxyz/` (x, y, z.tif, meta.json), `OUT/abstain.tif`, `OUT/reason.tif`, `OUT/confidence.tif`, `OUT/verso_side.tif` (with `--verso-guard` only), `OUT/surface_label.zarr/` (unless `--no-label`), `OUT/review.json`, `OUT/review.tsv`, `OUT/labelsnap.json`. It refuses an `OUT` that is not empty. `check` writes nothing |
 | Go-ahead | Not needed for a local run or reads of the public open-data bucket |
 | Released | Public `main` from the pull request that adds this page (October 2026); the same code shipped earlier inside AutoPipeline 0.1.10 (branch `submission/progress-2026-10-fix10`, 29 October 2026). The Snapped Labels dataset (snapped-labels) was made with it and with finesnap |
 | Guide | [snapped-labels](snapped-labels.md) (the released dataset and its viewer), [snap](snap.md) (the snap underneath), [finesnap](finesnap.md) (the same snap on a finer scan) |
-| Checked | 2026-11-05 against commit `cc5f793` |
+| Checked | 2026-12-05 against commit `be3d7f1` |
 
 ## What it does
 
@@ -27,6 +27,8 @@ villa's 2026 open problems ask for surface labels "better localized on the papyr
 `kit labelsnap snap` moves each vertex along its normal onto the recto face of the bright CT band nearest it, found at sub-voxel precision on a trilinear profile: kit snap's band face snap (`kit.snap.snap_face`) in its per-vertex form (`FACE_SNAP_PER_VERTEX`). The recto face is the face toward the scroll axis, so the axis is required for the recto or verso target (`--umbilicus`, a straight axis, or `--recto-sign`). A vertex **abstains** when its band is ambiguous or runs off the profile, its contrast is too low, the band is more than `max_move` (4 voxels) away, or its normal is nearly tangent to the axis direction. `--merged` adds the merged-band rule: it also abstains where the band is more than 1.8 times the mesh's 25th-percentile band thickness, meant for two sheets merged by the blur. On PHerc0139 and PHerc0814 that rule mostly held back genuinely thick single sheets and cost accuracy, so it is off by default. An abstaining vertex may still move by an offset filled in from measured neighbors, or stays; the abstain mask says that nothing at that vertex vouches for its position.
 
 The products are made for training and review: the **abstain mask** and **reason** grids per vertex; a **confidence** in [0, 1] per vertex (an untested ranking: contrast over the floor, separation from the next band and thickness under the cap, multiplied); an **OME-Zarr surface label** in the CT's voxel frame, 1 where every corner of a grid cell measured its face, 2 (ignore) on cells with an abstaining corner and in a halo of `max_move` voxels along the normal around them, 0 elsewhere (2 is the largest value, as nnU-Net expects of its ignore label; missing chunks read 0); and a **VC3D review queue**, a point collection with one point per region of connected abstaining vertices, largest first, at the label's position, for a person to check in VC3D. `kit labelsnap check` validates a folder for agents.
+
+**Verso guard (experimental, December 2026).** Where a sheet meets a void, a label can lie in the gap against a band's verso face: the neighbor's verso, or its own sheet's verso where the label was traced on the wrong face. The default snap then takes that band and carries the vertex right through it to the far face, which is the wrong sheet or the wrong side (a Vesuvius community member pointed to this as the easier open case of label snapping, December 2026; Community report). `--verso-guard flag` makes such vertices abstain with reason `verso side`, so they land in the review queue and in the ignore label; `--verso-guard behind` instead takes the band behind the label, whose recto face faces it (the reading that published labels sit on the recto, villa #1640). From the profile alone the two cases (neighbor's verso, own verso) look the same, which is why `flag` is the safer choice. `verso_side.tif` marks every vertex the guard saw. It is tested on synthetic bands only (`tests/test_snap_face.py`, `VersoGuardTest`); whether it helps on a real scan is untested (Untested idea), and the default stays off.
 
 It does not label the other windings in a crop (the surface label marks only this label's surface), it does not fix a label that follows the wrong wrap (it moves along the normal only), and where two sheets touch with no visible gap the face it finds can belong to the neighbor. A snapped label is geometry, not a reading; nothing here is about ink.
 
@@ -128,7 +130,9 @@ usage: python -m kit labelsnap snap [-h] --volume VOLUME [--level LEVEL]
                                     [--no-merged] [--face-sigma FACE_SIGMA]
                                     [--max-move MAX_MOVE] [--half HALF]
                                     [--fallback-half FALLBACK_HALF]
-                                    [--min-contrast MIN_CONTRAST] [--no-label]
+                                    [--min-contrast MIN_CONTRAST]
+                                    [--verso-guard {off,flag,behind}]
+                                    [--verso-tol VERSO_TOL] [--no-label]
                                     [--label-level LABEL_LEVEL]
                                     [--ignore-halo IGNORE_HALO]
                                     [--label-step LABEL_STEP]
@@ -157,6 +161,8 @@ usage: python -m kit labelsnap snap [-h] --volume VOLUME [--level LEVEL]
 | `--half HALF` | none | profile half-length along the normal (default 12 voxels) |
 | `--fallback-half FALLBACK_HALF` | none | measure a vertex that abstains on +-half again on this shorter window (default off); must be above 0 and below the half-length |
 | `--min-contrast MIN_CONTRAST` | none | least profile contrast, CT units; 0 turns the floor off (default: a quarter of the mesh's 1st to 99th percentile window) |
+| `--verso-guard {off,flag,behind}` | `off` | experimental: a vertex lying more than `--verso-tol` past its band's verso face (where a sheet meets a void, the nearest band can be the neighbor's, or the label sits on its own sheet's verso): `flag` abstains it with reason `verso side` (11), `behind` takes instead the nearest band whose recto face faces the label, within `--max-move`, else abstains. `off` is the tested setting |
+| `--verso-tol VERSO_TOL` | none | left out, 0.5: voxels past the verso face before the guard acts |
 | `--no-label` | off | skip the OME-Zarr surface label |
 | `--label-level LABEL_LEVEL` | `0` | the image level the label array matches |
 | `--ignore-halo IGNORE_HALO` | none | ignore band along the normal, level-0 voxels (default max_move) |
@@ -221,7 +227,7 @@ usage: python -m kit labelsnap check [-h] [--json] out
 | `self_check` | object | with `--self-check`: kit snap's check record (`passed`, `recovery`, `control_shifted`, `control_empty`, `why`) |
 | `seconds` | object | `snap`, `total` |
 
-`abstain.tif` (uint8: 0 measured, 1 abstained, 255 invalid), `reason.tif` (uint8: 0 measured, 1 missing data, 2 side not named, 3 low contrast, 4 no band, 5 ambiguous or off the profile, 6 too far, 7 too thick, 8 rejected by its neighbors, 9 not a valid vertex), `confidence.tif` (float32). `review.tsv` columns: rank, size, row, col, x, y, z, reason. `surface_label.zarr/`: a zarr v2 group, array `0` of the label level's full shape, chunks 128, zlib, `/` keys; `.zattrs` holds OME-NGFF 0.4 `multiscales` and `image-label` (values 0 background, 1 surface, 2 ignore). At `--label-level N` a level-0 point p sits at p times the level's factor (p / 2**N for a halving pyramid, as kit snap's Sampler reads it) and the OME scale is 2**N on each axis, with no translation.
+`abstain.tif` (uint8: 0 measured, 1 abstained, 255 invalid), `reason.tif` (uint8: 0 measured, 1 missing data, 2 side not named, 3 low contrast, 4 no band, 5 ambiguous or off the profile, 6 too far, 7 too thick, 8 rejected by its neighbors, 9 not a valid vertex, 11 verso side with `--verso-guard`), `confidence.tif` (float32). `review.tsv` columns: rank, size, row, col, x, y, z, reason. `surface_label.zarr/`: a zarr v2 group, array `0` of the label level's full shape, chunks 128, zlib, `/` keys; `.zattrs` holds OME-NGFF 0.4 `multiscales` and `image-label` (values 0 background, 1 surface, 2 ignore). At `--label-level N` a level-0 point p sits at p times the level's factor (p / 2**N for a halving pyramid, as kit snap's Sampler reads it) and the OME scale is 2**N on each axis, with no translation.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -243,6 +249,7 @@ usage: python -m kit labelsnap check [-h] [--json] out
 | `--label-level N: the level's factors [...] (z, y, x) are not one isotropic scale` | The level is downsampled differently along z, y and x; the label writer takes one factor | Use level 0, or a level halved on every axis |
 | `the outputs fail their own check`, exit code 1 | `snap` ran `check` on what it wrote and found a problem (for example no surface voxel inside the label array) | Read the listed problems; do not use the folder |
 | Most vertices abstain with `side not named` | Normals nearly along the axis direction (a mesh lying flat in z) or a wrong axis | Check the umbilicus frame and scale |
+| Many vertices abstain with `verso side` | `--verso-guard flag` on a label that lies off its sheet on the verso side, or a wrong axis or `--recto-sign` (every vertex then looks verso-side) | Check the axis first; open the review queue; `--verso-guard behind` only where the label is known to be traced on the recto |
 | Most vertices abstain with `too far` | The mesh is more than 4 voxels off the sheet, or the level is too fine | Read a coarser `--level`, or snap with kit snap first |
 | `self-check: FAILED` | Merged or faint bands, or a mesh far from the sheet | Look at the review queue; do not use the snapped label as if it passed |
 
@@ -274,10 +281,11 @@ Local CPU only; it rents nothing. Measured: the synthetic quick start (above). A
 
 ## Tests
 
-`python3 -m unittest tests.test_labelsnap` (19 tests, under 10 s here): the gap ladder (snaps from gaps of 2 and 4 voxels onto the recto face, abstains `too thick` under 1 with `merged=True`), the default without the merged-band rule, the detail grids, the confidence factors, the axis refusal, connected components, review regions and the VC3D document, the surface label (values, halo, surface winning, level scale, refusal to overwrite, read back through kit's volume reader), and the command line end to end with `check` passing on a good folder and failing on a tampered one, `--label-level 1` on a 2-level pyramid (surface voxels at level-1 z 13 to 14, OME scale 2), the anisotropic-level refusal, `snap` exiting 1 when its own check fails, and `--half 16 --fallback-half 12 --min-contrast 0` reaching the snap (with a fallback outside the window refused, exit 2). `tests/test_snap_face.py` (`WindowFallbackTest`) covers the window and fallback themselves. Not covered: real CT, a whole segment, URLs. The tests against independent scans in Checks and controls ran outside this repository's test suite.
+`python3 -m unittest tests.test_labelsnap` (20 tests, under 10 s here): the gap ladder (snaps from gaps of 2 and 4 voxels onto the recto face, abstains `too thick` under 1 with `merged=True`), the default without the merged-band rule, the detail grids, the confidence factors, the axis refusal, connected components, review regions and the VC3D document, the surface label (values, halo, surface winning, level scale, refusal to overwrite, read back through kit's volume reader), and the command line end to end with `check` passing on a good folder and failing on a tampered one, `--label-level 1` on a 2-level pyramid (surface voxels at level-1 z 13 to 14, OME scale 2), the anisotropic-level refusal, `snap` exiting 1 when its own check fails, and `--half 16 --fallback-half 12 --min-contrast 0` reaching the snap (with a fallback outside the window refused, exit 2), `tests/test_snap_face.py` (`WindowFallbackTest`) covering the window and fallback themselves, and `--verso-guard flag --verso-tol 0.75` reaching the snap with `verso_side.tif` written and `check` passing. `tests/test_snap_face.py` (`VersoGuardTest`) covers the guard itself with known-bad twins: off carries the label through its band, flag abstains, behind takes the band whose recto faces the label, and labels on the recto side or within the tolerance are untouched. Not covered: real CT, a whole segment, URLs. The tests against independent scans in Checks and controls ran outside this repository's test suite.
 
 ## History
 
+- 2026-12-05: `--verso-guard {off,flag,behind}` and `--verso-tol` (`snap_face`'s `verso_guard`, reason 11 `verso side`, `verso_side.tif`); experimental, synthetic tests only, default off (`be3d7f1`).
 - 2026-11-20: the PHerc0009B outside check (NOT SHOWN) in Checks and controls; no code change (on top of `357d2bd`).
 - 2026-11-05: `--half`, `--fallback-half` and `--min-contrast`, with `kit.snap.FACE_SNAP_WINDOW16` and `snap_face`'s `fallback_half`; the PHercMANBp and PHerc0332 comparisons of the +-16 window in Checks and controls. Defaults unchanged (on top of `cc5f793`).
 - 2026-11-03: the 108-site PHerc0139 development table, with scroll-label-snap's placements beside labelsnap's, published in [`docs/data/pherc0139-snap-sites/`](../data/pherc0139-snap-sites/README.md); no code change.

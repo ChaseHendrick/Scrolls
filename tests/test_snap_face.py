@@ -373,5 +373,77 @@ class WindowFallbackTest(unittest.TestCase):
                 self.assertTrue(pattern > 0 or gap > 0.5, windows)
 
 
+@unittest.skipIf(np is None, "needs numpy")
+class VersoGuardTest(unittest.TestCase):
+    """The verso guard (opts["verso_guard"], December 2026): a label lying past its band's verso face, as where a
+    sheet meets a void. Band A at z 16 to 20 (recto face 15.5, verso 20.5), void, band B at z 26 to 30 (recto 25.5);
+    the axis lies far below, so the recto face is the lower one. Known-bad twins: the guard off carries the label
+    through band A, and labels on A's recto side or grazing its verso face must not be touched."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.axis = ("line", (20.0, 20.0, -400.0), (1.0, 0.0, 0.0))
+        self.sm = snap.Sampler(snap.open_volume(write_zarr(self.root / "ab.zarr",
+                                                           band((48, 40, 40), [(16, 20), (26, 30)]))))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_(self, z0, **opts):
+        xs, ys, zs = plane_mesh(9, 9, z0, step=1.0, x0=16.0, y0=16.0)
+        return snap.snap_face(xs, ys, zs, np.ones(xs.shape, bool), self.sm, axis=self.axis, opts=opts)
+
+    def test_off_carries_the_label_through_its_band(self):
+        r = self.run_(21.5)                                   # 1 voxel past A's verso face, 4 below B's recto
+        self.assertTrue(r["apply"].all())
+        self.assertLess(float(np.abs(r["zs"] - 15.5).max()), 0.05)
+        self.assertNotIn("verso_guard", r["record"])
+        self.assertNotIn("verso side", r["report"]["abstained"])
+        self.assertFalse(r["detail"]["verso_side"].any())
+
+    def test_flag_abstains(self):
+        r = self.run_(21.5, verso_guard="flag")
+        self.assertFalse(r["apply"].any())
+        self.assertEqual(r["report"]["abstained"]["verso side"], 81)
+        self.assertTrue((r["detail"]["reason"] == 11).all())
+        self.assertEqual(snap.FACE_REASONS[11], "verso side")
+        self.assertTrue((r["detail"]["verso_side"] == 1).all())
+        self.assertEqual(r["report"]["verso_side"], 81)
+        self.assertEqual(r["record"]["verso_guard"], "flag")
+
+    def test_behind_takes_the_band_whose_recto_faces_the_label(self):
+        r = self.run_(21.5, verso_guard="behind")
+        self.assertTrue(r["apply"].all())
+        self.assertLess(float(np.abs(r["zs"] - 25.5).max()), 0.05)
+        self.assertTrue((r["detail"]["verso_side"] == 2).all())
+        self.assertEqual(r["report"]["verso_behind"], 81)
+
+    def test_behind_abstains_when_the_band_behind_is_too_far(self):
+        r = self.run_(21.5, verso_guard="behind", max_move=3.0)
+        self.assertFalse(r["apply"].any())
+        self.assertEqual(r["report"]["abstained"]["verso side"], 81)
+
+    def test_labels_on_the_recto_side_or_grazing_the_verso_are_untouched(self):
+        for z0 in (14.5, 18.0, 20.8):                          # recto side, inside A, 0.3 past A's verso face
+            for g in ("flag", "behind"):
+                r = self.run_(z0, verso_guard=g)
+                self.assertTrue(r["apply"].all(), (z0, g))
+                self.assertLess(float(np.abs(r["zs"] - 15.5).max()), 0.05, (z0, g))
+                self.assertFalse(r["detail"]["verso_side"].any(), (z0, g))
+
+    def test_tolerance_moves_the_line(self):
+        r = self.run_(21.5, verso_guard="flag", verso_tol=1.5)
+        self.assertTrue(r["apply"].all())
+        self.assertLess(float(np.abs(r["zs"] - 15.5).max()), 0.05)
+
+    def test_mid_target_ignores_the_guard_and_a_bad_name_is_refused(self):
+        r = self.run_(21.5, verso_guard="flag", target="mid")
+        self.assertTrue(r["apply"].all())
+        self.assertLess(float(np.abs(r["zs"] - 18.0).max()), 0.05)
+        with self.assertRaises(snap.SnapError):
+            self.run_(21.5, verso_guard="maybe")
+
+
 if __name__ == "__main__":
     unittest.main()

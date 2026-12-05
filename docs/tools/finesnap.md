@@ -10,7 +10,7 @@
 | Area | Surfaces and tracing |
 | Run | `python -m kit finesnap snap`, `python -m kit finesnap check`, `from kit import finesnap`, `from kit import snapresolve` |
 | Code | `kit/finesnap.py`, `kit/snapresolve.py`, `kit/cli.py` (`build_parser`), `kit/vc3d_landmarks.py` (`as_matrix`, `invert`) |
-| Tests | `tests/test_finesnap.py` |
+| Tests | `tests/test_finesnap.py`, `tests/test_finesnap_late.py` (late placement and snapgate) |
 | Needs | Python 3.10 or newer (run here on 3.13), numpy; kit's `labelsnap`, `snap`, `snaptruth`. Data: the label's own scan and a finer scan of the same scroll with a matrix from the label scan's level-0 voxels to the finer scan's, such as the open-data catalog's volume transforms |
 | Runs on | CPU. PHerc0139 development crops (13 x 13 vertices, remote chunk reads included): about 54 s per crop on 4 workers for three snap arms with their planted reruns (measured 2026-10-27, 4-core cloud container). The synthetic quick start (720 vertices) took about 3 s (2026-10-29) |
 | Network | Whatever the samplers read: anonymous HTTPS chunk reads of the open-data bucket for remote volumes, none for local ones |
@@ -18,7 +18,7 @@
 | Go-ahead | Not needed for local runs on public data |
 | Released | Public `main` from the pull request that adds this page (October 2026). The Snapped Labels dataset (snapped-labels) placed PHerc0139, PHerc0814 and PHerc0841 with it |
 | Guide | [labelsnap](labelsnap.md) (the products and the coarse snap), [snapped-labels](snapped-labels.md) (the released dataset) |
-| Checked | 2026-10-29 against commit `afcc05a` |
+| Checked | 2026-12-05 against commit `be3d7f1` |
 
 ## What it does
 
@@ -108,6 +108,9 @@ Claim label: Model output, for every placement and gain (a snapped mesh is geome
 | `candidates(t, prof, rs, face_opts=None, reach=DEFAULTS['reach'])` | list of offsets, nearest first | none | Every band's recto face on one profile (t units), nearest the label first; faces off the profile and |
 | `predict(K, r, c, o)` | float, nan when too few known | none | The offset at (r, c) predicted from the known offsets K (nan unknown) in the window: a least-squares plane in |
 | `resolve(xs, ys, zs, valid, sampler, snapped, axis=None, recto_sign=None, face_opts=None, opts=None, batch=S.DEFAULT_BATCH)` | dict: xs, ys, zs, valid, D, measured, resolved, reason, report | `SnapError` (no axis, unknown mode) | Resolve the vertices a face snap left without a face. `snapped` is the result of kit.snap.snap_face (or |
+| `vertex_shifts(xs, ys, zs, n, ok, at, coarse, fine_reg, window, o, batch=S.DEFAULT_BATCH)` | (shift, peak) grids, nan where none | none | A registration of the fine scan against the coarse one (kit snaptruth's `register_shift`) centered on every vertex of `at`, from the profiles in its window x window block; nan where the peak is below `reg_min_peak` or at the search edge |
+| `borrow_shifts(src, at, o)` | (shift grid, anchor-count grid) | none | Shifts lent to the vertices of `at` by the registered anchors in `src`: the Gaussian weighted mean (`borrow_sigma` cells) over anchors within `borrow_radius` cells and at least `borrow_skip` away; nan where fewer than `borrow_min` anchors reach |
+| `late_place(xs, ys, zs, valid, known, todo, coarse, fine, fine_reg, M, axis=None, recto_sign=None, opts=None, batch=S.DEFAULT_BATCH)` | dict: `D`, `how`, `shift`, `shift_kind`, `anchors`, `peak`, `xs`, `ys`, `zs`, `profiles` and a report | none | Places the snap's abstentions (`todo`) on the fine scan: own registration, else borrowed shifts, else the matrix alone; then the bands finder, then kit snapresolve's nearest-face rule against the known offsets; what stays is filled and flagged |
 
 ## Commands and options
 
@@ -256,8 +259,11 @@ Local CPU; it rents nothing. Measured on PHerc0139 development crops (13 x 13, r
 
 `python3 -m unittest tests.test_finesnap` (11 tests, about 10 s here): the command end to end on a synthetic ladder (products, `source.tif`, the recto face, the check catching a missing `source.tif`, a bad matrix refused); the parser built without numpy; the mapped sampler; the defaults equal the tested setting and `sampler` reads voxel centers; the bands finder on the recto face where the gap resolves; a planted 1.25 voxel misregistration recovered and the snap on the recto face; the coarse fallback with an empty fine scan; `snapresolve`'s candidates, plane prediction and median fallback; and that it touches only fixable vertices in every mode and refuses an unknown one. Not covered: real CT, whole segments; the tests against independent scans ran outside this repository's test suite.
 
+`python3 -m unittest tests.test_finesnap_late` (late placement and [snapgate](snapgate.md), analytic samplers): each placement test has a known-bad twin that must fail (neighbors planted on the other sheet move the pick, neighbors planted between the sheets leave the vertex unplaced, a borrowed shift without enough anchors does not reproduce a planted misregistration), and each of snapgate's five checks flips the flag.
+
 ## History
 
+- 2026-12-05: late placement (`late_place`, `vertex_shifts`, `borrow_shifts`, `LATE_DEFAULTS`), a second pass over the vertices the snap left filled or unplaced, and its truth-free exactness flag [snapgate](snapgate.md). Development code from 28 October 2026, now public; `snap_fine` and the command are unchanged. On spent PHerc0139 development sites it did not clear its own development bar (paired gain over the plain fill +0.016, lower bound -0.003; 0.455 of the 22 placed and scorable vertices within one voxel, bar 0.50; Model output, development only), so it stays off the command line (`be3d7f1`).
 - 2026-10-29: on public `main` with kit snap and kit labelsnap (on top of public `main` at `afcc05a`). Vertices the fine snap cannot place keep the coarse snap.
 - 2026-10-27: `finder` bands and voxel-center reads became the defaults (VERSION 2) after the PHerc0139 test; first version and `kit finesnap snap` and `check` the same day (`afcc05a`, the base this page was checked against; the code was developed elsewhere and first published here).
 
