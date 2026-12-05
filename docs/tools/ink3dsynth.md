@@ -238,7 +238,7 @@ Parameters only. With `--real`: a texture library `.npz` from `python -m kit.scr
 
 ## Cost and time
 
-Measured 2026-12-04 on one core of a 4-core cloud container: a one-scroll shard of two 64^3 crops 15 s (most of it the scroll's geometry and textures), three 64^3 hard-case crops 4.3 s. An earlier run on an Apple M5 Pro: one 128^3 crop 13.7 s on one core. Memory: under 0.5 GB per worker at 64^3; a 256^3 crop with its halo needs about 2 GB per worker (estimate). Storage: about 15 to 30 MB per 256^3 crop compressed (estimate). Time a small shard before sizing a batch run.
+Measured 2026-12-04 on one core of a 4-core cloud container: a one-scroll shard of two 64^3 crops 15 s (most of it the scroll's geometry and textures), three 64^3 hard-case crops 4.3 s. An earlier run on a laptop CPU: one 128^3 crop 13.7 s on one core. Memory: under 0.5 GB per worker at 64^3; a 256^3 crop with its halo needs about 2 GB per worker (estimate). Storage: about 15 to 30 MB per 256^3 crop compressed (estimate). Time a small shard before sizing a batch run.
 
 ## For agents
 
