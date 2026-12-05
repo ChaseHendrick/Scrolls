@@ -8,9 +8,9 @@ Plans thousands of seeded ScrollSim scenes from one JSON spec, renders them in p
 | Status | Experimental |
 | Kind | kit module |
 | Area | Training |
-| Run | `python -m kit simfarm plan`, `python -m kit simfarm estimate`, `python -m kit simfarm run`, `python -m kit simfarm status`, `python -m kit simfarm verify`, `python -m kit simfarm index`, `python -m kit simfarm jobs` (also `python -m kit.simfarm ...`); library `from kit import simfarm` |
-| Code | `kit/simfarm.py` |
-| Tests | `tests/test_simfarm.py` |
+| Run | `python -m kit simfarm plan`, `python -m kit simfarm estimate`, `python -m kit simfarm run`, `python -m kit simfarm status`, `python -m kit simfarm verify`, `python -m kit simfarm index`, `python -m kit simfarm jobs`, `python -m kit simfarm preview`, `python -m kit simfarm hist`, `python -m kit simfarm stats` (also `python -m kit.simfarm ...`); library `from kit import simfarm` |
+| Code | `kit/simfarm.py`; `kit/simfarm_viz.py` (preview, stats, hist) |
+| Tests | `tests/test_simfarm.py`, `tests/test_simfarm_scale.py`, `tests/test_simfarm_groups.py`, `tests/test_simfarm_specs.py`, `tests/test_simfarm_split.py`, `tests/test_simfarm_viz.py` |
 | Needs | Python 3.10 or newer, numpy, scipy (ndimage); zarr 3 for the default zarr shards and the scrolls kind (it writes zarr format 2); all in `pip install -e ".[maps]"`. No scroll data |
 | Runs on | CPU, one process per item. 64^3 patches with contact and u, v, w truth: about 1.6 to 1.7 core-seconds each with no scan model, 8.7 with `--scan lab` and 12.6 with `--scan synchrotron` at `group` 2 (measured 2026-11-25, 4-core cloud container; Cost and time) |
 | Network | None. `jobs` prints `hf jobs run` lines and runs nothing; the Jobs it describes clone this repository and pip packages |
@@ -147,6 +147,49 @@ usage: python -m kit simfarm index [-h] out
 | --- | --- | --- |
 | `out` | required | the dataset folder |
 
+### `python -m kit simfarm preview`
+
+```
+usage: python -m kit simfarm preview [-h] [--n N] [--size SIZE] spec [spec ...]
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `spec` | required | one or more spec files (as `plan` takes them), then OUT, the folder for `preview.png` and `preview.json` |
+| `--n N` | `4` | items per group |
+| `--size SIZE` | `64` | the preview patch's edge, voxels (a scrolls spec previews as patches of this size) |
+
+### `python -m kit simfarm hist`
+
+```
+usage: python -m kit simfarm hist [-h] [--group GROUP] [--split SPLIT] [--ref REF] [--path PATH] [--rows ROWS]
+                                  [--seed SEED] out
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `out` | required | a finished dataset |
+| `--group GROUP` | `none`: every group | one group |
+| `--split SPLIT` | `none`: every split | one split |
+| `--ref REF` | none | a zarr volume (a group's level `0`, or an array) whose gray-value histogram is overlaid and compared |
+| `--path PATH` | `none`: `OUT/hist.json` | where the JSON goes; the PNG goes beside it |
+| `--rows ROWS` | `2000` | rows read for the gray-value and turn histograms (a seeded sample) |
+| `--seed SEED` | `0` | the sample's seed |
+
+### `python -m kit simfarm stats`
+
+```
+usage: python -m kit simfarm stats [-h] [--group GROUP] [--split SPLIT] out
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `out` | required | a finished dataset |
+| `--group GROUP` | `none`: every group | one group |
+| `--split SPLIT` | `none`: every split | one split |
+
+Per group and split, n, mean and the 5th, 50th and 95th percentiles of sheet share, windings, pressed share (per patch) and voxel size (per item), from the records; no array is read.
+
 ### `python -m kit simfarm jobs`
 
 ```
@@ -215,6 +258,18 @@ usage: python -m kit simfarm jobs [-h] --jobs JOBS [--flavor FLAVOR]
 | `verify(out)` | dict: `checked`, `bad`, `ok` | `FarmError` | read-only |
 | `open_shard(out, iid, fmt)` | dict of zarr arrays (read on slicing) or numpy arrays | zarr or numpy errors | |
 | `Patches(out, arrays=None, group=None, split=None)` | a sequence; `ds[i]` is a dict of numpy arrays plus `item`, `row`, `origin` (and `group` in a grouped dataset, whose item ids read GROUP/ID; `split` when the spec has one) | `FarmError` for the scrolls kind, an unknown group or split, or `group` or `split` on a dataset without them | shards open lazily, once per process; works as a PyTorch Dataset; `ds.sampler(weights, num_samples, seed)` gives a MixSampler |
+| `preview(specs, out, n=4, size=64, progress=None)` (in `kit.simfarm_viz`) | dict: `groups` (items, seconds), `png` | `FarmError` as `plan` | renders N small items per spec and writes `preview.png` (a CT slice per item with its labels outlined, and the group's gray-value histogram) and `preview.json`; plans nothing |
+| `stats(out, group=None, split=None)` (in `kit.simfarm_viz`) | dict: `rows` (group, split, field, n, mean, p5, p50, p95) | `FarmError` for an unknown group | from the records only |
+| `stats_table(st)` (in `kit.simfarm_viz`) | Markdown lines | | the card's Stats table |
+| `stats_png(out, path, group=None, split=None)` (in `kit.simfarm_viz`) | the PNG path, or None without Pillow | | the card's `stats.png` |
+| `hist(out, group=None, split=None, ref=None, path=None, rows=2000, seed=0)` (in `kit.simfarm_viz`) | dict: per group and split `gray`, `sheet_share`, `windings`, `pressed_share`, `turn` histograms and `vs_ref`; `ref`; `png` | `FarmError` for an unknown group or a bad reference | writes JSON and a PNG |
+| `collect(out, group=None, split=None)` (in `kit.simfarm_viz`) | dict {(group, split): {field: values}} | `FarmError` for an unknown group | the values behind stats and hist |
+| `summarize(vals)` (in `kit.simfarm_viz`) | dict: n, mean, p5, p50, p95 | | |
+| `hist_counts(vals, bins, lo=None, hi=None)` (in `kit.simfarm_viz`) | dict: edges, counts, n | | finite values only |
+| `ref_gray(path, blocks=8, size=64, seed=0)` (in `kit.simfarm_viz`) | (uint8 array, note) | `FarmError` for a group without arrays or a volume that is not 3D | seeded SIZE^3 blocks of a zarr volume; other dtypes scaled by the sample's 0.1 to 99.9 percentiles, and the note says so |
+| `gray_distance(a, b)` (in `kit.simfarm_viz`) | dict: `wasserstein_gray_levels`, `ks` | | 1D Wasserstein distance and Kolmogorov-Smirnov statistic of two uint8 samples |
+| `draw_panel(series, title, w=360, h=200)` (in `kit.simfarm_viz`) | PIL image | | normalized step outlines, one color per series |
+| `grid_image(panels, cols, title=None)` (in `kit.simfarm_viz`) | PIL image | | panels in a grid |
 | `MixSampler(ds, weights=None, num_samples=None, seed=0)` | an iterable of row indices with `len` and `set_epoch` | `FarmError` on unknown groups, negative or all-zero weights, a weighted group without rows, or weights on a dataset without groups | draws a group by weight, then a row of it uniformly, with replacement; a DataLoader takes it as `sampler=` |
 | `split_of(spec, i)` | str or None | | item I's split: a hashed uniform draw of the spec's seed and I, cut at the shares in name order |
 | `index(out)` | dict: `rows`, `arrays` | `FarmError` | writes `dataset.jsonl` and `README.md` |
@@ -283,6 +338,9 @@ Each shard holds its arrays with rows along the first axis: `ct` (uint8), `label
 
 | What you see | Why | What to do |
 | --- | --- | --- |
+| `OUT has no groups; drop --group` | `hist` or `stats` with a group on a dataset without groups | drop `--group` |
+| `REF: a zarr group with no arrays`, `REF: a 3D volume is needed, this array has N dimensions` | a reference that is not a volume | point at the level-0 array of a volume |
+| `preview takes one or more spec files, then OUT` | `preview` with one argument | give the spec(s) and the folder |
 | `split is {name: share, ...}, such as {"train": 0.8, "val": 0.1, "test": 0.1}`, `split name 'X': a letter, then letters, digits, _ or -`, `split X: a share of 0 or more`, `split shares add up to 1` | a malformed split | fix the split |
 | `OUT has no split; drop split=`, `no split [...] in OUT; splits: [...]` | `Patches(split=...)` on a dataset without that split | use a planned split name |
 | `the sampler needs rows and num_samples of 1 or more`, `weights name groups; this dataset has none`, `weights name groups [...] not in this dataset; groups: [...]`, `weights are 0 or more`, `groups [...] have weight but no rows`, `at least one weight above 0` | a sampler that cannot draw | fix the weights or render the group first |
@@ -375,6 +433,12 @@ One dataset can hold several specs: `python -m kit simfarm plan crushed.json rou
 - **`split`**: `{"split": {"train": 0.8, "val": 0.1, "test": 0.1}}` puts each item, a whole scroll, in one split, so patches of one scroll never straddle train and test. The split is a hashed draw of the spec's seed and the item index, independent of the item's parameters and patches: adding a split changes no data (tested), and the shares hold on average, not exactly (within 1.5 points over 20,000 items, tested). `dataset.jsonl` rows carry `split`, the card counts planned items per split, and `Patches(OUT, split="val")` (or a list) keeps those rows only.
 - **Mixing**: `ds.sampler({"crushed": 3, "round": 1}, num_samples=N, seed=0)` draws a group by weight, then a row of that group uniformly, so proportions change without replanning; `DataLoader(ds, sampler=...)` takes it. Groups left out of the weights get none; each pass is fixed by the seed and `set_epoch`.
 
+### Look before and after a run
+
+- **`preview SPEC... OUT --n 4`** renders a few small items per spec (a scrolls spec previews as small patches) and writes `preview.png`: one row per group, a CT slice per item with its exact labels outlined, and the group's gray-value histogram. It plans nothing, so a spec can be checked by eye in seconds before a big run.
+- **Card stats.** `index` adds a Stats section to the dataset card: per group and split, n, mean and the 5th, 50th and 95th percentiles of sheet share, windings, pressed share (per patch) and voxel size (per item), read from the records, plus `stats.png`. `stats OUT` prints the same as JSON.
+- **`hist OUT`** writes histograms of CT gray values (a seeded sample of rows), sheet share, windings, pressed share and the turn coordinate (where the dataset holds `turn`) per group and split, as `hist.json` and `hist.png`. With `--ref VOLUME.zarr` the volume's gray-value histogram is overlaid and each group and split is compared to it by the 1D Wasserstein distance (in gray levels) and the Kolmogorov-Smirnov statistic. This compares gray-value distributions only; it is not a realism test. The tests use synthetic stand-in volumes: one drawn from the dataset's own gray values (the control, distance near 0) and one shifted by 30 levels.
+
 ## Scale
 
 Two spec fields take a dataset from thousands of items toward a million without changing a single row of data (1e5 items rendered on Hugging Face Jobs; a million extrapolated from that run, and indexing and loading tested on a million fabricated rows):
@@ -412,6 +476,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; simfa
 
 ## History
 
+- 2026-12-05: `preview` contact sheets, card stats (`stats`, `stats.png`) and `hist` with a reference volume, in `kit/simfarm_viz.py` (`c3d4e5f`).
 - 2026-12-05: splits per item (`split`), `Patches(split=...)`, `MixSampler` for weighted group mixing (`28c3b90`).
 - 2026-12-05: groups: several specs in one dataset (`plan SPEC... OUT`, `specs` files), each a named group with its own seed stream; `Patches(OUT, group=...)`; per-group estimate; `extends` base specs and `grid` sweeps (`e2ee198`).
 - 2026-12-02: patches render with kit.scrollfast (twin from one geometry pass, density halo), bit for bit the same shards, 2.3 times cheaper with a twin (released in [PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)).
