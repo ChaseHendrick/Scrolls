@@ -1,0 +1,52 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "scrollsim4-truth",
+  "label": "Synthetic demo",
+  "alt": "Three panels of one synthetic axial slice, 448 by 448 voxels, of a crushed papyrus roll. Left: the gray density, where short stretches of sheet are thicker with a bright line along their middle (glued joins). Middle: the same slice with sheets in gray, join overlaps in orange and the glue band in red. Right: a color ramp that repeats once per winding, filling sheets and gaps alike.",
+  "caption": "Synthetic demo: ScrollSim 4 truth on a crushed scroll: kollesis joins with a glue band, and the continuous turn coordinate. No scan data.",
+  "license": "Apache-2.0",
+  "release_id": null,
+  "data": null,
+  "sources": [],
+  "outputs": [
+    {
+      "file": "scrollsim4-truth.png",
+      "bytes": 222914,
+      "sha256": "ca0438f6167816427e2df0efd3bca21d5a7f657e82666acf098cf8b52e66ed55",
+      "width": 1408,
+      "height": 524,
+      "kind": "still",
+      "format": "png"
+    }
+  ],
+  "inputs": [],
+  "made": "2026-12-04",
+  "tool": {
+    "scripts": [
+      "common.py",
+      "scrollsim4_truth.py"
+    ],
+    "scripts_sha256": "ffc7f0d3f868adb768276924fd700c73f17e667d07098ec7cd20e5704ef159ff",
+    "base_commit": "92cbf5432167c50e9ba6d54c9141a957e36ba2d2"
+  },
+  "command": "python scripts/media/scrollsim4_truth.py --out-dir docs/assets/scrollsim2",
+  "scrollsim2": {
+    "base": {
+      "shape": [
+        16,
+        448,
+        448
+      ],
+      "pitch": 12.0,
+      "thick": 5.0,
+      "seed": 11,
+      "contact_share": 0.3,
+      "warp": 3.0,
+      "kolle_every": 500.0,
+      "kolle_len": 160.0,
+      "kolle_glue": 0.9
+    },
+    "preset": "crushed",
+    "joins": 31
+  }
+}
