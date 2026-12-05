@@ -96,7 +96,7 @@ def main(argv=None):
         "label": "Synthetic demo",
         "alt": "Six panels of one synthetic axial slice, 448 by 448 voxels, in three columns. Left: an elliptical "
                "spiral of papyrus windings whose sheets thin along the short axis. Middle: the same scroll flattened "
-               "onto a straight core, a stadium shape whose sheets keep their thickness. Right: the flattened stack "
+               "onto a straight core, a stadium shape whose sheets keep about their thickness, with a gentle buckle. Right: the flattened stack "
                "sheared into wavy folds. Below each, the same slice with each winding in one of six repeating colors.",
         "caption": "Synthetic demo: ScrollSim 4 crushed and folded scrolls beside the earlier affine squash, density "
                    "above and exact winding labels below. No scan data.",
