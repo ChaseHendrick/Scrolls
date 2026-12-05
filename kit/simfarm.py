@@ -61,6 +61,7 @@ SPEC_DEFAULTS = {
     "pack": 1,               # items per shard file: 1 writes one file and record per item; K packs K items in one
     "plan": "list",          # list: manifest.json lists every item; streamed: it stores the spec only, items derive
     "license": "cc-by-4.0",
+    "split": {},             # {"train": 0.8, "val": 0.1, "test": 0.1}: each item (a whole scroll) in one split
     "patch": {"size": [64, 64, 64], "per_item": 16, "truth": [], "min_sheet": 0.05, "max_tries": 4,
               "noink_twin": False, "group": 1},
     "scroll": {"block": 128, "chunk": 64, "levels": 2, "surfaces": False, "truth": []},
@@ -139,7 +140,7 @@ def load_spec(spec, root=None):
         raise FarmError(f"unknown spec field(s) {unknown}; known: {sorted(SPEC_DEFAULTS)}")
     s = _canon(SPEC_DEFAULTS)
     for k, v in _canon(spec).items():
-        if isinstance(s.get(k), dict) and k not in ("set", "vary"):
+        if isinstance(s.get(k), dict) and k not in ("set", "vary", "split"):
             bad = sorted(set(v) - set(s[k]))
             if bad:
                 raise FarmError(f"unknown {k} field(s) {bad}; known: {sorted(s[k])}")
@@ -165,6 +166,7 @@ def load_spec(spec, root=None):
         raise FarmError("patch per_item, max_tries and group are 1 or more")
     if not 0 <= float(pt["min_sheet"]) < 1:
         raise FarmError("patch min_sheet lies in 0 to 1")
+    _check_split(s["split"])
     if not isinstance(s["pack"], int) or s["pack"] < 1:
         raise FarmError("pack is a whole number of 1 or more")
     if s["plan"] not in PLANS:
@@ -182,6 +184,41 @@ def load_spec(spec, root=None):
     if s["kind"] != "hardcases":
         draw(s, 0)                   # refuse a bad parameter now, not in a batch job hours later
     return s
+
+
+SPLIT_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,31}$")
+
+
+def _check_split(sp):
+    if not isinstance(sp, dict):
+        raise FarmError("split is {name: share, ...}, such as {\"train\": 0.8, \"val\": 0.1, \"test\": 0.1}")
+    if not sp:
+        return
+    for k, v in sp.items():
+        if not SPLIT_NAME.match(str(k)):
+            raise FarmError(f"split name {k!r}: a letter, then letters, digits, _ or -")
+        if not isinstance(v, (int, float)) or isinstance(v, bool) or v < 0:
+            raise FarmError(f"split {k}: a share of 0 or more")
+    if abs(sum(float(v) for v in sp.values()) - 1.0) > 1e-9:
+        raise FarmError("split shares add up to 1")
+
+
+def split_of(spec, i):
+    """The split of item I (a whole scroll, so its patches never straddle splits), or None without a split: a uniform
+    draw from a hash of the spec's seed and I, cut at the shares' running sum in name order. It is independent of
+    the item's parameters and patches, so adding a split changes no data; shares hold on average, not exactly."""
+    sp = spec.get("split") or {}
+    if not sp:
+        return None
+    h = hashlib.sha256(f"simfarm-split/{spec['seed']}/{int(i)}".encode()).digest()
+    u = int.from_bytes(h[:8], "little") / 2.0 ** 64
+    acc = 0.0
+    names = sorted(sp)
+    for k in names:
+        acc += float(sp[k])
+        if u < acc:
+            return k
+    return names[-1]
 
 
 def _check_dist(k, d):
@@ -1002,19 +1039,21 @@ class Patches:
     'row' (the row in its shard file) and 'origin'. ARRAYS limits which arrays are read. The index is held as numpy
     arrays (about 20 bytes a row), so a million rows cost about 20 MB; shards open lazily, once per process. A grouped
     dataset reads every group in groups.json order, or only GROUP (a name or a list of names); its rows carry 'group'
-    and an item id of GROUP/ID, unique across groups."""
+    and an item id of GROUP/ID, unique across groups. SPLIT (a name or a list) keeps the rows of items in those splits
+    (the spec's `split`); rows then carry 'split'. `sampler()` mixes groups by weight for a DataLoader."""
 
-    def __init__(self, out, arrays=None, group=None):
+    def __init__(self, out, arrays=None, group=None, split=None):
         np = _np()
         self.out = str(out)
         self._subs = None
+        self._sel = None
         if is_grouped(out):
             names = group_names(out)
             want = names if group is None else ([group] if isinstance(group, str) else list(group))
             bad = [g for g in want if g not in names]
             if bad:
                 raise FarmError(f"no group {bad} in {out}; groups: {names}")
-            self._subs = [(g, Patches(group_dir(out, g), arrays)) for g in names if g in want]
+            self._subs = [(g, Patches(group_dir(out, g), arrays, split=split)) for g in names if g in want]
             self._sub_start = np.concatenate([[0], np.cumsum([len(p) for _, p in self._subs])]).astype(np.int64)
             self.start = self._sub_start
             return
@@ -1039,9 +1078,25 @@ class Patches:
         self.origins = np.concatenate(origins) if origins else np.zeros((0, 3), np.int32)
         self._open = {}
         self._pid = None
+        self.spec = man["spec"]
+        if split is not None:
+            sp = self.spec.get("split") or {}
+            if not sp:
+                raise FarmError(f"{out} has no split; drop split=")
+            want = [split] if isinstance(split, str) else list(split)
+            bad = [w for w in want if w not in sp]
+            if bad:
+                raise FarmError(f"no split {bad} in {out}; splits: {sorted(sp)}")
+            uniq = np.unique(self.item_index)
+            keep = np.array([split_of(self.spec, int(u)) in want for u in uniq], bool)
+            self._sel = np.nonzero(np.isin(self.item_index, uniq[keep]))[0].astype(np.int64)
 
     def __len__(self):
-        return int(self.start[-1])
+        return int(self.start[-1]) if self._sel is None else int(len(self._sel))
+
+    def sampler(self, weights=None, num_samples=None, seed=0):
+        """A MixSampler over this dataset: DataLoader(ds, sampler=ds.sampler({"crushed": 3, "round": 1}))."""
+        return MixSampler(self, weights, num_samples, seed)
 
     def _sub(self, i):
         np = _np()
@@ -1073,6 +1128,8 @@ class Patches:
             i += n
         if not 0 <= i < n:
             raise IndexError(i)
+        if self._sel is not None:
+            i = int(self._sel[i])
         k = int(np.searchsorted(self.start, i, side="right")) - 1
         o = self.origins[i]
         return self.units[k], int(i - self.start[k]), item_id(int(self.item_index[i])), \
@@ -1090,7 +1147,61 @@ class Patches:
         keys = [k for k in sh if self.arrays is None or k in self.arrays]
         res = {k: np.asarray(sh[k][row]) for k in keys}
         res.update(item=iid, row=row, origin=origin)
+        if self.spec.get("split"):
+            res["split"] = split_of(self.spec, int(iid[1:]))
         return res
+
+
+class MixSampler:
+    """Row indices of a Patches dataset drawn with replacement: a group by WEIGHTS ({group: weight}; groups left out
+    get 0; None: every row equally likely), then a row of that group uniformly. NUM_SAMPLES indices per pass (default
+    the dataset's length), seeded by SEED and the epoch (`set_epoch`), so proportions change without replanning and
+    every pass is reproducible. A torch DataLoader takes it as `sampler=`."""
+
+    def __init__(self, ds, weights=None, num_samples=None, seed=0):
+        np = _np()
+        self.ds, self.seed, self.epoch = ds, int(seed), 0
+        self.num_samples = int(num_samples) if num_samples is not None else len(ds)
+        if self.num_samples < 1 or len(ds) == 0:
+            raise FarmError("the sampler needs rows and num_samples of 1 or more")
+        if ds._subs is None:
+            if weights:
+                raise FarmError("weights name groups; this dataset has none")
+            self.blocks, self.p = [(0, len(ds))], np.array([1.0])
+            return
+        names = [g for g, _ in ds._subs]
+        st = ds._sub_start
+        blocks = [(int(st[k]), int(st[k + 1])) for k in range(len(names))]
+        if weights is None:
+            w = np.array([b - a for a, b in blocks], np.float64)
+        else:
+            bad = [g for g in weights if g not in names]
+            if bad:
+                raise FarmError(f"weights name groups {bad} not in this dataset; groups: {names}")
+            if any(float(v) < 0 for v in weights.values()):
+                raise FarmError("weights are 0 or more")
+            w = np.array([float(weights.get(g, 0.0)) for g in names])
+            empty = [g for g, (a, b), x in zip(names, blocks, w) if x > 0 and b == a]
+            if empty:
+                raise FarmError(f"groups {empty} have weight but no rows")
+        if w.sum() <= 0:
+            raise FarmError("at least one weight above 0")
+        self.blocks, self.p = blocks, w / w.sum()
+
+    def set_epoch(self, epoch):
+        self.epoch = int(epoch)
+
+    def __len__(self):
+        return self.num_samples
+
+    def __iter__(self):
+        np = _np()
+        rng = np.random.default_rng([self.seed, self.epoch, 31])
+        k = rng.choice(len(self.blocks), size=self.num_samples, p=self.p)
+        lo = np.array([a for a, _ in self.blocks])[k]
+        hi = np.array([b for _, b in self.blocks])[k]
+        for i in (lo + np.floor(rng.random(self.num_samples) * (hi - lo)).astype(np.int64)):
+            yield int(i)
 
 
 # ------------------------------------------------------------------------------------------------------------ index
@@ -1113,12 +1224,18 @@ def index(out):
         for iid in sorted(recs):
             shard = f"shards/{_data_path(out, iid, s['format']).name}"
             for row in recs[iid]["rows"]:
-                f.write(json.dumps(dict({"shard": shard, "item": iid}, **row), sort_keys=True) + "\n")
+                line = dict({"shard": shard, "item": row.get("item", iid)}, **row)
+                if s["split"]:
+                    line["split"] = split_of(s, row.get("item_index", recs[iid].get("index", 0)))
+                f.write(json.dumps(line, sort_keys=True) + "\n")
                 n += 1
         if s["kind"] == "scrolls":
             for it in (get_item(man, i) for i in range(s["items"])):
                 if is_done(out, man, it):
-                    f.write(json.dumps({"scroll": f"scrolls/{it['id']}", "item": it["id"]}) + "\n")
+                    line = {"scroll": f"scrolls/{it['id']}", "item": it["id"]}
+                    if s["split"]:
+                        line["split"] = split_of(s, it["index"])
+                    f.write(json.dumps(line) + "\n")
                     n += 1
     os.replace(tmp, path)
     arrays = sorted({k for r in recs.values() for k in r.get("arrays", {})})
@@ -1140,6 +1257,8 @@ def index(out):
         f"Rows: {n}.",
         f"- Made with `python -m kit.simfarm` from [Scrolls](https://github.com/ChaseHendrick/Scrolls); "
         f"scrollsim2 code SHA-256 `{man['scrollsim2_code_sha256'][:16]}`, spec SHA-256 `{man['spec_sha256'][:16]}`.",
+        *([f"- Split per item (a whole scroll; shares hold on average): " + ", ".join(
+            f"{k} {v} planned" for k, v in sorted(_split_counts(s).items()))] if s["split"] else []),
         "- Rebuild: `python -m kit.simfarm plan spec.json OUT` with the spec below, then `run OUT`. The same spec and "
         "code give the same data bit for bit.",
         "",
@@ -1154,6 +1273,14 @@ def index(out):
              "```", "", "## Spec", "", "```json", json.dumps(s, indent=1), "```", ""]
     (Path(out) / "README.md").write_text("\n".join(card))
     return {"tool": "kit.simfarm index", "out": str(out), "rows": n, "arrays": arrays}
+
+
+def _split_counts(s):
+    c = {}
+    for i in range(int(s["items"])):
+        k = split_of(s, i)
+        c[k] = c.get(k, 0) + 1
+    return c
 
 
 def _index_groups(out):

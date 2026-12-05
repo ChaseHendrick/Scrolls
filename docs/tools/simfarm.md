@@ -214,7 +214,9 @@ usage: python -m kit simfarm jobs [-h] --jobs JOBS [--flavor FLAVOR]
 | `status(out, workers=1)` | dict (Outputs) | `FarmError` | read-only |
 | `verify(out)` | dict: `checked`, `bad`, `ok` | `FarmError` | read-only |
 | `open_shard(out, iid, fmt)` | dict of zarr arrays (read on slicing) or numpy arrays | zarr or numpy errors | |
-| `Patches(out, arrays=None, group=None)` | a sequence; `ds[i]` is a dict of numpy arrays plus `item`, `row`, `origin` (and `group` in a grouped dataset, whose item ids read GROUP/ID) | `FarmError` for the scrolls kind, an unknown group, or `group` on a dataset without groups | shards open lazily, once per process; works as a PyTorch Dataset |
+| `Patches(out, arrays=None, group=None, split=None)` | a sequence; `ds[i]` is a dict of numpy arrays plus `item`, `row`, `origin` (and `group` in a grouped dataset, whose item ids read GROUP/ID; `split` when the spec has one) | `FarmError` for the scrolls kind, an unknown group or split, or `group` or `split` on a dataset without them | shards open lazily, once per process; works as a PyTorch Dataset; `ds.sampler(weights, num_samples, seed)` gives a MixSampler |
+| `MixSampler(ds, weights=None, num_samples=None, seed=0)` | an iterable of row indices with `len` and `set_epoch` | `FarmError` on unknown groups, negative or all-zero weights, a weighted group without rows, or weights on a dataset without groups | draws a group by weight, then a row of it uniformly, with replacement; a DataLoader takes it as `sampler=` |
+| `split_of(spec, i)` | str or None | | item I's split: a hashed uniform draw of the spec's seed and I, cut at the shares in name order |
 | `index(out)` | dict: `rows`, `arrays` | `FarmError` | writes `dataset.jsonl` and `README.md` |
 | `estimate(spec, workers=1, hours=None, progress=print)` | dict (Outputs) | `FarmError` | renders item 0 (at most 4 patches) in a temp folder |
 | `jobs(out, n, flavor='cpu-upgrade', timeout='30m', workers=None, image='python:3.12', repo=..., ref='main', volume=None, mount='/out')` | list of str | `FarmError` for a bad timeout | prints nothing, runs nothing |
@@ -237,6 +239,7 @@ The spec, a JSON object. Every field is optional; unknown fields are refused.
 | `format` | `zarr` | shard format: `zarr` (format 2, one chunk per row) or `npz` |
 | `pack` | 1 | items per shard file: 1 writes one file and record per item (as before); K writes one file `shards/pNNNNNN.*` and one record per K items, rows in item order (not for the scrolls kind) |
 | `plan` | `list` | `list`: `manifest.json` holds every item's parameters; `streamed`: it holds the spec only (a few KB at any item count), items are drawn from the spec when rendered, and `plan` checks 64 of them |
+| `split` | `{}` | `{"train": 0.8, "val": 0.1, "test": 0.1}`: each item, a whole scroll, falls in one split (names: a letter, then letters, digits, `_` or `-`; shares add up to 1), fixed by the seed; empty: no split |
 | `license` | `cc-by-4.0` | the card's license; must name NC when a texture library (cut from CC BY-NC open-data CT) is used |
 | `patch.size` | `[64, 64, 64]` | patch size, one number or z, y, x, voxels (8 or more) |
 | `patch.per_item` | 16 | patches per item |
@@ -280,6 +283,9 @@ Each shard holds its arrays with rows along the first axis: `ct` (uint8), `label
 
 | What you see | Why | What to do |
 | --- | --- | --- |
+| `split is {name: share, ...}, such as {"train": 0.8, "val": 0.1, "test": 0.1}`, `split name 'X': a letter, then letters, digits, _ or -`, `split X: a share of 0 or more`, `split shares add up to 1` | a malformed split | fix the split |
+| `OUT has no split; drop split=`, `no split [...] in OUT; splits: [...]` | `Patches(split=...)` on a dataset without that split | use a planned split name |
+| `the sampler needs rows and num_samples of 1 or more`, `weights name groups; this dataset has none`, `weights name groups [...] not in this dataset; groups: [...]`, `weights are 0 or more`, `groups [...] have weight but no rows`, `at least one weight above 0` | a sampler that cannot draw | fix the weights or render the group first |
 | `extends cycle through PATH`, `extends FILE: ...`, `extends FILE: a base is one spec, without specs or grid` | a base that extends itself, cannot be read, or is not one spec | fix the chain |
 | ``a grid makes one group per combination: plan it with `simfarm plan SPEC OUT` (groups)``, ``a specs file lists several specs: plan it with `simfarm plan SPECS OUT` (groups)`` | a grid or specs file given where one spec is needed | plan it as groups |
 | `grid is {key: [value, ...], ...} with at least one key and one value each` | an empty or malformed grid | list each key's values |
@@ -364,6 +370,11 @@ One dataset can hold several specs: `python -m kit simfarm plan crushed.json rou
 - **`extends`**: `{"extends": "base.json", "items": 5000, "set": {"warp": 2.0}}` takes `base.json` (a path relative to the file that names it; a base may itself extend another) and applies only what differs: `set`, `vary`, `patch`, `scroll` and `hardcases` merge key by key, every other field replaces. It is resolved at plan time, so the manifest stores the whole resolved spec and its SHA-256 (tested equal to writing the merged spec out by hand); a cycle is refused.
 - **`grid`**: `{"grid": {"pitch": [12, 16], "preset": ["", "crushed"]}}` makes one group per combination of the listed scrollsim2 parameters (or `preset`), named `NAME-pitch=12,preset=none` and so on. A gridded key is set and leaves `vary`. Every combination keeps the spec's `seed`, so its items have the same scroll seeds and draws as the other combinations' and differ only in the gridded values (tested), which makes a sweep a matched comparison. A grid is planned as groups (`plan SPEC OUT`); `extends` and `grid` work inside a `specs` list too.
 
+### Splits and mixing
+
+- **`split`**: `{"split": {"train": 0.8, "val": 0.1, "test": 0.1}}` puts each item, a whole scroll, in one split, so patches of one scroll never straddle train and test. The split is a hashed draw of the spec's seed and the item index, independent of the item's parameters and patches: adding a split changes no data (tested), and the shares hold on average, not exactly (within 1.5 points over 20,000 items, tested). `dataset.jsonl` rows carry `split`, the card counts planned items per split, and `Patches(OUT, split="val")` (or a list) keeps those rows only.
+- **Mixing**: `ds.sampler({"crushed": 3, "round": 1}, num_samples=N, seed=0)` draws a group by weight, then a row of that group uniformly, so proportions change without replanning; `DataLoader(ds, sampler=...)` takes it. Groups left out of the weights get none; each pass is fixed by the seed and `set_epoch`.
+
 ## Scale
 
 Two spec fields take a dataset from thousands of items toward a million without changing a single row of data (1e5 items rendered on Hugging Face Jobs; a million extrapolated from that run, and indexing and loading tested on a million fabricated rows):
@@ -401,6 +412,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; simfa
 
 ## History
 
+- 2026-12-05: splits per item (`split`), `Patches(split=...)`, `MixSampler` for weighted group mixing (`b2c3d4e`).
 - 2026-12-05: groups: several specs in one dataset (`plan SPEC... OUT`, `specs` files), each a named group with its own seed stream; `Patches(OUT, group=...)`; per-group estimate; `extends` base specs and `grid` sweeps (`e2ee198`).
 - 2026-12-02: patches render with kit.scrollfast (twin from one geometry pass, density halo), bit for bit the same shards, 2.3 times cheaper with a twin (released in [PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)).
 - 2026-12-04: scale: packed shards (`pack`), streamed plans (`plan`), records read from one listing, a numpy loader index; patches carry every truth array scrollsim2 returns. ([PR 429](https://github.com/ChaseHendrick/Scrolls/pull/429))
