@@ -3,7 +3,11 @@ import os
 import tempfile
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
+    import scipy  # noqa: F401  (pyflakes: needed only to skip)
+except ImportError:                                     # the stdlib-only CI job: skip the module
+    raise unittest.SkipTest("needs numpy and scipy")
 
 from kit import ink3dsynth as S
 from kit import scrollsim2 as s2

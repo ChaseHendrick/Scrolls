@@ -8,7 +8,11 @@ import platform
 import tempfile
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
+    import scipy  # noqa: F401  (pyflakes: needed only to skip)
+except ImportError:                                     # the stdlib-only CI job: skip the module
+    raise unittest.SkipTest("needs numpy and scipy")
 from scipy import ndimage as nd
 
 from kit import hardcases as hc

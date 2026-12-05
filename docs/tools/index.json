@@ -17540,11 +17540,16 @@
     {
      "path": "kit/scrollsim2.py",
      "symbols": []
+    },
+    {
+     "path": "scripts/scrollsim4/",
+     "symbols": []
     }
    ],
    "tests": [
     "tests/test_scrollsim2.py",
-    "tests/test_scrollsim2_crush.py"
+    "tests/test_scrollsim2_crush.py",
+    "tests/test_scrollsim2_truth4.py"
    ],
    "go_ahead": {
     "needed": false,
@@ -17561,12 +17566,12 @@
     "Kind": "kit module",
     "Area": "Surfaces and tracing",
     "Run": "`python -m kit.scrollsim2 make`, `estimate`, `pyramid`, `verify`, `publish`, `vc3d`, `nps`, `library`, `g1`, `g1-compare`, `info`; library `from kit import scrollsim2`",
-    "Code": "`kit/scrollsim2.py`",
-    "Tests": "`tests/test_scrollsim2.py`, `tests/test_scrollsim2_crush.py` (crushed and folded scrolls)",
+    "Code": "`kit/scrollsim2.py`; `scripts/scrollsim4/` (the measurements behind What's new in 4.0)",
+    "Tests": "`tests/test_scrollsim2.py`, `tests/test_scrollsim2_crush.py` (crushed and folded scrolls), `tests/test_scrollsim2_truth4.py` (turn and kollesis truth)",
     "Needs": "Python 3.10 or newer, numpy, scipy (ndimage), zarr 3 for `make` (it writes zarr format 2); all in `pip install -e \".[maps]\"`. No scroll data",
     "Runs on": "CPU, any core count (forked workers, at most 16 by default). Smoke scroll (64 x 208 x 208, 4.8 turns): 7.2 s wall on 4 workers, 98 MB peak per process (measured 2026-11-18, 4-core cloud container)",
     "Network": "None",
-    "Writes": "`make OUT`: `OUT/ct.zarr`, `OUT/truth/labels.zarr` (levels as the CT), `OUT/truth.json`, `OUT/truth/make-key.json`, `OUT/truth/done.txt`, with `--truth contact,uvw` `OUT/truth/contact.zarr` and `OUT/truth/uvw.zarr`, and with `--surfaces` `OUT/truth/surfaces/spiral-center/` and `spiral-recto/`; with ink on, `OUT/truth/ink.zarr` and an `ink.tif` in each surface folder. `publish SRC DST`: a copy in `DST`. `pyramid OUT`: rewrites CT and label levels 1 and up. `vc3d SIM OUT`: `OUT/scrollsim2.volpkg.json`, `OUT/volumes/` (links, or copies with `--copy`), `OUT/paths/`",
+    "Writes": "`make OUT`: `OUT/ct.zarr`, `OUT/truth/labels.zarr` (levels as the CT), `OUT/truth.json`, `OUT/truth/make-key.json`, `OUT/truth/done.txt`, with `--truth contact,uvw,turn,kolle` `OUT/truth/contact.zarr`, `OUT/truth/uvw.zarr`, `OUT/truth/turn.zarr` and `OUT/truth/kolle.zarr`, and with `--surfaces` `OUT/truth/surfaces/spiral-center/` and `spiral-recto/`; with ink on, `OUT/truth/ink.zarr` and an `ink.tif` in each surface folder. `publish SRC DST`: a copy in `DST`. `pyramid OUT`: rewrites CT and label levels 1 and up. `vc3d SIM OUT`: `OUT/scrollsim2.volpkg.json`, `OUT/volumes/` (links, or copies with `--copy`), `OUT/paths/`",
     "Go-ahead": "Not needed on a local CPU. A rented run follows hard rule 11",
     "Released": "Public `main` since 2026-11-18; ScrollSim 4 (crushed and folded scrolls) 2026-12-04",
     "Checked": "2026-11-30 against commit `fcfe266` (72 tests pass, about 8 minutes on the M5 Pro)"
@@ -17576,103 +17581,103 @@
     {
      "name": "What it does",
      "start_line": 22,
-     "end_line": 128,
-     "applicable": true
-    },
-    {
-     "name": "Realism: in progress",
-     "start_line": 129,
      "end_line": 152,
      "applicable": true
     },
     {
-     "name": "When to use it",
+     "name": "Realism: in progress",
      "start_line": 153,
-     "end_line": 165,
-     "applicable": true
-    },
-    {
-     "name": "Quick start",
-     "start_line": 166,
      "end_line": 176,
      "applicable": true
     },
     {
-     "name": "Tutorials",
+     "name": "When to use it",
      "start_line": 177,
-     "end_line": 366,
+     "end_line": 189,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 190,
+     "end_line": 200,
+     "applicable": true
+    },
+    {
+     "name": "Tutorials",
+     "start_line": 201,
+     "end_line": 390,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 367,
-     "end_line": 400,
+     "start_line": 391,
+     "end_line": 424,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 401,
-     "end_line": 584,
+     "start_line": 425,
+     "end_line": 608,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 585,
-     "end_line": 629,
+     "start_line": 609,
+     "end_line": 653,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 630,
-     "end_line": 691,
+     "start_line": 654,
+     "end_line": 716,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 692,
-     "end_line": 725,
+     "start_line": 717,
+     "end_line": 750,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 726,
-     "end_line": 811,
+     "start_line": 751,
+     "end_line": 836,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 812,
-     "end_line": 838,
+     "start_line": 837,
+     "end_line": 863,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 839,
-     "end_line": 845,
+     "start_line": 864,
+     "end_line": 870,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 846,
-     "end_line": 858,
+     "start_line": 871,
+     "end_line": 883,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 859,
-     "end_line": 862,
+     "start_line": 884,
+     "end_line": 887,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 863,
-     "end_line": 877,
+     "start_line": 888,
+     "end_line": 903,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 878,
-     "end_line": 886,
+     "start_line": 904,
+     "end_line": 912,
      "applicable": true
     }
    ]

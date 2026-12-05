@@ -86,6 +86,11 @@ class FastScroll2(s2.Scroll2):
                 recto, hit = self._ink_apply(ik, ok, d, half, sig, s, z, hole, tr, recto, dens)
                 inked |= hit
             dens += np.where(ok, amp * (recto + verso), 0)
+            if self._glue > 0:                                  # the glue band of a join, in both volumes
+                gl = self.glue_density(ok, d, s)
+                dens += gl
+                if pair:
+                    dens2 += gl
             band = np.abs(d) <= half + HALFMAX * sig
             near = ok & band & (np.abs(d) < best)
             best = np.where(near, np.abs(d), best)
