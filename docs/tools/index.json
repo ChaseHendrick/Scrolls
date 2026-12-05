@@ -19136,6 +19136,7 @@
     "python -m kit simfarm verify",
     "python -m kit simfarm index",
     "python -m kit simfarm jobs",
+    "python -m kit simfarm merge",
     "python -m kit simfarm preview",
     "python -m kit simfarm hist",
     "python -m kit simfarm stats",
@@ -19160,7 +19161,8 @@
     "tests/test_simfarm_groups.py",
     "tests/test_simfarm_specs.py",
     "tests/test_simfarm_split.py",
-    "tests/test_simfarm_viz.py"
+    "tests/test_simfarm_viz.py",
+    "tests/test_simfarm_merge.py"
    ],
    "go_ahead": {
     "needed": false,
@@ -19176,9 +19178,9 @@
     "Status": "Experimental",
     "Kind": "kit module",
     "Area": "Training",
-    "Run": "`python -m kit simfarm plan`, `python -m kit simfarm estimate`, `python -m kit simfarm run`, `python -m kit simfarm status`, `python -m kit simfarm verify`, `python -m kit simfarm index`, `python -m kit simfarm jobs`, `python -m kit simfarm preview`, `python -m kit simfarm hist`, `python -m kit simfarm stats` (also `python -m kit.simfarm ...`); library `from kit import simfarm`",
+    "Run": "`python -m kit simfarm plan`, `python -m kit simfarm estimate`, `python -m kit simfarm run`, `python -m kit simfarm status`, `python -m kit simfarm verify`, `python -m kit simfarm index`, `python -m kit simfarm jobs`, `python -m kit simfarm merge`, `python -m kit simfarm preview`, `python -m kit simfarm hist`, `python -m kit simfarm stats` (also `python -m kit.simfarm ...`); library `from kit import simfarm`",
     "Code": "`kit/simfarm.py`; `kit/simfarm_viz.py` (preview, stats, hist)",
-    "Tests": "`tests/test_simfarm.py`, `tests/test_simfarm_scale.py`, `tests/test_simfarm_groups.py`, `tests/test_simfarm_specs.py`, `tests/test_simfarm_split.py`, `tests/test_simfarm_viz.py`",
+    "Tests": "`tests/test_simfarm.py`, `tests/test_simfarm_scale.py`, `tests/test_simfarm_groups.py`, `tests/test_simfarm_specs.py`, `tests/test_simfarm_split.py`, `tests/test_simfarm_viz.py`, `tests/test_simfarm_merge.py`",
     "Needs": "Python 3.10 or newer, numpy, scipy (ndimage); zarr 3 for the default zarr shards and the scrolls kind (it writes zarr format 2); all in `pip install -e \".[maps]\"`. No scroll data",
     "Runs on": "CPU, one process per item. 64^3 patches with contact and u, v, w truth: about 1.6 to 1.7 core-seconds each with no scan model, 8.7 with `--scan lab` and 12.6 with `--scan synchrotron` at `group` 2 (measured 2026-11-25, 4-core cloud container; Cost and time)",
     "Network": "None. `jobs` prints `hf jobs run` lines and runs nothing; the Jobs it describes clone this repository and pip packages",
@@ -19216,79 +19218,79 @@
     {
      "name": "Commands and options",
      "start_line": 79,
-     "end_line": 224,
+     "end_line": 235,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 225,
-     "end_line": 281,
+     "start_line": 236,
+     "end_line": 293,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 282,
-     "end_line": 311,
+     "start_line": 294,
+     "end_line": 323,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 312,
-     "end_line": 337,
+     "start_line": 324,
+     "end_line": 349,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 338,
-     "end_line": 395,
+     "start_line": 350,
+     "end_line": 413,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 396,
-     "end_line": 399,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 400,
+     "start_line": 414,
      "end_line": 417,
      "applicable": true
     },
     {
-     "name": "Groups",
+     "name": "Cost and time",
      "start_line": 418,
-     "end_line": 442,
+     "end_line": 435,
+     "applicable": true
+    },
+    {
+     "name": "Groups",
+     "start_line": 436,
+     "end_line": 464,
      "applicable": true
     },
     {
      "name": "Scale",
-     "start_line": 443,
-     "end_line": 461,
+     "start_line": 465,
+     "end_line": 483,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 462,
-     "end_line": 473,
+     "start_line": 484,
+     "end_line": 495,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 474,
-     "end_line": 477,
+     "start_line": 496,
+     "end_line": 499,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 478,
-     "end_line": 487,
+     "start_line": 500,
+     "end_line": 510,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 488,
-     "end_line": 492,
+     "start_line": 511,
+     "end_line": 515,
      "applicable": true
     }
    ]
