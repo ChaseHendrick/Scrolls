@@ -1282,10 +1282,26 @@ def index(out):
         card += ["", "`dataset.jsonl` has one line per row: its shard, item, row, origin in the item's scroll (z, y, x) "
                  "and the sheet share. `manifest.json` has the spec and, for a listed plan, every item's parameters (a streamed "
                  "plan derives them from the spec: `kit.simfarm.get_item`).", ""]
+    card += _card_stats(out, s["kind"])
     card += ["## Load it", "", "```python", "from kit.simfarm import Patches", "ds = Patches('.')", "x = ds[0]['ct']",
              "```", "", "## Spec", "", "```json", json.dumps(s, indent=1), "```", ""]
     (Path(out) / "README.md").write_text("\n".join(card))
     return {"tool": "kit.simfarm index", "out": str(out), "rows": n, "arrays": arrays}
+
+
+def _card_stats(out, kind):
+    """The card's Stats section: a table per group and split from the records, and stats.png beside it."""
+    if kind == "scrolls":
+        return []
+    from . import simfarm_viz as viz
+    st = viz.stats(out)
+    if not st["rows"]:
+        return []
+    png = viz.stats_png(out, Path(out) / "stats.png")
+    lines = ["## Stats", "", "From the shard records (per patch or tile; voxel size per item):", ""] + viz.stats_table(st)
+    if png:
+        lines += ["", "![Histograms of sheet share, windings and pressed share per group and split](stats.png)"]
+    return lines + [""]
 
 
 def _split_counts(s):
@@ -1330,7 +1346,8 @@ def _index_groups(out):
         m = mans[r["group"]]
         card.append(f"| {r['group']} | {m['spec']['kind']} | {m['spec']['items']} | {r['rows']} | "
                     f"`{m['spec_sha256'][:16]}` |")
-    card += ["", "Rebuild: save each group's spec (in `groups/NAME/manifest.json`) as NAME.json, then `python -m "
+    card += [""] + _card_stats(out, "patches")
+    card += ["Rebuild: save each group's spec (in `groups/NAME/manifest.json`) as NAME.json, then `python -m "
              "kit.simfarm plan " + " ".join(f"{g}.json" for g in names) + " OUT` and `run OUT`.",
              "", "## Load it", "", "```python", "from kit.simfarm import Patches",
              f"ds = Patches('.')                       # every group; or Patches('.', group='{names[0]}')",
@@ -1445,6 +1462,22 @@ def build_parser(ap):
     a.add_argument("out")
     a = sub.add_parser("index", help="write dataset.jsonl and the README.md dataset card")
     a.add_argument("out")
+    a = sub.add_parser("preview", help="render a few small items per spec and draw a contact sheet (PNG)")
+    a.add_argument("spec", nargs="+", help="one or more spec files, then OUT, the folder for preview.png")
+    a.add_argument("--n", type=int, default=4)
+    a.add_argument("--size", type=int, default=64)
+    a = sub.add_parser("hist", help="histograms per group and split (JSON and PNG), optionally against a volume")
+    a.add_argument("out")
+    a.add_argument("--group")
+    a.add_argument("--split")
+    a.add_argument("--ref", help="a zarr volume whose gray-value histogram is overlaid and compared")
+    a.add_argument("--path", help="where to write the JSON (default OUT/hist.json; the PNG goes beside it)")
+    a.add_argument("--rows", type=int, default=2000)
+    a.add_argument("--seed", type=int, default=0)
+    a = sub.add_parser("stats", help="per group and split distributions from the records (JSON)")
+    a.add_argument("out")
+    a.add_argument("--group")
+    a.add_argument("--split")
     a = sub.add_parser("jobs", help="print one hf jobs run line per shard")
     a.add_argument("out")
     a.add_argument("--jobs", type=int, required=True)
@@ -1486,6 +1519,16 @@ def cmd(a):
             return 0 if r["ok"] else 1
         elif a.farm_cmd == "index":
             r = index(a.out)
+        elif a.farm_cmd in ("preview", "hist", "stats"):
+            from . import simfarm_viz as viz
+            if a.farm_cmd == "preview":
+                if len(a.spec) < 2:
+                    raise FarmError("preview takes one or more spec files, then OUT")
+                r = viz.preview(a.spec[:-1], a.spec[-1], a.n, a.size)
+            elif a.farm_cmd == "hist":
+                r = viz.hist(a.out, a.group, a.split, a.ref, a.path, a.rows, a.seed)
+            else:
+                r = viz.stats(a.out, a.group, a.split)
         else:
             for line in jobs(a.out, a.jobs, a.flavor, a.timeout, a.workers, a.image, a.repo, a.ref, a.volume,
                              a.mount):
