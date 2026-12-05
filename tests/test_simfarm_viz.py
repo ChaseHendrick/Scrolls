@@ -60,6 +60,26 @@ class VizTest(unittest.TestCase):
         self.assertIn("| p | train | sheet_share |", card)
         self.assertTrue((self.out / "stats.png").is_file())
 
+    def test_card_gray_panel_matches_hist(self):
+        from kit import simfarm_viz as viz
+        sf.index(self.out)
+        card = (self.out / "README.md").read_text()
+        self.assertIn("### Gray values", card)
+        self.assertIn("![CT gray-value histogram per group and split](gray.png)", card)
+        self.assertTrue((self.out / "gray.png").is_file())
+        ds = sf.Patches(sf.group_dir(self.out, "p"), split="train")
+        v = viz._gray_values(ds, 200, "ct", 0)
+        gray = card.split("### Gray values", 1)[1].split("![", 1)[0].splitlines()
+        row = [l for l in gray if l.startswith("| p | train | ")]
+        self.assertEqual(len(row), 1)
+        cells = [c.strip() for c in row[0].strip("|").split("|")]
+        self.assertEqual(float(cells[3]), round(float(v.mean()), 1))      # the mean of hist's own sample
+        self.assertEqual(float(cells[5]), float(np.percentile(v, 50)))
+        self.assertTrue(any(l.startswith("| t | ") for l in gray))                # hard-case tiles too
+        path, lines = viz.gray_panel(self.out, self.d / "g.png", rows=1, seed=1)
+        self.assertNotEqual([l for l in lines if l.startswith("| p | ")],
+                            [l for l in gray if l.startswith("| p | ")])           # the sample matters
+
     def test_hist_with_a_reference_and_its_control(self):
         from kit import simfarm_viz as viz
         ds = sf.Patches(sf.group_dir(self.out, "p"), split="train")

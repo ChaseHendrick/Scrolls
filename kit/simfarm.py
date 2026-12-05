@@ -1585,6 +1585,12 @@ def _card_stats(out, kind):
     lines = ["## Stats", "", "From the shard records (per patch or tile; voxel size per item):", ""] + viz.stats_table(st)
     if png:
         lines += ["", "![Histograms of sheet share, windings and pressed share per group and split](stats.png)"]
+    gpng, glines = viz.gray_panel(out, Path(out) / "gray.png")
+    if glines:
+        lines += ["", "### Gray values", "", "CT gray values of a seeded sample of rows per group and split, as "
+                  "`simfarm hist` draws them (synthetic data; not a realism test):", ""] + glines
+        if gpng:
+            lines += ["", "![CT gray-value histogram per group and split](gray.png)"]
     return lines + [""]
 
 
