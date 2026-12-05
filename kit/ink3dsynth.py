@@ -46,7 +46,7 @@ END_MARGIN = 64.0              # a sheet end lies in the crop when the crop's ar
 INK_SCALE = (0.1, 1.0)         # log-uniform range of the per-scroll ink strength (see ink_draws): a plain decade
 # The 13 scrolls whose volumes' top z third the 3D Ink Detection Prize reserves (https://scrollprize.org/prizes, read
 # 1 Dec 2026). A texture source on any of them is refused whole, which is stricter than the prize; check a crop's own
-# box against the reserved regions with `python -m kit ink3dreserve check`.
+# box against the reserved regions with `python -m kit.ink3dreserve check`.
 PRIZE_SCROLLS = frozenset({125, 191, 211, 257, 268, 358, 800, 813, 826, 1203, 1218, 1447, 1545})
 REAL_SHARE = 0.5               # share of scrolls that take the real texture library and noise spectrum, when given
 

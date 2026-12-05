@@ -17618,61 +17618,61 @@
     {
      "name": "Python API",
      "start_line": 585,
-     "end_line": 625,
+     "end_line": 629,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 626,
-     "end_line": 687,
+     "start_line": 630,
+     "end_line": 691,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 688,
-     "end_line": 721,
+     "start_line": 692,
+     "end_line": 725,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 722,
-     "end_line": 802,
+     "start_line": 726,
+     "end_line": 811,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 803,
-     "end_line": 829,
+     "start_line": 812,
+     "end_line": 838,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 830,
-     "end_line": 836,
+     "start_line": 839,
+     "end_line": 845,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 837,
-     "end_line": 849,
+     "start_line": 846,
+     "end_line": 858,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 850,
-     "end_line": 853,
+     "start_line": 859,
+     "end_line": 862,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 854,
-     "end_line": 868,
+     "start_line": 863,
+     "end_line": 877,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 869,
-     "end_line": 877,
+     "start_line": 878,
+     "end_line": 886,
      "applicable": true
     }
    ]
@@ -19122,7 +19122,7 @@
    "kind": [
     "kit module"
    ],
-   "area": "Surfaces and tracing",
+   "area": "Training",
    "commands": [
     "python -m kit simfarm plan",
     "python -m kit simfarm estimate",
@@ -19149,13 +19149,16 @@
     "needed": false,
     "text": "Not needed on a local CPU. Running the printed `hf jobs run` lines rents compute on your Hugging Face account (hard rule 11)"
    },
-   "checked": null,
+   "checked": {
+    "date": "2026-12-04",
+    "commit": "56cea24"
+   },
    "license": null,
    "fields": {
     "Id": "`simfarm`",
     "Status": "Experimental",
     "Kind": "kit module",
-    "Area": "Surfaces and tracing",
+    "Area": "Training",
     "Run": "`python -m kit simfarm plan`, `python -m kit simfarm estimate`, `python -m kit simfarm run`, `python -m kit simfarm status`, `python -m kit simfarm verify`, `python -m kit simfarm index`, `python -m kit simfarm jobs` (also `python -m kit.simfarm ...`); library `from kit import simfarm`",
     "Code": "`kit/simfarm.py`",
     "Tests": "`tests/test_simfarm.py`",
@@ -19165,7 +19168,7 @@
     "Writes": "`plan OUT`: `OUT/manifest.json`. `run OUT`: per item `OUT/shards/ID.zarr` (or `.npz`) and its record `OUT/shards/ID.json`, or for the scrolls kind `OUT/scrolls/ID/` (a whole `scrollsim2 make` folder). `index OUT`: `OUT/dataset.jsonl`, `OUT/README.md`. Temp files under `KIT_SIMFARM_TMP` or the system temp folder, removed after each shard",
     "Go-ahead": "Not needed on a local CPU. Running the printed `hf jobs run` lines rents compute on your Hugging Face account (hard rule 11)",
     "Released": "2026-12-04, with ScrollSim 4",
-    "Checked": "2026-12-04 on the ScrollSim 4 branch (17 tests pass; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02)"
+    "Checked": "2026-12-04 against commit `56cea24` plus this module (17 tests pass; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02)"
    },
    "page": "docs/tools/simfarm.md",
    "sections": [
