@@ -1684,6 +1684,12 @@ def ablate(spec, out, off, root=None):
 
 
 # ------------------------------------------------------------------------------------------------------------ sizing
+def _jit_on():
+    """True when patches render with kit.simjit's compiled lookups (numba installed, KIT_SIM_JIT not 0)."""
+    from . import simjit
+    return simjit.enabled()
+
+
 def estimate(spec, workers=1, hours=None, progress=print):
     """Render item 0 in a temp folder and extrapolate the whole dataset: core seconds, wall time at WORKERS, the
     peak memory of one item's process, and (with HOURS) the number of jobs of WORKERS cores that finish in that time.
@@ -1726,6 +1732,7 @@ def estimate(spec, workers=1, hours=None, progress=print):
     res = {"tool": "kit.simfarm estimate", "kind": s["kind"], "items": s["items"],
            "seconds_per_item_one_core": round(per_item, 2), "core_seconds": round(core, 0),
            "wall_seconds_at_workers": round(core / w, 0), "workers": w, "peak_rss_mb": _sim()._peak_rss_mb(),
+           "jit": s["kind"] == "patches" and _jit_on(),
            "note": "Interpretation: item 0's time on this machine times the item count, over the workers"}
     if sizes:
         res["bytes_per_item"] = sizes

@@ -29,12 +29,87 @@ A simulator: its volumes are synthetic, and a score on them says nothing about a
 import math
 
 from . import scrollsim2 as s2
+from . import simjit
 from .scrollsim2 import (HALFMAX, HASH_SALT, NPS_SIGMAS, POINTS_PER_PASS, _ndi, _np, _smooth_noise_gain,
                          apply_phase, hashed_normal, nps_band_gain)
 
 
 class FastScroll2(s2.Scroll2):
-    """kit.scrollsim2.Scroll2 with the twin pass and the density halo (module docstring); output equal bit for bit."""
+    """kit.scrollsim2.Scroll2 with the twin pass and the density halo (module docstring); output equal bit for bit.
+    With numba installed (kit.simjit) its lookups run as compiled kernels, still bit for bit."""
+
+    # ------------------------------------------------------------------ compiled lookups (kit.simjit), optional
+    def _jit(self):
+        """kit.simjit's kernels, or None (numba absent or KIT_SIM_JIT=0); read once per scroll."""
+        if "_jk" not in self.__dict__:
+            self._jk = simjit.kernels()
+        return self._jk
+
+    def _grid64(self, grid):
+        np = _np()
+        return grid if grid.dtype == np.float64 and grid.flags.c_contiguous else self._f64(grid)
+
+    def at(self, grid, theta, z):
+        k = self._jit()
+        if k is None:
+            return super().at(grid, theta, z)
+        np = _np()
+        fi, fj = np.broadcast_arrays(np.asarray(self._fi(theta), np.float64), np.asarray(self._fz(z), np.float64))
+        return k["bilerp"](self._grid64(grid), np.ascontiguousarray(fi).ravel(),
+                           np.ascontiguousarray(fj).ravel()).reshape(fi.shape)
+
+    def R_at(self, theta, z):
+        k = self._jit()
+        if k is None:
+            return super().R_at(theta, z)
+        np = _np()
+        fi, fj = np.broadcast_arrays(np.asarray(self._fi(theta), np.float64), np.asarray(self._fz(z), np.float64))
+        r = k["bilerp"](self._grid64(self.R), np.ascontiguousarray(fi).ravel(),
+                        np.ascontiguousarray(fj).ravel()).reshape(fi.shape)
+        return np.where((theta >= 0) & (theta <= self.theta_end), r, np.inf)
+
+    def _lookup3(self, theta, z):
+        k = self._jit()
+        if k is None:
+            return super()._lookup3(theta, z)
+        np = _np()
+        fi, fj = np.broadcast_arrays(np.asarray(self._fi(theta), np.float64), np.asarray(self._fz(z), np.float64))
+        out = k["lookup3"](self._grid64(self.R), self._grid64(self.thick), self._grid64(self.delam),
+                           np.ascontiguousarray(fi).ravel(), np.ascontiguousarray(fj).ravel())
+        return [o.reshape(fi.shape) for o in out]
+
+    def _tex_at(self, name, z, s):
+        k = self._jit()
+        if k is None:
+            return super()._tex_at(name, z, s)
+        np = _np()
+        a = self.textures()[name]
+        zz, ss = np.broadcast_arrays(np.asarray(z, np.float64), np.asarray(s, np.float64))
+        return k["tex_at"](a, np.ascontiguousarray(zz).ravel(), np.ascontiguousarray(ss).ravel()).reshape(zz.shape)
+
+    def _disp(self, xyz):
+        k = self._jit()
+        if k is None:
+            return super()._disp(xyz)
+        np = _np()
+        cz = np.ascontiguousarray(xyz[:, 2] / s2.WG + 1, np.float64)
+        cy = np.ascontiguousarray(xyz[:, 1] / s2.WG + 1, np.float64)
+        cx = np.ascontiguousarray(xyz[:, 0] / s2.WG + 1, np.float64)
+        return np.stack([k["trilinear"](self.D[i], cz, cy, cx).astype(self.D[i].dtype, copy=False)
+                         for i in range(3)], 1)
+
+    def _coarse_at(self, field, Z0, Z1, Y0, Y1, X0, X1):
+        k = self._jit()
+        if k is None:
+            return super()._coarse_at(field, Z0, Z1, Y0, Y1, X0, X1)
+        np = _np()
+        gz = (np.arange(Z0, Z1) + 0.5) / self.Z * field.shape[0] - 0.5
+        gy = (np.arange(Y0, Y1) + 0.5) / self.Y * field.shape[1] - 0.5
+        gx = (np.arange(X0, X1) + 0.5) / self.X * field.shape[2] - 0.5
+        G = np.meshgrid(gz, gy, gx, indexing="ij")
+        f = field if field.dtype == np.float64 else field.astype(np.float64)
+        v = k["trilinear"](np.ascontiguousarray(f), *(np.ascontiguousarray(g, np.float64).ravel() for g in G))
+        return v.reshape(G[0].shape).astype(field.dtype, copy=False)
 
     def voxels(self, out, width=1.0, ink=True, pair=False):
         """As Scroll2.voxels (density, label as turn index, its theta, the ink writer's 3D ink truth, all false when
