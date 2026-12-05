@@ -186,10 +186,12 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Training</b> (6)</summary>
+<summary><b>Training</b> (8)</summary>
 
 | Tool | What it does |
 | --- | --- |
+| [ink3daug: CT domain randomization for synthetic 3D crops (ScrollSim 4)](docs/tools/ink3daug.md) | Gives each synthetic 3D crop a random draw of scanner effects at fixed voxels, so labels and the no-ink twin pairing hold. |
+| [ink3dsynth: synthetic 3D ink training crops (ScrollSim 4)](docs/tools/ink3dsynth.md) | Cuts prize-sized synthetic CT crops with exact per-voxel ink, sheet, recto-side and no-ink-twin targets from ScrollSim scrolls and Hard Cases layouts. |
 | [Label suggestions from reader disagreement](docs/tools/labelsuggest.md) | Ranks tiles by where readers' ink maps disagree, so a person labels there first; beat random tiles on two scrolls, not shown to beat simple picks. |
 | [Segmentation model comparison tools (experimental)](docs/tools/segzoo.md) | Lists segmentation model families and provides training and controlled scoring scripts. |
 | [simfarm: ScrollSim datasets at scale (ScrollSim 4)](docs/tools/simfarm.md) | Plans thousands of seeded ScrollSim scenes from one JSON spec and renders a sharded dataset with exact truth, a card and a loader. |
