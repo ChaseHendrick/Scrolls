@@ -9,8 +9,8 @@ Plans thousands of seeded ScrollSim scenes from one JSON spec, renders them in p
 | Kind | kit module |
 | Area | Training |
 | Run | `python -m kit simfarm plan`, `python -m kit simfarm estimate`, `python -m kit simfarm run`, `python -m kit simfarm status`, `python -m kit simfarm verify`, `python -m kit simfarm index`, `python -m kit simfarm jobs`, `python -m kit simfarm merge`, `python -m kit simfarm preview`, `python -m kit simfarm hist`, `python -m kit simfarm stats` (also `python -m kit.simfarm ...`); library `from kit import simfarm` |
-| Code | `kit/simfarm.py`; `kit/simfarm_viz.py` (preview, stats, hist) |
-| Tests | `tests/test_simfarm.py`, `tests/test_simfarm_scale.py`, `tests/test_simfarm_groups.py`, `tests/test_simfarm_specs.py`, `tests/test_simfarm_split.py`, `tests/test_simfarm_viz.py`, `tests/test_simfarm_merge.py` |
+| Code | `kit/simfarm.py`; `kit/simfarm_viz.py` (preview, stats, hist); `scripts/simfarm/` (the quantization benchmark) |
+| Tests | `tests/test_simfarm.py`, `tests/test_simfarm_scale.py`, `tests/test_simfarm_groups.py`, `tests/test_simfarm_specs.py`, `tests/test_simfarm_split.py`, `tests/test_simfarm_viz.py`, `tests/test_simfarm_merge.py`, `tests/test_simfarm_quant.py` |
 | Needs | Python 3.10 or newer, numpy, scipy (ndimage); zarr 3 for the default zarr shards and the scrolls kind (it writes zarr format 2); all in `pip install -e ".[maps]"`. No scroll data |
 | Runs on | CPU, one process per item. 64^3 patches with contact and u, v, w truth: about 1.6 to 1.7 core-seconds each with no scan model, 8.7 with `--scan lab` and 12.6 with `--scan synchrotron` at `group` 2 (measured 2026-11-25, 4-core cloud container; Cost and time) |
 | Network | None. `jobs` prints `hf jobs run` lines and runs nothing; the Jobs it describes clone this repository and pip packages |
@@ -224,6 +224,18 @@ usage: python -m kit simfarm jobs [-h] --jobs JOBS [--flavor FLAVOR]
 | `--volume VOLUME` | none | storage `hf jobs run -v` can mount (such as your own Hugging Face bucket), mounted read-write for the output |
 | `--mount MOUNT` | `/out` | where it is mounted |
 
+### `python scripts/simfarm/quant_bench.py`
+
+```
+usage: quant_bench.py [-h] --out OUT
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--out OUT` | required | where the benchmark's JSON record goes |
+
+Renders the same 16 synthetic patches in five layouts (Storage quantization) and records bytes per patch and read rate.
+
 ### Environment variables
 
 | Variable | Default | Meaning |
@@ -269,7 +281,7 @@ usage: python -m kit simfarm jobs [-h] --jobs JOBS [--flavor FLAVOR]
 | `status(out, workers=1)` | dict (Outputs) | `FarmError` | read-only |
 | `verify(out)` | dict: `checked`, `bad`, `ok` | `FarmError` | read-only |
 | `open_shard(out, iid, fmt)` | dict of zarr arrays (read on slicing) or numpy arrays | zarr or numpy errors | |
-| `Patches(out, arrays=None, group=None, split=None)` | a sequence; `ds[i]` is a dict of numpy arrays plus `item`, `row`, `origin` (and `group` in a grouped dataset, whose item ids read GROUP/ID; `split` when the spec has one) | `FarmError` for the scrolls kind, an unknown group or split, or `group` or `split` on a dataset without them | shards open lazily, once per process; works as a PyTorch Dataset; `ds.sampler(weights, num_samples, seed)` gives a MixSampler |
+| `Patches(out, arrays=None, group=None, split=None, raw=False)` | a sequence; `ds[i]` is a dict of numpy arrays plus `item`, `row`, `origin` (and `group` in a grouped dataset, whose item ids read GROUP/ID; `split` when the spec has one) | `FarmError` for the scrolls kind, an unknown group or split, or `group` or `split` on a dataset without them | shards open lazily, once per process; works as a PyTorch Dataset; `ds.sampler(weights, num_samples, seed)` gives a MixSampler; quantized arrays come back dequantized unless `raw` |
 | `preview(specs, out, n=4, size=64, progress=None)` (in `kit.simfarm_viz`) | dict: `groups` (items, seconds), `png` | `FarmError` as `plan` | renders N small items per spec and writes `preview.png` (a CT slice per item with its labels outlined, and the group's gray-value histogram) and `preview.json`; plans nothing |
 | `stats(out, group=None, split=None)` (in `kit.simfarm_viz`) | dict: `rows` (group, split, field, n, mean, p5, p50, p95) | `FarmError` for an unknown group | from the records only |
 | `stats_table(st)` (in `kit.simfarm_viz`) | Markdown lines | | the card's Stats table |
@@ -283,6 +295,9 @@ usage: python -m kit simfarm jobs [-h] --jobs JOBS [--flavor FLAVOR]
 | `draw_panel(series, title, w=360, h=200)` (in `kit.simfarm_viz`) | PIL image | | normalized step outlines, one color per series |
 | `grid_image(panels, cols, title=None)` (in `kit.simfarm_viz`) | PIL image | | panels in a grid |
 | `MixSampler(ds, weights=None, num_samples=None, seed=0)` | an iterable of row indices with `len` and `set_epoch` | `FarmError` on unknown groups, negative or all-zero weights, a weighted group without rows, or weights on a dataset without groups | draws a group by weight, then a row of it uniformly, with replacement; a DataLoader takes it as `sampler=` |
+| `quantize(arrays, q)` | (stored arrays, info) | `FarmError` for a setting that does not fit the array | the spec's `quant` without `zarr`; info says how to read each array back |
+| `dequantize(name, a, info)` | array | | reads one stored array back to its rendered dtype; unchanged without an info entry |
+| `zarr_v3()` | bool | | True when zarr 3 or later is installed |
 | `split_of(spec, i)` | str or None | | item I's split: a hashed uniform draw of the spec's seed and I, cut at the shares in name order |
 | `index(out)` | dict: `rows`, `arrays` | `FarmError` | writes `dataset.jsonl` and `README.md` |
 | `estimate(spec, workers=1, hours=None, progress=print)` | dict (Outputs) | `FarmError` | renders item 0 (at most 4 patches) in a temp folder |
@@ -307,6 +322,7 @@ The spec, a JSON object. Every field is optional; unknown fields are refused.
 | `pack` | 1 | items per shard file: 1 writes one file and record per item (as before); K writes one file `shards/pNNNNNN.*` and one record per K items, rows in item order (not for the scrolls kind) |
 | `plan` | `list` | `list`: `manifest.json` holds every item's parameters; `streamed`: it holds the spec only (a few KB at any item count), items are drawn from the spec when rendered, and `plan` checks 64 of them |
 | `split` | `{}` | `{"train": 0.8, "val": 0.1, "test": 0.1}`: each item, a whole scroll, falls in one split (names: a letter, then letters, digits, `_` or `-`; shares add up to 1), fixed by the seed; empty: no split |
+| `quant` | `{}` | storage quantization per array and the zarr layout (Storage quantization); empty: arrays stored as rendered |
 | `license` | `cc-by-4.0` | the card's license; must name NC when a texture library (cut from CC BY-NC open-data CT) is used |
 | `patch.size` | `[64, 64, 64]` | patch size, one number or z, y, x, voxels (8 or more) |
 | `patch.per_item` | 16 | patches per item |
@@ -350,6 +366,9 @@ Each shard holds its arrays with rows along the first axis: `ct` (uint8), `label
 
 | What you see | Why | What to do |
 | --- | --- | --- |
+| `quant is {array: setting, ..., "zarr": {...}}`, `quant zarr takes shard, codec, level and bitshuffle`, `quant zarr needs format zarr`, `quant zarr codec is zstd, lz4 or zlib` | a malformed `quant` or zarr layout | fix the setting |
+| `quant X: {"int16": STEP} or {"int32": STEP} with STEP above 0`, `quant X: one of {int16: STEP}, {int32: STEP}, float16, float32, smallest, bitpack` | a bad setting for one array | use one of the listed settings |
+| `quant X: int16 with a step is for float arrays; X is uint16`, `quant X: float16 is for float arrays; X is ...`, `quant X: smallest is for integer arrays; X is ...`, `quant X: smallest stores unsigned values; X has negative ones`, `quant X: bitpack is for 0/1 arrays` | a setting that does not fit the array's values | pick the setting for that array's kind |
 | `OUT exists and is not empty; merge into a new folder` | a merge into a used folder | pick a new folder |
 | `SRC: no manifest.json or groups.json; not a simfarm dataset` | a merge source that is not a dataset | point at a dataset folder |
 | `group names [...] appear in more than one source; rename a source folder or group first`, `group names [...]: letters, digits and _ . = , + - only` | two sources share a group name, or a folder name is not a safe group name | rename one |
@@ -461,6 +480,27 @@ One dataset can hold several specs: `python -m kit simfarm plan crushed.json rou
 
 `merge OUT1 OUT2 ... OUT` joins finished datasets into one grouped dataset: every group keeps its name, a dataset without groups becomes a group named after its folder, and rows are copied unchanged (tested equal to the source's). It refuses a group name that appears twice, sources made with different scrollsim2 code (their items would not match a rebuild), unfinished groups and a non-empty OUT. `--link` hard-links the shard files instead of copying them. Run `index` on the result for its card.
 
+### Storage quantization
+
+The spec's `quant` stores arrays smaller without changing what they mean, and the loader reads them back:
+
+- Float arrays (`u`, `v`, `w`, `turn`, `wind`): `{"int16": STEP}` or `{"int32": STEP}` stores round(x / STEP), NaN kept as the type's smallest value. The worst-case error is half a step (plus float32 rounding of the value read back) for values within the type's range; values beyond it are clipped and counted, and the card says how many. `"float16"` has a relative error of at most 2^-11. Pick int32 for `u` (arc length runs to thousands of voxels).
+- Integer arrays: `"smallest"` stores the smallest unsigned type that holds the array (exact), and `"bitpack"` stores a 0/1 array such as `ink` 8 voxels a byte along the last axis (exact).
+- `"zarr": {"shard": true, "codec": "zstd", "level": 3, "bitshuffle": true}` writes each shard as zarr v3 with one shard per array and that codec; without zarr v3 it is written as before, and the record and card say so.
+- `Patches` returns every array in its rendered dtype; `Patches(..., raw=True)` gives the stored values. The card's Storage section states each setting and its worst-case error, and `estimate` reports `bytes_per_item` as the spec stores it and unquantized.
+
+Benchmark (`python scripts/simfarm/quant_bench.py`, 5 Dec 2026, 4-core cloud container, other work running beside it; [record](../evidence/2026-12-05-simfarm-quant/bench.json)): 16 patches of 64^3 with CT, labels, contact, u, v, w, turn, wind, kolle and ink, settings as in the record (`u` int32 and `v`, `w` int16 at 0.01 voxels; `turn`, `wind` int16 at 0.001 turns; integer arrays smallest; ink bit-packed).
+
+| Layout | Bytes per patch | Size against the current format | Patches read per second |
+| --- | --- | --- | --- |
+| zarr v2, as rendered (current) | 2,199,249 | 1.0 | 98.9 |
+| npz, as rendered | 2,037,552 | 0.926 | 144320.1 |
+| zarr v2, quantized | 1,149,462 | 0.523 | 81.5 |
+| zarr v3 sharded, zstd and bitshuffle, as rendered | 1,812,160 | 0.824 | 46.7 |
+| zarr v3 sharded, zstd and bitshuffle, quantized | 704,026 | 0.32 | 50.8 |
+
+Reading: quantization halves a patch, and with zarr v3, zstd and bitshuffle it takes a third of the current size; reading a row from the sharded layout is about half as fast here, because each read decodes inside the shard. The npz read rate is not comparable: an npz shard is loaded whole into memory once, then rows are slices of it. ZFP for the float fields was not benchmarked (its package could not be installed in this container), so it is not included.
+
 ## Scale
 
 Two spec fields take a dataset from thousands of items toward a million without changing a single row of data (1e5 items rendered on Hugging Face Jobs; a million extrapolated from that run, and indexing and loading tested on a million fabricated rows):
@@ -498,6 +538,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; simfa
 
 ## History
 
+- 2026-12-05: storage quantization (`quant`: int16 or int32 steps, float16, smallest integers, bit-packing, zarr v3 sharding with zstd and bitshuffle), `Patches(raw=True)`, bytes per item in `estimate`, and the benchmark (`e5f6a7b`).
 - 2026-12-05: `merge` joins finished datasets into one grouped dataset (`542ef49`).
 - 2026-12-05: `preview` contact sheets, card stats (`stats`, `stats.png`) and `hist` with a reference volume, in `kit/simfarm_viz.py` (`a90526a`).
 - 2026-12-05: splits per item (`split`), `Patches(split=...)`, `MixSampler` for weighted group mixing (`28c3b90`).
