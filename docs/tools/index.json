@@ -4554,91 +4554,91 @@
     {
      "name": "What it does",
      "start_line": 23,
-     "end_line": 32,
+     "end_line": 38,
      "applicable": true
     },
     {
      "name": "When to use it",
-     "start_line": 33,
-     "end_line": 45,
+     "start_line": 39,
+     "end_line": 51,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 46,
-     "end_line": 89,
+     "start_line": 52,
+     "end_line": 95,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 90,
-     "end_line": 98,
+     "start_line": 96,
+     "end_line": 104,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 99,
-     "end_line": 118,
+     "start_line": 105,
+     "end_line": 124,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 119,
-     "end_line": 139,
+     "start_line": 125,
+     "end_line": 145,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 140,
-     "end_line": 148,
+     "start_line": 146,
+     "end_line": 154,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 149,
-     "end_line": 184,
+     "start_line": 155,
+     "end_line": 190,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 185,
-     "end_line": 195,
+     "start_line": 191,
+     "end_line": 201,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 196,
-     "end_line": 204,
+     "start_line": 202,
+     "end_line": 210,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 205,
-     "end_line": 208,
+     "start_line": 211,
+     "end_line": 214,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 209,
-     "end_line": 218,
+     "start_line": 215,
+     "end_line": 224,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 219,
-     "end_line": 226,
-     "applicable": true
-    },
-    {
-     "name": "History",
-     "start_line": 227,
+     "start_line": 225,
      "end_line": 232,
      "applicable": true
     },
     {
-     "name": "Related",
+     "name": "History",
      "start_line": 233,
      "end_line": 238,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 239,
+     "end_line": 244,
      "applicable": true
     }
    ]
