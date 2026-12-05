@@ -19943,7 +19943,7 @@
     "Run": "`python -m kit.simjit bench`; used by kit.scrollfast (and so simfarm) when numba is installed",
     "Code": "`kit/simjit.py`",
     "Tests": "`tests/test_simjit.py`",
-    "Needs": "Python 3.10 or newer, numpy, scipy; numba optional (`pip install numba`; measured with 0.68.1). No scroll data",
+    "Needs": "Python 3.10 or newer, numpy, scipy; numba optional (`pip install -e \".[jit]\"` or `pip install numba`; BSD license per its package metadata; measured with 0.68.1). No scroll data",
     "Runs on": "CPU. A 64^3 block: 0.38 s with the kernels against 0.67 s without; 128^3: 2.35 s against 3.94 s (4-core x86_64 container, 5 Dec 2026, [record](../evidence/2026-12-05-simjit/README.md))",
     "Network": "None",
     "Writes": "Nothing (prints only); numba's own cache in `kit/__pycache__`",
