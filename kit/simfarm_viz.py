@@ -260,6 +260,38 @@ def gray_distance(a, b):
     return {"wasserstein_gray_levels": round(float(d.sum()), 4), "ks": round(float(d.max()), 4)}
 
 
+def gray_panel(out, path, rows=200, seed=0):
+    """The dataset card's gray-value panel: `hist`'s CT gray-value histogram (a seeded sample of ROWS rows per group
+    and split) as a one-panel PNG at PATH, and a table of each series' rows, mean and 1st, 50th and 99th
+    percentiles. Returns (path or None without Pillow, table lines), or (None, []) when no row holds a CT."""
+    np = _np()
+    series, table = [], []
+    for g, d in _datasets(out):
+        s = sf.load_manifest(d)["spec"]
+        if s["kind"] == "scrolls":
+            continue
+        key = "ct" if s["kind"] == "patches" else "image"
+        for sp in (sorted(s["split"]) if s.get("split") else [None]):
+            ds = sf.Patches(d, split=sp)
+            v = _gray_values(ds, rows, key, seed)
+            if not len(v):
+                continue
+            label = f"{g or 'all'} {sp or 'all'}"
+            series.append(dict(hist_counts(v, 64, 0, 256), label=label))
+            q = np.percentile(v, [1, 50, 99])
+            table.append(f"| {g or 'all'} | {sp or 'all'} | {min(len(ds), int(rows))} | {float(v.mean()):.1f} | "
+                         f"{q[0]:g} | {q[1]:g} | {q[2]:g} |")
+    if not series:
+        return None, []
+    lines = ["| Group | Split | Rows sampled | Mean | 1st pct | Median | 99th pct |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    lines += table
+    try:
+        grid_image([draw_panel(series, "CT gray values")], 1, "gray values (synthetic)").save(path, optimize=True)
+    except ImportError:
+        return None, lines
+    return str(path), lines
+
+
 def hist(out, group=None, split=None, ref=None, path=None, rows=2000, seed=0):
     """Histograms per group and split: CT gray values (a seeded sample of ROWS rows), sheet share, windings, pressed
     share and the turn coordinate (where the dataset holds `turn`). Writes JSON and a PNG beside PATH (default
