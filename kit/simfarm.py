@@ -95,7 +95,7 @@ def _sha(x):
 # Spec fields added after the first public release, with their defaults. Left out of the spec hash while they hold
 # their default, and filled into a manifest that lacks them, so a dataset planned by earlier code still resumes,
 # indexes and loads.
-LATER_FIELDS = {"split": {}}
+LATER_FIELDS = {"split": {}, "quant": {}}
 
 
 def spec_sha(s):
