@@ -498,7 +498,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; simfa
 
 ## History
 
-- 2026-12-05: `merge` joins finished datasets into one grouped dataset (`d4e5f6a`).
+- 2026-12-05: `merge` joins finished datasets into one grouped dataset (`542ef49`).
 - 2026-12-05: `preview` contact sheets, card stats (`stats`, `stats.png`) and `hist` with a reference volume, in `kit/simfarm_viz.py` (`a90526a`).
 - 2026-12-05: splits per item (`split`), `Patches(split=...)`, `MixSampler` for weighted group mixing (`28c3b90`).
 - 2026-12-05: groups: several specs in one dataset (`plan SPEC... OUT`, `specs` files), each a named group with its own seed stream; `Patches(OUT, group=...)`; per-group estimate; `extends` base specs and `grid` sweeps (`e2ee198`).
