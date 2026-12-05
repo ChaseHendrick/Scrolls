@@ -30,6 +30,8 @@ class MergeTest(unittest.TestCase):
             for o in (one, two):
                 self.assertTrue(sf.run(o, "0/1", workers=1, progress=None)["complete"])
             r = sf.merge([one, two], d / "m")
+            gj = (d / "m" / "groups.json").read_text()
+            self.assertNotIn(str(d), gj)                         # folder names only, never a builder path
             self.assertEqual(r["groups"], ["one", "g1", "g2"])
             m = sf.Patches(d / "m")
             self.assertEqual(len(m), len(sf.Patches(one)) + len(sf.Patches(two)))

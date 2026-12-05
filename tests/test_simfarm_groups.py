@@ -104,7 +104,7 @@ class GroupsTest(unittest.TestCase):
             self.assertEqual(len(rows), ix["rows"])
             self.assertEqual(len(rows), len(ds))
             self.assertTrue(all(r["shard"].startswith(f"groups/{r['group']}/shards/") for r in rows))
-            self.assertTrue((grouped / r["shard"]).exists() for r in rows)
+            self.assertTrue(all((grouped / r["shard"]).exists() for r in rows))
             self.assertIn("| pa | patches | 3 |", (grouped / "README.md").read_text())
             with self.assertRaises(sf.FarmError):
                 sf.Patches(grouped, group="nope")

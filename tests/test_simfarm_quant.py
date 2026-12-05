@@ -54,7 +54,7 @@ class QuantTest(unittest.TestCase):
         np.testing.assert_array_equal(sf.dequantize("l", p["l"], info), lab)
         p, _ = sf.quantize({"l": (lab % 200).astype(np.uint16)}, {"l": "smallest"})
         self.assertEqual(p["l"].dtype, np.uint8)
-        for arr, how in ((lab, {"int16": 0.1}), (x, "smallest"), (lab, "bitpack"), (x, "float16") and (lab, "float16")):
+        for arr, how in ((lab, {"int16": 0.1}), (x, "smallest"), (lab, "bitpack"), (lab, "float16")):
             with self.assertRaises(sf.FarmError):
                 sf.quantize({"a": arr}, {"a": how})
         for bad in ({"u": {"int8": 1}}, {"u": {"int16": 0}}, {"u": "int16"}, {"zarr": {"chunks": 1}},
@@ -63,6 +63,17 @@ class QuantTest(unittest.TestCase):
                 sf.load_spec(dict(SPEC, quant=bad))
         with self.assertRaises(sf.FarmError):
             sf.load_spec(dict(SPEC, format="npz", quant={"zarr": {"shard": True}}))
+
+    def test_inf_and_float16_range_are_counted(self):
+        a = np.array([1.0, np.inf, -np.inf, np.nan, 2.5], np.float32)
+        p, info = sf.quantize({"u": a}, {"u": {"int16": 0.5}})
+        self.assertEqual(info["u"]["inf_as_nan"], 2)
+        back = sf.dequantize("u", p["u"], info)
+        self.assertTrue(np.isnan(back[1:4]).all())
+        f = np.array([1e-7, 1.0, 1e5, 3.0], np.float32)
+        p, info = sf.quantize({"f": f}, {"f": "float16"})
+        self.assertEqual((info["f"]["below_normal"], info["f"]["overflow"]), (1, 1))
+        self.assertTrue(np.isinf(p["f"][2]))
 
     def test_dataset_within_bounds_raw_card_and_estimate(self):
         with tempfile.TemporaryDirectory() as d:
