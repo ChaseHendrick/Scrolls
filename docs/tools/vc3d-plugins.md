@@ -28,6 +28,16 @@ The villa branch `vc3d-plugins` adds a **Plugins** menu to VC3D. A plugin is one
 
 This folder holds manifests for four of Chase's public tools that write or read community formats (the Center Finder, StrokeNet, the Scroll Text Reader and Ink Lens) and for four community tools: villa's `vc_gen_umbilicus`, `vc_render_tifxyz` and `vc_tifxyz2obj`, and Youssef Nader's v8in ink model. `plugins/run_kit.py` runs `python -m kit` from this checkout so the kit manifests work without an install.
 
+What a run looks like, with villa's example plugin on a PHerc0139 volume (VC3D from the `vc3d-plugins` branch, 28 Oct 2026; [the whole run as a GIF](../assets/vc3d-plugins/plugins-menu-walkthrough.gif)):
+
+![The Plugins menu](../assets/vc3d-plugins/plugins-menu.png)
+
+![VC3D asks for the manifest's inputs](../assets/vc3d-plugins/plugin-inputs.png)
+
+![VC3D shows the exact command before it runs](../assets/vc3d-plugins/plugin-confirm.png)
+
+![The result loaded as a point collection](../assets/vc3d-plugins/plugin-result.png)
+
 It adds no model, no weights and no accuracy result. Everything a plugin produces is what the underlying tool produces: an ink detection or a StrokeNet score is model output, not a reading, and an umbilicus is model output to be checked on CT.
 
 ## When to use it
