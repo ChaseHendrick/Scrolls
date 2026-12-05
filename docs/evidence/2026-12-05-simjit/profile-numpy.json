@@ -1,0 +1,157 @@
+{
+ "scrollfast_block_64x128x128": {
+  "total_s": 2.218,
+  "top": [
+   {
+    "function": "~:0(<built-in method scipy.ndimage._nd_image.geometric_transform>)",
+    "calls": 22,
+    "tottime_s": 0.411,
+    "share": 0.185
+   },
+   {
+    "function": "scrollsim2.py:1443(_lookup3)",
+    "calls": 24,
+    "tottime_s": 0.378,
+    "share": 0.17
+   },
+   {
+    "function": "scrollfast.py:114(voxels)",
+    "calls": 6,
+    "tottime_s": 0.276,
+    "share": 0.124
+   },
+   {
+    "function": "scrollsim2.py:1485(_tex_at)",
+    "calls": 48,
+    "tottime_s": 0.173,
+    "share": 0.078
+   },
+   {
+    "function": "scrollsim2.py:258(_bilerp)",
+    "calls": 24,
+    "tottime_s": 0.136,
+    "share": 0.061
+   },
+   {
+    "function": "scrollsim2.py:1493(locate_turn)",
+    "calls": 6,
+    "tottime_s": 0.108,
+    "share": 0.049
+   },
+   {
+    "function": "~:0(<built-in method numpy._core._multiarray_umath.interp>)",
+    "calls": 36,
+    "tottime_s": 0.099,
+    "share": 0.045
+   },
+   {
+    "function": "~:0(<method 'astype' of 'numpy.ndarray' objects>)",
+    "calls": 307,
+    "tottime_s": 0.077,
+    "share": 0.035
+   },
+   {
+    "function": "scrollsim2.py:1307(hole_at)",
+    "calls": 24,
+    "tottime_s": 0.062,
+    "share": 0.028
+   },
+   {
+    "function": "scrollsim2.py:1281(_fz)",
+    "calls": 96,
+    "tottime_s": 0.056,
+    "share": 0.025
+   },
+   {
+    "function": "_methods.py:96(_clip)",
+    "calls": 227,
+    "tottime_s": 0.053,
+    "share": 0.024
+   },
+   {
+    "function": "shape_base.py:378(stack)",
+    "calls": 23,
+    "tottime_s": 0.047,
+    "share": 0.021
+   }
+  ]
+ },
+ "simfarm_item_8_patches_32": {
+  "total_s": 3.725,
+  "top": [
+   {
+    "function": "~:0(<built-in method scipy.ndimage._nd_image.correlate1d>)",
+    "calls": 50,
+    "tottime_s": 1.719,
+    "share": 0.462
+   },
+   {
+    "function": "scrollsim2.py:1470(textures)",
+    "calls": 229,
+    "tottime_s": 0.512,
+    "share": 0.138
+   },
+   {
+    "function": "~:0(<built-in method scipy.ndimage._nd_image.geometric_transform>)",
+    "calls": 251,
+    "tottime_s": 0.263,
+    "share": 0.071
+   },
+   {
+    "function": "scrollsim2.py:1443(_lookup3)",
+    "calls": 114,
+    "tottime_s": 0.192,
+    "share": 0.052
+   },
+   {
+    "function": "scrollfast.py:114(voxels)",
+    "calls": 34,
+    "tottime_s": 0.15,
+    "share": 0.04
+   },
+   {
+    "function": "~:0(<method 'astype' of 'numpy.ndarray' objects>)",
+    "calls": 1649,
+    "tottime_s": 0.116,
+    "share": 0.031
+   },
+   {
+    "function": "scrollsim2.py:258(_bilerp)",
+    "calls": 145,
+    "tottime_s": 0.116,
+    "share": 0.031
+   },
+   {
+    "function": "scrollsim2.py:1485(_tex_at)",
+    "calls": 228,
+    "tottime_s": 0.104,
+    "share": 0.028
+   },
+   {
+    "function": "scrollsim2.py:1493(locate_turn)",
+    "calls": 34,
+    "tottime_s": 0.063,
+    "share": 0.017
+   },
+   {
+    "function": "~:0(<built-in method numpy._core._multiarray_umath.interp>)",
+    "calls": 190,
+    "tottime_s": 0.049,
+    "share": 0.013
+   },
+   {
+    "function": "_methods.py:148(_var)",
+    "calls": 11,
+    "tottime_s": 0.048,
+    "share": 0.013
+   },
+   {
+    "function": "~:0(<method 'reduce' of 'numpy.ufunc' objects>)",
+    "calls": 502,
+    "tottime_s": 0.042,
+    "share": 0.011
+   }
+  ]
+ },
+ "jit": "0"
+}

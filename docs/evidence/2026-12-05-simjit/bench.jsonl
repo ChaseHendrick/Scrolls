@@ -1,0 +1,2 @@
+{"tool": "kit.simjit bench", "edge": 64, "repeat": 3, "box": [0, 64, 64, 128, 64, 128], "params": {"shape": [64, 320, 320], "seed": 3}, "numpy_s": 0.67, "numba_s": 0.38, "speedup": 1.763, "bit_exact": true, "cpus": 4}
+{"tool": "kit.simjit bench", "edge": 128, "repeat": 3, "box": [0, 128, 64, 192, 64, 192], "params": {"shape": [128, 320, 320], "seed": 3}, "numpy_s": 3.941, "numba_s": 2.35, "speedup": 1.677, "bit_exact": true, "cpus": 4}

@@ -115,6 +115,8 @@ usage: python -m kit simfarm estimate [-h] [--workers WORKERS] [--hours HOURS]
 | `--workers WORKERS` | `none`: the CPU count, at most 16 | cores to divide the time by; default the CPU count, at most 16 |
 | `--hours HOURS` | none | also print how many jobs of WORKERS cores finish in HOURS |
 
+With numba installed, patches render through [simjit](simjit.md)'s compiled kernels (the same bytes, about 1.5 times faster per item in the [record](../evidence/2026-12-05-simjit/README.md)); the estimate times that path and reports `jit` true. `KIT_SIM_JIT=0` times the numpy path.
+
 ### `python -m kit simfarm run`
 
 ```
@@ -605,6 +607,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; simfa
 
 ## History
 
+- 2026-12-05: `estimate` reports `jit` and times the numba path when kit.simjit's kernels are on (`0e17e96`).
 - 2026-12-05: `ablate` and the spec field `off`: matched variants with one scrollsim2 stage switched off each, recorded in the manifest and described on the card (`18a6233`).
 - 2026-12-05: storage quantization (`quant`: int16 or int32 steps, float16, smallest integers, bit-packing, zarr v3 sharding with zstd and bitshuffle), `Patches(raw=True)`, bytes per item in `estimate`, and the benchmark (`fba45d6`).
 - 2026-12-05: `merge` joins finished datasets into one grouped dataset (`542ef49`).
