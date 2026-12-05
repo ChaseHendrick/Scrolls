@@ -8,9 +8,9 @@ Plans thousands of seeded ScrollSim scenes from one JSON spec, renders them in p
 | Status | Experimental |
 | Kind | kit module |
 | Area | Training |
-| Run | `python -m kit simfarm plan`, `python -m kit simfarm estimate`, `python -m kit simfarm run`, `python -m kit simfarm status`, `python -m kit simfarm verify`, `python -m kit simfarm index`, `python -m kit simfarm jobs`, `python -m kit simfarm merge`, `python -m kit simfarm preview`, `python -m kit simfarm hist`, `python -m kit simfarm stats` (also `python -m kit.simfarm ...`); library `from kit import simfarm` |
+| Run | `python -m kit simfarm plan`, `python -m kit simfarm estimate`, `python -m kit simfarm run`, `python -m kit simfarm status`, `python -m kit simfarm verify`, `python -m kit simfarm index`, `python -m kit simfarm jobs`, `python -m kit simfarm merge`, `python -m kit simfarm preview`, `python -m kit simfarm hist`, `python -m kit simfarm stats`, `python -m kit simfarm ablate` (also `python -m kit.simfarm ...`); library `from kit import simfarm` |
 | Code | `kit/simfarm.py`; `kit/simfarm_viz.py` (preview, stats, hist); `scripts/simfarm/` (the quantization benchmark) |
-| Tests | `tests/test_simfarm.py`, `tests/test_simfarm_scale.py`, `tests/test_simfarm_groups.py`, `tests/test_simfarm_specs.py`, `tests/test_simfarm_split.py`, `tests/test_simfarm_viz.py`, `tests/test_simfarm_merge.py`, `tests/test_simfarm_quant.py` |
+| Tests | `tests/test_simfarm.py`, `tests/test_simfarm_scale.py`, `tests/test_simfarm_groups.py`, `tests/test_simfarm_specs.py`, `tests/test_simfarm_split.py`, `tests/test_simfarm_viz.py`, `tests/test_simfarm_merge.py`, `tests/test_simfarm_quant.py`, `tests/test_simfarm_ablate.py` |
 | Needs | Python 3.10 or newer, numpy, scipy (ndimage); zarr 3 for the default zarr shards and the scrolls kind (it writes zarr format 2); all in `pip install -e ".[maps]"`. No scroll data |
 | Runs on | CPU, one process per item. 64^3 patches with contact and u, v, w truth: about 1.6 to 1.7 core-seconds each with no scan model, 8.7 with `--scan lab` and 12.6 with `--scan synchrotron` at `group` 2 (measured 2026-11-25, 4-core cloud container; Cost and time) |
 | Network | None. `jobs` prints `hf jobs run` lines and runs nothing; the Jobs it describes clone this repository and pip packages |
@@ -87,6 +87,20 @@ usage: python -m kit simfarm plan [-h] spec [spec ...]
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `spec` | required | one or more spec JSON files (Inputs), then OUT, the dataset folder (created). One spec into a folder without groups plans a single dataset as before; several specs, a file holding a `specs` list, or a folder that already has groups plan one group per spec (Groups) |
+
+### `python -m kit simfarm ablate`
+
+```
+usage: python -m kit simfarm ablate [-h] --off OFF spec out
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `spec` | required | a spec JSON file (Inputs) without `off` |
+| `out` | required | the dataset folder (created): a grouped dataset of `full` and one `off-STAGE` group per stage |
+| `--off OFF` | required | comma-separated stages from `STAGES` (Ablations), for example `noise,blur,crush` |
+
+Plans only; `run OUT` renders every variant and `index OUT` writes the card. Prints `tool`, `out`, `groups`, `planned` and `variants` (each `group`, `off` and `note`).
 
 ### `python -m kit simfarm estimate`
 
@@ -266,6 +280,8 @@ Renders the same 16 synthetic patches in five layouts (Storage quantization) and
 | `plan(spec, out)` | dict: `out`, `items`, `kind`, `planned` (`new` or `already`) | `FarmError` | refuses another spec or other scrollsim2 code in the same OUT |
 | `merge(srcs, out, link=False)` | dict: `groups`, `linked`, `scrollsim2_code_sha256` | `FarmError` on a non-empty OUT, a source that is not a dataset, a repeated or bad group name, mixed scrollsim2 code, or an unfinished group | copies (or links) each group's folder into OUT/groups/NAME and writes groups.json |
 | `plan_any(specs, out)` | dict | `FarmError` | what the `plan` command runs: `plan` for one spec into a folder without groups, else `plan_groups` |
+| `ablation_specs(spec, off, root=None)` | list of (group name, spec) | `FarmError` on no stage, an unknown or repeated stage, a hardcases spec, a spec that already has `off`, or `ink` with `noink_twin` | `full` and one `off-STAGE` spec per stage in OFF (a list or comma-separated string) |
+| `ablate(spec, out, off, root=None)` | dict as `plan_groups`, plus `variants` | as `ablation_specs` and `plan_groups` | plans the ablation as a grouped dataset in OUT; `STAGES` maps each stage to the scrollsim2 parameters it sets, `STAGE_NOTES` describes it |
 | `plan_groups(specs, out)` | dict: `out`, `groups` (each with `planned`), `planned` | `FarmError` on a changed spec under a known name, or a folder holding a single-spec dataset | one group per spec in `OUT/groups/NAME/`, listed in `OUT/groups.json` |
 | `resolve_extends(spec, root='.')` | dict | `FarmError` on a cycle or an unreadable base | the spec with its `extends` chain applied |
 | `expand_specs(specs)` | list of (name, spec) | `FarmError` on a bad or repeated name, or a `specs` file with other fields | a file's group is its stem, a dict's its `name`; a `specs` list expands to its entries, a `grid` to one spec per combination, `extends` resolved |
@@ -322,6 +338,7 @@ The spec, a JSON object. Every field is optional; unknown fields are refused.
 | `format` | `zarr` | shard format: `zarr` (format 2, one chunk per row) or `npz` |
 | `pack` | 1 | items per shard file: 1 writes one file and record per item (as before); K writes one file `shards/pNNNNNN.*` and one record per K items, rows in item order (not for the scrolls kind) |
 | `plan` | `list` | `list`: `manifest.json` holds every item's parameters; `streamed`: it holds the spec only (a few KB at any item count), items are drawn from the spec when rendered, and `plan` checks 64 of them |
+| `off` | `[]` | ablation: stages from `STAGES` switched off in every item, applied after `set` and `vary`, so seeds and draws stay matched (Ablations); `ablate` writes it; not for the hardcases kind |
 | `split` | `{}` | `{"train": 0.8, "val": 0.1, "test": 0.1}`: each item, a whole scroll, falls in one split (names: a letter, then letters, digits, `_` or `-`; shares add up to 1), fixed by the seed; empty: no split |
 | `quant` | `{}` | storage quantization per array and the zarr layout (Storage quantization); empty: arrays stored as rendered |
 | `license` | `cc-by-4.0` | the card's license; must name NC when a texture library (cut from CC BY-NC open-data CT) is used |
@@ -367,6 +384,13 @@ Each shard holds its arrays with rows along the first axis: `ct` (uint8), `label
 
 | What you see | Why | What to do |
 | --- | --- | --- |
+| `off lists stages from: STAGES` | `off` is not a list of known stages | use names from `STAGES` |
+| `off switches scrollsim2 stages; the hardcases kind draws its own layouts` | `off` or `ablate` on a hardcases spec | ablate a patches or scrolls spec |
+| `ablate needs at least one stage: --off noise,blur,...` | an empty `--off` | name one or more stages |
+| `unknown stage STAGE; stages: ...` | a stage not in `STAGES` | check the list |
+| `a stage is named twice in --off` | a repeated stage | name each once |
+| `the spec already switches stages off (off); ablate starts from a full spec` | the spec has `off` | remove `off` from the spec |
+| `the ink stage cannot be switched off with noink_twin on (the twin needs ink)` | `--off ink` with `noink_twin` | turn `noink_twin` off in the spec |
 | `quant is {array: setting, ..., "zarr": {...}}`, `quant zarr takes shard, codec, level and bitshuffle`, `quant zarr needs format zarr`, `quant zarr codec is zstd, lz4 or zlib` | a malformed `quant` or zarr layout | fix the setting |
 | `quant X: {"int16": STEP} or {"int32": STEP} with STEP above 0`, `quant X: one of {int16: STEP}, {int32: STEP}, float16, float32, smallest, bitpack` | a bad setting for one array | use one of the listed settings |
 | `quant X: int16 with a step is for float arrays; X is uint16`, `quant X: float16 is for float arrays; X is ...`, `quant X: smallest is for integer arrays; X is ...`, `quant X: smallest stores unsigned values; X has negative ones`, `quant X: bitpack is for 0/1 arrays` | a setting that does not fit the array's values | pick the setting for that array's kind |
@@ -477,6 +501,46 @@ One dataset can hold several specs: `python -m kit simfarm plan crushed.json rou
 - **Card stats.** `index` adds a Stats section to the dataset card: per group and split, n, mean and the 5th, 50th and 95th percentiles of sheet share, windings, pressed share (per patch) and voxel size (per item), read from the records, plus `stats.png`. `stats OUT` prints the same as JSON.
 - **`hist OUT`** writes histograms of CT gray values (a seeded sample of rows), sheet share, windings, pressed share and the turn coordinate (where the dataset holds `turn`) per group and split, as `hist.json` and `hist.png`. With `--ref VOLUME.zarr` the volume's gray-value histogram is overlaid and each group and split is compared to it by the 1D Wasserstein distance (in gray levels) and the Kolmogorov-Smirnov statistic. This compares gray-value distributions only; it is not a realism test: no simulated set passes the realism judge ([simcritic](simcritic.md)) yet. The tests use synthetic stand-in volumes: one drawn from the dataset's own gray values (the control, distance near 0) and one shifted by 30 levels.
 
+### Ablations
+
+`python -m kit simfarm ablate SPEC OUT --off noise,blur` plans matched variants of one spec: the group `full` (the spec as given) and one group `off-STAGE` per stage, each with that one stage switched off. Every variant has the same items, item seeds and `vary` draws, because the stage's values are set after the draws (spec `off`); so a variant differs from `full` only in what its stage controls, and with a stage that leaves the geometry alone (noise, blur, rings and the like) the patch boxes, labels and truth are the same bit for bit and only the CT changes (`tests/test_simfarm_ablate.py`). A stage that changes the geometry (crush, folds, warp) moves the sheets, so the boxes and labels differ too. The manifest of each group records `off`, the grouped card has a Switched off column, and each group's card names its stage. The stages are kit.scrollsim2's own parameter groups:
+
+| Stage | Switches off | Sets |
+| --- | --- | --- |
+| `crush` | no crush: round windings (squash 1), no flat core, no folds | `squash` 1.0, `flat` 0.0, `flat_core` 0.0, `buckle` 0.0, `overturn` 0.0 |
+| `folds` | no buckling or overturned folds | `buckle` 0.0, `overturn` 0.0 |
+| `warp` | no smooth displacement of the roll | `warp` 0.0 |
+| `contact` | no pressed interfaces (windings lie apart) | `contact_share` 0.0 |
+| `delam` | no ply separation | `delam` 0.0 |
+| `holes` | no missing sheet | `holes` 0.0 |
+| `ends` | no sheet ends (tears) | `ends` 0.0 |
+| `ripple` | no short-scale radial ripple | `wave_amp` 0.0 |
+| `joins` | no kolleseis (sheet joins) and no glue | `kolle_every` 0.0, `kolle_glue` 0.0 |
+| `glue` | no glue band in the joins | `kolle_glue` 0.0 |
+| `debris` | no gap debris, strands or dust | `debris` 0.0, `strands` 0.0, `dust` 0.0 |
+| `cracks` | no cracks | `cracks` 0.0 |
+| `bubbles` | no carbonization bubbles | `bubbles` 0.0 |
+| `ply_var` | no density variation between plies | `ply_var` 0.0 |
+| `texture` | no fiber texture and no texture library | `fiber` 0.0, `library` "" |
+| `ink` | no ink (no ink truth either) | `ink_um` 0.0, `ink_depth_um` 0.0 |
+| `phase` | no phase contrast | `phase_mm` 0.0 |
+| `blur` | no point spread (blur, psf_z, psf_xy 0) | `blur` 0.0, `psf_z` 0.0, `psf_xy` 0.0 |
+| `edge` | no phase-edge gain | `edge` 0.0 |
+| `noise` | no noise (white and banded) | `noise` 0.0, `nps` [] |
+| `cupping` | no beam-hardening cupping | `cupping` 0.0 |
+| `rings` | no ring artifacts | `rings` 0.0 |
+| `slabs` | no acquisition slab gain steps | `slab_gain` 0.0 |
+| `bias` | no slow brightness drift | `bias` 0.0 |
+| `quantization` | plain rounding instead of the scanner-style quantization | `quant` 0 |
+
+```bash
+python -m kit simfarm ablate spec.json /data/abl --off noise,blur,crush
+python -m kit simfarm run /data/abl --workers 4
+python -m kit simfarm index /data/abl
+```
+
+Use it to measure how much a model trained or scored on the data depends on one part of the simulator; it says nothing about real scans.
+
 ### Merging datasets
 
 `merge OUT1 OUT2 ... OUT` joins finished datasets into one grouped dataset: every group keeps its name, a dataset without groups becomes a group named after its folder, and rows are copied unchanged (tested equal to the source's). It refuses a group name that appears twice, sources made with different scrollsim2 code (their items would not match a rebuild), unfinished groups and a non-empty OUT. `--link` hard-links the shard files instead of copying them. Run `index` on the result for its card.
@@ -535,10 +599,13 @@ Stage registry: no stage option. The registry's stages read a real scroll; simfa
 
 ## Tests
 
+`python -m unittest tests.test_simfarm_ablate -v` (6 tests, about 20 s): every stage names scrollsim2 parameters and leaves valid parameters (also on the folded preset), the refusals, `off` at its default keeps an older manifest's hash, matched draws, a run of `full`, `off-noise` and `off-crush` where noise off keeps labels, contact and u, v, w identical and changes only the (smoother) CT while crush off changes the labels, the cards, and the command line.
+
 `python -m unittest tests.test_simfarm tests.test_simfarm_scale -v` (17 tests in about 2.5 minutes on 4 cores, plus 3 scale tests in about 50 s; the rendering tests skip without numpy, scipy and zarr). Covered: spec refusals, a bad parameter refused at plan, the NC license rule for texture libraries, per-item and order-free draws, shard parsing from SLURM and kit variables, `jobs` lines, a patch equal to the same crop of a full make (lab scan model, group 2, contact and w), two shards equal to one, deadline and `--max-items` stops and the redo of a shard without a record, `verify` catching a damaged record, npz shards with the loader, `index` and the card, the noink twin, the hardcases and scrolls kinds, and the command line including `estimate`; packed equal to unpacked bit for bit across shard counts, streamed plans equal to listed ones, and the index and loader at a million fabricated rows. Not covered by the unit tests: a run on Hugging Face Jobs, writes through a mounted volume, rendering more than a few items (the Scale runs above were one-off measurements, not tests).
 
 ## History
 
+- 2026-12-05: `ablate` and the spec field `off`: matched variants with one scrollsim2 stage switched off each, recorded in the manifest and described on the card (`18a6233`).
 - 2026-12-05: storage quantization (`quant`: int16 or int32 steps, float16, smallest integers, bit-packing, zarr v3 sharding with zstd and bitshuffle), `Patches(raw=True)`, bytes per item in `estimate`, and the benchmark (`fba45d6`).
 - 2026-12-05: `merge` joins finished datasets into one grouped dataset (`542ef49`).
 - 2026-12-05: `preview` contact sheets, card stats (`stats`, `stats.png`) and `hist` with a reference volume, in `kit/simfarm_viz.py` (`a90526a`).
