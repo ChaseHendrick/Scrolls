@@ -67,6 +67,64 @@ SPEC_DEFAULTS = {
               "noink_twin": False, "group": 1},
     "scroll": {"block": 128, "chunk": 64, "levels": 2, "surfaces": False, "truth": []},
     "hardcases": {"per_item": 200, "size": 256, "side": 0.3, "kinds": []},
+    "off": [],               # ablation: scrollsim2 stages (STAGES) switched off in every item, after set and vary
+}
+# Ablation stages: what `off` (and `simfarm ablate --off`) sets in every item's scrollsim2 parameters, after `set` and
+# `vary` (so the seeds and every other draw stay as they were). Each switches one part of the simulator to its
+# neutral value; the stages are kit.scrollsim2's own parameter groups.
+STAGES = {
+    "crush": {"squash": 1.0, "flat": 0.0, "flat_core": 0.0, "buckle": 0.0, "overturn": 0.0},
+    "folds": {"buckle": 0.0, "overturn": 0.0},
+    "warp": {"warp": 0.0},
+    "contact": {"contact_share": 0.0},
+    "delam": {"delam": 0.0},
+    "holes": {"holes": 0.0},
+    "ends": {"ends": 0.0},
+    "ripple": {"wave_amp": 0.0},
+    "joins": {"kolle_every": 0.0, "kolle_glue": 0.0},
+    "glue": {"kolle_glue": 0.0},
+    "debris": {"debris": 0.0, "strands": 0.0, "dust": 0.0},
+    "cracks": {"cracks": 0.0},
+    "bubbles": {"bubbles": 0.0},
+    "ply_var": {"ply_var": 0.0},
+    "texture": {"fiber": 0.0, "library": ""},
+    "ink": {"ink_um": 0.0, "ink_depth_um": 0.0},
+    "phase": {"phase_mm": 0.0},
+    "blur": {"blur": 0.0, "psf_z": 0.0, "psf_xy": 0.0},
+    "edge": {"edge": 0.0},
+    "noise": {"noise": 0.0, "nps": []},
+    "cupping": {"cupping": 0.0},
+    "rings": {"rings": 0.0},
+    "slabs": {"slab_gain": 0.0},
+    "bias": {"bias": 0.0},
+    "quantization": {"quant": 0},
+}
+STAGE_NOTES = {
+    "crush": "no crush: round windings (squash 1), no flat core, no folds",
+    "folds": "no buckling or overturned folds",
+    "warp": "no smooth displacement of the roll",
+    "contact": "no pressed interfaces (windings lie apart)",
+    "delam": "no ply separation",
+    "holes": "no missing sheet",
+    "ends": "no sheet ends (tears)",
+    "ripple": "no short-scale radial ripple",
+    "joins": "no kolleseis (sheet joins) and no glue",
+    "glue": "no glue band in the joins",
+    "debris": "no gap debris, strands or dust",
+    "cracks": "no cracks",
+    "bubbles": "no carbonization bubbles",
+    "ply_var": "no density variation between plies",
+    "texture": "no fiber texture and no texture library",
+    "ink": "no ink (no ink truth either)",
+    "phase": "no phase contrast",
+    "blur": "no point spread (blur, psf_z, psf_xy 0)",
+    "edge": "no phase-edge gain",
+    "noise": "no noise (white and banded)",
+    "cupping": "no beam-hardening cupping",
+    "rings": "no ring artifacts",
+    "slabs": "no acquisition slab gain steps",
+    "bias": "no slow brightness drift",
+    "quantization": "plain rounding instead of the scanner-style quantization",
 }
 
 
@@ -95,7 +153,7 @@ def _sha(x):
 # Spec fields added after the first public release, with their defaults. Left out of the spec hash while they hold
 # their default, and filled into a manifest that lacks them, so a dataset planned by earlier code still resumes,
 # indexes and loads.
-LATER_FIELDS = {"split": {}, "quant": {}}
+LATER_FIELDS = {"split": {}, "quant": {}, "off": []}
 
 
 def spec_sha(s):
@@ -188,6 +246,10 @@ def load_spec(spec, root=None):
         raise FarmError("the scrolls kind writes one folder per item; pack must be 1")
     if s["kind"] == "scrolls" and s["format"] != "zarr":
         raise FarmError("the scrolls kind writes OME-Zarr only")
+    if not isinstance(s["off"], list) or any(st not in STAGES for st in s["off"]):
+        raise FarmError(f"off lists stages from: {', '.join(STAGES)}")
+    if s["off"] and s["kind"] == "hardcases":
+        raise FarmError("off switches scrollsim2 stages; the hardcases kind draws its own layouts")
     if s["kind"] == "hardcases" and s["vary"]:
         raise FarmError("vary applies to scrollsim2 parameters; the hardcases kind draws its own layouts")
     lib = "library" in s["set"] or "library" in s["vary"]
@@ -391,6 +453,8 @@ def draw(spec, i):
     for k in sorted(spec["vary"]):
         over[k] = _sample(rng, spec["vary"][k])
     over.setdefault("seed", item_seed(spec["seed"], i))
+    for st in spec.get("off") or ():                # ablation: after every draw, so the draws stay matched
+        over.update(_canon(STAGES[st]))
     if spec["kind"] != "hardcases":
         try:
             _sim().params(over, spec["preset"] or None)
@@ -1459,6 +1523,9 @@ def index(out):
             f"{k} {v} planned" for k, v in sorted(_split_counts(s).items()))] if s["split"] else []),
         "- Rebuild: `python -m kit.simfarm plan spec.json OUT` with the spec below, then `run OUT`. The same spec and "
         "code give the same data bit for bit.",
+        *([f"- Ablation variant, switched off: " + "; ".join(f"{st} ({STAGE_NOTES[st]}; sets " + ", ".join(
+            f"{k} {json.dumps(v)}" for k, v in STAGES[st].items()) + ")" for st in s["off"]) +
+           ". Every other parameter, seed and draw is as in the matched full dataset."] if s.get("off") else []),
         "",
     ]
     if arrays:
@@ -1558,10 +1625,12 @@ def _index_groups(out):
             "- scrollsim", f"pretty_name: {out.name}", "---", "", f"# {out.name}", "", CARD_NOTE, "",
             f"A grouped dataset: {len(names)} groups, {n} rows. Each group is one spec with its own seed stream, in "
             "`groups/NAME/` (its own manifest, shards and card). Licenses: " + ", ".join(lic) + ".", "",
-            "| Group | Kind | Items | Rows | Spec SHA-256 |", "| --- | --- | --- | --- | --- |"]
+            "| Group | Kind | Items | Rows | Switched off | Spec SHA-256 |", "| --- | --- | --- | --- | --- | --- |"]
     for r in per:
         m = mans[r["group"]]
+        off = m["spec"].get("off") or []
         card.append(f"| {r['group']} | {m['spec']['kind']} | {m['spec']['items']} | {r['rows']} | "
+                    f"{'; '.join(f'{st}: {STAGE_NOTES[st]}' for st in off) or 'nothing'} | "
                     f"`{m['spec_sha256'][:16]}` |")
     card += [""] + _card_stats(out, "patches")
     card += ["Rebuild: save each group's spec (in `groups/NAME/manifest.json`) as NAME.json, then `python -m "
@@ -1571,6 +1640,47 @@ def _index_groups(out):
              "x = ds[0]['ct'], ds[0]['group']", "```", ""]
     (out / "README.md").write_text("\n".join(card))
     return {"tool": "kit.simfarm index", "out": str(out), "rows": n, "groups": per}
+
+
+# ------------------------------------------------------------------------------------------------------------ ablation
+def ablation_specs(spec, off, root=None):
+    """[(group name, spec)] for an ablation of SPEC: `full` (as given) and `off-STAGE` for each stage in OFF, each the
+    same spec with that one stage switched off (spec `off`), so every variant has the same items, seeds and draws."""
+    s = load_spec(spec, root)
+    off = [o.strip() for o in (off.split(",") if isinstance(off, str) else off) if o.strip()]
+    if not off:
+        raise FarmError("ablate needs at least one stage: --off noise,blur,...")
+    bad = [o for o in off if o not in STAGES]
+    if bad:
+        raise FarmError(f"unknown stage {bad[0]}; stages: {', '.join(STAGES)}")
+    if len(set(off)) != len(off):
+        raise FarmError("a stage is named twice in --off")
+    if s["kind"] == "hardcases":
+        raise FarmError("off switches scrollsim2 stages; the hardcases kind draws its own layouts")
+    if s["off"]:
+        raise FarmError("the spec already switches stages off (off); ablate starts from a full spec")
+    if "ink" in off and s["patch"]["noink_twin"]:
+        raise FarmError("the ink stage cannot be switched off with noink_twin on (the twin needs ink)")
+    res = [("full", s)]
+    for st in off:
+        v = _canon(s)
+        v["off"] = [st]
+        v["name"] = f"{s['name']}-off-{st}"
+        load_spec(v)                                        # refuse a stage that leaves invalid parameters now
+        res.append((f"off-{st}", v))
+    return res
+
+
+def ablate(spec, out, off, root=None):
+    """Plan an ablation in OUT: a grouped dataset (see plan_groups) of `full` and one `off-STAGE` group per stage in
+    OFF, matched item for item. `run OUT` renders them all; `index OUT` writes a card that names each variant's
+    switched-off stage."""
+    groups = ablation_specs(spec, off, root)
+    r = plan_groups([dict(sp, name=name) for name, sp in groups], out)
+    r["tool"] = "kit.simfarm ablate"
+    r["variants"] = [{"group": name, "off": sp["off"], "note": "; ".join(STAGE_NOTES[o] for o in sp["off"]) or "full"}
+                     for name, sp in groups]
+    return r
 
 
 # ------------------------------------------------------------------------------------------------------------ sizing
@@ -1679,6 +1789,10 @@ def build_parser(ap):
     sub = ap.add_subparsers(dest="farm_cmd", required=True)
     a = sub.add_parser("plan", help="write OUT/manifest.json from a spec, or one group per spec (several specs)")
     a.add_argument("spec", nargs="+", help="one or more spec files, then OUT")
+    a = sub.add_parser("ablate", help="plan matched variants of a spec, each with one scrollsim2 stage switched off")
+    a.add_argument("spec")
+    a.add_argument("out")
+    a.add_argument("--off", required=True, help="comma-separated stages (STAGES), for example noise,blur,crush")
     a = sub.add_parser("estimate", help="time item 0 and extrapolate the dataset (per group with several specs)")
     a.add_argument("spec", nargs="+")
     a.add_argument("--workers", type=int)
@@ -1739,6 +1853,8 @@ def cmd(a):
             if len(a.spec) < 2:
                 raise FarmError("plan takes one or more spec files, then OUT")
             r = plan_any(a.spec[:-1], a.spec[-1])
+        elif a.farm_cmd == "ablate":
+            r = ablate(a.spec, a.out, a.off)
         elif a.farm_cmd == "estimate":
             w, pr = a.workers or _sim_default_workers(), (lambda m: print(m, file=sys.stderr))
             many = len(a.spec) > 1 or bool({"specs", "grid"} & set(_read_json(a.spec[0])))
