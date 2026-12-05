@@ -22,7 +22,7 @@ python -m kit.scrollsim2 make sim-folded  --preset folded  --set 'shape=[64,384,
 Each folder holds `ct.zarr` (an OME-Zarr pyramid), `truth/labels.zarr` (winding id + 1, 0 is air, at every level), `truth.json` (every parameter, the crush report, sheet ends) and, with `--truth`, `truth/contact.zarr` and `truth/uvw.zarr`. Any setting is a `--set KEY=VALUE`; [scrollsim2](tools/scrollsim2.md) lists them all.
 
 - **Round** (the default): the roll squashed by an affine map, as before 4.0.
-- **Crushed** (`--preset crushed`, or `flat` above 0 with `squash` 1): the hollow collapses onto a flat core and every winding wraps it as a stadium. Each winding keeps its length and each sheet its thickness exactly.
+- **Crushed** (`flat` above 0 with `squash` 1; `--preset crushed` also adds a buckle): the hollow collapses onto a flat core and every winding wraps it as a stadium. The flattening alone, with no `buckle` or `overturn`, keeps each winding's length and each sheet's thickness exactly; the preset's buckle then bends sheets on purpose, so it keeps them only approximately.
 - **Folded** (`--preset folded`): the flattened stack is sheared until sheets fold back over themselves, so a ray from the axis crosses one sheet several times.
 
 ## 2. Read the truth from Python
@@ -54,7 +54,7 @@ python -m kit simfarm verify ds && python -m kit simfarm index ds
 
 ## 4. Check it yourself
 
-`python -m unittest tests.test_scrollsim2_crush tests.test_simfarm` runs the checks behind these claims: the crushed map round trips within 1e-6 voxels, a winding keeps its length within 0.1 % and the rolled radius has gradient 1 within 1e-4 (sheet thickness kept), while folds break that (the control); labels equal a slower reference lookup; the faster renderer equals the reference bit for bit; a simfarm patch equals the same crop of a full render.
+`python -m unittest tests.test_scrollsim2_crush tests.test_simfarm` runs the checks behind these claims: the crushed map round trips within 1e-6 voxels, a winding keeps its length within 0.1 % and the rolled radius has gradient 1 within 1e-4 (sheet thickness kept), while buckles and folds break that (the control); labels equal a slower reference lookup; the faster renderer equals the reference bit for bit; a simfarm patch equals the same crop of a full render.
 
 ## Limits
 
