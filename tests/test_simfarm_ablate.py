@@ -119,3 +119,29 @@ class AblateRunTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(HAVE, "needs numpy and scipy")
+class CtOnlyStagesTest(unittest.TestCase):
+    def test_each_ct_stage_changes_only_the_ct(self):
+        # every stage that acts on the scan model alone: switched off over a base where it is on, the labels and
+        # the contact, u, v, w truth are identical and the CT differs
+        from kit import scrollsim2 as s2
+        base = {"shape": [24, 160, 160], "seed": 9, "pitch": 12.0, "thick": 5.0, "r0": 16.0, "warp": 3.0, "noise": 3.0, "blur": 0.9,
+                "bias": 0.08, "rings": 1.0, "edge": 0.3, "cupping": 0.3, "slab_z": 8, "slab_gain": 0.05,
+                "phase_mm": 220.0, "db_object": 2000.0, "nps": [1.0, 2.0, 1.5, 1.0, 0.5, 0.3, 0.2], "quant": 1,
+                "quant_dither": 0.5}
+        box = (4, 20, 24, 104, 24, 104)
+        ref = s2.Scroll2(s2.params(dict(base)))
+        ct0, lab0, _ = ref.scan_block(*box)
+        tr0 = ref.truth_block(*box, kinds=("contact", "uvw"))
+        ct_only = ("phase", "blur", "edge", "noise", "cupping", "rings", "slabs", "bias", "quantization")
+        self.assertTrue(set(ct_only) <= set(sf.STAGES))
+        for st in ct_only:
+            sc = s2.Scroll2(s2.params(dict(base, **sf.STAGES[st])))
+            ct, lab, _ = sc.scan_block(*box)
+            self.assertTrue(np.array_equal(lab, lab0), st)
+            tr = sc.truth_block(*box, kinds=("contact", "uvw"))
+            for k, v in tr0.items():
+                np.testing.assert_array_equal(tr[k], v, err_msg=f"{st}: {k}")
+            self.assertFalse(np.array_equal(ct, ct0), st)
