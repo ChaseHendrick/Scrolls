@@ -62,6 +62,7 @@ SPEC_DEFAULTS = {
     "plan": "list",          # list: manifest.json lists every item; streamed: it stores the spec only, items derive
     "license": "cc-by-4.0",
     "split": {},             # {"train": 0.8, "val": 0.1, "test": 0.1}: each item (a whole scroll) in one split
+    "quant": {},             # storage quantization per array and the zarr layout (QUANT_HELP); {}: as rendered
     "patch": {"size": [64, 64, 64], "per_item": 16, "truth": [], "min_sheet": 0.05, "max_tries": 4,
               "noink_twin": False, "group": 1},
     "scroll": {"block": 128, "chunk": 64, "levels": 2, "surfaces": False, "truth": []},
@@ -94,7 +95,7 @@ def _sha(x):
 # Spec fields added after the first public release, with their defaults. Left out of the spec hash while they hold
 # their default, and filled into a manifest that lacks them, so a dataset planned by earlier code still resumes,
 # indexes and loads.
-LATER_FIELDS = {"split": {}}
+LATER_FIELDS = {"split": {}, "quant": {}}
 
 
 def spec_sha(s):
@@ -151,7 +152,7 @@ def load_spec(spec, root=None):
         raise FarmError(f"unknown spec field(s) {unknown}; known: {sorted(SPEC_DEFAULTS)}")
     s = _canon(SPEC_DEFAULTS)
     for k, v in _canon(spec).items():
-        if isinstance(s.get(k), dict) and k not in ("set", "vary", "split"):
+        if isinstance(s.get(k), dict) and k not in ("set", "vary", "split", "quant"):
             bad = sorted(set(v) - set(s[k]))
             if bad:
                 raise FarmError(f"unknown {k} field(s) {bad}; known: {sorted(s[k])}")
@@ -178,6 +179,7 @@ def load_spec(spec, root=None):
     if not 0 <= float(pt["min_sheet"]) < 1:
         raise FarmError("patch min_sheet lies in 0 to 1")
     _check_split(s["split"])
+    _check_quant(s["quant"], s["format"])
     if not isinstance(s["pack"], int) or s["pack"] < 1:
         raise FarmError("pack is a whole number of 1 or more")
     if s["plan"] not in PLANS:
@@ -195,6 +197,113 @@ def load_spec(spec, root=None):
     if s["kind"] != "hardcases":
         draw(s, 0)                   # refuse a bad parameter now, not in a batch job hours later
     return s
+
+
+# Storage quantization (spec `quant`). Float arrays: {"int16": STEP} or {"int32": STEP} store round(x / STEP), with
+# the type's smallest value standing for NaN (worst-case error STEP / 2, plus float32 rounding of the value read
+# back, for values within the type's range; values beyond it are clipped and counted; +inf and -inf are stored as NaN and
+# counted), or "float16" (relative error at most 2^-11, half a unit in the last place, for magnitudes from 6.1e-5 to
+# 65504; smaller nonzero values lose more and are counted, larger ones become inf and are counted).
+# Integer arrays: "smallest" (the smallest unsigned type that holds the array's maximum) or "bitpack" (0/1 arrays,
+# 8 voxels a byte along the last axis). "zarr": {"shard": true, "codec": "zstd", "level": 3, "bitshuffle": true}
+# writes zarr v3 with one shard per array and that codec; without zarr v3 the shard is written as before.
+QUANT_FLOAT = ("int16", "int32", "float16")
+QUANT_INT = ("smallest", "bitpack")
+QUANT_NAN = {"int16": -32768, "int32": -2147483648}
+
+
+def _check_quant(q, fmt):
+    if not isinstance(q, dict):
+        raise FarmError("quant is {array: setting, ..., \"zarr\": {...}}")
+    for k, v in q.items():
+        if k == "zarr":
+            if not isinstance(v, dict) or set(v) - {"shard", "codec", "level", "bitshuffle"}:
+                raise FarmError("quant zarr takes shard, codec, level and bitshuffle")
+            if fmt != "zarr":
+                raise FarmError("quant zarr needs format zarr")
+            if v.get("codec", "zstd") not in ("zstd", "lz4", "zlib"):
+                raise FarmError("quant zarr codec is zstd, lz4 or zlib")
+            continue
+        if isinstance(v, dict):
+            if len(v) != 1 or next(iter(v)) not in ("int16", "int32") or not float(next(iter(v.values()))) > 0:
+                raise FarmError(f"quant {k}: {{\"int16\": STEP}} or {{\"int32\": STEP}} with STEP above 0")
+        elif v not in ("float16", "float32") + QUANT_INT:
+            raise FarmError(f"quant {k}: one of {{int16: STEP}}, {{int32: STEP}}, float16, float32, smallest, bitpack")
+
+
+def quantize(arrays, q):
+    """(stored arrays, info) for the spec's quant Q: info[name] says how to read each changed array back."""
+    np = _np()
+    out, info = {}, {}
+    for k, a in arrays.items():
+        how = q.get(k)
+        if how is None or how == "float32":
+            out[k] = a
+            continue
+        if isinstance(how, dict):
+            (t, step), = how.items()
+            if a.dtype.kind != "f":
+                raise FarmError(f"quant {k}: {t} with a step is for float arrays; {k} is {a.dtype}")
+            lim = np.iinfo(t)
+            v = a.astype(np.float64) / float(step)
+            nan = ~np.isfinite(v)
+            infs = int(np.isinf(a).sum())                  # stored as NaN, like NaN itself
+            clip = int(((np.abs(np.where(nan, 0, v)) > lim.max - 1)).sum())
+            qv = np.clip(np.rint(np.where(nan, 0, v)), lim.min + 1, lim.max).astype(t)
+            qv[nan] = QUANT_NAN[t]
+            out[k] = qv
+            info[k] = {"int": t, "step": float(step), "nan": QUANT_NAN[t], "clipped": clip, "inf_as_nan": infs,
+                       "max_error": float(step) / 2}
+        elif how == "float16":
+            if a.dtype.kind != "f":
+                raise FarmError(f"quant {k}: float16 is for float arrays; {k} is {a.dtype}")
+            fin = np.abs(a[np.isfinite(a)].astype(np.float64))
+            f16 = np.finfo(np.float16)
+            out[k] = a.astype(np.float16)
+            info[k] = {"float16": True, "max_rel_error": 2.0 ** -11, "normal_range": [float(f16.tiny), float(f16.max)],
+                       "overflow": int((fin > float(f16.max)).sum()),
+                       "below_normal": int(((fin > 0) & (fin < float(f16.tiny))).sum())}
+        elif how == "smallest":
+            if a.dtype.kind not in "uib":
+                raise FarmError(f"quant {k}: smallest is for integer arrays; {k} is {a.dtype}")
+            if a.size and int(a.min()) < 0:
+                raise FarmError(f"quant {k}: smallest stores unsigned values; {k} has negative ones")
+            m = int(a.max()) if a.size else 0
+            t = np.uint8 if m < 2 ** 8 else np.uint16 if m < 2 ** 16 else np.uint32
+            out[k] = a.astype(t)
+            info[k] = {"from": str(a.dtype)}
+        else:                                                  # bitpack
+            if a.size and (int(a.min()) < 0 or int(a.max()) > 1):
+                raise FarmError(f"quant {k}: bitpack is for 0/1 arrays")
+            out[k] = np.packbits(a.astype(np.uint8), axis=-1)
+            info[k] = {"bitpack": int(a.shape[-1]), "from": str(a.dtype)}
+    return out, info
+
+
+def dequantize(name, a, info):
+    """Array A (one row or more, as stored) read back to the rendered dtype by its INFO entry; unchanged without one."""
+    np = _np()
+    i = (info or {}).get(name)
+    if not i:
+        return a
+    a = np.asarray(a)
+    if "int" in i:
+        v = (a.astype(np.float64) * float(i["step"])).astype(np.float32)
+        v[a == i["nan"]] = np.nan
+        return v
+    if i.get("float16"):
+        return a.astype(np.float32)
+    if "bitpack" in i:
+        return np.unpackbits(a, axis=-1, count=int(i["bitpack"])).astype(i["from"])
+    return a.astype(i["from"])
+
+
+def zarr_v3():
+    try:
+        import zarr
+        return int(str(zarr.__version__).split(".")[0]) >= 3
+    except ImportError:
+        return False
 
 
 SPLIT_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,31}$")
@@ -775,9 +884,24 @@ ARRAY_NOTES = {
 }
 
 
-def _write_shard(out, iid, fmt, arrays, rec):
+def _store(out, uid, s, arrays, rec):
+    """Quantize ARRAYS by the spec's `quant` (the record keeps how to read them back), then write the shard."""
+    q = s.get("quant") or {}
+    if q:
+        arrays, info = quantize(arrays, {k: v for k, v in q.items() if k != "zarr"})
+        rec["quant"] = info
+        rec["arrays"] = {k: [str(v.dtype), list(v.shape)] for k, v in arrays.items()}
+    zopt = q.get("zarr") if s["format"] == "zarr" else None
+    if zopt and not zarr_v3():
+        rec["zarr_note"] = "zarr v3 is not installed: written as zarr v2 without sharding"
+        zopt = None
+    _write_shard(out, uid, s["format"], arrays, rec, zopt)
+
+
+def _write_shard(out, iid, fmt, arrays, rec, zopt=None):
     """Write the shard's data in a local temp folder, copy it into OUT/shards with plain writes, check every file's
-    size, then write the record last: a shard counts as done only once its record is on disk."""
+    size, then write the record last: a shard counts as done only once its record is on disk. ZOPT (the spec's quant
+    zarr) writes zarr v3 with one shard per array and its codec."""
     np = _np()
     shards = Path(out) / "shards"
     shards.mkdir(parents=True, exist_ok=True)
@@ -790,11 +914,18 @@ def _write_shard(out, iid, fmt, arrays, rec):
         else:
             import zarr
             src = tmpd / final.name
-            g = zarr.open_group(str(src), mode="w", zarr_format=2)
+            g = zarr.open_group(str(src), mode="w", zarr_format=3 if zopt else 2)
             for k, a in arrays.items():
                 ch = (1,) + a.shape[1:] if a.ndim >= 3 else a.shape
+                kw = {}
+                if zopt:
+                    from zarr.codecs import BloscCodec
+                    kw = {"compressors": [BloscCodec(cname=zopt.get("codec", "zstd"), clevel=int(zopt.get("level", 3)),
+                                                     shuffle="bitshuffle" if zopt.get("bitshuffle", True) else "shuffle")]}
+                    if zopt.get("shard", True):
+                        kw["shards"] = a.shape
                 z = g.create_array(k, shape=a.shape, chunks=ch, dtype=a.dtype,
-                                   fill_value=float("nan") if a.dtype.kind == "f" else 0)
+                                   fill_value=float("nan") if a.dtype.kind == "f" else 0, **kw)
                 z[...] = a
             g.attrs["simfarm"] = {"item": iid, "arrays": {k: ARRAY_NOTES.get(k, "") for k in arrays}}
         if final.exists():
@@ -831,7 +962,7 @@ def do_item(out, man, it, workers=1, environ=None, progress=None):
                 "turns": doc.get("turns")}
     arrays, rec = render_item(s, it, progress)
     rec["seconds"] = round(time.time() - t0, 2)
-    _write_shard(out, it["id"], s["format"], arrays, rec)
+    _store(out, it["id"], s, arrays, rec)
     return rec
 
 
@@ -886,7 +1017,7 @@ def do_unit(out, man, u, workers=1, environ=None, progress=None):
     rec = {"id": uid, "pack": int(u), "kind": s["kind"], "items": [r["id"] for r in per], "count": len(rows),
            "rows": rows, "arrays": {k: [str(v.dtype), list(v.shape)] for k, v in arrays.items()}, "per_item": per,
            "seconds": round(time.time() - t0, 2)}
-    _write_shard(out, uid, s["format"], arrays, rec)
+    _store(out, uid, s, arrays, rec)
     return rec
 
 
@@ -1100,20 +1231,22 @@ class Patches:
     arrays (about 20 bytes a row), so a million rows cost about 20 MB; shards open lazily, once per process. A grouped
     dataset reads every group in groups.json order, or only GROUP (a name or a list of names); its rows carry 'group'
     and an item id of GROUP/ID, unique across groups. SPLIT (a name or a list) keeps the rows of items in those splits
-    (the spec's `split`); rows then carry 'split'. `sampler()` mixes groups by weight for a DataLoader."""
+    (the spec's `split`); rows then carry 'split'. `sampler()` mixes groups by weight for a DataLoader. Quantized
+    arrays (the spec's `quant`) are read back to their rendered dtypes; RAW gives the stored values."""
 
-    def __init__(self, out, arrays=None, group=None, split=None):
+    def __init__(self, out, arrays=None, group=None, split=None, raw=False):
         np = _np()
         self.out = str(out)
         self._subs = None
         self._sel = None
+        self.raw = bool(raw)
         if is_grouped(out):
             names = group_names(out)
             want = names if group is None else ([group] if isinstance(group, str) else list(group))
             bad = [g for g in want if g not in names]
             if bad:
                 raise FarmError(f"no group {bad} in {out}; groups: {names}")
-            self._subs = [(g, Patches(group_dir(out, g), arrays, split=split)) for g in names if g in want]
+            self._subs = [(g, Patches(group_dir(out, g), arrays, split=split, raw=raw)) for g in names if g in want]
             self._sub_start = np.concatenate([[0], np.cumsum([len(p) for _, p in self._subs])]).astype(np.int64)
             self.start = self._sub_start
             return
@@ -1126,9 +1259,12 @@ class Patches:
             raise FarmError("Patches reads the patches and hardcases kinds; open a scroll with zarr")
         self.arrays = None if arrays is None else list(arrays)
         self.units, counts, items, origins = [], [], [], []
+        self._quant = {}
         for uid, rec in sorted(_records(out, man).items()):
             rows = rec["rows"]
             self.units.append(uid)
+            if rec.get("quant"):
+                self._quant[uid] = rec["quant"]
             counts.append(len(rows))
             base = int(rec.get("index", 0))
             items.append(np.array([r.get("item_index", base) for r in rows], np.int64))
@@ -1206,6 +1342,8 @@ class Patches:
         sh = self._shard(uid)
         keys = [k for k in sh if self.arrays is None or k in self.arrays]
         res = {k: np.asarray(sh[k][row]) for k in keys}
+        if not self.raw and uid in self._quant:
+            res = {k: dequantize(k, v, self._quant[uid]) for k, v in res.items()}
         res.update(item=iid, row=row, origin=origin)
         if self.spec.get("split"):
             res["split"] = split_of(self.spec, int(iid[1:]))
@@ -1329,11 +1467,43 @@ def index(out):
         card += ["", "`dataset.jsonl` has one line per row: its shard, item, row, origin in the item's scroll (z, y, x) "
                  "and the sheet share. `manifest.json` has the spec and, for a listed plan, every item's parameters (a streamed "
                  "plan derives them from the spec: `kit.simfarm.get_item`).", ""]
+    card += _card_quant(s, recs)
     card += _card_stats(out, s["kind"])
     card += ["## Load it", "", "```python", "from kit.simfarm import Patches", "ds = Patches('.')", "x = ds[0]['ct']",
              "```", "", "## Spec", "", "```json", json.dumps(s, indent=1), "```", ""]
     (Path(out) / "README.md").write_text("\n".join(card))
     return {"tool": "kit.simfarm index", "out": str(out), "rows": n, "arrays": arrays}
+
+
+def _card_quant(s, recs):
+    """The card's Storage section: each quantized array's setting and worst-case error, and clipped values."""
+    q = s.get("quant") or {}
+    if not q:
+        return []
+    lines = ["## Storage", "", "Arrays are stored quantized (spec `quant`); `Patches` reads them back to their rendered "
+             "dtypes, `Patches(..., raw=True)` gives the stored values.", ""]
+    for k, v in sorted(q.items()):
+        if k == "zarr":
+            note = next((r["zarr_note"] for r in recs.values() if "zarr_note" in r), None)
+            lines.append(f"- zarr layout: {json.dumps(v, sort_keys=True)}" + (f" ({note})" if note else ""))
+        elif isinstance(v, dict):
+            (t, step), = v.items()
+            clipped = sum(r.get("quant", {}).get(k, {}).get("clipped", 0) for r in recs.values())
+            lines.append(f"- `{k}`: {t} in steps of {step:g} voxels, worst-case error {float(step) / 2:g} (half a "
+                         f"step, plus float32 rounding of the value read back) for values within the type's range; NaN "
+                         f"kept; {clipped} values clipped")
+        elif v == "float16":
+            lines.append(f"- `{k}`: float16, relative error at most 2^-11 (half a unit in the last place)")
+        elif v == "smallest":
+            lines.append(f"- `{k}`: the smallest unsigned integer type that holds it, exact")
+        elif v == "bitpack":
+            lines.append(f"- `{k}`: bit-packed along the last axis (8 voxels a byte), exact")
+    return lines + [""]
+
+
+def _dir_bytes(p):
+    p = Path(p)
+    return p.stat().st_size if p.is_file() else sum(f.stat().st_size for f in p.rglob("*") if f.is_file())
 
 
 def _card_stats(out, kind):
@@ -1421,6 +1591,19 @@ def estimate(spec, workers=1, hours=None, progress=print):
         t = time.time()
         rec = do_item(d, man, get_item(man, 0), workers=workers, progress=progress)
         wall = time.time() - t
+        sizes = None
+        if s["kind"] != "scrolls" and rec.get("count"):
+            uid = item_id(0)
+            stored = _dir_bytes(_data_path(d, uid, s["format"]))
+            sizes = {"as_spec": stored}
+            if s.get("quant"):                 # the same rows written as rendered, for comparison
+                arrs = {k: dequantize(k, v, rec.get("quant")) for k, v in open_shard(d, uid, s["format"]).items()}
+                plain = dict(s, quant={})
+                _write_shard(Path(d) / "plain", uid, s["format"], {k: _np().asarray(v) for k, v in arrs.items()},
+                             dict(rec, quant={}))
+                sizes["unquantized"] = _dir_bytes(_data_path(Path(d) / "plain", uid, plain["format"]))
+            per = int(s["patch"]["per_item"]) if s["kind"] == "patches" else int(s["hardcases"]["per_item"])
+            sizes = {k: int(v * per / rec["count"]) for k, v in sizes.items()}
     if s["kind"] == "patches":
         per_row = max(0.0, (rec["seconds"] - rec["seconds_init"]) / max(1, rec["count"]))
         per_item = rec["seconds_init"] + per_row * int(s["patch"]["per_item"])
@@ -1434,6 +1617,9 @@ def estimate(spec, workers=1, hours=None, progress=print):
            "seconds_per_item_one_core": round(per_item, 2), "core_seconds": round(core, 0),
            "wall_seconds_at_workers": round(core / w, 0), "workers": w, "peak_rss_mb": _sim()._peak_rss_mb(),
            "note": "Interpretation: item 0's time on this machine times the item count, over the workers"}
+    if sizes:
+        res["bytes_per_item"] = sizes
+        res["bytes_total"] = {k: v * s["items"] for k, v in sizes.items()}
     if s["kind"] == "patches":
         res["seconds_init"] = rec["seconds_init"]
         res["seconds_per_patch"] = round(per_row, 3)

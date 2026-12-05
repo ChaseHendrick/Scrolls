@@ -1,0 +1,173 @@
+{
+ "tool": "scripts/simfarm/quant_bench.py",
+ "spec": {
+  "name": "bench",
+  "kind": "patches",
+  "items": 4,
+  "seed": 1205,
+  "format": "zarr",
+  "set": {
+   "shape": [
+    96,
+    256,
+    256
+   ],
+   "ink_um": 8.0,
+   "ink_depth_um": 8.0,
+   "ink_rho": 0.3,
+   "ink_letter": 20.0,
+   "ink_line": 30.0,
+   "ink_col": 300.0,
+   "ink_gap": 60.0,
+   "ink_margin": 8.0
+  },
+  "vary": {
+   "pitch": {
+    "uniform": [
+     12,
+     16
+    ]
+   }
+  },
+  "patch": {
+   "size": 64,
+   "per_item": 4,
+   "truth": [
+    "contact",
+    "uvw",
+    "turn",
+    "kolle"
+   ]
+  }
+ },
+ "quant": {
+  "u": {
+   "int32": 0.01
+  },
+  "v": {
+   "int16": 0.01
+  },
+  "w": {
+   "int16": 0.01
+  },
+  "turn": {
+   "int16": 0.001
+  },
+  "wind": {
+   "int16": 0.001
+  },
+  "labels": "smallest",
+  "contact": "smallest",
+  "kolle": "smallest",
+  "ink": "bitpack"
+ },
+ "machine": {
+  "cpus": 4,
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+ },
+ "variants": [
+  {
+   "name": "zarr v2, as rendered (current)",
+   "format": "zarr",
+   "quant": {},
+   "patches": 16,
+   "bytes_per_patch": 2199249,
+   "read_patches_per_s": 98.9,
+   "render_s": 25.6,
+   "size_vs_current": 1.0
+  },
+  {
+   "name": "npz, as rendered",
+   "format": "npz",
+   "quant": {},
+   "patches": 16,
+   "bytes_per_patch": 2037552,
+   "read_patches_per_s": 144320.1,
+   "render_s": 27.4,
+   "size_vs_current": 0.926
+  },
+  {
+   "name": "zarr v2, quantized",
+   "format": "zarr",
+   "quant": {
+    "u": {
+     "int32": 0.01
+    },
+    "v": {
+     "int16": 0.01
+    },
+    "w": {
+     "int16": 0.01
+    },
+    "turn": {
+     "int16": 0.001
+    },
+    "wind": {
+     "int16": 0.001
+    },
+    "labels": "smallest",
+    "contact": "smallest",
+    "kolle": "smallest",
+    "ink": "bitpack"
+   },
+   "patches": 16,
+   "bytes_per_patch": 1149462,
+   "read_patches_per_s": 81.5,
+   "render_s": 26.4,
+   "size_vs_current": 0.523
+  },
+  {
+   "name": "zarr v3 sharded, zstd and bitshuffle, as rendered",
+   "format": "zarr",
+   "quant": {
+    "zarr": {
+     "shard": true,
+     "codec": "zstd",
+     "level": 3,
+     "bitshuffle": true
+    }
+   },
+   "patches": 16,
+   "bytes_per_patch": 1812160,
+   "read_patches_per_s": 46.7,
+   "render_s": 26.6,
+   "size_vs_current": 0.824
+  },
+  {
+   "name": "zarr v3 sharded, zstd and bitshuffle, quantized",
+   "format": "zarr",
+   "quant": {
+    "u": {
+     "int32": 0.01
+    },
+    "v": {
+     "int16": 0.01
+    },
+    "w": {
+     "int16": 0.01
+    },
+    "turn": {
+     "int16": 0.001
+    },
+    "wind": {
+     "int16": 0.001
+    },
+    "labels": "smallest",
+    "contact": "smallest",
+    "kolle": "smallest",
+    "ink": "bitpack",
+    "zarr": {
+     "shard": true,
+     "codec": "zstd",
+     "level": 3,
+     "bitshuffle": true
+    }
+   },
+   "patches": 16,
+   "bytes_per_patch": 704026,
+   "read_patches_per_s": 50.8,
+   "render_s": 25.5,
+   "size_vs_current": 0.32
+  }
+ ]
+}
