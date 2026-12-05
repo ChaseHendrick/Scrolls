@@ -264,7 +264,7 @@
   "real-runs-need-villa-s-vc3d-tools-python3": {
    "line": 43,
    "sources": {
-    "docs/releases.json": "a5a972e720418a32188d3d8820aba48f72ff05d509e73dff7d7afc22cb376854"
+    "docs/releases.json": "e4f840841f853e5103f08a5806db200e10a1c3afad80ccec0341f8ecce012010"
    },
    "doc": "docs/pipeline-october-2026.md",
    "reasons": {
@@ -343,7 +343,7 @@
   "surface-placement-depends-on-the-scroll": {
    "line": 278,
    "sources": {
-    "docs/tools/labelsnap.md": "260bb777f0f31cd34a0b177ed4c48f144b7a2b7a1d79ffed15c60680340b5e60"
+    "docs/tools/labelsnap.md": "14bbfe036d6686ee0bedb5bad88f5e97cc75878643bddcff33b0b6a4e50fdcd7"
    }
   },
   "synthetic-demo-made-up-ct-and-surface-the": {

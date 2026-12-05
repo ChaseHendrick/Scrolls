@@ -849,6 +849,7 @@ class MidlineRulesTest(unittest.TestCase):
         self.assertAlmostEqual(hi, 98.01, places=9)
 
 
+@unittest.skipIf(np is None, "numpy is needed for kit snap")
 class RectoEdgeUpstreamTest(unittest.TestCase):
     """RectoRefine's recto-edge variant (midline off), ported 29 Oct 2026. The numbers pinned here are what
     recto_refine.c at bce8a65 gives with midline = 0, built with a stub sampler over the same voxels, axis, window
