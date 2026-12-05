@@ -465,6 +465,52 @@ def plan_groups(specs, out):
     return {"out": str(out), "groups": res, "planned": "new" if any(r["planned"] == "new" for r in res) else "already"}
 
 
+def merge(srcs, out, link=False):
+    """Join finished datasets SRCS into a new grouped dataset OUT. Each source's groups keep their names (a dataset
+    without groups becomes one group named after its folder); every group must be finished and made with the same
+    scrollsim2 code, and a group name may appear once. LINK hard-links the shard files instead of copying them (same
+    file system only)."""
+    out = Path(out)
+    if out.exists() and any(out.iterdir()):
+        raise FarmError(f"{out} exists and is not empty; merge into a new folder")
+    parts = []
+    for src in srcs:
+        src = Path(src)
+        if is_grouped(src):
+            parts += [(g, group_dir(src, g)) for g in group_names(src)]
+        elif (src / "manifest.json").is_file():
+            parts.append((src.resolve().name, src))
+        else:
+            raise FarmError(f"{src}: no manifest.json or groups.json; not a simfarm dataset")
+    names = [n for n, _ in parts]
+    dup = sorted({n for n in names if names.count(n) > 1})
+    if dup:
+        raise FarmError(f"group names {dup} appear in more than one source; rename a source folder or group first")
+    bad = [n for n in names if not GROUP_NAME.match(n)]
+    if bad:
+        raise FarmError(f"group names {bad}: letters, digits and _ . = , + - only")
+    mans = {n: load_manifest(d) for n, d in parts}
+    codes = {m["scrollsim2_code_sha256"] for m in mans.values()}
+    if len(codes) != 1:
+        raise FarmError("the sources were made with different scrollsim2 code; their items would not match a rebuild")
+    left = {n: status(d)["left"] for n, d in parts}
+    todo = sorted(n for n, k in left.items() if k)
+    if todo:
+        raise FarmError(f"groups {todo} are not finished; run them first")
+    groups = []
+    for n, d in parts:
+        dst = group_dir(out, n)
+        shutil.copytree(d, dst, copy_function=os.link if link else shutil.copy2,
+                        ignore=shutil.ignore_patterns("dataset.jsonl", "README.md", "stats.png", "*.tmp"))
+        m = mans[n]
+        groups.append({"name": n, "spec_sha256": m["spec_sha256"], "kind": m["spec"]["kind"],
+                       "items": m["spec"]["items"], "from": str(d)})
+    doc = {"tool": "kit.simfarm groups", "schema": SCHEMA, "groups": groups, "merged_from": [str(x) for x in srcs]}
+    (out / "groups.json").write_text(json.dumps(doc, indent=1) + "\n")
+    return {"tool": "kit.simfarm merge", "out": str(out), "groups": names, "linked": bool(link),
+            "scrollsim2_code_sha256": next(iter(codes))}
+
+
 def plan_any(specs, out):
     """One spec into a folder without groups: plan (as before). Several specs, a `specs` list, or a folder that already
     has groups: plan_groups."""
@@ -1449,6 +1495,9 @@ def build_parser(ap):
     a.add_argument("out")
     a = sub.add_parser("index", help="write dataset.jsonl and the README.md dataset card")
     a.add_argument("out")
+    a = sub.add_parser("merge", help="join finished datasets into one grouped dataset")
+    a.add_argument("src", nargs="+", help="two or more finished datasets, then OUT (a new folder)")
+    a.add_argument("--link", action="store_true", help="hard-link the shard files instead of copying them")
     a = sub.add_parser("preview", help="render a few small items per spec and draw a contact sheet (PNG)")
     a.add_argument("spec", nargs="+", help="one or more spec files, then OUT, the folder for preview.png")
     a.add_argument("--n", type=int, default=4)
@@ -1506,6 +1555,10 @@ def cmd(a):
             return 0 if r["ok"] else 1
         elif a.farm_cmd == "index":
             r = index(a.out)
+        elif a.farm_cmd == "merge":
+            if len(a.src) < 2:
+                raise FarmError("merge takes one or more datasets, then OUT")
+            r = merge(a.src[:-1], a.src[-1], a.link)
         elif a.farm_cmd in ("preview", "hist", "stats"):
             from . import simfarm_viz as viz
             if a.farm_cmd == "preview":

@@ -8,9 +8,9 @@ Plans thousands of seeded ScrollSim scenes from one JSON spec, renders them in p
 | Status | Experimental |
 | Kind | kit module |
 | Area | Training |
-| Run | `python -m kit simfarm plan`, `python -m kit simfarm estimate`, `python -m kit simfarm run`, `python -m kit simfarm status`, `python -m kit simfarm verify`, `python -m kit simfarm index`, `python -m kit simfarm jobs`, `python -m kit simfarm preview`, `python -m kit simfarm hist`, `python -m kit simfarm stats` (also `python -m kit.simfarm ...`); library `from kit import simfarm` |
+| Run | `python -m kit simfarm plan`, `python -m kit simfarm estimate`, `python -m kit simfarm run`, `python -m kit simfarm status`, `python -m kit simfarm verify`, `python -m kit simfarm index`, `python -m kit simfarm jobs`, `python -m kit simfarm merge`, `python -m kit simfarm preview`, `python -m kit simfarm hist`, `python -m kit simfarm stats` (also `python -m kit.simfarm ...`); library `from kit import simfarm` |
 | Code | `kit/simfarm.py`; `kit/simfarm_viz.py` (preview, stats, hist) |
-| Tests | `tests/test_simfarm.py`, `tests/test_simfarm_scale.py`, `tests/test_simfarm_groups.py`, `tests/test_simfarm_specs.py`, `tests/test_simfarm_split.py`, `tests/test_simfarm_viz.py` |
+| Tests | `tests/test_simfarm.py`, `tests/test_simfarm_scale.py`, `tests/test_simfarm_groups.py`, `tests/test_simfarm_specs.py`, `tests/test_simfarm_split.py`, `tests/test_simfarm_viz.py`, `tests/test_simfarm_merge.py` |
 | Needs | Python 3.10 or newer, numpy, scipy (ndimage); zarr 3 for the default zarr shards and the scrolls kind (it writes zarr format 2); all in `pip install -e ".[maps]"`. No scroll data |
 | Runs on | CPU, one process per item. 64^3 patches with contact and u, v, w truth: about 1.6 to 1.7 core-seconds each with no scan model, 8.7 with `--scan lab` and 12.6 with `--scan synchrotron` at `group` 2 (measured 2026-11-25, 4-core cloud container; Cost and time) |
 | Network | None. `jobs` prints `hf jobs run` lines and runs nothing; the Jobs it describes clone this repository and pip packages |
@@ -147,6 +147,17 @@ usage: python -m kit simfarm index [-h] out
 | --- | --- | --- |
 | `out` | required | the dataset folder |
 
+### `python -m kit simfarm merge`
+
+```
+usage: python -m kit simfarm merge [-h] [--link] src [src ...]
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `src` | required | two or more finished datasets, then OUT, a new folder |
+| `--link` | off | hard-link the shard files instead of copying them (same file system only) |
+
 ### `python -m kit simfarm preview`
 
 ```
@@ -240,6 +251,7 @@ usage: python -m kit simfarm jobs [-h] --jobs JOBS [--flavor FLAVOR]
 | `item_seed(spec_seed, i)` | int, 0 to 2^31 - 1 | nothing | SHA-256 of the spec seed and the index |
 | `item_id(i)` | str, `i000123` | nothing | the shard name |
 | `plan(spec, out)` | dict: `out`, `items`, `kind`, `planned` (`new` or `already`) | `FarmError` | refuses another spec or other scrollsim2 code in the same OUT |
+| `merge(srcs, out, link=False)` | dict: `groups`, `linked`, `scrollsim2_code_sha256` | `FarmError` on a non-empty OUT, a source that is not a dataset, a repeated or bad group name, mixed scrollsim2 code, or an unfinished group | copies (or links) each group's folder into OUT/groups/NAME and writes groups.json |
 | `plan_any(specs, out)` | dict | `FarmError` | what the `plan` command runs: `plan` for one spec into a folder without groups, else `plan_groups` |
 | `plan_groups(specs, out)` | dict: `out`, `groups` (each with `planned`), `planned` | `FarmError` on a changed spec under a known name, or a folder holding a single-spec dataset | one group per spec in `OUT/groups/NAME/`, listed in `OUT/groups.json` |
 | `resolve_extends(spec, root='.')` | dict | `FarmError` on a cycle or an unreadable base | the spec with its `extends` chain applied |
@@ -338,6 +350,12 @@ Each shard holds its arrays with rows along the first axis: `ct` (uint8), `label
 
 | What you see | Why | What to do |
 | --- | --- | --- |
+| `OUT exists and is not empty; merge into a new folder` | a merge into a used folder | pick a new folder |
+| `SRC: no manifest.json or groups.json; not a simfarm dataset` | a merge source that is not a dataset | point at a dataset folder |
+| `group names [...] appear in more than one source; rename a source folder or group first`, `group names [...]: letters, digits and _ . = , + - only` | two sources share a group name, or a folder name is not a safe group name | rename one |
+| `the sources were made with different scrollsim2 code; their items would not match a rebuild` | sources from different ScrollSim versions | rebuild one with the same code |
+| `groups [...] are not finished; run them first` | a source with items left | `run` it to the end |
+| `merge takes one or more datasets, then OUT` | `merge` with one argument | give the sources and the folder |
 | `OUT has no groups; drop --group` | `hist` or `stats` with a group on a dataset without groups | drop `--group` |
 | `REF: a zarr group with no arrays`, `REF: a 3D volume is needed, this array has N dimensions` | a reference that is not a volume | point at the level-0 array of a volume |
 | `preview takes one or more spec files, then OUT` | `preview` with one argument | give the spec(s) and the folder |
@@ -439,6 +457,10 @@ One dataset can hold several specs: `python -m kit simfarm plan crushed.json rou
 - **Card stats.** `index` adds a Stats section to the dataset card: per group and split, n, mean and the 5th, 50th and 95th percentiles of sheet share, windings, pressed share (per patch) and voxel size (per item), read from the records, plus `stats.png`. `stats OUT` prints the same as JSON.
 - **`hist OUT`** writes histograms of CT gray values (a seeded sample of rows), sheet share, windings, pressed share and the turn coordinate (where the dataset holds `turn`) per group and split, as `hist.json` and `hist.png`. With `--ref VOLUME.zarr` the volume's gray-value histogram is overlaid and each group and split is compared to it by the 1D Wasserstein distance (in gray levels) and the Kolmogorov-Smirnov statistic. This compares gray-value distributions only; it is not a realism test. The tests use synthetic stand-in volumes: one drawn from the dataset's own gray values (the control, distance near 0) and one shifted by 30 levels.
 
+### Merging datasets
+
+`merge OUT1 OUT2 ... OUT` joins finished datasets into one grouped dataset: every group keeps its name, a dataset without groups becomes a group named after its folder, and rows are copied unchanged (tested equal to the source's). It refuses a group name that appears twice, sources made with different scrollsim2 code (their items would not match a rebuild), unfinished groups and a non-empty OUT. `--link` hard-links the shard files instead of copying them. Run `index` on the result for its card.
+
 ## Scale
 
 Two spec fields take a dataset from thousands of items toward a million without changing a single row of data (1e5 items rendered on Hugging Face Jobs; a million extrapolated from that run, and indexing and loading tested on a million fabricated rows):
@@ -476,6 +498,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; simfa
 
 ## History
 
+- 2026-12-05: `merge` joins finished datasets into one grouped dataset (`d4e5f6a`).
 - 2026-12-05: `preview` contact sheets, card stats (`stats`, `stats.png`) and `hist` with a reference volume, in `kit/simfarm_viz.py` (`a90526a`).
 - 2026-12-05: splits per item (`split`), `Patches(split=...)`, `MixSampler` for weighted group mixing (`28c3b90`).
 - 2026-12-05: groups: several specs in one dataset (`plan SPEC... OUT`, `specs` files), each a named group with its own seed stream; `Patches(OUT, group=...)`; per-group estimate; `extends` base specs and `grid` sweeps (`e2ee198`).
