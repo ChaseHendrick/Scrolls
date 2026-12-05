@@ -155,7 +155,7 @@ usage: python -m kit simfarm merge [-h] [--link] src [src ...]
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `src` | required | two or more finished datasets, then OUT, a new folder |
+| `src` | required | one or more finished datasets, then OUT, a new folder |
 | `--link` | off | hard-link the shard files instead of copying them (same file system only) |
 
 ### `python -m kit simfarm preview`
@@ -238,6 +238,7 @@ usage: python -m kit simfarm jobs [-h] --jobs JOBS [--flavor FLAVOR]
 | Function | Returns | Raises | Notes |
 | --- | --- | --- | --- |
 | `load_spec(spec)` | the checked spec dict, defaults filled | `FarmError` | SPEC is a dict or a path to a JSON file; it draws item 0 to refuse a bad scrollsim2 parameter early |
+| `spec_sha(s)` | str | | SHA-256 of a spec, leaving out fields added after the first public release (`LATER_FIELDS`) while they hold their default, so a dataset planned by earlier code still resumes, indexes and loads |
 | `get_item(man, i)` | dict | `FarmError` when I lies outside the plan | Item I from a listed manifest, or drawn from the spec for a streamed plan; the same dict either way |
 | `pack_size(man)` | int | | Items per shard file (`pack`, 1 by default) |
 | `n_units(man)` | int | | Shard files in the dataset: one per item, or one per `pack` items |
@@ -455,7 +456,7 @@ One dataset can hold several specs: `python -m kit simfarm plan crushed.json rou
 
 - **`preview SPEC... OUT --n 4`** renders a few small items per spec (a scrolls spec previews as small patches) and writes `preview.png`: one row per group, a CT slice per item with its exact labels outlined, and the group's gray-value histogram. It plans nothing, so a spec can be checked by eye in seconds before a big run.
 - **Card stats.** `index` adds a Stats section to the dataset card: per group and split, n, mean and the 5th, 50th and 95th percentiles of sheet share, windings, pressed share (per patch) and voxel size (per item), read from the records, plus `stats.png`. `stats OUT` prints the same as JSON.
-- **`hist OUT`** writes histograms of CT gray values (a seeded sample of rows), sheet share, windings, pressed share and the turn coordinate (where the dataset holds `turn`) per group and split, as `hist.json` and `hist.png`. With `--ref VOLUME.zarr` the volume's gray-value histogram is overlaid and each group and split is compared to it by the 1D Wasserstein distance (in gray levels) and the Kolmogorov-Smirnov statistic. This compares gray-value distributions only; it is not a realism test. The tests use synthetic stand-in volumes: one drawn from the dataset's own gray values (the control, distance near 0) and one shifted by 30 levels.
+- **`hist OUT`** writes histograms of CT gray values (a seeded sample of rows), sheet share, windings, pressed share and the turn coordinate (where the dataset holds `turn`) per group and split, as `hist.json` and `hist.png`. With `--ref VOLUME.zarr` the volume's gray-value histogram is overlaid and each group and split is compared to it by the 1D Wasserstein distance (in gray levels) and the Kolmogorov-Smirnov statistic. This compares gray-value distributions only; it is not a realism test: no simulated set passes the realism judge ([simcritic](simcritic.md)) yet. The tests use synthetic stand-in volumes: one drawn from the dataset's own gray values (the control, distance near 0) and one shifted by 30 levels.
 
 ### Merging datasets
 
