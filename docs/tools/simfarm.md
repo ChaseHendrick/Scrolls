@@ -81,24 +81,23 @@ Claim label: Model output (synthetic data) for every array it writes; Sourced fa
 ### `python -m kit simfarm plan`
 
 ```
-usage: python -m kit simfarm plan [-h] spec out
+usage: python -m kit simfarm plan [-h] spec [spec ...]
 ```
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `spec` | required | the spec JSON (Inputs) |
-| `out` | required | the dataset folder; created |
+| `spec` | required | one or more spec JSON files (Inputs), then OUT, the dataset folder (created). One spec into a folder without groups plans a single dataset as before; several specs, a file holding a `specs` list, or a folder that already has groups plan one group per spec (Groups) |
 
 ### `python -m kit simfarm estimate`
 
 ```
 usage: python -m kit simfarm estimate [-h] [--workers WORKERS] [--hours HOURS]
-                                      spec
+                                      spec [spec ...]
 ```
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `spec` | required | the spec JSON |
+| `spec` | required | one or more spec JSON files (or a `specs` file); with several, one estimate per group and the total |
 | `--workers WORKERS` | `none`: the CPU count, at most 16 | cores to divide the time by; default the CPU count, at most 16 |
 | `--hours HOURS` | none | also print how many jobs of WORKERS cores finish in HOURS |
 
@@ -198,6 +197,12 @@ usage: python -m kit simfarm jobs [-h] --jobs JOBS [--flavor FLAVOR]
 | `item_seed(spec_seed, i)` | int, 0 to 2^31 - 1 | nothing | SHA-256 of the spec seed and the index |
 | `item_id(i)` | str, `i000123` | nothing | the shard name |
 | `plan(spec, out)` | dict: `out`, `items`, `kind`, `planned` (`new` or `already`) | `FarmError` | refuses another spec or other scrollsim2 code in the same OUT |
+| `plan_any(specs, out)` | dict | `FarmError` | what the `plan` command runs: `plan` for one spec into a folder without groups, else `plan_groups` |
+| `plan_groups(specs, out)` | dict: `out`, `groups` (each with `planned`), `planned` | `FarmError` on a changed spec under a known name, or a folder holding a single-spec dataset | one group per spec in `OUT/groups/NAME/`, listed in `OUT/groups.json` |
+| `resolve_extends(spec, root='.')` | dict | `FarmError` on a cycle or an unreadable base | the spec with its `extends` chain applied |
+| `expand_specs(specs)` | list of (name, spec) | `FarmError` on a bad or repeated name, or a `specs` file with other fields | a file's group is its stem, a dict's its `name`; a `specs` list expands to its entries, a `grid` to one spec per combination, `extends` resolved |
+| `is_grouped(out)`, `load_groups(out)`, `group_names(out)`, `group_dir(out, name)` | bool, dict, list, Path | `FarmError` for a missing or other-schema groups.json | the groups of a grouped dataset |
+| `estimate_many(specs, workers=1, hours=None)` | dict: `groups` (each an `estimate`) and totals | `FarmError` | the `estimate` command with several specs |
 | `load_manifest(out)` | the manifest dict | `FarmError` | refuses another schema |
 | `code_sha256()` | str | nothing | SHA-256 of `kit/simfarm.py` |
 | `parse_shard(text, environ=None)` | (i, n) | `FarmError` | `I/N` or `auto` (SLURM, `KIT_SHARD`/`KIT_SHARDS`, `JOB_COMPLETION_INDEX`/`KIT_SHARDS`; else 0/1) |
@@ -209,7 +214,7 @@ usage: python -m kit simfarm jobs [-h] --jobs JOBS [--flavor FLAVOR]
 | `status(out, workers=1)` | dict (Outputs) | `FarmError` | read-only |
 | `verify(out)` | dict: `checked`, `bad`, `ok` | `FarmError` | read-only |
 | `open_shard(out, iid, fmt)` | dict of zarr arrays (read on slicing) or numpy arrays | zarr or numpy errors | |
-| `Patches(out, arrays=None)` | a sequence; `ds[i]` is a dict of numpy arrays plus `item`, `row`, `origin` | `FarmError` for the scrolls kind | shards open lazily, once per process; works as a PyTorch Dataset |
+| `Patches(out, arrays=None, group=None)` | a sequence; `ds[i]` is a dict of numpy arrays plus `item`, `row`, `origin` (and `group` in a grouped dataset, whose item ids read GROUP/ID) | `FarmError` for the scrolls kind, an unknown group, or `group` on a dataset without groups | shards open lazily, once per process; works as a PyTorch Dataset |
 | `index(out)` | dict: `rows`, `arrays` | `FarmError` | writes `dataset.jsonl` and `README.md` |
 | `estimate(spec, workers=1, hours=None, progress=print)` | dict (Outputs) | `FarmError` | renders item 0 (at most 4 patches) in a temp folder |
 | `jobs(out, n, flavor='cpu-upgrade', timeout='30m', workers=None, image='python:3.12', repo=..., ref='main', volume=None, mount='/out')` | list of str | `FarmError` for a bad timeout | prints nothing, runs nothing |
@@ -275,6 +280,17 @@ Each shard holds its arrays with rows along the first axis: `ct` (uint8), `label
 
 | What you see | Why | What to do |
 | --- | --- | --- |
+| `extends cycle through PATH`, `extends FILE: ...`, `extends FILE: a base is one spec, without specs or grid` | a base that extends itself, cannot be read, or is not one spec | fix the chain |
+| ``a grid makes one group per combination: plan it with `simfarm plan SPEC OUT` (groups)``, ``a specs file lists several specs: plan it with `simfarm plan SPECS OUT` (groups)`` | a grid or specs file given where one spec is needed | plan it as groups |
+| `grid is {key: [value, ...], ...} with at least one key and one value each` | an empty or malformed grid | list each key's values |
+| `OUT: no groups.json (...)`, `OUT: groups.json schema N, this code reads M` | a missing or other-version groups file | plan the groups again, or use the matching code |
+| `OUT holds a single-spec dataset; plan the groups into a new folder` | several specs into a folder planned with one | plan the groups into a new folder |
+| `group name 'X': letters, digits and _ . = , + - only, starting with a letter or digit` | a group name that is not a safe folder name | rename the file or set `name` |
+| `two specs share the group name 'X'; give them different file names or `name`s` | two specs map to one group | rename one |
+| `group 'X' in OUT holds another spec; give the new spec another name` | a changed spec under a known group name | give it a new name (a new group) or plan into a new folder |
+| ``a specs file holds `specs`, a non-empty list (and optionally `name`), nothing else`` | a `specs` file with other fields | move the other fields into the specs it lists |
+| `no group [...] in OUT; groups: [...]`, `OUT has no groups; drop group=` | `Patches(group=...)` with an unknown group, or on a dataset without groups | use a listed name, or drop `group` |
+| `plan takes one or more spec files, then OUT` | `plan` with one argument | give the spec(s) and the folder |
 | `pack is a whole number of 1 or more` | a bad `pack` | set 1 or more |
 | `plan is one of list, streamed` | a bad `plan` | `list` (every item in the manifest) or `streamed` (the spec only) |
 | `the scrolls kind writes one folder per item; pack must be 1` | `pack` above 1 with the scrolls kind | leave `pack` at 1 |
@@ -334,6 +350,20 @@ Faster renderer (2 Dec 2026): the patches kind renders with [kit.scrollfast](scr
 
 Hugging Face Jobs (`hf jobs hardware`, 25 Nov 2026): `cpu-upgrade` is 8 vCPU and 32 GB for 0.03 USD an hour, `cpu-xl` 16 vCPU for 1.00 USD, `cpu-performance` 32 vCPU for 1.90 USD, so `cpu-upgrade` is the cheapest per core by far. Untested idea: if an 8 vCPU Job runs at least as fast as this 4-core container, a million plain 64^3 patches is about 125 Job-hours, under 4 USD; no Job has been timed yet. Each item's process peaked at about 420 MB here (256 x 768 x 768); a `pilot`-size scroll needs about 5.3 GB per process, so fit `--workers` to memory.
 
+## Groups
+
+One dataset can hold several specs: `python -m kit simfarm plan crushed.json round.json tiles.json OUT` (or one file `{"specs": ["crushed.json", {...}, ...]}`, with paths relative to it) plans one named group per spec. A file's group is named after its stem, a dict after its `name`, a `specs` entry without a name STEM-K.
+
+- Each group is a normal dataset in `OUT/groups/NAME/` with its own manifest, seed stream and shards, so a group's items equal its spec planned alone, bit for bit (tested), whatever else the dataset holds. `OUT/groups.json` lists the groups with each spec's SHA-256.
+- Planning the same set again is a no-op. Planning with a new spec appends its group and leaves the others untouched; a changed spec under a known name is refused, as is a grouped plan into a folder that holds a single-spec dataset.
+- `run`, `status`, `verify`, `index` and `jobs` take the grouped OUT as they take any other: `run` works through the groups in order with the same `--shard` of each, and `--max-items` and the job deadline count across groups. `estimate` with several specs reports each group and the total.
+- `index` writes `dataset.jsonl` over every group (each row with `group`, an item id `GROUP/ID` that is unique across groups, and its shard path from OUT) and a card with one line per group. `Patches(OUT)` reads every group; `Patches(OUT, group="crushed")` (or a list of names) reads only those.
+
+### Base specs and grids
+
+- **`extends`**: `{"extends": "base.json", "items": 5000, "set": {"warp": 2.0}}` takes `base.json` (a path relative to the file that names it; a base may itself extend another) and applies only what differs: `set`, `vary`, `patch`, `scroll` and `hardcases` merge key by key, every other field replaces. It is resolved at plan time, so the manifest stores the whole resolved spec and its SHA-256 (tested equal to writing the merged spec out by hand); a cycle is refused.
+- **`grid`**: `{"grid": {"pitch": [12, 16], "preset": ["", "crushed"]}}` makes one group per combination of the listed scrollsim2 parameters (or `preset`), named `NAME-pitch=12,preset=none` and so on. A gridded key is set and leaves `vary`. Every combination keeps the spec's `seed`, so its items have the same scroll seeds and draws as the other combinations' and differ only in the gridded values (tested), which makes a sweep a matched comparison. A grid is planned as groups (`plan SPEC OUT`); `extends` and `grid` work inside a `specs` list too.
+
 ## Scale
 
 Two spec fields take a dataset from thousands of items toward a million without changing a single row of data (1e5 items rendered on Hugging Face Jobs; a million extrapolated from that run, and indexing and loading tested on a million fabricated rows):
@@ -371,6 +401,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; simfa
 
 ## History
 
+- 2026-12-05: groups: several specs in one dataset (`plan SPEC... OUT`, `specs` files), each a named group with its own seed stream; `Patches(OUT, group=...)`; per-group estimate; `extends` base specs and `grid` sweeps (`a1b2c3d`).
 - 2026-12-02: patches render with kit.scrollfast (twin from one geometry pass, density halo), bit for bit the same shards, 2.3 times cheaper with a twin (released in [PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)).
 - 2026-12-04: scale: packed shards (`pack`), streamed plans (`plan`), records read from one listing, a numpy loader index; patches carry every truth array scrollsim2 returns. ([PR 429](https://github.com/ChaseHendrick/Scrolls/pull/429))
 - 2026-12-04: released publicly with ScrollSim 4 ([PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)).
