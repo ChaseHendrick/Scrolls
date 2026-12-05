@@ -184,6 +184,7 @@ usage: python -m kit simfarm jobs [-h] --jobs JOBS [--flavor FLAVOR]
 | Function | Returns | Raises | Notes |
 | --- | --- | --- | --- |
 | `load_spec(spec)` | the checked spec dict, defaults filled | `FarmError` | SPEC is a dict or a path to a JSON file; it draws item 0 to refuse a bad scrollsim2 parameter early |
+| `spec_sha(s)` | str | | SHA-256 of a spec, leaving out fields added after the first public release (`LATER_FIELDS`) while they hold their default, so a dataset planned by earlier code still resumes, indexes and loads |
 | `get_item(man, i)` | dict | `FarmError` when I lies outside the plan | Item I from a listed manifest, or drawn from the spec for a streamed plan; the same dict either way |
 | `pack_size(man)` | int | | Items per shard file (`pack`, 1 by default) |
 | `n_units(man)` | int | | Shard files in the dataset: one per item, or one per `pack` items |

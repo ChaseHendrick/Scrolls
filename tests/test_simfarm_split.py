@@ -87,3 +87,25 @@ class LoaderTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(HAVE, "needs numpy and scipy")
+class EarlierManifestTest(unittest.TestCase):
+    def test_a_dataset_planned_before_the_new_fields_still_works(self):
+        # a manifest as the first public simfarm wrote it: no later fields in the spec, its hash taken without them
+        plain = {k: v for k, v in TILES.items() if k != "split"}   # a spec the first release could plan
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "ds"
+            sf.plan(plain, out)
+            mp = out / "manifest.json"
+            man = json.loads(mp.read_text())
+            for k in sf.LATER_FIELDS:
+                man["spec"].pop(k, None)
+            man["spec_sha256"] = sf._sha(man["spec"])
+            mp.write_text(json.dumps(man))
+            self.assertEqual(sf.plan(plain, out)["planned"], "already")       # re-plan: no refusal
+            self.assertTrue(sf.run(out, "0/1", workers=1, progress=None)["complete"])
+            sf.index(out)                                                        # no KeyError on the old spec
+            self.assertGreater(len(sf.Patches(out)), 0)
+            with self.assertRaises(sf.FarmError):                                # a real change is still refused
+                sf.plan(dict(plain, seed=plain["seed"] + 1), out)
