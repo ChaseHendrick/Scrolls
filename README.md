@@ -100,7 +100,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [Relative winding consistency check](docs/tools/windconsistency.md) | Passes relative winding counts only when every one is an integer and all of them can hold at once. |
 | [Relative windings in a box](docs/tools/windlabel-box.md) | Grows chains of sheet crossings around a point and writes villa's relative_windings.json for a spiral fit, with a VC3D plugin. |
 | [Scroll center (umbilicus) finder and coverage polish](docs/tools/umbilicus.md) | Finds a scroll's winding center line (umbilicus) in its CT scan with two small U-Nets and writes umbilicus.json for VC3D. |
-| [ScrollSim 4: crushed and folded scrolls, datasets at scale](docs/tools/scrollsim2.md) | Renders a synthetic scroll of 100 plus windings, round, crushed flat or folded back, with a scan model, optional ink and exact winding truth. |
+| [ScrollSim 4.0: crushed and folded scrolls, turn and kollesis truth](docs/tools/scrollsim2.md) | Renders a synthetic scroll of 100 plus windings, round, crushed flat or folded back, with a scan model, optional ink and exact winding truth. |
 | [ScrollSim Hard Cases: exact 3D layouts of the hard parts of papyrus CT](docs/tools/hardcases.md) | Exact 3D layouts of folds, contact, crushing, cracks, edges and spiral centers, with a zone map and a CT render you can fit to a real scan. |
 | [Segment Atlas](docs/tools/atlas.md) | Measures published segment meshes with the same geometry checks and builds a searchable table. |
 | [Segment stack check](docs/tools/stackcheck.md) | Checks a stack of consecutive tifxyz segments against the umbilicus from geometry alone: winding order, spacing, gaps and overlaps. |
