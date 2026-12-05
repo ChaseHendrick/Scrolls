@@ -17,7 +17,7 @@ Plans thousands of seeded ScrollSim scenes from one JSON spec, renders them in p
 | Writes | `plan OUT`: `OUT/manifest.json`. `run OUT`: per item `OUT/shards/ID.zarr` (or `.npz`) and its record `OUT/shards/ID.json`, or for the scrolls kind `OUT/scrolls/ID/` (a whole `scrollsim2 make` folder). `index OUT`: `OUT/dataset.jsonl`, `OUT/README.md`. Temp files under `KIT_SIMFARM_TMP` or the system temp folder, removed after each shard |
 | Go-ahead | Not needed on a local CPU. Running the printed `hf jobs run` lines rents compute on your Hugging Face account (hard rule 11) |
 | Released | 2026-12-04, with ScrollSim 4 |
-| Checked | 2026-12-04 against commit `56cea24` plus this module (17 tests pass; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02) |
+| Checked | 2026-12-05 against commit `56cea24` plus this module and the scale work (20 tests pass; 1e4 and 1e5 item runs on Hugging Face Jobs; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02) |
 
 ## What it does
 
@@ -185,6 +185,15 @@ usage: python -m kit simfarm jobs [-h] --jobs JOBS [--flavor FLAVOR]
 | Function | Returns | Raises | Notes |
 | --- | --- | --- | --- |
 | `load_spec(spec)` | the checked spec dict, defaults filled | `FarmError` | SPEC is a dict or a path to a JSON file; it draws item 0 to refuse a bad scrollsim2 parameter early |
+| `get_item(man, i)` | dict | `FarmError` when I lies outside the plan | Item I from a listed manifest, or drawn from the spec for a streamed plan; the same dict either way |
+| `pack_size(man)` | int | | Items per shard file (`pack`, 1 by default) |
+| `n_units(man)` | int | | Shard files in the dataset: one per item, or one per `pack` items |
+| `unit_id(man, u)` | str | | The file name stem of unit U (the item id with `pack` 1, else `pNNNNNN`) |
+| `unit_items(man, u)` | list of dict | | The items unit U holds, in order |
+| `shard_units(man, i, n)` | range | | The units of shard I of N: every Nth unit from I |
+| `is_unit_done(out, man, u)` | bool | | True once unit U's data and its record are both written |
+| `render_item(s, it, progress=None)` | (arrays, record) | `FarmError` | A patches or hardcases item's arrays and record, not yet written |
+| `do_unit(out, man, u, workers=1, environ=None, progress=None)` | record | `FarmError` | Renders unit U: one item, or a pack rendered item by item from each item's own seed, rows concatenated in item order |
 | `draw(spec, i)` | dict, item i's scrollsim2 parameters (the OVER of `scrollsim2.params`) | `FarmError` | `set`, then `vary` from the item's own stream (keys in sorted order), then `seed` from `item_seed` unless fixed |
 | `item_seed(spec_seed, i)` | int, 0 to 2^31 - 1 | nothing | SHA-256 of the spec seed and the index |
 | `item_id(i)` | str, `i000123` | nothing | the shard name |
@@ -221,6 +230,8 @@ The spec, a JSON object. Every field is optional; unknown fields are refused.
 | `set` | `{}` | scrollsim2 parameters held fixed (any key of `python -m kit.scrollsim2`'s `--set`, including `scan`) |
 | `vary` | `{}` | scrollsim2 parameters drawn per item: `{"uniform": [lo, hi]}`, `{"loguniform": [lo, hi]}` (lo above 0), `{"int": [lo, hi]}` (both included), `{"normal": [mean, sd]}` or `[mean, sd, lo, hi]` (clipped), `{"choice": [a, b, ...]}` |
 | `format` | `zarr` | shard format: `zarr` (format 2, one chunk per row) or `npz` |
+| `pack` | 1 | items per shard file: 1 writes one file and record per item (as before); K writes one file `shards/pNNNNNN.*` and one record per K items, rows in item order (not for the scrolls kind) |
+| `plan` | `list` | `list`: `manifest.json` holds every item's parameters; `streamed`: it holds the spec only (a few KB at any item count), items are drawn from the spec when rendered, and `plan` checks 64 of them |
 | `license` | `cc-by-4.0` | the card's license; must name NC when a texture library (cut from CC BY-NC open-data CT) is used |
 | `patch.size` | `[64, 64, 64]` | patch size, one number or z, y, x, voxels (8 or more) |
 | `patch.per_item` | 16 | patches per item |
@@ -251,7 +262,7 @@ The scrollsim2 parameters and their units are on the [scrollsim2 page](scrollsim
 
 `status`: `items`, `done`, `left`, `rows` (patches or tiles written), `core_seconds` (sum of item times), `seconds_per_item`, `core_seconds_left`, `wall_seconds_left_at_workers`. `estimate`: `seconds_per_item_one_core`, `core_seconds`, `wall_seconds_at_workers`, `peak_rss_mb` (one item's process), and for patches `seconds_init`, `seconds_per_patch`, `patches`; with `--hours`, `jobs_for_hours`.
 
-Each shard holds its arrays with rows along the first axis: `ct` (uint8), `labels` (uint16, winding plus 1, 0 air), `contact` (uint8: 0 air, 1 apart, 2 pressed), `u`, `v`, `w` (float32 voxels, NaN off the sheet), `ink` (uint8) and `ct_noink` (uint8) as asked; hardcases shards hold the [hardcases](hardcases.md#outputs) arrays. The record `shards/ID.json` has the item's parameters (`over`), one row per patch (`row`, `origin` z, y, x in the item's scroll, `size`, `sheet_share`, `windings`, `pressed_share`, `seconds`, `below_min_sheet`), and `seconds_init`, `seconds`, `renders`, `probes`, `halo`, `turns`, `shape`, `voxel_um`. `manifest.json` has the spec, its SHA-256, both code SHA-256s and every item's parameters.
+Each shard holds its arrays with rows along the first axis: `ct` (uint8), `labels` (uint16, winding plus 1, 0 air), `contact` (uint8: 0 air, 1 apart, 2 pressed), `u`, `v`, `w` (float32 voxels, NaN off the sheet), `ink` (uint8) and `ct_noink` (uint8) as asked; hardcases shards hold the [hardcases](hardcases.md#outputs) arrays. The record `shards/ID.json` has the item's parameters (`over`), one row per patch (`row`, `origin` z, y, x in the item's scroll, `size`, `sheet_share`, `windings`, `pressed_share`, `seconds`, `below_min_sheet`), and `seconds_init`, `seconds`, `renders`, `probes`, `halo`, `turns`, `shape`, `voxel_um`. `manifest.json` has the spec, its SHA-256, both code SHA-256s and, for a listed plan, every item's parameters. A packed record (`shards/pNNNNNN.json`) lists its `items`, their rows (each with `item`, `item_index` and `item_row` besides the fields above) and `per_item` (each item's parameters and timings). With `--truth` kinds beyond contact and uvw (such as `turn` and `kolle` once scrollsim2 has them), patches carry every truth array scrollsim2's `truth_block` returns.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -264,6 +275,11 @@ Each shard holds its arrays with rows along the first axis: `ct` (uint8), `label
 
 | What you see | Why | What to do |
 | --- | --- | --- |
+| `pack is a whole number of 1 or more` | a bad `pack` | set 1 or more |
+| `plan is one of list, streamed` | a bad `plan` | `list` (every item in the manifest) or `streamed` (the spec only) |
+| `the scrolls kind writes one folder per item; pack must be 1` | `pack` above 1 with the scrolls kind | leave `pack` at 1 |
+| `item I is outside 0 to N` | an item index beyond the plan | ask for 0 to items minus 1 |
+| `ID: arrays [...] differ from the pack's [...]; items that vary the ink writer or the twin cannot share a pack` | a pack mixes items with and without ink or the twin | keep the ink writer and twin fixed in `set`, or use `pack` 1 |
 | `unknown spec field(s)...; known:...` | a typo or a field from another version | use the fields under Inputs |
 | `kind is one of...` | an unknown kind | `patches`, `scrolls` or `hardcases` |
 | `format is one of...` | an unknown format | `zarr` or `npz` |
@@ -318,6 +334,25 @@ Faster renderer (2 Dec 2026): the patches kind renders with [kit.scrollfast](scr
 
 Hugging Face Jobs (`hf jobs hardware`, 25 Nov 2026): `cpu-upgrade` is 8 vCPU and 32 GB for 0.03 USD an hour, `cpu-xl` 16 vCPU for 1.00 USD, `cpu-performance` 32 vCPU for 1.90 USD, so `cpu-upgrade` is the cheapest per core by far. Untested idea: if an 8 vCPU Job runs at least as fast as this 4-core container, a million plain 64^3 patches is about 125 Job-hours, under 4 USD; no Job has been timed yet. Each item's process peaked at about 420 MB here (256 x 768 x 768); a `pilot`-size scroll needs about 5.3 GB per process, so fit `--workers` to memory.
 
+## Scale
+
+Two spec fields take a dataset from thousands of items toward a million without changing a single row of data (1e5 items rendered on Hugging Face Jobs; a million extrapolated from that run, and indexing and loading tested on a million fabricated rows):
+
+- **Packed shards** (`pack` K). One file and one record per item means a million files and records at a million items, past what many file systems and Hugging Face repositories hold comfortably. With `pack` K each shard file holds K items' rows in item order. Every item still renders from its own seed and stream, so a packed row equals the same row of an unpacked item bit for bit, and any shard count gives the same files (both tested). `run --shard I/N` takes every Nth pack; a killed job redoes only packs without a record.
+- **Streamed plans** (`plan` `streamed`). `manifest.json` stores the spec, not the items, and `get_item(man, i)` draws item i on demand, the same dict a listed plan holds (tested). `plan` checks 64 items' parameters up front; every item is checked again when it renders.
+- **Bookkeeping at a million rows.** `status`, `verify`, `index` and `Patches` read the records from one listing of `shards/`; `index` writes `dataset.jsonl` as it goes; `Patches` keeps its index in numpy arrays (about 20 bytes a row). The test builds a fabricated 1,000,000-row dataset (20 packs of 50,000) and checks length, random rows, `index` and `status` (about 30 s on 4 cores, no render).
+
+Measured locally (4 Dec 2026, 4-core cloud container, 2 workers, with the test suite running beside it, so an upper bound): 100 items of 2 patches of 64^3 with contact truth, a 96 x 320 x 320 scroll each, `pack` 25, npz: 865 core seconds, 8.65 core seconds an item, 447 KB an item on disk. Measured on Hugging Face Jobs (4 and 5 Dec 2026, `cpu-upgrade`, 8 vCPU, `--workers` 8, the same item spec at seed 1204, code fetched at commit `58c5010`, shards written to the Job's local disk and not kept):
+
+| Run | Jobs | Items rendered and verified | Core s an item | Items per Job hour | Bytes an item |
+| --- | --- | --- | --- | --- | --- |
+| 1e4 | 40 of 250 items | 9,850 of 10,000 | 14.5 | 1,640 | 446 KB |
+| 1e5 | 500 of 200 items | 98,200 of 100,000 | 14.3 | 1,864 | 447 KB |
+
+In the 1e4 run the job deadline guard stopped six packs in four Jobs before they started (each Job held ten packs for eight workers, so a second wave did not fit); a rerun renders them. In the 1e5 run each Job held one wave of eight packs; 491 Jobs finished and 9, started together, ran on slow hosts (one measured 39 core seconds an item) and hit their 17-minute cap. Core seconds count each of the 8 vCPU as a core; items per Job hour include each Job's start-up, so they imply a little more time an item (about 15 to 18 s) than the core seconds alone. Per-Job numbers: [summary](../evidence/2026-12-05-simfarm-scale/summary.json). These two runs were one-off measurements, not tests.
+
+Extrapolation, not a run ([summary](../evidence/2026-12-05-simfarm-scale/summary.json)): at the 1e5 run's throughput, a million such items take about 540 `cpu-upgrade` Job hours (price them at Hugging Face's current rate) and about 450 GB of npz shards; at 120 Jobs at once, about 4.5 hours.
+
 ## For agents
 
 - **Command:** `python -m kit simfarm plan SPEC.json OUT` then `python -m kit simfarm run OUT --workers N`; preflight with `python -m kit simfarm estimate SPEC.json --workers N --hours H`.
@@ -332,11 +367,12 @@ Stage registry: no stage option. The registry's stages read a real scroll; simfa
 
 ## Tests
 
-`python -m unittest tests.test_simfarm -v` (17 tests, about 2.5 minutes on 4 cores; the rendering tests skip without numpy, scipy and zarr). Covered: spec refusals, a bad parameter refused at plan, the NC license rule for texture libraries, per-item and order-free draws, shard parsing from SLURM and kit variables, `jobs` lines, a patch equal to the same crop of a full make (lab scan model, group 2, contact and w), two shards equal to one, deadline and `--max-items` stops and the redo of a shard without a record, `verify` catching a damaged record, npz shards with the loader, `index` and the card, the noink twin, the hardcases and scrolls kinds, and the command line including `estimate`. Not covered: a run on Hugging Face Jobs, writes through a bucket mount, more than a few items.
+`python -m unittest tests.test_simfarm tests.test_simfarm_scale -v` (17 tests in about 2.5 minutes on 4 cores, plus 3 scale tests in about 50 s; the rendering tests skip without numpy, scipy and zarr). Covered: spec refusals, a bad parameter refused at plan, the NC license rule for texture libraries, per-item and order-free draws, shard parsing from SLURM and kit variables, `jobs` lines, a patch equal to the same crop of a full make (lab scan model, group 2, contact and w), two shards equal to one, deadline and `--max-items` stops and the redo of a shard without a record, `verify` catching a damaged record, npz shards with the loader, `index` and the card, the noink twin, the hardcases and scrolls kinds, and the command line including `estimate`; packed equal to unpacked bit for bit across shard counts, streamed plans equal to listed ones, and the index and loader at a million fabricated rows. Not covered by the unit tests: a run on Hugging Face Jobs, writes through a mounted volume, rendering more than a few items (the Scale runs above were one-off measurements, not tests).
 
 ## History
 
 - 2026-12-02: patches render with kit.scrollfast (twin from one geometry pass, density halo), bit for bit the same shards, 2.3 times cheaper with a twin (released in [PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)).
+- 2026-12-04: scale: packed shards (`pack`), streamed plans (`plan`), records read from one listing, a numpy loader index; patches carry every truth array scrollsim2 returns. ([PR 429](https://github.com/ChaseHendrick/Scrolls/pull/429))
 - 2026-12-04: released publicly with ScrollSim 4 ([PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)).
 - 2026-11-25: first version: plan, estimate, run, status, verify, index and jobs; the patches, scrolls and hardcases kinds; coarse-label probes and grouped renders (released in [PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)).
 
