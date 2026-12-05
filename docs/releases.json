@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2026-12-04",
+      "released": "2026-12-05",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -1210,6 +1210,18 @@
           "evidence": "[checks and controls](docs/tools/mergedriver.md#checks-and-controls)",
           "line": "Stops git from reporting conflicts when two branches each add rows to the same table or index.",
           "area": "Releases and repository"
+        },
+        {
+          "id": "volpreview",
+          "name": "volpreview: quick looks at a volume",
+          "released": "2026-12-05",
+          "version": "1.0",
+          "summary": "Draws a slice, three axes side by side, a sweep GIF, a max or mean projection, an orbit GIF, a mask overlay or several volumes side by side from a local or remote OME-Zarr, reading only the chunks it draws, to a PNG or GIF.",
+          "command": "python -m kit volpreview VOLUME.zarr --views zyx -o three.png",
+          "page": "docs/tools/volpreview.md",
+          "evidence": "[checks and controls](docs/tools/volpreview.md#checks-and-controls)",
+          "line": "Slices, sweeps, projections and orbits of an OME-Zarr volume to a PNG or GIF, without a viewer.",
+          "area": "Viewers and apps"
         }
       ],
       "where": "main"

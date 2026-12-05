@@ -2168,67 +2168,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 222,
+     "end_line": 223,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 223,
-     "end_line": 251,
+     "start_line": 224,
+     "end_line": 252,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 252,
-     "end_line": 255,
+     "start_line": 253,
+     "end_line": 256,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 256,
-     "end_line": 266,
+     "start_line": 257,
+     "end_line": 267,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 267,
-     "end_line": 280,
+     "start_line": 268,
+     "end_line": 281,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 281,
-     "end_line": 290,
+     "start_line": 282,
+     "end_line": 291,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 291,
-     "end_line": 294,
+     "start_line": 292,
+     "end_line": 295,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 295,
-     "end_line": 304,
+     "start_line": 296,
+     "end_line": 305,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 305,
-     "end_line": 312,
+     "start_line": 306,
+     "end_line": 313,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 313,
-     "end_line": 324,
+     "start_line": 314,
+     "end_line": 325,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 325,
-     "end_line": 331,
+     "start_line": 326,
+     "end_line": 332,
      "applicable": true
     }
    ]
@@ -25662,6 +25662,158 @@
      "name": "Related",
      "start_line": 166,
      "end_line": 168,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "volpreview",
+   "name": "volpreview",
+   "tagline": "quick looks at a volume without a viewer",
+   "summary": "`python -m kit volpreview` draws a slice, several axes side by side, a sweep GIF, a projection, an orbit GIF, a mask overlay or a side-by-side comparison of a local or remote OME-Zarr to a PNG or GIF, reading only the chunks it draws.",
+   "status": "Current",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Viewers and apps",
+   "commands": [
+    "python -m kit volpreview",
+    "python -m kit.volpreview"
+   ],
+   "imports": [
+    "from kit import volpreview"
+   ],
+   "code": [
+    {
+     "path": "kit/volpreview.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/cli.py",
+     "symbols": [
+      "build_parser"
+     ]
+    }
+   ],
+   "tests": [
+    "tests/test_volpreview.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed. Pictures of prize-eligible scrolls stay private; public pictures follow [the public media rule](../media/README.md)"
+   },
+   "checked": {
+    "date": "2026-12-05",
+    "commit": "fbf3687"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`volpreview`",
+    "Status": "Current",
+    "Kind": "kit command, kit module",
+    "Area": "Viewers and apps",
+    "Run": "`python -m kit volpreview`, `python -m kit.volpreview`, `from kit import volpreview`",
+    "Code": "`kit/volpreview.py`, `kit/cli.py` (`build_parser`)",
+    "Tests": "`tests/test_volpreview.py`",
+    "Needs": "Python 3.10 or newer, numpy, zarr 3 and Pillow. URLs also need fsspec, aiohttp and requests; `s3://` URLs need s3fs",
+    "Runs on": "Any CPU. A 128 x 256 x 256 voxel crop of a public scan over HTTPS: 2.4 s for three views, 5.5 s for a 12-frame orbit (measured 2026-12-05, 4-core cloud container)",
+    "Network": "None for local zarrs. For a URL it reads the zarr metadata and the chunks inside the drawn box from that host, such as `vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` (anonymous)",
+    "Writes": "The one PNG or GIF named by `-o` (its folder is created). Nothing else",
+    "Go-ahead": "Not needed. Pictures of prize-eligible scrolls stay private; public pictures follow [the public media rule](../media/README.md)",
+    "Released": "Public `main` from the change that adds it, a line of the Scrolls kit release entry",
+    "Checked": "2026-12-05 against commit `fbf3687`"
+   },
+   "page": "docs/tools/volpreview.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 44,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 45,
+     "end_line": 58,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 59,
+     "end_line": 66,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 67,
+     "end_line": 101,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 102,
+     "end_line": 124,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 125,
+     "end_line": 128,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 129,
+     "end_line": 138,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 139,
+     "end_line": 154,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 155,
+     "end_line": 162,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 163,
+     "end_line": 166,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 167,
+     "end_line": 176,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 177,
+     "end_line": 180,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 181,
+     "end_line": 184,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 185,
+     "end_line": 190,
      "applicable": true
     }
    ]

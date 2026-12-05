@@ -71,13 +71,14 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Viewers and apps</b> (5)</summary>
+<summary><b>Viewers and apps</b> (6)</summary>
 
 | Tool | What it does |
 | --- | --- |
 | [Offline ink map comparison viewer](docs/tools/view.md) | Builds one offline HTML page to compare ink maps, their differences, labels and the mask. |
 | [Terminal look and mouse viewer](docs/tools/termstyle.md) | Gives every kit command and script one styled terminal look, plain for pipes and --json, with a full-screen mouse viewer. |
 | [Tool connection instructions](docs/tools/spaceconnect.md) | Writes and checks connection instructions and code examples for the public tools' hosted pages. |
+| [volpreview: quick looks at a volume](docs/tools/volpreview.md) | Slices, sweeps, projections and orbits of an OME-Zarr volume to a PNG or GIF, without a viewer. |
 | [Volume on a sheet in Neuroglancer](docs/tools/sheetview.md) | Samples a CT or prediction volume on a tifxyz surface and writes a mesh and Neuroglancer view. |
 | [Volume overlay links](docs/tools/volumeview.md) | Creates Neuroglancer overlay links from supplied volume metadata. |
 
