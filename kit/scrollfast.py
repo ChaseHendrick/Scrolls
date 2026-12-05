@@ -270,8 +270,7 @@ class FastScroll2(s2.Scroll2):
             else:
                 term = noise[j]
             v = v + term
-        ct = np.clip(np.rint(v), 0, 255).astype(np.uint8)
-        return ct
+        return self.to_gray(v, box)
 
 
 def make(params):

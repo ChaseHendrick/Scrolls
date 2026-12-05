@@ -182,6 +182,18 @@ EXTRA = {
     "ink_space": 0.18,     # share of letter places left blank (word spaces)
     "ink_stroke": 0.12,    # stroke width of the procedural glyphs, share of the letter height
     "ink_glyphs": "auto",  # auto (DejaVu Sans Greek capitals via Pillow when found, else strokes), font or strokes
+    # Scanner-style quantization ("Scanner-style quantization" on the tool page). Off by default (quant 0), so the CT is
+    # rounded and clipped to 0 to 255 as before, bit for bit. On: the float render is windowed to 16 bit by
+    # percentiles of a fixed probe, then windowed again to 8 bit with a gamma and optional dithering.
+    "quant": 0,            # 1: the scanner-style chain; 0: off
+    "quant_lo": 0.01,      # percentile of the probe mapped to 16-bit 0 (the 2026 scrollprize.org FAQ: 0.01)
+    "quant_hi": 99.99,     # percentile mapped to 16-bit 65535 (the FAQ: 99.99; 0.1 and 99.9 for Scrolls 1 and 2)
+    "quant_lo8": 0.0,      # percentile of the probe's 16-bit values mapped to 8-bit 0 (an assumption)
+    "quant_hi8": 100.0,    # percentile mapped to 8-bit 255 (an assumption; 0 and 100 keep the whole 16-bit range)
+    "quant_gamma": 1.0,    # power applied to the 0 to 1 windowed value (1: linear; an assumption)
+    "quant_dither": 0.0,   # amplitude of uniform dither added before the 8-bit rounding, in 8-bit steps (0 off)
+    "quant_var": 0.0,      # seeded variation: relative sd of the percentile tails and of the gamma, per scroll
+    "quant_probe": 32,     # edge of each of the probe's cubes, voxels
 }
 DEFAULTS = dict(json.loads(json.dumps(BASE)), **EXTRA)
 PRESETS = {
@@ -277,6 +289,7 @@ def params(over=None, preset=None):
     _check_library(p)
     _check_physics(p)
     _check_ink(p)
+    _check_quant(p)
     if int(p["supersample"]) < 1:
         raise SimError("supersample is 1 or more")
     for k in ("psf_z", "psf_xy", "noise_corr", "edge"):
@@ -436,6 +449,76 @@ def _check_ink(p):
         raise SimError("ink_space lies in 0 to below 1")
     if p["ink_glyphs"] not in ("auto", "font", "strokes"):
         raise SimError("ink_glyphs is auto, font or strokes")
+
+
+QUANT_GRID = 3      # the quantization probe is QUANT_GRID x QUANT_GRID cubes at mid height
+QUANT_SALT = 61     # stream of the window's seeded variation
+QUANT_DITHER_SALT = 610   # hash salt of the dither
+
+
+def _check_quant(p):
+    """Refuse quantization values out of range."""
+    if int(p["quant"]) not in (0, 1):
+        raise SimError("quant is 0 or 1")
+    lo, hi, lo8, hi8 = (float(p[k]) for k in ("quant_lo", "quant_hi", "quant_lo8", "quant_hi8"))
+    if not (0 <= lo < hi <= 100 and 0 <= lo8 < hi8 <= 100):
+        raise SimError("quant_lo below quant_hi and quant_lo8 below quant_hi8, all in 0 to 100")
+    if float(p["quant_gamma"]) <= 0 or float(p["quant_dither"]) < 0 or float(p["quant_var"]) < 0:
+        raise SimError("quant_gamma is above 0; quant_dither and quant_var are 0 or more")
+    if float(p["quant_dither"]) > 2:
+        raise SimError("quant_dither lies in 0 to 2 (8-bit steps)")
+    if int(p["quant_probe"]) < 8:
+        raise SimError("quant_probe is 8 voxels or more")
+
+
+def quant_window(p, vals):
+    """The quantization window of parameters P from the probe's float gray values VALS: the percentiles quant_lo,
+    quant_hi (float to 16 bit) and quant_lo8, quant_hi8 (16 bit to 8 bit) and quant_gamma, each varied by quant_var
+    from the [seed, QUANT_SALT] stream (the tails scaled by exp(quant_var n), the gamma likewise)."""
+    np = _np()
+    var = float(p["quant_var"])
+    n = np.random.default_rng([int(p["seed"]), QUANT_SALT]).standard_normal(5)
+
+    def tail(lo, hi, a, b):
+        lo2 = min(lo * math.exp(var * a), 49.0)
+        hi2 = max(100 - (100 - hi) * math.exp(var * b), 51.0)
+        return lo2, hi2
+
+    lo, hi = tail(float(p["quant_lo"]), float(p["quant_hi"]), n[0], n[1])
+    flo, fhi = (float(x) for x in np.percentile(vals, [lo, hi]))
+    if not fhi > flo:
+        fhi = flo + 1.0
+    u16 = np.clip(np.rint((vals - flo) / (fhi - flo) * 65535.0), 0, 65535)
+    lo8, hi8 = tail(float(p["quant_lo8"]), float(p["quant_hi8"]), n[2], n[3])
+    if float(p["quant_lo8"]) == 0 and float(p["quant_hi8"]) == 100:
+        a16, b16 = 0.0, 65535.0
+    else:
+        a16, b16 = (float(x) for x in np.percentile(u16, [lo8, hi8]))
+        if not b16 > a16:
+            b16 = a16 + 1.0
+    gamma = float(p["quant_gamma"]) * math.exp(var * n[4])
+    return {"lo": round(flo, 6), "hi": round(fhi, 6), "lo16": a16, "hi16": b16, "gamma": round(gamma, 6),
+            "dither": float(p["quant_dither"]), "percentiles": [round(lo, 6), round(hi, 6), round(lo8, 6),
+                                                                round(hi8, 6)]}
+
+
+def quantize(v, win, seed, box):
+    """The scanner-style chain on float gray values V over the box (Z0, Z1, Y0, Y1, X0, X1): to 16 bit (uint16
+    values, win lo and hi mapped to 0 and 65535, clipped), then to 8 bit (win lo16 and hi16 mapped to 0 and 1,
+    clipped, raised to win gamma, times 255, plus the dither hashed by position, rounded and clipped). Returns uint8."""
+    np = _np()
+    u16 = np.clip(np.rint((v.astype(np.float64) - win["lo"]) * (65535.0 / (win["hi"] - win["lo"]))), 0, 65535)
+    t = np.clip((u16 - win["lo16"]) / (win["hi16"] - win["lo16"]), 0.0, 1.0)
+    if win["gamma"] != 1.0:
+        t = t ** win["gamma"]
+    t = t * 255.0
+    if win["dither"] > 0:
+        Z0, Z1, Y0, Y1, X0, X1 = box
+        z = np.arange(Z0, Z1)[:, None, None]
+        y = np.arange(Y0, Y1)[None, :, None]
+        x = np.arange(X0, X1)[None, None, :]
+        t = t + win["dither"] * (_u01(np, _hash3(np, seed, QUANT_DITHER_SALT, z, y, x), 0) - 0.5)
+    return np.clip(np.rint(t), 0, 255).astype(np.uint8)
 
 
 def noink(over=None):
@@ -1522,6 +1605,8 @@ class Scroll2(Roll):
             self._cup_field()
         if self.p2["library"]:
             self._library()
+        if int(self.p2["quant"]):
+            self.quant_window()
 
     def _cup_field(self):
         """Beam hardening's cupping, on a coarse grid (CUP_Z x CUP_XY x CUP_XY voxels): for each grid point the
@@ -1646,6 +1731,17 @@ class Scroll2(Roll):
         """The CT (uint8) and labels of the box, rendered with a halo so no filter sees the block edge. WITH_INK adds
         a fourth value, the 3D ink truth of the box (uint8, 1 inside the ink)."""
         np = _np()
+        v, labels, air, inkv, box, h = self._scan_float(z0, z1, y0, y1, x0, x1, air)
+        ct = self.to_gray(v, box)
+        core = (slice(h, h + z1 - z0), slice(h, h + y1 - y0), slice(h, h + x1 - x0))
+        if with_ink:
+            return ct[core], labels[core], bool(air), inkv[core].astype(np.uint8)
+        return ct[core], labels[core], bool(air)
+
+    def _scan_float(self, z0, z1, y0, y1, x0, x1, air=None):
+        """The scan model on the box and its halo, before the gray values are rounded: (gray values as float32,
+        labels, air, ink truth, the halo box (Z0, Z1, Y0, Y1, X0, X1), the halo)."""
+        np = _np()
         nd = _ndi()
         p = self.p2
         h = self.halo()
@@ -1704,11 +1800,51 @@ class Scroll2(Roll):
             if s1 is not None:
                 band = band - nd.gaussian_filter(w, s1, mode="nearest")
             v = v + np.float32(sd / nps_band_gain(j)) * band
-        ct = np.clip(np.rint(v), 0, 255).astype(np.uint8)
-        core = (slice(h, h + z1 - z0), slice(h, h + y1 - y0), slice(h, h + x1 - x0))
-        if with_ink:
-            return ct[core], labels[core], bool(air), inkv[core].astype(np.uint8)
-        return ct[core], labels[core], bool(air)
+        return v, labels, air, inkv, (Z0, Z1, Y0, Y1, X0, X1), h
+
+    # ------------------------------------------------------------------ scanner-style quantization (off by default)
+    def to_gray(self, v, box):
+        """Gray values (uint8) of the float gray values V on the box (Z0, Z1, Y0, Y1, X0, X1). With quant 0 (the
+        default) V rounded and clipped to 0 to 255, as every release before; with quant 1 the scanner-style chain
+        (`quantize`) with the scroll's fixed window (`quant_window`)."""
+        np = _np()
+        if not int(self.p2["quant"]):
+            return np.clip(np.rint(v), 0, 255).astype(np.uint8)
+        return quantize(v, self.quant_window(), self.p2["seed"], box)
+
+    def quant_probe(self):
+        """The fixed probe boxes the quantization window is measured on: QUANT_GRID x QUANT_GRID cubes of edge
+        quant_probe at mid height, centered at the quarter points of the box in y and x (z0, z1, y0, y1, x0, x1)."""
+        e = int(self.p2["quant_probe"])
+        Z, Y, X = self.p2["shape"]
+        zc = Z // 2
+        out = []
+        for i in range(1, QUANT_GRID + 1):
+            for j in range(1, QUANT_GRID + 1):
+                yc, xc = Y * i // (QUANT_GRID + 1), X * j // (QUANT_GRID + 1)
+                z0, y0, x0 = max(0, zc - e // 2), max(0, yc - e // 2), max(0, xc - e // 2)
+                out.append((z0, min(Z, z0 + e), y0, min(Y, y0 + e), x0, min(X, x0 + e)))
+        return out
+
+    def quant_window(self):
+        """The scroll's quantization window, measured once on the fixed probe (`quant_probe`) with the seeded
+        variation drawn from the [seed, QUANT_SALT] stream, so every block uses the same window: a dict of lo and hi
+        (float gray values mapped to 0 and 65535), lo16 and hi16 (16-bit values mapped to 0 and 255), gamma and
+        dither. The probe is rendered without the ink writer, so a scroll and its noink twin share the window."""
+        if getattr(self, "_quant", None) is None:
+            np = _np()
+            p = self.p2
+            vals = []
+            ink_on, self.ink_on = self.ink_on, False     # measured without ink: a scroll and its noink twin share it
+            try:
+                for b in self.quant_probe():
+                    v, _, _, _, _, h = self._scan_float(*b)
+                    vals.append(v[h:v.shape[0] - h, h:v.shape[1] - h, h:v.shape[2] - h].ravel())
+            finally:
+                self.ink_on = ink_on
+            vals = np.concatenate(vals).astype(np.float64)
+            self._quant = quant_window(p, vals)
+        return self._quant
 
     # ------------------------------------------------------------------ texture library
     def _library(self):
@@ -3465,6 +3601,8 @@ def _map_resume(pool, sc, out, shapes, blocks, done, workers, deadline, spare, m
                    "scroll. " + ("Ink is off (the ink_* parameters turn it on)." if not sc.ink_on else
                                  "Its ink is a simple layer model, not calibrated against real ink." if not
                                  int(sc.p2["ink_off"]) else "This is the noink twin: ink truth, no ink in the CT.")}
+    if int(sc.p2["quant"]):                             # recorded only when on, so truth.json is as before when off
+        doc_s["quantization"] = sc.quant_window()
     doc.update(doc_s)
     (out / "truth.json").write_text(json.dumps(doc, indent=1) + "\n")
     return doc
