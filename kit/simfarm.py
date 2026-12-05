@@ -91,6 +91,17 @@ def _sha(x):
     return hashlib.sha256(json.dumps(x, sort_keys=True).encode()).hexdigest()
 
 
+# Spec fields added after the first public release, with their defaults. Left out of the spec hash while they hold
+# their default, and filled into a manifest that lacks them, so a dataset planned by earlier code still resumes,
+# indexes and loads.
+LATER_FIELDS = {"split": {}}
+
+
+def spec_sha(s):
+    """SHA-256 of spec S, leaving out LATER_FIELDS that hold their default."""
+    return _sha({k: v for k, v in s.items() if not (k in LATER_FIELDS and v == LATER_FIELDS[k])})
+
+
 # ------------------------------------------------------------------------------------------------------------ spec
 MERGE_FIELDS = ("set", "vary", "patch", "scroll", "hardcases")     # extends merges these key by key
 
@@ -288,7 +299,7 @@ def plan(spec, out):
     """Write OUT/manifest.json. A second plan of the same spec is a no-op; another spec into the same OUT is refused."""
     s = load_spec(spec)
     out = Path(out)
-    man = {"tool": "kit.simfarm", "schema": SCHEMA, "spec": s, "spec_sha256": _sha(s),
+    man = {"tool": "kit.simfarm", "schema": SCHEMA, "spec": s, "spec_sha256": spec_sha(s),
            "scrollsim2_code_sha256": _sim().code_sha256(), "simfarm_code_sha256": code_sha256()}
     if s["plan"] == "streamed":                 # items derive from the spec on the fly: a few KB at any size
         man["items"] = None
@@ -323,6 +334,8 @@ def load_manifest(out):
         raise FarmError(f"{out}: no manifest ({e}); run plan first")
     if man.get("schema") != SCHEMA:
         raise FarmError(f"{out}: manifest schema {man.get('schema')}, this code reads {SCHEMA}")
+    for k, v in LATER_FIELDS.items():                   # a manifest planned before the field existed
+        man["spec"].setdefault(k, json.loads(json.dumps(v)))
     return man
 
 
@@ -446,7 +459,7 @@ def plan_groups(specs, out):
     checked = []
     for name, sp in groups:
         s = load_spec(sp)
-        sha = _sha(s)
+        sha = spec_sha(s)
         if name in known and known[name]["spec_sha256"] != sha:
             raise FarmError(f"group {name!r} in {out} holds another spec; give the new spec another name")
         checked.append((name, s, sha))
