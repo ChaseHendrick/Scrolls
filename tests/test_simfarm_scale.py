@@ -44,6 +44,10 @@ class ScaleTest(unittest.TestCase):
             self.assertLess((Path(d) / "b" / "manifest.json").stat().st_size, 4000)
             for i in range(SPEC["items"]):
                 self.assertEqual(sf.get_item(a, i), sf.get_item(b, i))
+            for man in (a, b):                                  # both plans refuse an index outside the plan
+                for bad in (-1, SPEC["items"]):
+                    with self.assertRaises(sf.FarmError):
+                        sf.get_item(man, bad)
         with self.assertRaises(sf.FarmError):
             sf.load_spec(dict(SPEC, plan="lazy"))
         with self.assertRaises(sf.FarmError):

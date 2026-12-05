@@ -336,7 +336,7 @@ Hugging Face Jobs (`hf jobs hardware`, 25 Nov 2026): `cpu-upgrade` is 8 vCPU and
 
 ## Scale
 
-Two spec fields take a dataset from thousands of items to millions without changing a single row of data:
+Two spec fields take a dataset from thousands of items toward a million without changing a single row of data (1e5 items rendered on Hugging Face Jobs; a million extrapolated from that run, and indexing and loading tested on a million fabricated rows):
 
 - **Packed shards** (`pack` K). One file and one record per item means a million files and records at a million items, past what many file systems and Hugging Face repositories hold comfortably. With `pack` K each shard file holds K items' rows in item order. Every item still renders from its own seed and stream, so a packed row equals the same row of an unpacked item bit for bit, and any shard count gives the same files (both tested). `run --shard I/N` takes every Nth pack; a killed job redoes only packs without a record.
 - **Streamed plans** (`plan` `streamed`). `manifest.json` stores the spec, not the items, and `get_item(man, i)` draws item i on demand, the same dict a listed plan holds (tested). `plan` checks 64 items' parameters up front; every item is checked again when it renders.
@@ -349,9 +349,9 @@ Measured locally (4 Dec 2026, 4-core cloud container, 2 workers, with the test s
 | 1e4 | 40 of 250 items | 9,850 of 10,000 | 14.5 | 1,640 | 446 KB |
 | 1e5 | 500 of 200 items | 98,200 of 100,000 | 14.3 | 1,864 | 447 KB |
 
-In the 1e4 run the job deadline guard stopped six packs in four Jobs before they started (each Job held ten packs for eight workers, so a second wave did not fit); a rerun renders them. In the 1e5 run each Job held one wave of eight packs; 491 Jobs finished and 9, started together, ran on slow hosts (one measured 39 core seconds an item) and hit their 17-minute cap. Core seconds count each of the 8 vCPU as a core.
+In the 1e4 run the job deadline guard stopped six packs in four Jobs before they started (each Job held ten packs for eight workers, so a second wave did not fit); a rerun renders them. In the 1e5 run each Job held one wave of eight packs; 491 Jobs finished and 9, started together, ran on slow hosts (one measured 39 core seconds an item) and hit their 17-minute cap. Core seconds count each of the 8 vCPU as a core; items per Job hour include each Job's start-up, so they imply a little more time an item (about 15 to 18 s) than the core seconds alone. Per-Job numbers: [summary](../evidence/2026-12-05-simfarm-scale/summary.json). These two runs were one-off measurements, not tests.
 
-Extrapolation, not a run: at the 1e5 run's throughput, a million such items take about 540 `cpu-upgrade` Job hours (price them at Hugging Face's current rate) and about 450 GB of npz shards; at 120 Jobs at once, about 4.5 hours.
+Extrapolation, not a run ([summary](../evidence/2026-12-05-simfarm-scale/summary.json)): at the 1e5 run's throughput, a million such items take about 540 `cpu-upgrade` Job hours (price them at Hugging Face's current rate) and about 450 GB of npz shards; at 120 Jobs at once, about 4.5 hours.
 
 ## For agents
 
@@ -367,7 +367,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; simfa
 
 ## Tests
 
-`python -m unittest tests.test_simfarm tests.test_simfarm_scale -v` (17 tests in about 2.5 minutes on 4 cores, plus 3 scale tests in about 50 s; the rendering tests skip without numpy, scipy and zarr). Covered: spec refusals, a bad parameter refused at plan, the NC license rule for texture libraries, per-item and order-free draws, shard parsing from SLURM and kit variables, `jobs` lines, a patch equal to the same crop of a full make (lab scan model, group 2, contact and w), two shards equal to one, deadline and `--max-items` stops and the redo of a shard without a record, `verify` catching a damaged record, npz shards with the loader, `index` and the card, the noink twin, the hardcases and scrolls kinds, and the command line including `estimate`; packed equal to unpacked bit for bit across shard counts, streamed plans equal to listed ones, and the index and loader at a million fabricated rows. Not covered: a run on Hugging Face Jobs, writes through a bucket mount, more than a few items.
+`python -m unittest tests.test_simfarm tests.test_simfarm_scale -v` (17 tests in about 2.5 minutes on 4 cores, plus 3 scale tests in about 50 s; the rendering tests skip without numpy, scipy and zarr). Covered: spec refusals, a bad parameter refused at plan, the NC license rule for texture libraries, per-item and order-free draws, shard parsing from SLURM and kit variables, `jobs` lines, a patch equal to the same crop of a full make (lab scan model, group 2, contact and w), two shards equal to one, deadline and `--max-items` stops and the redo of a shard without a record, `verify` catching a damaged record, npz shards with the loader, `index` and the card, the noink twin, the hardcases and scrolls kinds, and the command line including `estimate`; packed equal to unpacked bit for bit across shard counts, streamed plans equal to listed ones, and the index and loader at a million fabricated rows. Not covered by the unit tests: a run on Hugging Face Jobs, writes through a mounted volume, rendering more than a few items (the Scale runs above were one-off measurements, not tests).
 
 ## History
 

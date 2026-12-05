@@ -259,11 +259,11 @@ def code_sha256():
 # ------------------------------------------------------------------------------------------------------------ items
 def get_item(man, i):
     """Item I: from the listed manifest, or drawn from the spec (a streamed plan); the same dict either way."""
-    if man.get("items") is not None:
-        return man["items"][i]
     s = man["spec"]
     if not 0 <= int(i) < s["items"]:
         raise FarmError(f"item {i} is outside 0 to {s['items'] - 1}")
+    if man.get("items") is not None:
+        return man["items"][int(i)]
     return {"id": item_id(i), "index": int(i), "over": draw(s, i) if s["kind"] != "hardcases" else {}}
 
 
