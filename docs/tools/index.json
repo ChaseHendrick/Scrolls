@@ -17511,6 +17511,150 @@
    ]
   },
   {
+   "id": "scrollinf",
+   "name": "scrollinf",
+   "tagline": "an infinite synthetic scroll, rendered lazily",
+   "summary": "A ScrollSim-style rolled sheet with no end in z: any box at any height is rendered on demand from the seed and the voxel position, with exact truth, seamless across chunk borders, and a patch stream that never repeats.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Training",
+   "commands": [
+    "python -m kit.scrollinf block Z0 Z1"
+   ],
+   "imports": [
+    "from kit.scrollinf import InfiniteScroll, patches, torch_dataset"
+   ],
+   "code": [
+    {
+     "path": "kit/scrollinf.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_scrollinf.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-05",
+    "commit": "1dde49f"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`scrollinf`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Training",
+    "Run": "`python -m kit.scrollinf block Z0 Z1`; library `from kit.scrollinf import InfiniteScroll, patches, torch_dataset`",
+    "Code": "`kit/scrollinf.py`",
+    "Tests": "`tests/test_scrollinf.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy; torch only for `torch_dataset`. No scroll data",
+    "Runs on": "CPU, one core. One 64^3 chunk inside the roll: 0.59 s; one 64 x 256 x 256 slab (the whole default section): 13.2 s (4-core x86_64 container, 5 Dec 2026, one run each)",
+    "Network": "None",
+    "Writes": "Nothing, or one `.npz` with `block --out`",
+    "Go-ahead": "Not needed",
+    "Released": "Not yet (this change)",
+    "Checked": "2026-12-05 against commit `1dde49f`"
+   },
+   "page": "docs/tools/scrollinf.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 33,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 34,
+     "end_line": 39,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 40,
+     "end_line": 65,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 66,
+     "end_line": 71,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 72,
+     "end_line": 86,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 87,
+     "end_line": 99,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 100,
+     "end_line": 117,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 118,
+     "end_line": 121,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 122,
+     "end_line": 145,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 146,
+     "end_line": 149,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 150,
+     "end_line": 153,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 154,
+     "end_line": 163,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 164,
+     "end_line": 167,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 168,
+     "end_line": 171,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 172,
+     "end_line": 176,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "scrollsim2",
    "name": "scrollsim2",
    "tagline": "a full-scale synthetic scroll with exact truth",
@@ -17677,7 +17821,7 @@
     {
      "name": "Related",
      "start_line": 935,
-     "end_line": 943,
+     "end_line": 944,
      "applicable": true
     }
    ]
