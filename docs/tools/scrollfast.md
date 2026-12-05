@@ -114,6 +114,7 @@ kit.scrollsim2 parameters (see [scrollsim2](scrollsim2.md)). `bench` takes a kit
 - `density_halo`: `ceil(4 (max(hypot(blur, psf_z), hypot(blur, psf_xy)) + edge_sigma)) + 2`, plus the phase filter's halo, at most `halo()`; the full halo when a texture library is set, because its tiles read the density.
 - `voxels(..., pair=True)` adds each winding's ply density to the twin before the ink writer changes it.
 - `_scan_chain` is Scroll2's scan model with the noise fields made on the box grown by `halo() - density_halo()` voxels and cut back; a dict keeps them for the twin.
+- The last step is Scroll2's `to_gray`: plain rounding, or with `quant` 1 the scanner-style quantization with the scroll's one window, its dither hashed by position, so the smaller density box changes nothing. The twin uses the scroll's window, which equals the noink twin scroll's own (the probe is rendered without ink).
 
 ## Cost and time
 
@@ -131,10 +132,11 @@ See the [record](../evidence/2026-12-02-scrollfast-bench/README.md): 1.16x on on
 
 ## Tests
 
-`python -m unittest tests.test_scrollfast -v` (9 tests, about 5 minutes on 4 cores): CT, labels, ink truth and the twin against Scroll2 and a separate noink scroll, bit for bit, with the scan model, sheet physics, sheet ends, ink, a texture library and supersampling; air blocks; block independence; the density halo; the bench's refusal. The bench itself is not run by the tests (about 3 minutes).
+`python -m unittest tests.test_scrollfast -v` (9 tests, about 5 minutes on 4 cores): CT, labels, ink truth and the twin against Scroll2 and a separate noink scroll, bit for bit, with the scan model, sheet physics, sheet ends, ink, a texture library and supersampling; air blocks; block independence; the density halo; the bench's refusal. `tests/test_scrollsim2_quant.py` checks the same equality, twin included, with scanner-style quantization on. The bench itself is not run by the tests (about 3 minutes).
 
 ## History
 
+- 2026-12-05: equal bit for bit with scanner-style quantization on (`14df7fa`).
 - 2026-12-02: first version ([PR 419](https://github.com/ChaseHendrick/Scrolls/pull/419)).
 
 ## Related

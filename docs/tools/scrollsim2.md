@@ -150,6 +150,22 @@ Measured with `python scripts/scrollsim4/measure.py` on one 32 x 320 x 320 synth
 
 Reading: the stadium keeps thickness and length exactly where the affine squash thins sheets (median gradient 1.5844) and shortens windings (0.77098); buckles and folds bend sheets on purpose, so they keep neither exactly (the folded preset stretches the sheet by 0.69 to 1.841 between its 5th and 95th percentiles). Crushed renders cost about 1.1 to 1.3 times a round one. Also in 4.0: [simfarm](simfarm.md) (datasets at scale) and [simpaint](simpaint.md) (learned texture over Hard Cases layouts). Realism is unchanged by 4.0: no simulated set passes the realism judge (below).
 
+### Scanner-style quantization
+
+Off by default (`quant` 0): the CT is the float render rounded and clipped to 0 to 255, as in every release before, bit for bit. With `--set quant=1` the render goes through the chain a scan's release goes through instead: the float gray values are windowed to 16 bit by two percentiles, then windowed again to 8 bit, with a gamma and optional dithering.
+
+- Float to 16 bit: the `quant_lo` and `quant_hi` percentiles of a fixed probe map to 0 and 65,535, clipped. Sourced fact: the Vesuvius Challenge FAQ (https://scrollprize.org/faq, read 2026-12-05) says its 16-bit `.tif` slices map the raw float range to 0 to 2^16 - 1 with "the 0.01 percentile and 99.99 percentile as the window min and max" for the fragments and later scans, and 0.1 and 99.9 for Scrolls 1 and 2, and that the minimum was not clamped at zero, so air stays gray and noisy. The defaults 0.01 and 99.99 follow it.
+- 16 bit to 8 bit: the `quant_lo8` and `quant_hi8` percentiles of the probe's 16-bit values map to 0 and 1, clipped, raised to `quant_gamma` (scikit-image names the two steps `rescale_intensity` and `adjust_gamma`: https://scikit-image.org/docs/stable/api/skimage.exposure.html, read 2026-12-05), times 255, plus `quant_dither` times a uniform value in -0.5 to 0.5 hashed by voxel position, then rounded and clipped. These values are assumptions: the FAQ does not state how the 8-bit OME-Zarr volumes are windowed. The defaults 0 and 100 keep the whole 16-bit range (a plain divide by 257), gamma 1, no dither.
+- One window per scroll: the probe is `QUANT_GRID` x `QUANT_GRID` (3 x 3) cubes of edge `quant_probe` at mid height, centered at the quarter points in y and x, rendered once at set-up (`Scroll2.quant_window()`, before workers fork) without the ink writer, so every block, the scroll and its noink twin all use the same window. A block's values do not depend on which block came first or on its halo; the dither is a function of position, so blocks meet seamlessly.
+- Seeded variation: `quant_var` above 0 scales each percentile tail and the gamma by exp(`quant_var` n), n standard normal from the `[seed, 61]` stream, so items of a dataset get different windows; `truth.json` records the window as `quantization` (only when on).
+
+```bash
+python -m kit.scrollsim2 make /tmp/q --preset smoke --set quant=1 --set quant_gamma=0.8 --set quant_dither=1 --set quant_var=0.2
+python -c "import json; print(json.load(open('/tmp/q/truth.json'))['quantization'])"
+```
+
+[scrollfast](scrollfast.md) applies the same chain and stays equal bit for bit (`tests/test_scrollsim2_quant.py`). The labels and every truth volume do not change.
+
 ## Realism: in progress
 
 The volumes do not yet look or score like real CT. The CT scan model above gives the scan's side of realism the right kinds of effects, but its preset numbers are chosen by eye and from one published setup, not measured.
@@ -633,6 +649,8 @@ usage: python -m kit.scrollsim2 info [-h] sim
 | `phase_model(p)` | dict or None | | The phase filter for parameters P: `a_object_vox2`, `a_recon_vox2`, `ratio`, the fitted `gaussians`, `max_error`, `halo`; None when `phase_mm` is 0 |
 | `apply_phase(v, ph)` | float32 array | | Applies a `phase_model` filter to a gray volume |
 | `scan_report(p)` | dict | | The derived scan model, as `truth.json` `scan_model` records it |
+| `quant_window(p, vals)` | dict: `lo`, `hi`, `lo16`, `hi16`, `gamma`, `dither`, `percentiles` | | The scanner-style quantization window of parameters P from the probe's float gray values VALS, with the seeded variation (`quant_var`); `Scroll2.quant_window()` measures it once on the scroll's probe (`Scroll2.quant_probe()`, a list of boxes) |
+| `quantize(v, win, seed, box)` | uint8 array | | Float gray values V over BOX (Z0, Z1, Y0, Y1, X0, X1) through the window WIN: to 16 bit, then to 8 bit with gamma and dither hashed by position; `Scroll2.to_gray(v, box)` picks it when `quant` is 1 and plain rounding otherwise |
 | `measure_nps(vol, tile=32, share=0.25, mask=None)` | dict: freq, psd, count, variance, tiles | `SimError` on a crop smaller than a tile, a mask of another shape, or no tile inside the mask | Label-free noise power spectrum of a crop |
 | `fit_nps(freq, psd, count=None, tile=32)` | dict: nps, variance_fit, relative_error | | Band sds whose summed spectrum fits a measured one |
 | `ramp_nps(total_sd, cutoff=0.5, n=32)` | list | | Band sds for filtered back-projection noise (a Hann-windowed ramp) |
@@ -706,6 +724,10 @@ CT scan model keys (all off at the defaults):
 | `cupping` | 0 | share of sheet contrast lost where the mean path through the roll is longest (below 1) |
 | `axis_yx` | `[]` | rotation axis (y, x) the rings center on; `[]` is the box center |
 | `slab_z`, `slab_gain` | 0, 0 | acquisition slab height (0: one slab) and the sd of each slab's gain step |
+| `quant` | 0 | 1: scanner-style quantization ("Scanner-style quantization" above); 0 is plain rounding, as before |
+| `quant_lo`, `quant_hi` | 0.01, 99.99 | probe percentiles mapped to 16-bit 0 and 65,535 (the FAQ's values) |
+| `quant_lo8`, `quant_hi8`, `quant_gamma` | 0, 100, 1 | probe percentiles of the 16-bit values mapped to 8-bit 0 and 255, and the gamma (assumptions) |
+| `quant_dither`, `quant_var`, `quant_probe` | 0, 0, 32 | dither amplitude in 8-bit steps (0 to 2), seeded variation of the window, edge of the probe cubes (8 voxels or more) |
 
 Scan presets (a starting point, not a calibration):
 
@@ -740,6 +762,7 @@ Scan presets (a starting point, not a calibration):
 | `render` | object | blocks, blocks done, air blocks, `stopped` (`deadline`, `max_blocks` or null), seconds per phase, `peak_rss_mb`, `verified` |
 | `surface_residual_vox` | float | worst surface round-trip error (with `--surfaces`) |
 | `ink` | object | `{"on": false}` when ink is off; else `painted` (false for the noink twin), `twin`, the `ink_*` params, `thickness_vox`, `depth_vox`, `glyphs` and `atlas_sha256`, `lines_per_column`, `places_per_line`, `pattern_share` (share of the sheet's area inked, from about a million random sheet points), `pattern_cover_mean`, `source`, `note` |
+| `quantization` | object | with `quant` 1 only: the window (`lo`, `hi`, `lo16`, `hi16`, `gamma`, `dither`, `percentiles`) |
 | `ink_surface_share` | float | share of valid recto surface points inked (ink on, with `--surfaces`) |
 
 | Exit code | Meaning |
@@ -757,6 +780,11 @@ Scan presets (a starting point, not a calibration):
 | `a crushed scroll needs squash 1: the stadium flattening replaces the affine squash (--preset crushed sets it)` | `flat` set with the default squash 0.5 | add `--set squash=1`, or use `--preset crushed` |
 | `a crushed scroll draws its crush axis from the seed: alpha must stay below 0` | `flat` with a fixed `alpha` (for example the pilot preset) | leave `alpha` at -1 |
 | `buckle and overturn fold a crushed scroll: set flat (or flat_core) above 0, or use --preset crushed` | folds without a crush | set `flat`, or use `--preset folded` |
+| `quant is 0 or 1` | another value for `quant` | 0 (off) or 1 |
+| `quant_lo below quant_hi and quant_lo8 below quant_hi8, all in 0 to 100` | a window percentile out of order or range | percentiles in 0 to 100, low below high |
+| `quant_gamma is above 0; quant_dither and quant_var are 0 or more` | a gamma of 0 or less, or a negative dither or variation | fix the value |
+| `quant_dither lies in 0 to 2 (8-bit steps)` | a dither wider than two 8-bit steps | 0 to 2 |
+| `quant_probe is 8 voxels or more` | probe cubes too small for stable percentiles | 8 or more |
 | `the box holds less than two windings around the flat core; raise shape or lower flat` | the flat core and folds leave too little room | a larger `shape`, a smaller `flat`, `buckle` or `overturn` |
 | `supersample is 1 or more` | `supersample` below 1 | set 1 or more |
 | `tex_z and tex_s are 16 or more` | texture tile too small | set 16 or more |
@@ -883,10 +911,13 @@ Stage registry: no stage option. The registry's stages read a real scroll; Scrol
 
 ## Tests
 
+`python -m unittest tests.test_scrollsim2_quant -v` (about 2 minutes): quantization off equals plain rounding of the same float render, on changes the CT and not the labels, kit.scrollfast equal bit for bit with the twin, one window whatever block renders first, block independence with dither, the probe spans 0 to 255, seeded variation, dither and gamma on a ramp, and the refusals.
+
 `python -m unittest tests.test_scrollsim2 -v` (about 7 minutes on 4 cores; skips without numpy and scipy, and the make tests skip without zarr). Covered: lookup equality, determinism, parameter refusals, the narrow fixed-axis box, position-hashed noise, block independence, air skipping, make and its pyramid, stop and resume, deadline stop, lost-chunk detection and repair, publish, estimate, the worker cap and BLAS threads; the truth extras (label pyramid rule, contact share, u, v and w signs and bounds, their block independence, `--truth` on the command line and its resume check); the sheet physics (defaults off and refusals, the ripple's short-scale power with exact lookup and surfaces, thicker joins, gap debris without labels, cracks, bubbles and ply variation, block independence with every feature on); the scan model (presets and refusals, block independence with every part on, phase against an exact FFT filter, phase edges by retrieval mismatch, noise measured and fitted back, cupping, slabs and rings, make with the scan model and the `nps` command), the texture library (build, refusals, the residual it adds, block independence) and the realism statistics (determinism, distances, the spread judgment, resampling, the three commands; version 3's contact statistics on pressed against separate sheets, the contact column lift against its shuffle, anisotropic noise, mask fill, the hold-out and scan-id guards), all on synthetic inputs. ; ink off by default and its refusals, the partial-volume share, inked voxels at the recto face, the gray excess against the ink's mass, the noink twin, `ink.tif` against the 3D truth and the inked shares, and block independence with ink on. Not covered: the `pilot` preset at full size, ink at full scale, the `font` refusal on a machine without the font, a `make` run with a library, and any realism of the volumes against real CT.
 
 ## History
 
+- 2026-12-05: scanner-style quantization (`14df7fa`; `quant`, off by default and unchanged bit for bit at 0): a float to 16-bit percentile window measured once on a fixed probe, a 16 to 8-bit window with gamma and position-hashed dither, seeded variation; `truth.json` gains `quantization` when on. Tests: `tests/test_scrollsim2_quant.py`.
 - 2026-12-04: ScrollSim 4.0 truth (`ecae5f9`): `make --truth turn` (continuous turn coordinate) and `--truth kolle` (kollesis truth), `kolle_glue` and `kolle_glue_w` (glue band, off by default, unchanged bit for bit at 0); measured table in What's new in 4.0.
 - 2026-12-04: ScrollSim 4 ([PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)): crushed and folded scrolls (`flat`, `flat_core`, `buckle`, `overturn` and their lengths; presets `crushed` and `folded`), off by default and unchanged bit for bit at `flat` 0; `truth.json` gains `crush`. simfarm released alongside.
 - 2026-11-30: ScrollSim 3.0 (`fcfe266`): sheet ends (`ends`, `end_len`, `end_full`, `end_taper`, `end_sag`, `end_inherit`), off by default and unchanged bit for bit at `ends` 0; `truth.json` gains `sheet_ends`; the realism section reports every measured attempt, including those that did not help.
