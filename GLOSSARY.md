@@ -578,6 +578,8 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 **VC3D plugin**: A JSON manifest that adds one external tool to VC3D's Plugins menu: the program, its arguments with placeholders for what VC3D has open, and how VC3D loads what it writes. Proposed on villa branch `vc3d-plugins`; this repository's manifests are in [`plugins/`](plugins/README.md).
 
+**VolCodec**: Chase Hendrick's codec for scroll CT chunks, written so in prose (code names: volcodec, volcodec_ng). Its lossless mode codes one 128^3 uint8 chunk by per-chunk fitted prediction and rANS; `kit volcodec` builds and runs it ([`docs/tools/volcodec.md`](docs/tools/volcodec.md)).
+
 **vc_reader**: villa's Python package for reading and writing zarr volumes and tifxyz surfaces and for image transforms, at `vc_reader/src/vc_reader` in villa. Villa PR [#2440](https://github.com/ScrollPrize/villa/pull/2440), the vc_reader takeover (merged 4 Nov 2026 as `baf5e605b`), moved this work out of the `vesuvius` package, which lost `vesuvius.tifxyz`, `vesuvius.image_proc` and `vesuvius.Volume`; `kit villaports` finds what that breaks in a folder of scripts ([`docs/tools/villaports.md`](docs/tools/villaports.md)).
 
 **verso**: The outer back side of a roll, where the fibers run vertically.

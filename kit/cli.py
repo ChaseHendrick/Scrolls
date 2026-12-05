@@ -1,4 +1,4 @@
-"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,tifxyz,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,axispolish,windlabel-box,hopbench,meshaudit,snap,labelsnap,finesnap,ensemble,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,stale,integrity,volumeview,segzoo,fibers,scroll2ink,vxsummary,zarrbox,expatlas,sentinel}.
+"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,tifxyz,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,axispolish,windlabel-box,hopbench,meshaudit,snap,labelsnap,finesnap,ensemble,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,stale,integrity,volumeview,segzoo,fibers,scroll2ink,vxsummary,zarrbox,expatlas,sentinel,volcodec}.
 
 An installed package (pyproject.toml) has the same commands as console scripts: scrolls-workbench (every command;
 gate, releases and leaderboard read the repository's docs/ and README.md, so they need a clone), and scrolls-letterread,
@@ -1028,7 +1028,7 @@ def cmd_strokenet(args):
 GROUPS = (
     ("Start and set up", ("start", "doctor", "prizes", "submitcheck", "plan", "cost", "help", "live", "style")),
     ("Find and fetch public data", ("find", "labels", "centerline", "cite", "fetch", "s3relay", "vc3dcache",
-                                    "volumeview", "segzoo", "fibers", "zarrbox", "sentinel")),
+                                    "volumeview", "segzoo", "fibers", "zarrbox", "sentinel", "volcodec")),
     ("Segments and geometry", ("scroll2ink", "stages", "hardcases", "simfarm", "ink3dsynth", "hardink", "ink3daug", "tifxyz", "sheetview", "atlas", "atlascomm", "coverage", "stackcheck",
                                "uvgate", "windconsistency", "axispolish",
                                "windlabel-box", "hopbench", "overlap", "expatlas", "meshaudit", "surfacefix", "layers",
@@ -1207,6 +1207,12 @@ def build_parser(prog="python -m kit", sub_progs=None):
     from . import villaports
     villaports.add_arguments(p)
     p.set_defaults(func=villaports.run)
+
+    p = sub.add_parser("volcodec", help="lossless 128^3 uint8 CT chunk codec (volcodec_ng): selftest, encode, decode, "
+                                        "bench against zlib and lzma (kit/volcodec.py)")
+    from . import volcodec
+    volcodec.add_arguments(p)
+    p.set_defaults(func=volcodec.run)
 
     from . import vc3dfix
     p = sub.add_parser("s3relay", help="run VC3D through a local relay that keeps S3's false 404s from blanking "

@@ -2168,67 +2168,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 222,
+     "end_line": 223,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 223,
-     "end_line": 251,
+     "start_line": 224,
+     "end_line": 252,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 252,
-     "end_line": 255,
+     "start_line": 253,
+     "end_line": 256,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 256,
-     "end_line": 266,
+     "start_line": 257,
+     "end_line": 267,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 267,
-     "end_line": 280,
+     "start_line": 268,
+     "end_line": 281,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 281,
-     "end_line": 290,
+     "start_line": 282,
+     "end_line": 291,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 291,
-     "end_line": 294,
+     "start_line": 292,
+     "end_line": 295,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 295,
-     "end_line": 304,
+     "start_line": 296,
+     "end_line": 305,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 305,
-     "end_line": 312,
+     "start_line": 306,
+     "end_line": 313,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 313,
-     "end_line": 324,
+     "start_line": 314,
+     "end_line": 325,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 325,
-     "end_line": 331,
+     "start_line": 326,
+     "end_line": 332,
      "applicable": true
     }
    ]
@@ -25662,6 +25662,181 @@
      "name": "Related",
      "start_line": 166,
      "end_line": 168,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "volcodec",
+   "name": "volcodec",
+   "tagline": "lossless compression of 128^3 CT chunks (VolCodec)",
+   "summary": "`python -m kit volcodec` encodes and decodes 128^3 uint8 CT chunks with VolCodec's lossless mode (volcodec_ng), checks the format against its pinned streams, and benchmarks it against zlib and lzma on your own chunks; every voxel decodes exactly.",
+   "status": "Current",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Data and downloads",
+   "commands": [
+    "python -m kit volcodec selftest",
+    "python -m kit volcodec encode",
+    "python -m kit volcodec decode",
+    "python -m kit volcodec bench",
+    "python -m kit.volcodec"
+   ],
+   "imports": [
+    "from kit import volcodec"
+   ],
+   "code": [
+    {
+     "path": "kit/volcodec.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/volcodec_ng/volcodec_ng_lossless.h",
+     "symbols": []
+    },
+    {
+     "path": "kit/volcodec_ng/volcodec_ng_lib.h",
+     "symbols": []
+    },
+    {
+     "path": "kit/volcodec_ng/volcodec_ng_lib.c",
+     "symbols": []
+    },
+    {
+     "path": "kit/volcodec_ng/LICENSE",
+     "symbols": []
+    },
+    {
+     "path": "kit/volcodec_ng/README.md",
+     "symbols": []
+    },
+    {
+     "path": "kit/cli.py",
+     "symbols": [
+      "build_parser"
+     ]
+    }
+   ],
+   "tests": [
+    "tests/test_volcodec.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-05",
+    "commit": "fbf3687"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`volcodec`",
+    "Status": "Current",
+    "Kind": "kit command, kit module",
+    "Area": "Data and downloads",
+    "Run": "`python -m kit volcodec selftest`, `python -m kit volcodec encode`, `python -m kit volcodec decode`, `python -m kit volcodec bench`, `python -m kit.volcodec`, `from kit import volcodec`",
+    "Code": "`kit/volcodec.py`, `kit/volcodec_ng/volcodec_ng_lossless.h`, `kit/volcodec_ng/volcodec_ng_lib.h`, `kit/volcodec_ng/volcodec_ng_lib.c`, `kit/volcodec_ng/LICENSE` (MIT), `kit/volcodec_ng/README.md`, `kit/cli.py` (`build_parser`)",
+    "Tests": "`tests/test_volcodec.py`",
+    "Needs": "Python 3.10 or newer, standard library only; a C compiler on `PATH` (`cc`, or `CC`) the first time, or `VOLCODEC_LIB` naming a built library. Checked with gcc 13 on Linux x86-64",
+    "Runs on": "Any CPU. One chunk encodes at about 80 MB/s and decodes at about 217 MB/s on one core (measured 2026-12-05, Intel Xeon at 2.10 GHz, AVX2 kernels); the first call compiles the library in about 2 s",
+    "Network": "None",
+    "Writes": "The compiled library once, `~/.cache/scrolls-volcodec/libvolcodec_ng-DIGEST.so` (or under `$XDG_CACHE_HOME`); `encode` and `decode` write the file you name. Nothing else",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` from the change that adds it, in the Scrolls kit release entry",
+    "Checked": "2026-12-05 against commit `fbf3687`"
+   },
+   "page": "docs/tools/volcodec.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 30,
+     "end_line": 39,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 40,
+     "end_line": 61,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 62,
+     "end_line": 80,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 81,
+     "end_line": 126,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 127,
+     "end_line": 140,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 141,
+     "end_line": 144,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 145,
+     "end_line": 163,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 164,
+     "end_line": 179,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 180,
+     "end_line": 188,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 189,
+     "end_line": 192,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 193,
+     "end_line": 202,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 203,
+     "end_line": 206,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 207,
+     "end_line": 210,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 211,
+     "end_line": 214,
      "applicable": true
     }
    ]

@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2026-12-04",
+      "released": "2026-12-05",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -1210,6 +1210,18 @@
           "evidence": "[checks and controls](docs/tools/mergedriver.md#checks-and-controls)",
           "line": "Stops git from reporting conflicts when two branches each add rows to the same table or index.",
           "area": "Releases and repository"
+        },
+        {
+          "id": "volcodec",
+          "name": "volcodec: VolCodec lossless CT chunk codec",
+          "released": "2026-12-05",
+          "version": "1.0",
+          "summary": "Encodes and decodes 128^3 uint8 CT chunks losslessly with VolCodec's mode 6 (per-chunk fitted 40-neighbour prediction, rANS coding), compiled once from its MIT C sources through ctypes. selftest checks the format against the codec source's pinned streams; bench compares it with zlib and lzma on your chunks and checks every round trip. On public open-data chunks it measured ratio 7.00 on PHerc1667 (1.13 um) and 2.47 on PHerc0009B (8.64 um), against 1.64 and 1.18 for zlib level 9.",
+          "command": "python -m kit volcodec bench CHUNK.u8",
+          "page": "docs/tools/volcodec.md",
+          "evidence": "[checks and controls](docs/tools/volcodec.md#checks-and-controls)",
+          "line": "Compresses CT chunks losslessly to a fraction of zlib's size, with a format check anyone can rerun.",
+          "area": "Data and downloads"
         }
       ],
       "where": "main"
