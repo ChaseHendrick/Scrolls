@@ -18864,7 +18864,7 @@
     "Writes": "`plan OUT`: `OUT/manifest.json`. `run OUT`: per item `OUT/shards/ID.zarr` (or `.npz`) and its record `OUT/shards/ID.json`, or for the scrolls kind `OUT/scrolls/ID/` (a whole `scrollsim2 make` folder). `index OUT`: `OUT/dataset.jsonl`, `OUT/README.md`. Temp files under `KIT_SIMFARM_TMP` or the system temp folder, removed after each shard",
     "Go-ahead": "Not needed on a local CPU. Running the printed `hf jobs run` lines rents compute on your Hugging Face account (hard rule 11)",
     "Released": "2026-12-04, with ScrollSim 4",
-    "Checked": "2026-12-04 on the ScrollSim 4 branch (20 tests pass; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02)"
+    "Checked": "2026-12-05 on the ScrollSim 4 branch (20 tests pass; 1e4 and 1e5 item runs on Hugging Face Jobs; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02)"
    },
    "page": "docs/tools/simfarm.md",
    "sections": [
@@ -18937,31 +18937,31 @@
     {
      "name": "Scale",
      "start_line": 323,
-     "end_line": 332,
+     "end_line": 341,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 333,
-     "end_line": 344,
+     "start_line": 342,
+     "end_line": 353,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 345,
-     "end_line": 348,
+     "start_line": 354,
+     "end_line": 357,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 349,
-     "end_line": 355,
+     "start_line": 358,
+     "end_line": 364,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 356,
-     "end_line": 360,
+     "start_line": 365,
+     "end_line": 369,
      "applicable": true
     }
    ]

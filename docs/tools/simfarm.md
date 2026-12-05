@@ -17,7 +17,7 @@ Plans thousands of seeded ScrollSim scenes from one JSON spec, renders them in p
 | Writes | `plan OUT`: `OUT/manifest.json`. `run OUT`: per item `OUT/shards/ID.zarr` (or `.npz`) and its record `OUT/shards/ID.json`, or for the scrolls kind `OUT/scrolls/ID/` (a whole `scrollsim2 make` folder). `index OUT`: `OUT/dataset.jsonl`, `OUT/README.md`. Temp files under `KIT_SIMFARM_TMP` or the system temp folder, removed after each shard |
 | Go-ahead | Not needed on a local CPU. Running the printed `hf jobs run` lines rents compute on your Hugging Face account (hard rule 11) |
 | Released | 2026-12-04, with ScrollSim 4 |
-| Checked | 2026-12-04 on the ScrollSim 4 branch (20 tests pass; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02) |
+| Checked | 2026-12-05 on the ScrollSim 4 branch (20 tests pass; 1e4 and 1e5 item runs on Hugging Face Jobs; the quick start and benchmark below were measured 2026-11-25 and 2026-12-02) |
 
 ## What it does
 
@@ -328,7 +328,16 @@ Two spec fields take a dataset from thousands of items to millions without chang
 - **Streamed plans** (`plan` `streamed`). `manifest.json` stores the spec, not the items, and `get_item(man, i)` draws item i on demand, the same dict a listed plan holds (tested). `plan` checks 64 items' parameters up front; every item is checked again when it renders.
 - **Bookkeeping at a million rows.** `status`, `verify`, `index` and `Patches` read the records from one listing of `shards/`; `index` writes `dataset.jsonl` as it goes; `Patches` keeps its index in numpy arrays (about 20 bytes a row). The test builds a fabricated 1,000,000-row dataset (20 packs of 50,000) and checks length, random rows, `index` and `status` (about 30 s on 4 cores, no render).
 
-Measured locally (4 Dec 2026, 4-core cloud container, 2 workers, with the test suite running beside it, so an upper bound): 100 items of 2 patches of 64^3 with contact truth, a 96 x 320 x 320 scroll each, `pack` 25, npz: 865 core seconds, 8.65 core seconds an item, 447 KB an item on disk. Hugging Face Jobs runs at 1e4 and 1e5 items are the measured proof of throughput; until they are recorded here, a figure for a million items is not given.
+Measured locally (4 Dec 2026, 4-core cloud container, 2 workers, with the test suite running beside it, so an upper bound): 100 items of 2 patches of 64^3 with contact truth, a 96 x 320 x 320 scroll each, `pack` 25, npz: 865 core seconds, 8.65 core seconds an item, 447 KB an item on disk. Measured on Hugging Face Jobs (4 and 5 Dec 2026, `cpu-upgrade`, 8 vCPU, `--workers` 8, the same item spec at seed 1204, code fetched at commit `58c5010`, shards written to the Job's local disk and not kept):
+
+| Run | Jobs | Items rendered and verified | Core s an item | Items per Job hour | Bytes an item |
+| --- | --- | --- | --- | --- | --- |
+| 1e4 | 40 of 250 items | 9,850 of 10,000 | 14.5 | 1,640 | 446 KB |
+| 1e5 | 500 of 200 items | 98,200 of 100,000 | 14.3 | 1,864 | 447 KB |
+
+In the 1e4 run the job deadline guard stopped six packs in four Jobs before they started (each Job held ten packs for eight workers, so a second wave did not fit); a rerun renders them. In the 1e5 run each Job held one wave of eight packs; 491 Jobs finished and 9, started together, ran on slow hosts (one measured 39 core seconds an item) and hit their 17-minute cap. Core seconds count each of the 8 vCPU as a core.
+
+Extrapolation, not a run: at the 1e5 run's throughput, a million such items take about 540 `cpu-upgrade` Job hours (price them at Hugging Face's current rate) and about 450 GB of npz shards; at 120 Jobs at once, about 4.5 hours.
 
 ## For agents
 
