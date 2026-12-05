@@ -54,7 +54,11 @@ python -m kit volpreview URL --crop 4096:4224,3456:3712,5120:5376 --views zyx -o
 wrote three.png
 ```
 
+![Three views of one box of PHerc0139](../assets/volpreview/volpreview-three-views.png)
+
 It worked when the file opens and shows three panels, each captioned with the volume's name, the level read and the slice position.
+
+More pictures, all from the same public PHerc0139 box (`scripts/media/volpreview_media.py`, Real data render, Vesuvius Challenge open data, CC BY-NC 4.0): [maximum projection](../assets/volpreview/volpreview-mip.png), [mean projection](../assets/volpreview/volpreview-xray.png), [sweep](../assets/volpreview/volpreview-sweep.gif), [orbit](../assets/volpreview/volpreview-orbit.gif).
 
 ## Checks and controls
 
