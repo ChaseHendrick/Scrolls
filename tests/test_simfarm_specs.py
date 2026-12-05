@@ -19,6 +19,7 @@ BASE = {"name": "base", "kind": "patches", "items": 2, "seed": 5, "format": "npz
         "patch": {"size": 16, "per_item": 1}}
 
 
+@unittest.skipUnless(HAVE, "needs numpy and scipy (load_spec checks item 0's scrollsim2 parameters)")
 class ExtendsTest(unittest.TestCase):
     def test_extends_merges_and_refuses_cycles(self):
         with tempfile.TemporaryDirectory() as d:
