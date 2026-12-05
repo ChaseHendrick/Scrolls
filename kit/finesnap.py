@@ -215,6 +215,225 @@ def snap_fine(xs, ys, zs, valid, coarse, fine, fine_reg, M, axis=None, recto_sig
     return {"xs": xo, "ys": yo, "zs": zo, "valid": valid, "source": source, "abstain": abstain, "shift": shift,
             "tiles": recs, "fine": fres, "coarse": cres, "report": report}
 
+# ---------------------------------------------------------------- late placement (1.1-dev): filled and unplaced vertices
+
+# A second pass over the vertices the snap left without a measured face: the filled ones (release abstain code 2) and
+# the ones left at the published position (code 1). Development code (28 Oct 2026): nothing here is tested on
+# held-out data yet, and none of it changes snap_fine, whose defaults stay the tested setting.
+LATE_DEFAULTS = {
+    "band_t": 24.0,           # the fine profile spans -band_t..band_t (wider than snap_fine's 16: the band ran off it)
+    "band_step": 0.25,
+    "band_opts": {"sigma": 1.0},
+    "reg_window": 5,          # each late vertex registers on this window of cells (snap_fine uses 3)
+    "anchor_window": 3,       # the borrow anchors register as snap_fine does
+    "min_lines": 6,
+    "reg_t": 26.0,
+    "reg_step": 0.25,
+    "reg_smax": 4.0,
+    "reg_min_peak": 0.8,
+    "borrow": True,           # no local registration: borrow the anchors' shifts
+    "borrow_sigma": 4.0,      # Gaussian weight of an anchor by its grid distance, cells
+    "borrow_radius": 12,      # anchors within this many cells (Euclidean on the grid)
+    "borrow_min": 4,          # anchors needed to borrow
+    "borrow_step": 2,         # anchors sit on a lattice of this step among the known vertices
+    "borrow_skip": 0,         # anchors closer than this many cells are left out (development: hide the local shift)
+    "matrix_fallback": True,  # no anchors either: read the fine scan through the matrix alone (shift 0)
+    "consensus": True,        # pick a band by the neighbors' plane where the band finder abstains
+    "window": 7, "min_known": 4, "plane_min": 6, "tol": 1.0, "margin": 0.75, "reach": 8.0, "passes": 6,
+    "fill": True,             # what stays: the known fine offsets' normalized convolution, flagged not measured
+    "fill_sigma": 1.0,
+    "fill_reach": 2,          # cells: a fill needs a known offset this near
+    "keep_profiles": False,   # return each late vertex's fine profile (for kit.snapgate)
+}
+HOW_NONE, HOW_BANDS, HOW_CONSENSUS, HOW_FILL = 0, 1, 2, 3
+SHIFT_NONE, SHIFT_LOCAL, SHIFT_BORROWED, SHIFT_MATRIX = 0, 1, 2, 3
+
+
+def _dilate(mask, h):
+    np = _np()
+    H, W = mask.shape
+    out = np.zeros_like(mask)
+    ys, xs = np.nonzero(mask)
+    for y, x in zip(ys, xs):
+        out[max(0, y - h):y + h + 1, max(0, x - h):x + h + 1] = True
+    return out
+
+
+def vertex_shifts(xs, ys, zs, n, ok, at, coarse, fine_reg, window, o, batch=S.DEFAULT_BATCH):
+    """A registration (fine against coarse, kit.snaptruth.register_shift) centered on every vertex of `at`, from the
+    profiles in its window x window block of cells. Returns (shift, peak) grids, nan where none passed reg_min_peak
+    (or the peak sat at the search edge)."""
+    np = _np()
+    from . import snaptruth as T
+    H, W = xs.shape
+    h = int(window) // 2
+    shift = np.full((H, W), np.nan)
+    peak = np.full((H, W), np.nan)
+    at = np.asarray(at, bool) & ok
+    if not at.any():
+        return shift, peak
+    need = _dilate(at, h) & ok
+    vy, vx = np.nonzero(need)
+    idx = np.full((H, W), -1)
+    idx[vy, vx] = np.arange(len(vy))
+    step = float(o["reg_step"])
+    smax = float(o["reg_smax"])
+    t = np.arange(-o["reg_t"], o["reg_t"] + 0.5 * step, step)
+    t_ext = np.arange(-o["reg_t"] - smax - 1, o["reg_t"] + smax + 1 + 0.5 * step, step / 2)
+    P = np.stack([xs[vy, vx], ys[vy, vx], zs[vy, vx]], -1).astype(np.float64)
+    N = n[vy, vx].astype(np.float64)
+    ref = S._profile(coarse, P, N, t, batch)
+    mov = S._profile(fine_reg, P, N, t_ext, batch)
+    for r, c in zip(*np.nonzero(at)):
+        win = idx[max(0, r - h):r + h + 1, max(0, c - h):c + h + 1].ravel()
+        win = win[win >= 0]
+        if len(win) < int(o["min_lines"]):
+            continue
+        g = T.register_shift(t, ref[win], t_ext, mov[win], np.ones(len(t), bool), s_max=smax)
+        if math.isfinite(g["shift"]) and not g["edge"] and g["peak"] >= o["reg_min_peak"]:
+            shift[r, c], peak[r, c] = g["shift"], g["peak"]
+    return shift, peak
+
+
+def borrow_shifts(src, at, o):
+    """Shifts lent to the vertices of `at` by the registered anchors in `src` (a grid, nan where none): the Gaussian
+    weighted mean (borrow_sigma cells) over anchors within borrow_radius cells and at least borrow_skip away. Returns
+    (shift grid, anchor-count grid); nan where fewer than borrow_min anchors reach."""
+    np = _np()
+    H, W = src.shape
+    R = int(o["borrow_radius"])
+    sig = float(o["borrow_sigma"])
+    skip = float(o.get("borrow_skip", 0) or 0)
+    out = np.full((H, W), np.nan)
+    cnt = np.zeros((H, W), int)
+    for r, c in zip(*np.nonzero(at)):
+        r0, r1, c0, c1 = max(0, r - R), min(H, r + R + 1), max(0, c - R), min(W, c + R + 1)
+        win = src[r0:r1, c0:c1]
+        yy, xx = np.nonzero(np.isfinite(win))
+        d2 = (yy + r0 - r) ** 2 + (xx + c0 - c) ** 2
+        keep = (d2 <= R * R) & (d2 >= skip * skip)
+        k = int(keep.sum())
+        cnt[r, c] = k
+        if k >= int(o["borrow_min"]):
+            w = np.exp(-0.5 * d2[keep] / (sig * sig))
+            out[r, c] = float((w * win[yy[keep], xx[keep]]).sum() / w.sum())
+    return out, cnt
+
+
+def late_place(xs, ys, zs, valid, known, todo, coarse, fine, fine_reg, M, axis=None, recto_sign=None, opts=None,
+               batch=S.DEFAULT_BATCH):
+    """Place the vertices of `todo` (the snap's abstentions) on the fine scan.
+
+    known: offsets along the published normal (coarse voxels, the published mesh's frame) of the vertices a fine snap
+    measured (source 1), nan elsewhere; they anchor the consensus, the borrowed shifts and the fill. Each todo vertex
+    is registered on its own reg_window block; failing that, it borrows the shifts of anchors (known vertices on a
+    borrow_step lattice, registered on anchor_window blocks); failing that, the matrix alone. Then: (1) the "bands"
+    finder on a band_t profile; (2) where it abstains, every band's recto face within reach is a candidate and the one
+    nearest the plane through the known and newly placed offsets wins when it is within tol and clearly nearer than
+    the next (kit.snapresolve's rule, on the fine scan); (3) what stays is filled from the known offsets and flagged.
+
+    Returns a dict: D (offset along the normal, nan where nothing placed), how (HOW_* grid), shift (the registration
+    used), shift_kind (SHIFT_* grid), anchors (anchor count for borrowed shifts), peak, xs, ys, zs (moved grids: only
+    todo vertices with a D move), profiles ({(r, c): (t, profile, recto_sign, shift)} when keep_profiles), report."""
+    np = _np()
+    from . import snapresolve as R
+    from . import snaptruth as T
+    o = dict(LATE_DEFAULTS)
+    o.update(opts or {})
+    n, ok = S.normals(xs, ys, zs, valid)
+    K0 = np.where(ok & np.isfinite(known), np.asarray(known, dtype=np.float64), np.nan)
+    todo = np.asarray(todo, bool) & ok & ~np.isfinite(K0)
+    Mf = MappedSampler(fine_reg, M)
+    shift, peak = vertex_shifts(xs, ys, zs, n, ok, todo, coarse, Mf, o["reg_window"], o, batch)
+    kind = np.where(np.isfinite(shift), SHIFT_LOCAL, SHIFT_NONE).astype(np.uint8)
+    anchors = np.zeros(xs.shape, int)
+    need = todo & ~np.isfinite(shift)
+    if need.any() and o["borrow"]:
+        st = max(1, int(o["borrow_step"]))
+        lattice = np.zeros(xs.shape, bool)
+        lattice[::st, ::st] = True
+        reach = _dilate(need, int(o["borrow_radius"]))
+        amask = lattice & reach & np.isfinite(K0)
+        ash, _ = vertex_shifts(xs, ys, zs, n, ok, amask, coarse, Mf, o["anchor_window"], o, batch)
+        bsh, anchors = borrow_shifts(ash, need, o)
+        b = need & np.isfinite(bsh)
+        shift[b] = bsh[b]
+        kind[b] = SHIFT_BORROWED
+    if o["matrix_fallback"]:
+        m = todo & ~np.isfinite(shift)
+        shift[m] = 0.0
+        kind[m] = SHIFT_MATRIX
+    reg = todo & np.isfinite(shift)
+    D = np.full(xs.shape, np.nan)
+    how = np.zeros(xs.shape, np.uint8)
+    profiles = {}
+    cands = {}
+    ty, tx = np.nonzero(reg)
+    if len(ty):
+        sh = shift[ty, tx]
+        nv = n[ty, tx].astype(np.float64)
+        base = np.stack([xs[ty, tx], ys[ty, tx], zs[ty, tx]], -1).astype(np.float64) + sh[:, None] * nv
+        rs = R.recto_signs(base, nv, axis, None if recto_sign is None
+                           else np.broadcast_to(np.asarray(recto_sign, dtype=np.float64), xs.shape)[ty, tx])
+        t = np.arange(-o["band_t"], o["band_t"] + 0.5 * o["band_step"], o["band_step"])
+        prof = S._profile(MappedSampler(fine, M), base, nv, t, batch)
+        for j in range(len(ty)):
+            r, c = int(ty[j]), int(tx[j])
+            if rs[j] == 0 or not np.isfinite(prof[j]).all():
+                continue
+            if o["keep_profiles"]:
+                profiles[(r, c)] = (t, prof[j], float(rs[j]), float(sh[j]))
+            row = T.sheet_faces(t, prof[j], rs[j], 0.0, o["band_opts"])
+            if row["ok"] and np.isfinite(row["recto"]):
+                D[r, c] = sh[j] + row["recto"]
+                how[r, c] = HOW_BANDS
+            elif o["consensus"]:
+                cl = R.candidates(t, prof[j], rs[j], o["band_opts"], o["reach"])
+                if cl:
+                    cands[(r, c)] = [sh[j] + x for x in cl]
+    K = np.where(np.isfinite(K0), K0, D)
+    passes = 0
+    for _ in range(int(o["passes"]) if cands else 0):
+        passes += 1
+        new = {}
+        for (r, c), cl in cands.items():
+            if how[r, c]:
+                continue
+            p = R.predict(K, r, c, o)
+            if not math.isfinite(p):
+                continue
+            d = sorted(abs(x - p) for x in cl)
+            if d[0] <= o["tol"] and (len(d) == 1 or d[1] - d[0] >= o["margin"]):
+                new[(r, c)] = min(cl, key=lambda x: abs(x - p))
+        if not new:
+            break
+        for (r, c), v in new.items():
+            K[r, c] = D[r, c] = v
+            how[r, c] = HOW_CONSENSUS
+    if o["fill"]:
+        left = todo & (how == HOW_NONE)
+        if left.any() and np.isfinite(K0).any():
+            f = S.normconv(K0, float(o["fill_sigma"]))
+            near = _dilate(np.isfinite(K0), int(o["fill_reach"]))
+            m = left & near & np.isfinite(f)
+            D[m] = f[m]
+            how[m] = HOW_FILL
+    move = todo & np.isfinite(D)
+    xo, yo, zo = xs.copy(), ys.copy(), zs.copy()
+    xo[move] = xs[move] + D[move] * n[move][:, 0]
+    yo[move] = ys[move] + D[move] * n[move][:, 1]
+    zo[move] = zs[move] + D[move] * n[move][:, 2]
+    nt = max(1, int(todo.sum()))
+    report = {"todo": int(todo.sum()), "registered_local": int((todo & (kind == SHIFT_LOCAL)).sum()),
+              "registered_borrowed": int((todo & (kind == SHIFT_BORROWED)).sum()),
+              "matrix_only": int((todo & (kind == SHIFT_MATRIX)).sum()),
+              "bands": int((how == HOW_BANDS).sum()), "consensus": int((how == HOW_CONSENSUS).sum()),
+              "filled": int((how == HOW_FILL).sum()), "unplaced": int((todo & (how == HOW_NONE)).sum()),
+              "frac_measured": float(((how == HOW_BANDS) | (how == HOW_CONSENSUS)).sum() / nt),
+              "consensus_passes": passes, "opts": o}
+    return {"D": D, "how": how, "shift": np.where(todo, shift, np.nan), "shift_kind": np.where(todo, kind, 0),
+            "anchors": anchors, "peak": peak, "xs": xo, "ys": yo, "zs": zo, "profiles": profiles, "report": report}
+
 
 def read_matrix(path, inverse=False):
     """The 3 x 4 affine (x, y, z rows) from coarse level-0 xyz to fine level-0 xyz: a VC3D transform.json (its

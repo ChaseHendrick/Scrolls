@@ -5,6 +5,7 @@ temporary folders. Numerical tests skip without numpy; the scipy cross-checks sk
 helpers copy parts of snap_meshes.py, Copyright (c) 2026 Erwin Nieuwlaar, MIT license (full text in kit/snap.py).
 """
 
+import argparse
 import contextlib
 import io
 import json
@@ -847,6 +848,83 @@ class MidlineRulesTest(unittest.TestCase):
         self.assertAlmostEqual(lo, 0.99, places=9)
         self.assertAlmostEqual(hi, 98.01, places=9)
 
+
+class RectoEdgeUpstreamTest(unittest.TestCase):
+    """RectoRefine's recto-edge variant (midline off), ported 29 Oct 2026. The numbers pinned here are what
+    recto_refine.c at bce8a65 gives with midline = 0, built with a stub sampler over the same voxels, axis, window
+    and blend 0.85 (a small C harness kept outside this repository). kit snap matched every vertex within
+    5e-8 voxels on all six fixtures, and the same harness reproduces MidlineRulesTest's pinned midline values."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.axis = ("line", (20.0, 20.0, -400.0), (1.0, 0.0, 0.0))     # far below: outward is +z
+        self.band = self.sampler(slab((48, 40, 40), 20, 24, 200, 20), "band.zarr")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def sampler(self, vol, name):
+        return snap.Sampler(snap.open_volume(write_zarr(self.root / name, vol)))
+
+    def mesh(self, z, H=9, W=9):
+        return plane_mesh(H, W, z, step=1.0, x0=16.0, y0=16.0)
+
+    def run_(self, sm, xs, ys, zs):
+        return snap.snap_recto_edge(xs, ys, zs, np.ones(xs.shape, bool), sm, None, self.axis, window=(20, 200))
+
+    def test_targets_the_rising_edge_not_the_midline(self):
+        xs, ys, zs = self.mesh(18.6)
+        r = self.run_(self.band, xs, ys, zs)
+        self.assertEqual(r["record"]["mode"], "rectoedge")
+        self.assertEqual(r["recto"]["recto_supported"], 81)
+        self.assertTrue(np.allclose(r["zs"], 19.353367, atol=1e-5))     # C: 19.353367 (midline: 21.6)
+
+    def test_a_vertex_in_the_core_moves_inward_to_the_edge(self):
+        xs, ys, zs = self.mesh(22.0)                                     # their selftest's setting
+        r = self.run_(self.band, xs, ys, zs)
+        self.assertTrue(np.allclose(r["zs"], 19.394474, atol=1e-5))     # C: 19.394474 (midline stays 21.99)
+
+    def test_distance_bias_and_a_thin_band_need_no_walk(self):
+        vol = slab((48, 40, 40), 16, 17, 200, 20) | slab((48, 40, 40), 19, 21, 200, 20)
+        xs, ys, zs = self.mesh(18.0)
+        r = self.run_(self.sampler(vol, "two.zarr"), xs, ys, zs)
+        self.assertAlmostEqual(float(r["zs"].mean()), 18.320062, places=5)   # C: 18.320062
+
+    def test_where_the_band_ends(self):
+        vol = slab((48, 40, 40), 20, 24, 200, 20)
+        vol[:, :, 21:] = 20
+        xs, ys, zs = self.mesh(19.5)
+        r = self.run_(self.sampler(vol, "half.zarr"), xs, ys, zs)
+        self.assertEqual(r["recto"]["recto_supported"], 46)              # C: 46 (midline: 45)
+        self.assertAlmostEqual(float(r["zs"].mean()), 19.424228, places=5)
+        self.assertAlmostEqual(float(r["zs"].min()), 19.332485, places=5)
+        self.assertAlmostEqual(float(r["zs"].max()), 19.593412, places=5)
+
+    def test_fold_guard(self):
+        xs, ys, zs = self.mesh(19.0, H=12)
+        xs[6:], ys[6:], zs[6:] = xs[:6], ys[:6], 20.0
+        r = self.run_(self.band, xs, ys, zs)
+        self.assertEqual(r["recto"]["recto_reverted"], 108)              # C: 108, one iteration
+        self.assertTrue(np.array_equal(r["zs"], zs))
+
+    def test_tilted_mesh_with_blended_normals(self):
+        r_, c_ = np.meshgrid(np.arange(9), np.arange(9), indexing="ij")
+        xs, ys, zs = self.mesh((18.8 + 0.15 * c_ + 0.05 * r_).astype(np.float32))
+        r = self.run_(self.band, xs, ys, zs)
+        self.assertAlmostEqual(float(r["zs"].mean()), 19.367476, places=5)   # C: 19.367476
+        self.assertAlmostEqual(float(r["zs"].min()), 19.322397, places=5)
+        self.assertAlmostEqual(float(r["zs"].max()), 19.390640, places=5)
+
+    def test_command_line_mode(self):
+        args = snap.build_parser(argparse.ArgumentParser()).parse_args(
+            ["m", "--source", "ct", "--mode", "rectoedge", "--axis-point", "20", "20", "-400",
+             "--axis-dir", "1", "0", "0"])
+        name, fn, _ = snap._snapper(args)
+        self.assertEqual(name, "rectoedge")
+        xs, ys, zs = self.mesh(18.6)
+        r = fn(xs, ys, zs, np.ones(xs.shape, bool), self.band)
+        self.assertEqual(r["record"]["mode"], "rectoedge")
 
 if __name__ == "__main__":
     unittest.main()
