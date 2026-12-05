@@ -1,0 +1,36 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "lasagna-small",
+  "label": "Chart",
+  "claim_label": "Sourced fact",
+  "alt": "Three bars of lasagna predict3d wall time on one L4: tile 128 445 s (2.3 GB), default tile 192 273 s (5.6 GB), tile 256 204 s (about 10 GB).",
+  "caption": "Wall time and peak GPU memory of lasagna predict3d on one L4 at three tile sizes.",
+  "license": "Apache-2.0",
+  "release_id": null,
+  "data": {
+    "source": "docs/compute/rented-gpus/data.json",
+    "source_sha256": "7e2df15309af60062f19f7b2aa218d54a24a111c283f97aedc2915af144233cb",
+    "credit": "Measured by Chase Hendrick on Hugging Face Jobs and Modal, 12 to 25 October 2026, on Vesuvius Challenge open data (PHerc0841 and PHerc0139, neither prize-eligible); first published in the fork branch cloud-gpu-guide of villa PR 2260"
+  },
+  "outputs": [
+    {
+      "file": "lasagna-small.svg",
+      "bytes": 3058,
+      "sha256": "a2c725e5dbf22bedcf2ae0363d8c059aeb4bf9099ef023dadb8aea6495be9cc6",
+      "width": 960,
+      "height": 274,
+      "kind": "svg"
+    }
+  ],
+  "made": "2026-12-05",
+  "command": "python scripts/media/gpuguide_chart.py docs/compute/rented-gpus/data.json docs/compute/rented-gpus",
+  "tool": {
+    "scripts": [
+      "scripts/media/common.py",
+      "scripts/media/gpuguide_chart.py"
+    ],
+    "scripts_sha256": "cc057fe823961e367c5bda4a853485cee1cea31bd760bece89cce6e223bfa5a6",
+    "base_commit": "fbf36876c9c3e47b5e0ffc15d4289f01e803a859"
+  },
+  "colors": "categorical slots 1 and 2 of the palette of greek-restoration-by-gap-length.svg (blue, orange); dark mode through prefers-color-scheme"
+}
