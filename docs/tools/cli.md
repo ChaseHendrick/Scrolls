@@ -120,6 +120,7 @@ Each command's `--help` line, its actions, its handler and the page that documen
 | `style` | none | `termstyle.main` (in `kit/termstyle.py`) | [termstyle](termstyle.md) | the Scrolls terminal look: hook install, remove or status (style every script in a checkout), demo, pipe |
 | `stages` | none | `stagereg.main` (in `kit/stagereg.py`) | [stagereg](stagereg.md) | the stage registry: every option of every stage (ours, community, team), its licence and maturity, and what a workflow would pick (list, show, pick, check) |
 | `hardcases` | none | `hardcases.cmd_hardcases` (in `kit/hardcases.py`) | [hardcases](hardcases.md) | ScrollSim Hard Cases: exact 3D layouts of folds, cracks, delamination, contact, crushed areas, edges and spiral centres, with a zone map |
+| `simfarm` | none | `simfarm.cmd` (in `kit/simfarm.py`) | [simfarm](simfarm.md) | ScrollSim datasets at scale: plan seeded scenes from a spec, render them in parallel or as sharded batch jobs, then verify, index and load them |
 | `doctor` | none | `cmd_doctor` | [doctor](doctor.md) | check GPU, disk, tools and villa paths |
 | `plan` | none | `cmd_plan` | [plan](plan.md) | print a First Letters run plan for an eligible scroll |
 | `cost` | none | `cmd_cost` | [plan](plan.md) | estimate run cost in USD |

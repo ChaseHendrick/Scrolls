@@ -92,6 +92,18 @@ BASE = {
     "end_inherit": 0.3,        # share of a sag that the windings further out inherit
     "end_sag": 0.0,            # 0 to 1: how far the next winding outward drops into the gap a tear leaves
     "squash": 0.5,             # minor over major axis of the global crush (1: round)
+    # Crushed and folded scrolls (ScrollSim 4). flat or flat_core above 0 replaces the affine squash (squash must be
+    # 1) with a stadium flattening that keeps every winding's length and every sheet's thickness exactly; buckle and
+    # overturn then fold the flattened stack. 0 (the default): every volume as before, bit for bit.
+    "flat": 0.0,               # length of the flat core the hollow collapses onto, as a share of the box's smaller side
+    "flat_core": 0.0,          # that length in voxels, used instead of flat when above 0
+    "buckle": 0.0,             # amplitude of the stack's buckling wave (shear across the sheets), voxels
+    "buckle_len": 160.0,       # its wavelength along the stack, voxels
+    "overturn": 0.0,           # amplitude of the overturning shear along the stack, voxels; large values fold sheets back
+    "overturn_len": 60.0,      # its wavelength across the stack, voxels
+    "fold_var": 0.6,           # relative smooth variation of buckle and overturn (0: uniform)
+    "fold_corr": 120.0,        # correlation length of that variation and of the folds' drift in z, voxels
+    "fold_drift": 1.0,         # rms phase drift of the folds over fold_corr in z, radians
     "warp": 5.0,               # rms of the smooth displacement, voxels
     "warp_corr": 96.0,         # its correlation length, voxels
     "margin": 10.0,            # air kept between the roll and the box edge (rolled frame), voxels
@@ -175,6 +187,11 @@ PRESETS = {
     # one full cross-section at a short height: about 125 windings at the defaults (mean step about 10.4 voxels at
     # 45 percent contacts), crush axis along x so the box is about half as tall as wide
     "pilot": {"shape": [1024, 1728, 3264], "alpha": 0.0},
+    # ScrollSim 4: a crushed scroll, flattened onto a core 0.37 of the box's smaller side, its stack buckled; and the
+    # same with overturned folds, where sheets fold back and rays from the axis cross one sheet several times. Chosen
+    # by eye on renders; not a fit to any scan.
+    "crushed": {"squash": 1.0, "flat": 0.37, "buckle": 6.0},
+    "folded": {"squash": 1.0, "flat": 0.37, "buckle": 4.0, "overturn": 9.0, "overturn_len": 70.0},
 }
 HASH_SALT = {"noise": 13, "nps": 200}
 NPS_SIGMAS = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0)   # noise bands: G(s_j) - G(s_j+1) of white noise; the last is G(4)
@@ -274,7 +291,34 @@ def params(over=None, preset=None):
         raise SimError("ends lies at 0 or above; end_len and end_taper above 0")
     if not all(0.0 <= float(p[k]) <= 1.0 for k in ("end_sag", "end_full", "end_inherit")):
         raise SimError("end_sag, end_full and end_inherit lie in 0 to 1")
+    _check_crush(p)
     return p
+
+
+def crushed(p):
+    """True when P asks for a crushed scroll (flat or flat_core above 0)."""
+    return float(p.get("flat", 0.0)) > 0 or float(p.get("flat_core", 0.0)) > 0
+
+
+def _check_crush(p):
+    if not 0.0 <= float(p["flat"]) < 1.0 or float(p["flat_core"]) < 0:
+        raise SimError("flat lies in 0 to below 1; flat_core is 0 or more")
+    for k in ("buckle", "overturn", "fold_var", "fold_drift"):
+        if float(p[k]) < 0:
+            raise SimError(f"{k} is 0 or more")
+    for k in ("buckle_len", "overturn_len", "fold_corr"):
+        if float(p[k]) <= 0:
+            raise SimError(f"{k} is above 0")
+    if not crushed(p):
+        if float(p["buckle"]) > 0 or float(p["overturn"]) > 0:
+            raise SimError("buckle and overturn fold a crushed scroll: set flat (or flat_core) above 0, or use "
+                           "--preset crushed")
+        return
+    if float(p["squash"]) != 1.0:
+        raise SimError("a crushed scroll needs squash 1: the stadium flattening replaces the affine squash "
+                       "(--preset crushed sets it)")
+    if float(p["alpha"]) >= 0:
+        raise SimError("a crushed scroll draws its crush axis from the seed: alpha must stay below 0")
 
 
 def _check_scan(p):
@@ -798,6 +842,64 @@ def ink_share(np, d, lo, hi, a, b):
     return _box2_cdf(np, hi - d, a, b) - _box2_cdf(np, lo - d, a, b)
 
 
+# ------------------------------------------------------------------ crushed scrolls (ScrollSim 4)
+# A crushed scroll maps the rolled radius rho to the distance d = rho - L / pi from a flat core segment of length L,
+# and the rolled angle to the arclength around that level curve, a stadium. A stadium at distance d has perimeter
+# 2 L + 2 pi d = 2 pi rho, so every winding keeps its length exactly, and because d is a distance (gradient 1) every
+# sheet keeps its thickness and every gap along the sheet normal. The folds are two shears with unit Jacobian and
+# closed-form inverses (the buckle across the stack, then the overturn along it), so the map stays a bijection.
+
+def stadium_sigma(np, u, v, L):
+    """Distance d of flat points (u, v) from the core segment [-L/2, L/2] x {0} and their arclength position sigma
+    around the stadium at that distance, counter-clockwise from the +u point, in [-d pi / 2, P - d pi / 2)."""
+    a = np.abs(u) - L / 2
+    flat = a <= 0
+    d = np.where(flat, np.abs(v), np.hypot(np.maximum(a, 0), v))
+    sig = np.empty_like(d)
+    top = flat & (v >= 0)
+    bot = flat & (v < 0)
+    sig[top] = d[top] * math.pi / 2 + (L / 2 - u[top])
+    sig[bot] = 3 * d[bot] * math.pi / 2 + L + (u[bot] + L / 2)
+    rc = ~flat & (u > 0)
+    sig[rc] = d[rc] * np.arctan2(v[rc], u[rc] - L / 2)
+    lc = ~flat & (u <= 0)
+    de = np.mod(np.arctan2(v[lc], u[lc] + L / 2), 2 * math.pi)
+    sig[lc] = d[lc] * math.pi / 2 + L + d[lc] * (de - math.pi / 2)
+    return d, sig
+
+
+def stadium_point(np, d, sig, L):
+    """The flat point at distance d and arclength sig (any real; wrapped) around the stadium."""
+    P = 2 * L + 2 * math.pi * d
+    s = np.mod(sig + d * math.pi / 2, np.maximum(P, 1e-12)) - d * math.pi / 2
+    u = np.empty_like(d)
+    v = np.empty_like(d)
+    b1 = d * math.pi / 2
+    rc = s < b1
+    top = (s >= b1) & (s < b1 + L)
+    lc = (s >= b1 + L) & (s < 3 * b1 + L)
+    bot = s >= 3 * b1 + L
+    dd = np.maximum(d, 1e-12)
+    be = s[rc] / dd[rc]
+    u[rc], v[rc] = L / 2 + d[rc] * np.cos(be), d[rc] * np.sin(be)
+    u[top], v[top] = L / 2 - (s[top] - b1[top]), d[top]
+    de = math.pi / 2 + (s[lc] - b1[lc] - L) / dd[lc]
+    u[lc], v[lc] = -L / 2 + d[lc] * np.cos(de), d[lc] * np.sin(de)
+    u[bot], v[bot] = -L / 2 + (s[bot] - 3 * b1[bot] - L), -d[bot]
+    return u, v
+
+
+def seam_sigma(np, d, beta, L):
+    """Arclength of the point where the ray at flat-frame angle beta from the origin meets the stadium at d."""
+    cb, sb = abs(math.cos(beta)), abs(math.sin(beta))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t_flat = np.where(sb > 1e-12, d / max(sb, 1e-12), np.inf)
+        t_cap = (L * cb + np.sqrt(np.maximum(4 * d * d - (L * sb) ** 2, 0))) / 2
+    t = np.where(t_flat * cb <= L / 2, t_flat, t_cap)
+    u, v = t * math.cos(beta), t * math.sin(beta)
+    return stadium_sigma(np, np.atleast_1d(u), np.atleast_1d(v), L)[1]
+
+
 class Roll:
     """The geometry and the truth of one rolled, pressed and crushed sheet, rebuilt exactly from its parameters.
     Every random field comes from the seed in a fixed order, so the same parameters give the same scroll."""
@@ -811,6 +913,9 @@ class Roll:
         self.alpha = float(rng.uniform(0, math.pi))            # direction of the crush's major axis
         pitch, r0 = float(p["pitch"]), float(p["r0"])
         rmax = 0.5 * min(X, Y) - float(p["margin"]) - 2.5 * float(p["warp"])
+        self.crushed = crushed(p)
+        if self.crushed:                                        # draws nothing from rng: other fields stay as they are
+            r0, rmax = self._crush_setup(p)
         if rmax < r0 + 2 * pitch:
             raise SimError("the box holds less than two windings; raise shape or lower pitch")
         turns = int(math.ceil((rmax - r0) / (pitch * (1 - p["contact_share"]) * (1 - p["pitch_sd"]))))
@@ -921,6 +1026,110 @@ class Roll:
         return self.end[i, j]
 
     # ------------------------------------------------------------------ frames
+    # ------------------------------------------------------------------ crushed scrolls
+    def _crush_setup(self, p):
+        """The flat core, the fold fields (their own generator) and the box's room; returns (r0, rmax): the inner
+        end sits 0.6 of a thickness off the core (the collapsed hollow), r0 is not used."""
+        np = _np()
+        Z, Y, X = p["shape"]
+        self.L = float(p["flat_core"]) if float(p["flat_core"]) > 0 else float(p["flat"]) * min(Y, X)
+        A = float(p["buckle"]) * (1 + 2 * float(p["fold_var"]))
+        C = float(p["overturn"]) * (1 + 2 * float(p["fold_var"]))
+        room = float(p["margin"]) + 2.5 * float(p["warp"])
+        ca, sa = abs(math.cos(self.alpha)), abs(math.sin(self.alpha))
+        dmax = min((X / 2 - room - ca * (self.L / 2 + C) - sa * A) / (ca + sa),
+                   (Y / 2 - room - sa * (self.L / 2 + C) - ca * A) / (ca + sa))
+        if dmax < 2 * float(p["pitch"]):
+            raise SimError("the box holds less than two windings around the flat core; raise shape or lower flat")
+        rng = np.random.default_rng([int(p["seed"]), 23])
+        self._fstep = 8.0
+        self._ext = ext = int(max(X, Y) * 1.5)
+        nz = int(math.ceil(Z / GZ)) + 3
+        nu = int(2 * ext / self._fstep) + 3
+        sig = (float(p["fold_corr"]) / self._fstep, float(p["fold_corr"]) / GZ)
+        self._A = np.clip(1 + float(p["fold_var"]) * _field(rng, (nu, nz), sig), 0, None) * float(p["buckle"])
+        self._C = np.clip(1 + float(p["fold_var"]) * _field(rng, (nu, nz), sig), 0, None) * float(p["overturn"])
+        drift = float(p["fold_drift"]) * Z / max(float(p["fold_corr"]), 1.0)
+        self._fph = np.stack([rng.uniform(0, 2 * math.pi) + drift * np.cumsum(rng.standard_normal(nz)) /
+                              math.sqrt(max(nz, 1)) for _ in range(2)], 0)
+        self.seam_beta = -self.alpha                            # flat-frame angle of the output +x direction
+        return self.L / math.pi + 0.6 * float(p["thick"]), dmax + self.L / math.pi
+
+    def _grid_uz(self, grid, coord, z):
+        np = _np()
+        fi = (np.asarray(coord, np.float64) + self._ext) / self._fstep + 1
+        return _bilerp(np, grid, fi, np.asarray(z, np.float64) / GZ + 1)
+
+    def _fold_phase(self, which, z):
+        np = _np()
+        return np.interp(np.asarray(z, np.float64) / GZ + 1, np.arange(self._fph.shape[1]), self._fph[which])
+
+    def _to_flat(self, q):
+        """Output points after the warp (x, y, z) -> flat stadium frame (u, v) before the folds."""
+        np = _np()
+        ca, sa = math.cos(self.alpha), math.sin(self.alpha)
+        dx, dy = q[:, 0] - self.center[0], q[:, 1] - self.center[1]
+        u2 = dx * ca + dy * sa
+        v1 = -dx * sa + dy * ca
+        z = q[:, 2]
+        lam, mu = float(self.p["buckle_len"]), float(self.p["overturn_len"])
+        u = u2 - self._grid_uz(self._C, v1, z) * np.sin(2 * math.pi * v1 / mu + self._fold_phase(1, z))
+        v = v1 - self._grid_uz(self._A, u, z) * np.sin(2 * math.pi * u / lam + self._fold_phase(0, z))
+        return u, v
+
+    def _from_flat(self, u, v, z):
+        np = _np()
+        lam, mu = float(self.p["buckle_len"]), float(self.p["overturn_len"])
+        v1 = v + self._grid_uz(self._A, u, z) * np.sin(2 * math.pi * u / lam + self._fold_phase(0, z))
+        u2 = u + self._grid_uz(self._C, v1, z) * np.sin(2 * math.pi * v1 / mu + self._fold_phase(1, z))
+        ca, sa = math.cos(self.alpha), math.sin(self.alpha)
+        return self.center[0] + u2 * ca - v1 * sa, self.center[1] + u2 * sa + v1 * ca
+
+    def _crush_rolled(self, out):
+        np = _np()
+        L = self.L
+        q = out + self._disp(out)
+        u, v = self._to_flat(q)
+        d, sig = stadium_sigma(np, u, v, L)
+        s0 = seam_sigma(np, d, self.seam_beta, L)
+        P = np.maximum(2 * L + 2 * math.pi * d, 1e-12)
+        phi = 2 * math.pi * np.mod(sig - s0, P) / P
+        rho = d + L / math.pi
+        return np.stack([self.center[0] + rho * np.cos(phi), self.center[1] + rho * np.sin(phi), q[:, 2]], 1)
+
+    def _crush_flat_of_rolled(self, rolled):
+        np = _np()
+        L = self.L
+        dx, dy = rolled[:, 0] - self.center[0], rolled[:, 1] - self.center[1]
+        rho = np.hypot(dx, dy)
+        phi = np.mod(np.arctan2(dy, dx), 2 * math.pi)
+        d = np.maximum(rho - L / math.pi, 0.0)
+        P = 2 * L + 2 * math.pi * d
+        with np.errstate(invalid="ignore"):
+            sig = seam_sigma(np, d, self.seam_beta, L) + phi / (2 * math.pi) * P
+            return stadium_point(np, d, sig, L)
+
+    def crush_report(self, n=4000, seed=0):
+        """Quantiles (5, 50, 95 %) of the along-sheet stretch the folds add (output length over rolled length) on
+        the sheet; 1 everywhere without folds and warp."""
+        np = _np()
+        if not self.crushed:
+            return None
+        rng = np.random.default_rng(seed)
+        th = rng.uniform(2 * math.pi, self.theta_end - 0.05, n)
+        z = rng.uniform(0, self.Z - 1, n)
+        h = 0.5
+        pts = []
+        for dt in (-h, h):
+            t = th + dt / np.maximum(self.R_at(th, z), 1.0)
+            r = self.R_at(t, z)
+            pts.append(self.forward(np.stack([self.center[0] + r * np.cos(t), self.center[1] + r * np.sin(t), z], 1))[0])
+        st = np.hypot(*(pts[1][:, :2] - pts[0][:, :2]).T) / (2 * h)
+        ok = np.isfinite(st)
+        return {"flat_core_vox": round(self.L, 2),
+                "fold_stretch_q05_50_95": [round(float(x), 3) for x in np.percentile(st[ok], [5, 50, 95])]
+                if ok.any() else None}
+
     def _disp(self, xyz):
         """D at output points xyz (N, 3) as x, y, z."""
         np = _np()
@@ -941,13 +1150,22 @@ class Roll:
     def rolled(self, out):
         """Rolled-frame points (x, y, z) of output points (N, 3)."""
         np = _np()
+        if self.crushed:
+            return self._crush_rolled(out)
         q = out + self._disp(out)
         return np.concatenate([self._squash(q[:, :2], inverse=True), q[:, 2:3]], 1)
 
     def forward(self, rolled, iters=12):
         """Output points of rolled-frame points (fixed point of out = squash(rolled) - D(out)) and the residual."""
         np = _np()
-        q = np.concatenate([self._squash(rolled[:, :2]), rolled[:, 2:3]], 1)
+        if self.crushed:                                        # rows that are not finite stay NaN
+            q = np.full(rolled.shape, np.nan)
+            ok = np.isfinite(rolled).all(1)
+            u, v = self._crush_flat_of_rolled(rolled[ok])
+            x, y = self._from_flat(u, v, rolled[ok, 2])
+            q[ok] = np.stack([x, y, rolled[ok, 2]], 1)
+        else:
+            q = np.concatenate([self._squash(rolled[:, :2]), rolled[:, 2:3]], 1)
         out = q.copy()
         for _ in range(iters):
             out = q - self._disp(out)
@@ -1052,8 +1270,15 @@ class Roll:
         return dens, lab, th[np.clip(lab, 0, self.max_k), idx]
 
     def winding_id(self, theta, out_xy, cl, z_out):
-        """Winding numbers in the output frame: one step across the +x half-plane from the center line."""
+        """Winding numbers in the output frame: one step across the +x half-plane from the center line. A crushed
+        scroll steps across the image of the flat-frame ray toward output +x instead (the same half-plane without
+        folds and warp), found exactly from each point's own rolled angle."""
         np = _np()
+        if self.crushed:
+            o = np.stack([out_xy[:, 0], out_xy[:, 1], np.asarray(z_out, np.float64)], 1)
+            rp = self.rolled(o)
+            phi = np.mod(np.arctan2(rp[:, 1] - self.center[1], rp[:, 0] - self.center[0]), 2 * math.pi)
+            return np.rint((theta - phi) / (2 * math.pi)).astype(np.int64) + 1
         cx, cy = self._center_at(cl, z_out)
         phi = np.mod(np.arctan2(out_xy[:, 1] - cy, out_xy[:, 0] - cx), 2 * math.pi)
         return np.rint((theta - phi) / (2 * math.pi)).astype(np.int64) + 1    # the inner partial turn is 0 or 1
@@ -3150,6 +3375,7 @@ def _map_resume(pool, sc, out, shapes, blocks, done, workers, deadline, spare, m
            "params": sc.p2, "preset": preset, "complete": complete,
            "turns": round(sc.theta_end / (2 * math.pi), 2), "alpha": sc.alpha, "sheet_length_vox": round(sc.s_end, 1),
            "pressed_share": round(pressed, 4), "r_outer_rolled": round(sc.r_outer, 1),
+           "crush": sc.crush_report(),
            "sheet_ends": {"tears": sc.tears, "ended_share": round(float(sc.end[ANG:sc.n_end].mean()), 4)
                           if sc.n_end > ANG else 0.0},
            "scan_model": scan_report(sc.p2), "truth_volumes": list(key.get("truth", [])),

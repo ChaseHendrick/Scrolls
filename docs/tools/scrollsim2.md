@@ -10,13 +10,13 @@ ScrollSim v2 renders a synthetic rolled, pressed and crushed papyrus scroll at f
 | Area | Surfaces and tracing |
 | Run | `python -m kit.scrollsim2 make`, `estimate`, `pyramid`, `verify`, `publish`, `vc3d`, `nps`, `library`, `g1`, `g1-compare`, `info`; library `from kit import scrollsim2` |
 | Code | `kit/scrollsim2.py` |
-| Tests | `tests/test_scrollsim2.py` |
+| Tests | `tests/test_scrollsim2.py`, `tests/test_scrollsim2_crush.py` (crushed and folded scrolls) |
 | Needs | Python 3.10 or newer, numpy, scipy (ndimage), zarr 3 for `make` (it writes zarr format 2); all in `pip install -e ".[maps]"`. No scroll data |
 | Runs on | CPU, any core count (forked workers, at most 16 by default). Smoke scroll (64 x 208 x 208, 4.8 turns): 7.2 s wall on 4 workers, 98 MB peak per process (measured 2026-11-18, 4-core cloud container) |
 | Network | None |
 | Writes | `make OUT`: `OUT/ct.zarr`, `OUT/truth/labels.zarr` (levels as the CT), `OUT/truth.json`, `OUT/truth/make-key.json`, `OUT/truth/done.txt`, with `--truth contact,uvw` `OUT/truth/contact.zarr` and `OUT/truth/uvw.zarr`, and with `--surfaces` `OUT/truth/surfaces/spiral-center/` and `spiral-recto/`; with ink on, `OUT/truth/ink.zarr` and an `ink.tif` in each surface folder. `publish SRC DST`: a copy in `DST`. `pyramid OUT`: rewrites CT and label levels 1 and up. `vc3d SIM OUT`: `OUT/scrollsim2.volpkg.json`, `OUT/volumes/` (links, or copies with `--copy`), `OUT/paths/` |
 | Go-ahead | Not needed on a local CPU. A rented run follows hard rule 11 |
-| Released | Public `main` since 2026-11-18 |
+| Released | Public `main` since 2026-11-18; ScrollSim 4 (crushed and folded scrolls) 2026-12-04 |
 | Checked | 2026-11-30 against commit `fcfe266` (72 tests pass, about 8 minutes on the M5 Pro) |
 
 ## What it does
@@ -117,6 +117,14 @@ What works today:
 All the pictures above are made by `python scripts/media/scrollsim2_demo.py --work WORK --out-dir docs/assets/scrollsim2` (add `--only NAME ...` for some of them).
 
 What it is not: a calibrated stand-in for a real scroll. A score on its volumes is model output on synthetic data and says nothing about a real scroll. Never call an ink map made on it a reading.
+
+- **Crushed and folded scrolls** (ScrollSim 4, off by default). The affine squash of earlier releases thins every sheet along the crush's short axis and cannot fold a sheet back. `flat` above 0 with `squash` 1 maps the rolled spiral onto a stadium around a flat core instead (`--preset crushed` sets this and adds a buckle): the hollow collapses onto a segment `flat` of the box's smaller side long, and with no `buckle` or `overturn` every winding keeps its length (a stadium at distance d from the core has perimeter 2 pi times its rolled radius) and every sheet keeps its thickness and every gap along the normal (the map is a distance map). `buckle` then shears the stack across the sheets in a wave along it, and `overturn` (`--preset folded`) shears it along the sheets in a wave across them, so where it is large limbs lie over and rays from the axis cross one sheet several times. Both shears have closed-form inverses, so the map stays exact: labels, surfaces, contact and ink truth come out as for any other scroll, and kit.scrollfast and simfarm render crushed scrolls unchanged. Winding ids step across the image of the flat frame's +x ray. `truth.json` gains `crush` (core length and the along-sheet stretch the folds add, 5th, 50th and 95th percentiles). The presets are chosen by eye on renders, not fitted to any scan.
+
+![Synthetic demo: ScrollSim 4 crushed and folded scrolls beside the earlier affine squash, density above and exact winding labels below](../assets/scrollsim2/scrollsim4-crushed.png)
+
+*Synthetic demo: the affine squash (left), the stadium flattening (`--preset crushed`, middle) and overturned folds (`--preset folded`, right), one seed, density above and exact winding labels below. No scan data.*
+
+Checks (`tests/test_scrollsim2_crush.py`, each able to fail): output to rolled to output round trips under 1e-6 voxels on 3,000 random points for both presets; without warp and folds a rolled circle maps to a curve of the same length within 0.1 % and the rolled radius has gradient 1 within 1e-4 (sheet thickness kept), while the folded preset moves it by more than 0.05 (the control); the binary-search labels equal the all-turns reference; kit.scrollfast equals Scroll2 bit for bit on a folded block; with `flat` 0 the existing scrollsim2, scrollfast and simink3d tests pass unchanged.
 
 ## Realism: in progress
 
@@ -581,7 +589,11 @@ usage: python -m kit.scrollsim2 info [-h] sim
 | `SimError()` | | | The error every refusal raises (a `ValueError`) |
 | `params(over=None, preset=None)` | dict of every parameter | `SimError` on an unknown key, preset or scan preset, or a value out of range | DEFAULTS, then the preset, then the scan preset named by `scan`, then OVER |
 | `hashed_normal(seed, z0, z1, y0, y1, x0, x1, salt=HASH_SALT['noise'])` | float32 array (z, y, x) | | Standard normal noise on the box, a function of each voxel's position and the seed only |
-| `Roll(p)` | object | `SimError` when the box holds less than two windings | The sheet geometry: radius, thickness, contacts, delamination, holes and displacement fields; `voxels_all_turns(out)` is the slow reference lookup |
+| `crushed(p)` | bool | | True when P asks for a crushed scroll (`flat` or `flat_core` above 0) |
+| `stadium_sigma(np, u, v, L)` | (d, sigma) arrays | | Distance of flat-frame points from the core segment of length L and their arclength around the stadium at that distance |
+| `stadium_point(np, d, sig, L)` | (u, v) arrays | | The inverse: the flat-frame point at distance d and arclength sig |
+| `seam_sigma(np, d, beta, L)` | array | | Arclength where the ray at flat-frame angle beta meets the stadium at d (the winding seam) |
+| `Roll(p)` | object | `SimError` when the box holds less than two windings (or, crushed, two around the flat core) | The sheet geometry: radius, thickness, contacts, delamination, holes and displacement fields; `voxels_all_turns(out)` is the slow reference lookup |
 | `Scroll2(p)` | object | `SimError` as `params`, or when the box is too short in y for a fixed crush | Full-scale lookups and rendering: `voxels(out, width=1.0, ink=True)` (density, turn, theta, 3D ink truth, distance), `scan_block(z0, z1, y0, y1, x0, x1, air=None, with_ink=False)` returns (CT uint8, labels uint16, air flag) and with `with_ink` the box's ink truth (uint8) fourth, `truth_block(z0, z1, y0, y1, x0, x1, kinds=TRUTH_KINDS, air=None)` returns a dict of `labels` and the extra truth arrays of the box (`contact` uint8; `u`, `v`, `w` float32, NaN in air), `truth_points(out, kinds)` the same at any points (N, 3) as x, y, z, `surface(step, which)`; ink: `ink_on`, `ink_cover(s, z)` (page coverage 0 to 1 at sheet coordinates), `ink_surface(surf)` (uint8 ink truth on a surface grid), `ink_report()` (the `ink` record of `truth.json`) |
 | `noink(over=None)` | dict | | OVER with `ink_off` 1: the noink twin's parameters |
 | `ink_glyphs(mode='auto', advance=0.8, stroke=0.12)` | (float32 atlas (24, 48, W), source) | `SimError` for `font` when Pillow or DejaVu Sans is missing | The glyph atlas: coverage 0 to 1 per glyph; source `font:DejaVuSans` or `strokes` |
@@ -626,6 +638,9 @@ None from disk. Parameters come from `--preset` (`smoke`, 64 x 208 x 208; `pilot
 | `thick`, `thick_sd` | 7, 0.15 | winding thickness (two plies) and its variation |
 | `contact_share`, `zone`, `touch` | 0.45, 150, 0.85 | share of interfaces pressed together, the contact field's correlation length, spacing at full contact as a share of thickness |
 | `delam`, `holes` | 1.5, 0.02 | largest ply separation, share of the sheet missing |
+| `flat`, `flat_core` | 0, 0 | crushed scroll (ScrollSim 4): length of the flat core as a share of the box's smaller side, or in voxels when `flat_core` is above 0; needs `squash` 1 and `alpha` below 0 (0: off) |
+| `buckle`, `buckle_len`, `overturn`, `overturn_len` | 0, 160, 0, 60 | crushed only: buckling shear across the stack and overturning shear along it (voxels) and their wavelengths |
+| `fold_var`, `fold_corr`, `fold_drift` | 0.6, 120, 1 | relative variation of the fold amplitudes, its correlation length (voxels) and the folds' phase drift in z (radians) |
 | `ends`, `end_len`, `end_full`, `end_taper` | 0, 60, 0.5, 20 | sheet ends: tears per 1,000 voxels of sheet length (0: none), mean missing length, share cutting the whole height, edge taper (voxels) |
 | `end_sag`, `end_inherit` | 0, 0.3 | how far (0 to 1) the next winding outward drops into a tear's gap, and the share of that drop the windings further out keep |
 | `squash`, `alpha` | 0.5, -1 | minor over major axis of the crush, and its angle (below 0: drawn from the seed) |
@@ -713,6 +728,11 @@ Scan presets (a starting point, not a calibration):
 | What you see | Why | What to do |
 | --- | --- | --- |
 | `...: chunk(s)...did not land after...writes` | a chunk file never appeared on disk (for example through a network mount) | render to a local disk, then `publish` |
+| `flat lies in 0 to below 1; flat_core is 0 or more` | a crush length out of range | `flat` below 1, `flat_core` 0 or more |
+| `a crushed scroll needs squash 1: the stadium flattening replaces the affine squash (--preset crushed sets it)` | `flat` set with the default squash 0.5 | add `--set squash=1`, or use `--preset crushed` |
+| `a crushed scroll draws its crush axis from the seed: alpha must stay below 0` | `flat` with a fixed `alpha` (for example the pilot preset) | leave `alpha` at -1 |
+| `buckle and overturn fold a crushed scroll: set flat (or flat_core) above 0, or use --preset crushed` | folds without a crush | set `flat`, or use `--preset folded` |
+| `the box holds less than two windings around the flat core; raise shape or lower flat` | the flat core and folds leave too little room | a larger `shape`, a smaller `flat`, `buckle` or `overturn` |
 | `supersample is 1 or more` | `supersample` below 1 | set 1 or more |
 | `tex_z and tex_s are 16 or more` | texture tile too small | set 16 or more |
 | `shape is three sizes of 16 voxels or more` | bad `shape` | give three sizes of at least 16 |
@@ -842,6 +862,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; Scrol
 
 ## History
 
+- 2026-12-04: ScrollSim 4 ([PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)): crushed and folded scrolls (`flat`, `flat_core`, `buckle`, `overturn` and their lengths; presets `crushed` and `folded`), off by default and unchanged bit for bit at `flat` 0; `truth.json` gains `crush`. simfarm released alongside.
 - 2026-11-30: ScrollSim 3.0 (`fcfe266`): sheet ends (`ends`, `end_len`, `end_full`, `end_taper`, `end_sag`, `end_inherit`), off by default and unchanged bit for bit at `ends` 0; `truth.json` gains `sheet_ends`; the realism section reports every measured attempt, including those that did not help.
 - 2026-11-25: realism statistics version 3: contact statistics of pressed and touching sheets, contact columns with a shuffle control, z-to-in-plane noise ratio, masked-fill share, finite-value checks, and hold-out and scan-id guards in `g1-compare`. Renders are unchanged. Released with [ScrollSim Hard Cases](hardcases.md).
 - 2026-11-18: eight more pictures and GIFs: pressed sheets, truth layers, sheet physics, the ink writer with its noink twin, and the surface swinging in 3D, all synthetic ([PR #367](https://github.com/ChaseHendrick/Scrolls/pull/367)).
