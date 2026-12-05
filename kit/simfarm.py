@@ -33,6 +33,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -90,13 +91,49 @@ def _sha(x):
 
 
 # ------------------------------------------------------------------------------------------------------------ spec
-def load_spec(spec):
-    """SPEC (a dict, or a path to a JSON file) with the defaults filled in and every field checked."""
+MERGE_FIELDS = ("set", "vary", "patch", "scroll", "hardcases")     # extends merges these key by key
+
+
+def resolve_extends(spec, root=Path("."), seen=()):
+    """SPEC with its `extends` chain applied: the base (a path relative to ROOT, itself possibly extending another)
+    first, then SPEC's own fields; set, vary, patch, scroll and hardcases merge key by key, every other field replaces.
+    Cycles are refused."""
+    if "extends" not in spec:
+        return _canon(spec)
+    base_path = (Path(root) / spec["extends"]).resolve()
+    if base_path in seen:
+        raise FarmError(f"extends cycle through {base_path}")
+    try:
+        base = json.loads(base_path.read_text())
+    except (OSError, ValueError) as e:
+        raise FarmError(f"extends {spec['extends']}: {e}")
+    if "specs" in base or "grid" in base:
+        raise FarmError(f"extends {spec['extends']}: a base is one spec, without specs or grid")
+    res = resolve_extends(base, base_path.parent, tuple(seen) + (base_path,))
+    for k, v in _canon(spec).items():
+        if k == "extends":
+            continue
+        if k in MERGE_FIELDS and isinstance(v, dict) and isinstance(res.get(k), dict):
+            res[k] = dict(res[k], **v)
+        else:
+            res[k] = v
+    return res
+
+
+def load_spec(spec, root=None):
+    """SPEC (a dict, or a path to a JSON file) with its `extends` chain resolved (paths relative to the spec's file,
+    or ROOT, or the working folder), the defaults filled in and every field checked."""
     if not isinstance(spec, dict):
         try:
+            root = Path(spec).parent if root is None else root
             spec = json.loads(Path(spec).read_text())
         except (OSError, ValueError) as e:
             raise FarmError(f"spec {spec}: {e}")
+    if "grid" in spec:
+        raise FarmError("a grid makes one group per combination: plan it with `simfarm plan SPEC OUT` (groups)")
+    if "specs" in spec:
+        raise FarmError("a specs file lists several specs: plan it with `simfarm plan SPECS OUT` (groups)")
+    spec = resolve_extends(spec, root if root is not None else Path("."))
     unknown = sorted(set(spec) - set(SPEC_DEFAULTS))
     if unknown:
         raise FarmError(f"unknown spec field(s) {unknown}; known: {sorted(SPEC_DEFAULTS)}")
@@ -254,6 +291,152 @@ def load_manifest(out):
 
 def code_sha256():
     return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+
+# ------------------------------------------------------------------------------------------------------------ groups
+# A grouped dataset holds several specs at once, each a named group with its own manifest, seed stream and shards in
+# OUT/groups/NAME/; OUT/groups.json lists the groups. Adding a spec appends a group and never changes another
+# group's items; a changed spec under an existing name is refused, as plan refuses one in a single dataset.
+GROUP_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.=,+-]{0,119}$")
+
+
+def is_grouped(out):
+    return (Path(out) / "groups.json").is_file()
+
+
+def load_groups(out):
+    try:
+        g = json.loads((Path(out) / "groups.json").read_text())
+    except (OSError, ValueError) as e:
+        raise FarmError(f"{out}: no groups.json ({e})")
+    if g.get("schema") != SCHEMA:
+        raise FarmError(f"{out}: groups.json schema {g.get('schema')}, this code reads {SCHEMA}")
+    return g
+
+
+def group_dir(out, name):
+    return Path(out) / "groups" / name
+
+
+def group_names(out):
+    return [g["name"] for g in load_groups(out)["groups"]]
+
+
+def _read_json(path):
+    try:
+        return json.loads(Path(path).read_text())
+    except (OSError, ValueError) as e:
+        raise FarmError(f"spec {path}: {e}")
+
+
+def expand_specs(specs):
+    """[(group name, spec dict)] from SPECS (paths or dicts). A file's group is named after its stem, a dict after its
+    `name`; a file or dict holding a `specs` list expands to its entries (paths relative to the file, or dicts named
+    by their `name` or STEM-K). Names are checked and must be unique."""
+    res = []
+    for sp in specs:
+        if isinstance(sp, dict):
+            d, stem, root = sp, None, Path(".")
+        else:
+            d, stem, root = _read_json(sp), Path(sp).stem, Path(sp).parent
+        if "specs" in d:
+            if set(d) - {"specs", "name"} or not isinstance(d["specs"], list) or not d["specs"]:
+                raise FarmError("a specs file holds `specs`, a non-empty list (and optionally `name`), nothing else")
+            for k, e in enumerate(d["specs"]):
+                if isinstance(e, dict):
+                    res += _grid(e.get("name") or f"{stem or d.get('name') or 'group'}-{k}", e, root)
+                else:
+                    res += expand_specs([root / e])
+        else:
+            res += _grid(stem or d.get("name") or SPEC_DEFAULTS["name"], d, root)
+    seen = set()
+    for name, _ in res:
+        if not GROUP_NAME.match(name):
+            raise FarmError(f"group name {name!r}: letters, digits and _ . = , + - only, starting with a letter or digit")
+        if name in seen:
+            raise FarmError(f"two specs share the group name {name!r}; give them different file names or `name`s")
+        seen.add(name)
+    return res
+
+
+def _fmt_value(v):
+    if isinstance(v, bool):
+        return "1" if v else "0"
+    if isinstance(v, float):
+        return f"{v:g}"
+    if isinstance(v, (list, tuple)):
+        return "x".join(_fmt_value(x) for x in v)
+    return re.sub(r"[^A-Za-z0-9_.+-]", "_", str(v)) or "none"
+
+
+def _grid(name, d, root):
+    """[(name, resolved spec)] for spec D: itself, or with a `grid` ({key: [values]} over scrollsim2 parameters, or
+    `preset`) one spec per combination, named NAME-key=value,key=value. Every combination keeps D's seed, so the
+    groups share their scrolls' seeds and differ only in the gridded values."""
+    d = resolve_extends(d, root)
+    if "grid" not in d:
+        return [(name, d)]
+    grid = d.pop("grid")
+    if not isinstance(grid, dict) or not grid or not all(isinstance(v, list) and v for v in grid.values()):
+        raise FarmError("grid is {key: [value, ...], ...} with at least one key and one value each")
+    keys = sorted(grid)
+    combos = [[]]
+    for k in keys:
+        combos = [c + [(k, v)] for c in combos for v in grid[k]]
+    out = []
+    for c in combos:
+        e = _canon(d)
+        e.setdefault("set", {})
+        for k, v in c:
+            if k == "preset":
+                e["preset"] = v
+            else:
+                e["set"][k] = v
+                e.get("vary", {}).pop(k, None)
+        out.append((name + "-" + ",".join(f"{k}={_fmt_value(v)}" for k, v in c), e))
+    return out
+
+
+def plan_groups(specs, out):
+    """Plan SPECS as named groups of one dataset in OUT (see expand_specs). Replanning the same set is a no-op, a new
+    name appends its group, a changed spec under a known name is refused."""
+    out = Path(out)
+    groups = expand_specs(specs)
+    if (out / "manifest.json").exists():
+        raise FarmError(f"{out} holds a single-spec dataset; plan the groups into a new folder")
+    old = load_groups(out)["groups"] if is_grouped(out) else []
+    known = {g["name"]: g for g in old}
+    checked = []
+    for name, sp in groups:
+        s = load_spec(sp)
+        sha = _sha(s)
+        if name in known and known[name]["spec_sha256"] != sha:
+            raise FarmError(f"group {name!r} in {out} holds another spec; give the new spec another name")
+        checked.append((name, s, sha))
+    res = []
+    for name, s, sha in checked:
+        r = plan(s, group_dir(out, name))
+        res.append({"group": name, "items": s["items"], "kind": s["kind"], "planned": r["planned"]})
+        if name not in known:
+            known[name] = {"name": name, "spec_sha256": sha, "kind": s["kind"], "items": s["items"]}
+            old.append(known[name])
+    out.mkdir(parents=True, exist_ok=True)
+    doc = {"tool": "kit.simfarm groups", "schema": SCHEMA, "groups": old}
+    tmp = out / "groups.json.tmp"
+    tmp.write_text(json.dumps(doc, indent=1) + "\n")
+    os.replace(tmp, out / "groups.json")
+    return {"out": str(out), "groups": res, "planned": "new" if any(r["planned"] == "new" for r in res) else "already"}
+
+
+def plan_any(specs, out):
+    """One spec into a folder without groups: plan (as before). Several specs, a `specs` list, or a folder that already
+    has groups: plan_groups."""
+    specs = list(specs)
+    single = len(specs) == 1 and not is_grouped(out)
+    if single:
+        d = specs[0] if isinstance(specs[0], dict) else _read_json(specs[0])
+        single = "specs" not in d and "grid" not in d
+    return plan(specs[0], out) if single else plan_groups(specs, out)
 
 
 # ------------------------------------------------------------------------------------------------------------ items
@@ -621,6 +804,8 @@ def run(out, shard="auto", workers=1, max_items=None, environ=None, progress=pri
     second the job's timeout ends, less KIT_JOB_SPARE_S) stops new items once the slowest item so far would not
     finish in time; MAX_ITEMS stops after that many. Returns a summary; 'complete' is false while items are left."""
     progress = progress or (lambda m: None)
+    if is_grouped(out):
+        return _run_groups(out, shard, workers, max_items, environ, progress)
     man = load_manifest(out)
     s = man["spec"]
     i, n = parse_shard(shard, environ)
@@ -690,6 +875,27 @@ def run(out, shard="auto", workers=1, max_items=None, environ=None, progress=pri
             "seconds": round(time.time() - t0, 1), "workers": int(workers)}
 
 
+def _run_groups(out, shard, workers, max_items, environ, progress):
+    """run on every group of OUT in order, the same shard of each; MAX_ITEMS and the deadline count across groups."""
+    t0 = time.time()
+    per, left_max = [], max_items
+    for name in group_names(out):
+        r = run(group_dir(out, name), shard, workers, left_max, environ, progress)
+        per.append(dict(r, group=name))
+        if left_max is not None:
+            left_max = max(0, int(left_max) - r["rendered"])
+        if r["stopped"]:
+            break
+    names = group_names(out)
+    left = sum(r["left"] for r in per) + sum(n_units(load_manifest(group_dir(out, g))) for g in names[len(per):])
+    return {"tool": "kit.simfarm run", "out": str(out), "shard": per[0]["shard"] if per else shard,
+            "groups": [{k: r[k] for k in ("group", "rendered", "left", "stopped", "complete")} for r in per],
+            "rendered": sum(r["rendered"] for r in per), "failed": [dict(f, group=r["group"]) for r in per
+                                                                  for f in r["failed"]],
+            "left": left, "stopped": next((r["stopped"] for r in per if r["stopped"]), None),
+            "complete": left == 0, "seconds": round(time.time() - t0, 1), "workers": int(workers)}
+
+
 # ------------------------------------------------------------------------------------------------------------ status
 def _records(out, man):
     """Every finished unit's record, by unit id, from one listing of OUT/shards (no lookup per item)."""
@@ -714,6 +920,10 @@ def _items_of(rec):
 
 
 def status(out, workers=1):
+    if is_grouped(out):
+        per = [dict(status(group_dir(out, g), workers), group=g) for g in group_names(out)]
+        tot = {k: sum(r[k] or 0 for r in per) for k in ("items", "done", "left", "units", "rows", "core_seconds")}
+        return dict({"tool": "kit.simfarm status", "out": str(out), "groups": per}, **tot)
     man = load_manifest(out)
     s = man["spec"]
     recs = _records(out, man)
@@ -736,6 +946,11 @@ def verify(out):
     """Every finished shard opens, holds the arrays and row count its record names, with labels only where its
     CT is defined; uvw finite on labeled voxels. Read-only."""
     np = _np()
+    if is_grouped(out):
+        per = {g: verify(group_dir(out, g)) for g in group_names(out)}
+        return {"tool": "kit.simfarm verify", "checked": sum(r["checked"] for r in per.values()),
+                "bad": [dict(b, group=g) for g, r in per.items() for b in r["bad"]],
+                "ok": all(r["ok"] for r in per.values()), "groups": {g: r["ok"] for g, r in per.items()}}
     man = load_manifest(out)
     s = man["spec"]
     bad, checked = [], 0
@@ -785,11 +1000,26 @@ class Patches:
     """The finished rows of a simfarm dataset as one indexable sequence, for any training loop (a torch DataLoader
     takes it as is): ds[i] is a dict of numpy arrays (the shard's arrays at that row) plus 'item' (the item id),
     'row' (the row in its shard file) and 'origin'. ARRAYS limits which arrays are read. The index is held as numpy
-    arrays (about 20 bytes a row), so a million rows cost about 20 MB; shards open lazily, once per process."""
+    arrays (about 20 bytes a row), so a million rows cost about 20 MB; shards open lazily, once per process. A grouped
+    dataset reads every group in groups.json order, or only GROUP (a name or a list of names); its rows carry 'group'
+    and an item id of GROUP/ID, unique across groups."""
 
-    def __init__(self, out, arrays=None):
+    def __init__(self, out, arrays=None, group=None):
         np = _np()
         self.out = str(out)
+        self._subs = None
+        if is_grouped(out):
+            names = group_names(out)
+            want = names if group is None else ([group] if isinstance(group, str) else list(group))
+            bad = [g for g in want if g not in names]
+            if bad:
+                raise FarmError(f"no group {bad} in {out}; groups: {names}")
+            self._subs = [(g, Patches(group_dir(out, g), arrays)) for g in names if g in want]
+            self._sub_start = np.concatenate([[0], np.cumsum([len(p) for _, p in self._subs])]).astype(np.int64)
+            self.start = self._sub_start
+            return
+        if group is not None:
+            raise FarmError(f"{out} has no groups; drop group=")
         man = load_manifest(out)
         self.fmt = man["spec"]["format"]
         self.kind = man["spec"]["kind"]
@@ -813,6 +1043,17 @@ class Patches:
     def __len__(self):
         return int(self.start[-1])
 
+    def _sub(self, i):
+        np = _np()
+        n = len(self)
+        if i < 0:
+            i += n
+        if not 0 <= i < n:
+            raise IndexError(i)
+        k = int(np.searchsorted(self._sub_start, i, side="right")) - 1
+        g, sub = self._subs[k]
+        return g, sub, int(i - self._sub_start[k])
+
     def _shard(self, uid):
         if self._pid != os.getpid():
             self._open, self._pid = {}, os.getpid()
@@ -821,8 +1062,12 @@ class Patches:
         return self._open[uid]
 
     def locate(self, i):
-        """(unit id, row in its shard file, item id, origin) of row I."""
+        """(unit id, row in its shard file, item id, origin) of row I (a grouped dataset: GROUP/ID for both ids)."""
         np = _np()
+        if self._subs is not None:
+            g, sub, j = self._sub(i)
+            uid, row, iid, origin = sub.locate(j)
+            return f"{g}/{uid}", row, f"{g}/{iid}", origin
         n = len(self)
         if i < 0:
             i += n
@@ -835,6 +1080,11 @@ class Patches:
 
     def __getitem__(self, i):
         np = _np()
+        if self._subs is not None:
+            g, sub, j = self._sub(i)
+            res = sub[j]
+            res.update(item=f"{g}/{res['item']}", group=g)
+            return res
         uid, row, iid, origin = self.locate(i)
         sh = self._shard(uid)
         keys = [k for k in sh if self.arrays is None or k in self.arrays]
@@ -851,6 +1101,8 @@ CARD_NOTE = ("These volumes are synthetic. They were made by ScrollSim v2 (kit.s
 
 def index(out):
     """Write OUT/dataset.jsonl (one row per patch or tile, finished shards only) and OUT/README.md, a dataset card."""
+    if is_grouped(out):
+        return _index_groups(out)
     man = load_manifest(out)
     s = man["spec"]
     recs = _records(out, man)
@@ -904,6 +1156,49 @@ def index(out):
     return {"tool": "kit.simfarm index", "out": str(out), "rows": n, "arrays": arrays}
 
 
+def _index_groups(out):
+    """dataset.jsonl over every group (each row with its group, an item id GROUP/ID and the shard path from OUT) and a
+    card with one line per group; each group's own folder gets its index too."""
+    out = Path(out)
+    names = group_names(out)
+    per, n = [], 0
+    path = out / "dataset.jsonl"
+    tmp = path.with_suffix(".jsonl.tmp")
+    with open(tmp, "w") as f:
+        for g in names:
+            r = index(group_dir(out, g))
+            per.append(dict(r, group=g))
+            with open(group_dir(out, g) / "dataset.jsonl") as src:
+                for line in src:
+                    row = json.loads(line)
+                    for k in ("shard", "scroll"):
+                        if k in row:
+                            row[k] = f"groups/{g}/{row[k]}"
+                    row["item"] = f"{g}/{row['item']}"
+                    row["group"] = g
+                    f.write(json.dumps(row, sort_keys=True) + "\n")
+                    n += 1
+    os.replace(tmp, path)
+    mans = {g: load_manifest(group_dir(out, g)) for g in names}
+    lic = sorted({m["spec"]["license"] for m in mans.values()})
+    card = ["---", f"license: {lic[0] if len(lic) == 1 else 'other'}", "tags:", "- synthetic", "- vesuvius-challenge",
+            "- scrollsim", f"pretty_name: {out.name}", "---", "", f"# {out.name}", "", CARD_NOTE, "",
+            f"A grouped dataset: {len(names)} groups, {n} rows. Each group is one spec with its own seed stream, in "
+            "`groups/NAME/` (its own manifest, shards and card). Licenses: " + ", ".join(lic) + ".", "",
+            "| Group | Kind | Items | Rows | Spec SHA-256 |", "| --- | --- | --- | --- | --- |"]
+    for r in per:
+        m = mans[r["group"]]
+        card.append(f"| {r['group']} | {m['spec']['kind']} | {m['spec']['items']} | {r['rows']} | "
+                    f"`{m['spec_sha256'][:16]}` |")
+    card += ["", "Rebuild: save each group's spec (in `groups/NAME/manifest.json`) as NAME.json, then `python -m "
+             "kit.simfarm plan " + " ".join(f"{g}.json" for g in names) + " OUT` and `run OUT`.",
+             "", "## Load it", "", "```python", "from kit.simfarm import Patches",
+             f"ds = Patches('.')                       # every group; or Patches('.', group='{names[0]}')",
+             "x = ds[0]['ct'], ds[0]['group']", "```", ""]
+    (out / "README.md").write_text("\n".join(card))
+    return {"tool": "kit.simfarm index", "out": str(out), "rows": n, "groups": per}
+
+
 # ------------------------------------------------------------------------------------------------------------ sizing
 def estimate(spec, workers=1, hours=None, progress=print):
     """Render item 0 in a temp folder and extrapolate the whole dataset: core seconds, wall time at WORKERS, the
@@ -944,6 +1239,21 @@ def estimate(spec, workers=1, hours=None, progress=print):
     return res
 
 
+def estimate_many(specs, workers=1, hours=None, progress=print):
+    """estimate for each group of SPECS (as plan takes them) and the total."""
+    per = []
+    for name, sp in expand_specs(specs):
+        per.append(dict(estimate(sp, workers, None, progress), group=name))
+    core = sum(r["core_seconds"] for r in per)
+    w = max(1, int(workers))
+    res = {"tool": "kit.simfarm estimate", "groups": per, "items": sum(r["items"] for r in per),
+           "core_seconds": round(core, 0), "wall_seconds_at_workers": round(core / w, 0), "workers": w,
+           "note": "Interpretation: each group's item 0 on this machine times its item count, summed"}
+    if hours:
+        res["jobs_for_hours"] = max(1, math.ceil(core / w / (float(hours) * 3600)))
+    return res
+
+
 def jobs(out, n, flavor="cpu-upgrade", timeout="30m", workers=None, image="python:3.12",
          repo="https://github.com/ChaseHendrick/Scrolls", ref="main", volume=None, mount="/out"):
     """One `hf jobs run` command per shard (printed, never run). With VOLUME (any storage `hf jobs run -v` takes,
@@ -977,11 +1287,10 @@ def _timeout_s(t):
 # ------------------------------------------------------------------------------------------------------------ cli
 def build_parser(ap):
     sub = ap.add_subparsers(dest="farm_cmd", required=True)
-    a = sub.add_parser("plan", help="write OUT/manifest.json from a spec")
-    a.add_argument("spec")
-    a.add_argument("out")
-    a = sub.add_parser("estimate", help="time item 0 and extrapolate the dataset")
-    a.add_argument("spec")
+    a = sub.add_parser("plan", help="write OUT/manifest.json from a spec, or one group per spec (several specs)")
+    a.add_argument("spec", nargs="+", help="one or more spec files, then OUT")
+    a = sub.add_parser("estimate", help="time item 0 and extrapolate the dataset (per group with several specs)")
+    a.add_argument("spec", nargs="+")
     a.add_argument("--workers", type=int)
     a.add_argument("--hours", type=float)
     a = sub.add_parser("run", help="render this shard's items that are not done")
@@ -1018,9 +1327,13 @@ def cmd(a):
     """Run one parsed command; exit 0 done, 75 a run with items left, 2 refused, 1 failed items."""
     try:
         if a.farm_cmd == "plan":
-            r = plan(a.spec, a.out)
+            if len(a.spec) < 2:
+                raise FarmError("plan takes one or more spec files, then OUT")
+            r = plan_any(a.spec[:-1], a.spec[-1])
         elif a.farm_cmd == "estimate":
-            r = estimate(a.spec, a.workers or _sim_default_workers(), a.hours, progress=lambda m: print(m, file=sys.stderr))
+            w, pr = a.workers or _sim_default_workers(), (lambda m: print(m, file=sys.stderr))
+            many = len(a.spec) > 1 or bool({"specs", "grid"} & set(_read_json(a.spec[0])))
+            r = estimate_many(a.spec, w, a.hours, progress=pr) if many else estimate(a.spec[0], w, a.hours, progress=pr)
         elif a.farm_cmd == "run":
             r = run(a.out, a.shard, a.workers or _sim_default_workers(), a.max_items, progress=lambda m: print(m, file=sys.stderr))
             print(json.dumps(r))
