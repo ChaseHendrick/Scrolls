@@ -188,6 +188,7 @@ The table below is generated from the pages by `python -m kit.tooldocs index`; e
 | [runlength](runlength.md) | Current | `python -m kit.runlength cpu` | Not needed | `python -m kit.runlength cpu` turns one task timed in a 4-core cloud container into the wall time and a timeout for a job on a measured cloud CPU flavor, from slowdown tables that [cpudiag](cpudiag.md) measured, instead of dividing core-seconds by vCPUs. |
 | [zerogpu-spend](zerogpu-spend.md) | Current | `python3 scripts/zerogpu/spend.py --space USER/SPACE (--blocks BLOCKS.json | --grid Z0 Z1 N Y0 X0) --out RUN_DIR [--dry-run] [--upload REPO]` | Not needed | One command that spends a day's ZeroGPU minutes on a gradio Space serving batched GPU blocks: it sizes each `/blocks` call to the quota left, stops at a floor before Hugging Face starts billing, sleeps once to the daily reset when needed, resumes from the ledger and can upload the run folder. |
 | [scrollfast](scrollfast.md) | Experimental | `python -m kit.scrollfast bench` | Not needed | A drop-in kit.scrollsim2.Scroll2 that renders the same bytes in less time and makes the noink twin of a crop from the same geometry pass, at about 2.4 times the speed of rendering both. |
+| [simjit](simjit.md) | Experimental | `python -m kit.simjit bench` | Not needed | Compiled versions of the lookups a profile found hottest in kit.scrollfast's render, used when numba is installed, with the same output bit for bit and a numpy fallback when it is not. |
 
 ### Records and provenance
 

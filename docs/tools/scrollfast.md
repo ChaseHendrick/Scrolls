@@ -114,6 +114,7 @@ kit.scrollsim2 parameters (see [scrollsim2](scrollsim2.md)). `bench` takes a kit
 - `density_halo`: `ceil(4 (max(hypot(blur, psf_z), hypot(blur, psf_xy)) + edge_sigma)) + 2`, plus the phase filter's halo, at most `halo()`; the full halo when a texture library is set, because its tiles read the density.
 - `voxels(..., pair=True)` adds each winding's ply density to the twin before the ink writer changes it.
 - `_scan_chain` is Scroll2's scan model with the noise fields made on the box grown by `halo() - density_halo()` voxels and cut back; a dict keeps them for the twin.
+- With numba installed, `at`, `R_at`, `_lookup3`, `_tex_at`, `_disp` and `_coarse_at` call [simjit](simjit.md)'s compiled kernels, equal bit for bit; `KIT_SIM_JIT=0` or no numba keeps the numpy code.
 - The last step is Scroll2's `to_gray`: plain rounding, or with `quant` 1 the scanner-style quantization with the scroll's one window, its dither hashed by position, so the smaller density box changes nothing. The twin uses the scroll's window, which equals the noink twin scroll's own (the probe is rendered without ink).
 
 ## Cost and time
@@ -136,10 +137,12 @@ See the [record](../evidence/2026-12-02-scrollfast-bench/README.md): 1.16x on on
 
 ## History
 
+- 2026-12-05: optional numba kernels through kit.simjit, bit for bit (`0e17e96`).
 - 2026-12-05: equal bit for bit with scanner-style quantization on (`14df7fa`).
 - 2026-12-02: first version ([PR 419](https://github.com/ChaseHendrick/Scrolls/pull/419)).
 
 ## Related
 
 - [scrollsim2](scrollsim2.md): the simulator it speeds up.
+- [simjit](simjit.md): the optional numba kernels it calls.
 - [simink3d](simink3d.md): the benchmark whose crops `bench` renders.
