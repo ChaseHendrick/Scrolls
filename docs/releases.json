@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2026-12-04",
+      "released": "2026-12-05",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -1210,6 +1210,18 @@
           "evidence": "[checks and controls](docs/tools/mergedriver.md#checks-and-controls)",
           "line": "Stops git from reporting conflicts when two branches each add rows to the same table or index.",
           "area": "Releases and repository"
+        },
+        {
+          "id": "vc3dtheme",
+          "name": "vc3dtheme: theme packs for stock VC3D",
+          "released": "2026-12-05",
+          "version": "1.0",
+          "summary": "Builds Qt style sheets and their icons (Modern Dark, Modern Light, High Contrast, or your own theme file of colors and sizes) that restyle stock VC3D through Qt's own -stylesheet flag, with no VC3D change, and checks a sheet the way Qt reads it (check --qt has Qt parse it). VC3D's own menu bar gradient and dock title colors stay, since its main window sets them itself.",
+          "command": "python -m kit vc3dtheme install modern-dark",
+          "page": "docs/tools/vc3dtheme.md",
+          "evidence": "[checks and controls](docs/tools/vc3dtheme.md#checks-and-controls)",
+          "line": "Gives stock VC3D a modern dark, light or high-contrast look from outside, with one launch flag.",
+          "area": "Viewers and apps"
         }
       ],
       "where": "main"
