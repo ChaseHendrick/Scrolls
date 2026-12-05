@@ -31,8 +31,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 
-import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+try:  # numpy and Pillow are needed to draw, not to build the kit's command line
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:  # pragma: no cover
+    np = Image = ImageDraw = ImageFont = None
 
 AXES = "zyx"
 OVERLAY_RGB = (255, 64, 64)
@@ -394,6 +397,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def run(args) -> int:
     """Draw what args ask for and print the file written (the kit CLI's handler)."""
+    if np is None or Image is None:
+        raise SystemExit("kit volpreview needs numpy and Pillow: pip install numpy pillow zarr")
     out = render(_normalize(args))
     print(f"wrote {out}")
     return 0

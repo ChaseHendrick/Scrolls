@@ -144,6 +144,7 @@ One line, `wrote PATH`. The file is a PNG (8-bit gray, or RGB with an overlay) f
 
 | What you see | Why | What to do |
 | --- | --- | --- |
+| `kit volpreview needs numpy and Pillow: pip install numpy pillow zarr` | numpy or Pillow is not installed | Install them |
 | `...holds no arrays to draw` | The group has no level arrays | Point at the group or array holding the volume |
 | `--crop needs three ranges Z0:Z1,Y0:Y1,X0:X1, got...` | `--crop` has fewer or more than three ranges | Give `Z0:Z1,Y0:Y1,X0:X1` |
 | `--views takes letters from zyx, got...` | A letter other than z, y, x | Use letters from `zyx` |
