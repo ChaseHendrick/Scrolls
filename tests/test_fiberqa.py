@@ -14,7 +14,10 @@ import math
 import os
 import sys
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover
+    np = None
 
 from kit import fiberqa as fiber_qa
 
@@ -339,6 +342,7 @@ class _CapSys:
         return type("Captured", (), {"out": out, "err": ""})()
 
 
+@unittest.skipIf(np is None, 'needs numpy')
 class FiberQATests(unittest.TestCase):
     pass
 

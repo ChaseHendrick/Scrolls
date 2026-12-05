@@ -31,7 +31,10 @@ import json
 import os
 import sys
 
-import numpy as np
+try:  # numpy is needed to check fibers, not to build the kit's command line
+    import numpy as np
+except ImportError:  # pragma: no cover
+    np = None
 
 FIBER_TYPE = 'vc3d_fiber'
 COLLECTION_TYPE = 'vc3d_fiber_collection'
@@ -530,6 +533,9 @@ def main(argv=None):
 
 
 def run(args):
+    if np is None:
+        print('kit fiberqa needs numpy: pip install numpy', file=sys.stderr)
+        return 2
     checks = [c.strip() for c in args.checks.split(',') if c.strip()]
     unknown = sorted(set(checks) - set(ALL_CHECKS))
     if unknown:

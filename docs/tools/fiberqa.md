@@ -153,6 +153,7 @@ The text report on standard output; with `--json`, `{summary, options, checks, f
 | --- | --- | --- |
 | `usage: ...` then `error: ...` on stderr, exit code 2 | A missing or wrong argument | Check the command against Commands and options |
 | `give fiber files or folders, or --store` (exit 2) | No input | Name a folder or a store |
+| `kit fiberqa needs numpy: pip install numpy` (exit 2) | numpy is not installed | `pip install numpy` |
 | `unknown check(s): X` (exit 2) | A name outside `shape`, `duplicate`, `ends` | Fix `--checks` |
 | `--store needs the vc_object_store Python package (see vc_object_store/README.md): ...` | villa's store package is not installed | Install villa's `vc_object_store`, or export the fibers to JSON |
 | `ERROR read FILE: cannot read JSON: ...` | A broken file | Fix or remove it |
