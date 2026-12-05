@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2026-12-04",
+      "released": "2026-12-05",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -1210,6 +1210,18 @@
           "evidence": "[checks and controls](docs/tools/mergedriver.md#checks-and-controls)",
           "line": "Stops git from reporting conflicts when two branches each add rows to the same table or index.",
           "area": "Releases and repository"
+        },
+        {
+          "id": "fiberqa",
+          "name": "fiberqa: checks for VC3D fibers",
+          "released": "2026-12-05",
+          "version": "1.0",
+          "summary": "Lists VC3D fibers worth a second look before review, ingest or training: fold-backs (hairpins), stretches traced twice, long jumps, fibers duplicating another, and ends with no recorded reason, each with the line point, arclength and nearest control point. Reads native fiber JSON or an object store, read only; every threshold is an option.",
+          "command": "python -m kit fiberqa FIBER_FOLDER --json fiberqa.json",
+          "page": "docs/tools/fiberqa.md",
+          "evidence": "[checks and controls](docs/tools/fiberqa.md#checks-and-controls)",
+          "line": "Finds hairpins, retraces, jumps and duplicates in VC3D fibers before they reach training.",
+          "area": "Surfaces and tracing"
         }
       ],
       "where": "main"
