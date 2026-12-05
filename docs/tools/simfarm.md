@@ -401,7 +401,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; simfa
 
 ## History
 
-- 2026-12-05: groups: several specs in one dataset (`plan SPEC... OUT`, `specs` files), each a named group with its own seed stream; `Patches(OUT, group=...)`; per-group estimate; `extends` base specs and `grid` sweeps (`a1b2c3d`).
+- 2026-12-05: groups: several specs in one dataset (`plan SPEC... OUT`, `specs` files), each a named group with its own seed stream; `Patches(OUT, group=...)`; per-group estimate; `extends` base specs and `grid` sweeps (`e2ee198`).
 - 2026-12-02: patches render with kit.scrollfast (twin from one geometry pass, density halo), bit for bit the same shards, 2.3 times cheaper with a twin (released in [PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)).
 - 2026-12-04: scale: packed shards (`pack`), streamed plans (`plan`), records read from one listing, a numpy loader index; patches carry every truth array scrollsim2 returns. ([PR 429](https://github.com/ChaseHendrick/Scrolls/pull/429))
 - 2026-12-04: released publicly with ScrollSim 4 ([PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)).
