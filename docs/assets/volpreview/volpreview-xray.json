@@ -1,0 +1,43 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "volpreview-xray",
+  "label": "Real data render",
+  "alt": "One gray panel: the mean along z through the box, a soft X-ray-like view of the layers.",
+  "caption": "Real data render: kit volpreview --mip --project mean: the mean along z through the same box, like a radiograph. Volume 20250728140407 of PHerc0139, 9.362 um, box z, y, x 10528:10656,2963:3219,2363:2619; no labels. Vesuvius Challenge open data, CC BY-NC 4.0.",
+  "license": "CC BY-NC 4.0",
+  "release_id": null,
+  "data": {
+    "scan": "PHerc0139",
+    "voxel_size": "9.362 um",
+    "labels": "none",
+    "credit": "Vesuvius Challenge open data, CC BY-NC 4.0",
+    "volume": "20250728140407",
+    "box": "z, y, x 10528:10656,2963:3219,2363:2619 (level-0 voxels)"
+  },
+  "sources": [
+    "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0139/volumes/20250728140407-9.362um-1.2m-113keV-masked.zarr"
+  ],
+  "outputs": [
+    {
+      "file": "volpreview-xray.png",
+      "bytes": 37976,
+      "sha256": "d3c55faeb396a7286e25704e358ca5163d4dc1a129c743d0924e3c0e6314291a",
+      "width": 256,
+      "height": 278,
+      "kind": "still",
+      "format": "png"
+    }
+  ],
+  "inputs": [],
+  "made": "2026-12-05",
+  "tool": {
+    "scripts": [
+      "common.py",
+      "volpreview_media.py"
+    ],
+    "scripts_sha256": "ea519ef234f8108d49d5c8331e6e26b60670ac379cd420a7249bf51a16006741",
+    "base_commit": "687a6070d12b4d828498e97c795e4c36f7326852"
+  },
+  "command": "python -m kit volpreview https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0139/volumes/20250728140407-9.362um-1.2m-113keV-masked.zarr --crop 10528:10656,2963:3219,2363:2619 --mip --project mean -o docs/assets/volpreview/volpreview-xray.png",
+  "made_by": "python scripts/media/volpreview_media.py docs/assets/volpreview"
+}

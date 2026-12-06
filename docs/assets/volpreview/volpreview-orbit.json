@@ -1,0 +1,43 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "volpreview-orbit",
+  "label": "Real data render",
+  "alt": "An animation of a short, wide panel: the box's maximum projection seen from the side, turning about the z axis in 24 steps, bright specks moving across it.",
+  "caption": "Real data render: kit volpreview --orbit 24: the box's maximum projection turning about z, as a looping GIF. Volume 20250728140407 of PHerc0139, 9.362 um, box z, y, x 10528:10656,2963:3219,2363:2619; no labels. Vesuvius Challenge open data, CC BY-NC 4.0.",
+  "license": "CC BY-NC 4.0",
+  "release_id": null,
+  "data": {
+    "scan": "PHerc0139",
+    "voxel_size": "9.362 um",
+    "labels": "none",
+    "credit": "Vesuvius Challenge open data, CC BY-NC 4.0",
+    "volume": "20250728140407",
+    "box": "z, y, x 10528:10656,2963:3219,2363:2619 (level-0 voxels)"
+  },
+  "sources": [
+    "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0139/volumes/20250728140407-9.362um-1.2m-113keV-masked.zarr"
+  ],
+  "outputs": [
+    {
+      "file": "volpreview-orbit.gif",
+      "bytes": 827976,
+      "sha256": "3f3838b981d31a7dd31663fe1d239e3f2aa1f04dffad924e06e728f7d787e5cc",
+      "width": 363,
+      "height": 150,
+      "kind": "gif",
+      "format": "gif"
+    }
+  ],
+  "inputs": [],
+  "made": "2026-12-05",
+  "tool": {
+    "scripts": [
+      "common.py",
+      "volpreview_media.py"
+    ],
+    "scripts_sha256": "ea519ef234f8108d49d5c8331e6e26b60670ac379cd420a7249bf51a16006741",
+    "base_commit": "687a6070d12b4d828498e97c795e4c36f7326852"
+  },
+  "command": "python -m kit volpreview https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0139/volumes/20250728140407-9.362um-1.2m-113keV-masked.zarr --crop 10528:10656,2963:3219,2363:2619 --orbit 24 -o docs/assets/volpreview/volpreview-orbit.gif",
+  "made_by": "python scripts/media/volpreview_media.py docs/assets/volpreview"
+}

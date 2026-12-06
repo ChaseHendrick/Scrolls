@@ -1,0 +1,36 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "training",
+  "label": "Chart",
+  "claim_label": "Sourced fact",
+  "alt": "Paired bars of seconds per training step at batch 1, 2, 4 and 8: H200 0.160, 0.251, 0.425, 0.783; RTX PRO 6000 0.220, 0.366, 0.657, 1.253.",
+  "caption": "Seconds per m7 nnU-Net training step on an H200 and an RTX PRO 6000 at batch 1 to 8.",
+  "license": "Apache-2.0",
+  "release_id": null,
+  "data": {
+    "source": "docs/compute/rented-gpus/data.json",
+    "source_sha256": "7e2df15309af60062f19f7b2aa218d54a24a111c283f97aedc2915af144233cb",
+    "credit": "Measured by Chase Hendrick on Hugging Face Jobs and Modal, 12 to 25 October 2026, on Vesuvius Challenge open data (PHerc0841 and PHerc0139, neither prize-eligible); first published in the fork branch cloud-gpu-guide of villa PR 2260"
+  },
+  "outputs": [
+    {
+      "file": "training.svg",
+      "bytes": 4256,
+      "sha256": "0ced8b558a254c06a21ac4928b54aa05bd1ce39f794ac5ab29f280e8801432f9",
+      "width": 960,
+      "height": 424,
+      "kind": "svg"
+    }
+  ],
+  "made": "2026-12-05",
+  "command": "python scripts/media/gpuguide_chart.py docs/compute/rented-gpus/data.json docs/compute/rented-gpus",
+  "tool": {
+    "scripts": [
+      "scripts/media/common.py",
+      "scripts/media/gpuguide_chart.py"
+    ],
+    "scripts_sha256": "cc057fe823961e367c5bda4a853485cee1cea31bd760bece89cce6e223bfa5a6",
+    "base_commit": "fbf36876c9c3e47b5e0ffc15d4289f01e803a859"
+  },
+  "colors": "categorical slots 1 and 2 of the palette of greek-restoration-by-gap-length.svg (blue, orange); dark mode through prefers-color-scheme"
+}

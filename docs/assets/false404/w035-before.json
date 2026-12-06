@@ -1,0 +1,42 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "w035-before",
+  "label": "Real data render",
+  "alt": "Three gray CT panels side by side of the same small crop of a papyrus surface: the first complete, the second and third with black wedges where whole chunks are missing.",
+  "caption": "Real data render: VC3D on villa main, before the fix: the reference render, then the render with 6 false 404s from the relay and a rerun on the same cache. Chunks that got a false 404 stay black, also on the rerun. PHerc0139 w035, scan 20260102150214 (2.399 um), no labels. Vesuvius Challenge open data, CC BY-NC 4.0.",
+  "license": "CC BY-NC 4.0",
+  "release_id": null,
+  "data": {
+    "scan": "PHerc0139",
+    "voxel_size": "2.399 um",
+    "labels": "none",
+    "credit": "Vesuvius Challenge open data, CC BY-NC 4.0",
+    "segment": "w035",
+    "volume": "20260102150214",
+    "box": "256 x 256 crop at x 9000, y 11000 of the segment's surface volume, 109 layers"
+  },
+  "sources": [
+    "https://github.com/ScrollPrize/villa/pull/2060"
+  ],
+  "outputs": [
+    {
+      "file": "w035-before.png",
+      "bytes": 71002,
+      "sha256": "1336babf7bc1880dba843837c94c90d8f035612e748633d4496b8de86c5a6212",
+      "width": 784,
+      "height": 256,
+      "kind": "still",
+      "format": "png"
+    }
+  ],
+  "inputs": [],
+  "made": "2026-12-05",
+  "tool": {
+    "scripts": [
+      "common.py"
+    ],
+    "scripts_sha256": "6725bbe212ecacfb2949c0f35812616c0c91dceb342f6c88f784356f838dc03d",
+    "base_commit": "fbf36876c9c3e47b5e0ffc15d4289f01e803a859"
+  },
+  "command": "Rendered on 12 Oct 2026 with villa VC3D builds (main, then the fix in villa PR 2060) streaming through python3 scripts/false404/fault_relay.py --rate 0.3 --seed 1 --bad 1; copied from Chase Hendrick's villa fork branch pr-assets-false-404 at 5e2030cf3 (docs/evidence/2026-10-12-false-404/README.md)"
+}

@@ -21,9 +21,9 @@ python -m kit plan PHerc0826 --mac
 
 Known VC3D issue: the stable build crashes opening some catalog samples, PHerc0826 among them. The latest build fixes it. Re-opening a sample can show a blank view until VC3D restarts ([villa #1910](https://github.com/ScrollPrize/villa/issues/1910)).
 
-## Mac GPU ink inference: already in progress upstream
+## Mac GPU ink inference: merged upstream
 
-Several people have written this patch already. Do not write another one. Update 2026-10-28: #1865 and #1812 both merged into villa `main` on 2026-10-08 (commits `860f52cbf` and `9ea01ff4b`); the table is the 2026-10-07 snapshot.
+Several people wrote this patch, and villa has it now. Do not write another one. Update 2026-10-28: #1865 and #1812 both merged into villa `main` on 2026-10-08 (commits `860f52cbf` and `9ea01ff4b`); the table is the 2026-10-07 snapshot.
 
 | PR | Author | Evidence reported | Status 2026-10-07 |
 | --- | --- | --- | --- |

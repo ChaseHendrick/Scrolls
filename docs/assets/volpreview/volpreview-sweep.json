@@ -1,0 +1,43 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "volpreview-sweep",
+  "label": "Real data render",
+  "alt": "An animation of 24 z slices stepping down through the box, the papyrus layers shifting from frame to frame.",
+  "caption": "Real data render: kit volpreview --sweep 24: z slices across the box, as a looping GIF. Volume 20250728140407 of PHerc0139, 9.362 um, box z, y, x 10528:10656,2963:3219,2363:2619; no labels. Vesuvius Challenge open data, CC BY-NC 4.0.",
+  "license": "CC BY-NC 4.0",
+  "release_id": null,
+  "data": {
+    "scan": "PHerc0139",
+    "voxel_size": "9.362 um",
+    "labels": "none",
+    "credit": "Vesuvius Challenge open data, CC BY-NC 4.0",
+    "volume": "20250728140407",
+    "box": "z, y, x 10528:10656,2963:3219,2363:2619 (level-0 voxels)"
+  },
+  "sources": [
+    "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0139/volumes/20250728140407-9.362um-1.2m-113keV-masked.zarr"
+  ],
+  "outputs": [
+    {
+      "file": "volpreview-sweep.gif",
+      "bytes": 1833932,
+      "sha256": "1bd62538bc5e04546d70fb93d180c2dfa9176c8a0482bdc0153c76d42eccb838",
+      "width": 256,
+      "height": 278,
+      "kind": "gif",
+      "format": "gif"
+    }
+  ],
+  "inputs": [],
+  "made": "2026-12-05",
+  "tool": {
+    "scripts": [
+      "common.py",
+      "volpreview_media.py"
+    ],
+    "scripts_sha256": "ea519ef234f8108d49d5c8331e6e26b60670ac379cd420a7249bf51a16006741",
+    "base_commit": "687a6070d12b4d828498e97c795e4c36f7326852"
+  },
+  "command": "python -m kit volpreview https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0139/volumes/20250728140407-9.362um-1.2m-113keV-masked.zarr --crop 10528:10656,2963:3219,2363:2619 --sweep 24 -o docs/assets/volpreview/volpreview-sweep.gif",
+  "made_by": "python scripts/media/volpreview_media.py docs/assets/volpreview"
+}
