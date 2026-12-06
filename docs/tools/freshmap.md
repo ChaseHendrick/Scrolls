@@ -16,7 +16,7 @@ Maps where a scroll's public m7 papyrus prediction lies away from every surface 
 | Network | The Vesuvius Challenge open data bucket on S3 (m7 chunks, and the volume listing for the voxel size; anonymous), unless `--volume` is a local folder and `--voxel-um` is given |
 | Writes | `build`: `OUT/` (summary.json, grid.npz, occ-read.bits, occ-traced.bits, meshes.json, unrolled.png, side.png) and the mesh cache (default `OUT/cache`) |
 | Go-ahead | Not needed (free CPU, geometry and a public prediction only) |
-| Released | Public, with the November 2026 Progress Prize entry (pending) |
+| Released | Public on `main` since 2026-11-25 (version 1.0), in the Scrolls kit entry of the README's "Released tools" section ([`releases.json`](../releases.json)) |
 | Checked | 2026-11-25 against commit `859fc14` |
 
 ## What it does

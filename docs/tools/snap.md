@@ -18,7 +18,7 @@
 | Go-ahead | Not needed for a local run or a read of the public open-data bucket |
 | Released | Public `main` from the pull request that adds this page (October 2026); `kit/snap.py` shipped earlier inside the AutoPipeline package since 2026-10-14 (branch `submission/progress-2026-10` and its fix releases, the latest `submission/progress-2026-10-fix10`) |
 | Guide | [labelsnap](labelsnap.md) and [finesnap](finesnap.md), the label snaps built on the band face snap |
-| Checked | 2026-11-05 against commit `cc5f793` |
+| Checked | 2026-12-05 against commit `be3d7f1` |
 
 ## What it does
 
@@ -118,7 +118,7 @@ Claim label: Model output, for every check and truth-test number above, each for
 ```
 usage: python -m kit snap [-h] [--volume VOLUME] [--out OUT]
                           [--windings WINDINGS] [--source {pred,ct}]
-                          [--mode {nearest,midline,face,recto}]
+                          [--mode {nearest,midline,rectoedge,face,recto}]
                           [--level LEVEL] [--centres] [--batch BATCH] [--json]
                           [--sham] [--max-off MAX_OFF] [--threshold THRESHOLD]
                           [--jump JUMP] [--sigma SIGMA]
@@ -140,8 +140,10 @@ usage: python -m kit snap [-h] [--volume VOLUME] [--out OUT]
                           [--inner-iters INNER_ITERS] [--tol TOL]
                           [--min-thick MIN_THICK] [--max-thick MAX_THICK]
                           [--face-target {recto,mid,verso}]
-                          [--recto-sign RECTO_SIGN] [--face-per-vertex]
-                          [--face-half FACE_HALF]
+                          [--recto-sign RECTO_SIGN]
+                          [--face-verso-guard {off,flag,behind}]
+                          [--face-verso-tol FACE_VERSO_TOL]
+                          [--face-per-vertex] [--face-half FACE_HALF]
                           [--face-fallback-half FACE_FALLBACK_HALF]
                           [--face-step FACE_STEP]
                           [--face-max-move FACE_MAX_MOVE]
@@ -169,7 +171,7 @@ General options:
 | `--out OUT` | none | Output folder, created if missing: `OUT/<mesh>/` per mesh plus `snap_report.tsv` and `snap_report.json`. Required unless `--check`; with `--check` it receives only `snap_check.json`. Refused when `OUT/<mesh>` is the input folder |
 | `--windings WINDINGS` | none | A text file naming the meshes inside the one `MESH` folder, one per line (his layout); blank lines and lines starting with `#` are skipped, and a name with no `x.tif` under the folder is reported on stderr and skipped |
 | `--source SOURCE` | `pred` | `pred`: snap onto the nearest predicted sheet (technique A). `ct`: snap onto the CT band, its midline (technique B) or with `--mode face` or `recto` a face (technique D) |
-| `--mode MODE` | none | `nearest` (the only mode for `pred`); for `ct`, `midline` (RectoRefine, technique B), `face` (the band face snap, technique D, target from `--face-target`) or `recto` (`face` with the recto target). Left out, `nearest` for `pred` and `midline` for `ct`. Any other pairing is refused |
+| `--mode MODE` | none | `nearest` (the only mode for `pred`); for `ct`, `midline` (RectoRefine, technique B), `rectoedge` (RectoRefine with midline off, their own default: each vertex targets the dark-to-bright edge itself; a community arm for comparisons, measured harmful by its authors on their core), `face` (the band face snap, technique D, target from `--face-target`) or `recto` (`face` with the recto target). Left out, `nearest` for `pred` and `midline` for `ct`. Any other pairing is refused |
 | `--level LEVEL` | `0` | Pyramid level of the volume to sample, 0 the finest. Level-0 points are mapped to it as point / 2**level (his rule), or with `--centres` |
 | `--centres` | off | Map level-0 points with voxel centers aligned, (p + 0.5) x f - 0.5 (`Volume.to_level`), instead of his p / 2**level; a quarter voxel apart at level 1 |
 | `--batch BATCH` | `4000000` | Sample points per batch (`DEFAULT_BATCH`); a memory bound only. Pred reads `BATCH // (2 x MAX_OFF + 1)` vertices per batch |
@@ -222,6 +224,8 @@ CT face snap (`--source ct --mode face` or `--mode recto`, technique D, `snap_fa
 | --- | --- | --- |
 | `--face-target {recto,mid,verso}` | none | Left out, `recto`. With `--mode face`: the band face toward the scroll axis (`recto`), the band midline (`mid`) or the face away from the axis (`verso`). With `--mode recto` only `recto` is accepted |
 | `--recto-sign RECTO_SIGN` | none | Instead of an axis: +1 when the recto face lies at negative offsets along the stored normal (normals point outward), -1 when at positive ones. 0 names no side, so every vertex abstains. Refused together with an axis |
+| `--face-verso-guard {off,flag,behind}` | none | Left out, off. Experimental: a vertex lying more than `--face-verso-tol` past its band's verso face (a sheet against a void) abstains with reason `verso side` (`flag`) or takes the nearest band whose recto face faces it, within `--face-max-move` (`behind`). Recto or verso target with a per-profile level only; [labelsnap](labelsnap.md) explains the case |
+| `--face-verso-tol FACE_VERSO_TOL` | none | Left out, `0.5`. Voxels past the verso face before the guard acts |
 | `--face-per-vertex` | off | `FACE_SNAP_PER_VERTEX`: no jump rejection and no support rule (`jump` 1e9, `min_support` 1); holes are still filled from neighbors |
 | `--face-half FACE_HALF` | none | Left out, `12.0`. Profile half-length along the normal, voxels |
 | `--face-fallback-half FACE_FALLBACK_HALF` | none | Left out, off. Measure a vertex that abstains on +-`--face-half` again on this shorter window of the same profile, voxels; must be above 0 and below `--face-half`. `--face-half 16 --face-fallback-half 12 --face-min-contrast 0` with `--face-per-vertex` is `FACE_SNAP_WINDOW16` |
@@ -286,6 +290,7 @@ faces = snaptruth.sheet_faces(t, profile, recto_sign=+1)     # t: offsets along 
 | `stretch_window(vals, dtype, pct_lo=1.0, pct_hi=99.0)` | `(lo, hi)` floats | Nothing | Their 256-bin rule for uint8, numpy percentiles otherwise; `(0.0, 255.0)` with no values or an empty window |
 | `find_targets(sampler, P, Dd, o, band, min_edge, batch=DEFAULT_BATCH)` | `(offset, gradient, found)` per vertex | Read errors from the sampler | RectoRefine's `rr_find_target` with midline on, vectorized; `o` is a `MIDLINE_DEFAULTS`-like dict |
 | `snap_midline(xs, ys, zs, valid, sampler, opts=None, axis=None, window=None, batch=DEFAULT_BATCH)` | A dict like `snap_pred`'s (no `D3`) plus `recto` (the statistics under Outputs) | Read errors from the sampler | Technique B on one mesh. `opts` overrides `MIDLINE_DEFAULTS`; `axis` is `("line", point, direction)`, `("umbilicus", points)` or None |
+| `snap_recto_edge(xs, ys, zs, valid, sampler, opts=None, axis=None, window=None, batch=DEFAULT_BATCH)` | As `snap_midline`, with `record["mode"]` `rectoedge` | Read errors from the sampler | `snap_midline` with `opts["midline"]` False: RectoRefine's recto-edge variant |
 | `snap_face(xs, ys, zs, valid, sampler, axis=None, recto_sign=None, opts=None, face_opts=None, batch=DEFAULT_BATCH)` | A dict like `snap_pred`'s | `SnapError` when `opts["target"]` is not `recto`, `mid` or `verso`; read errors from the sampler | Technique D on one mesh: each vertex moves along its normal onto a face (or the midline) of the nearest bright CT band, found at sub-voxel precision on a trilinear profile by `kit.snaptruth.sheet_faces` (`face_opts` overrides its `FACE_DEFAULTS`), or at one global level when `opts["level"]` is set. The recto face is the one toward the scroll axis, from `axis` (as for `snap_midline`) or `recto_sign`. Offsets are then regularized (`jump`, `min_support`, hole filling, optional `sigma`). `opts` overrides `FACE_SNAP_DEFAULTS` (target `recto`, half 12.0, step 0.25, max_move 4.0, min_radial 0.3, jump 2.0, sigma 0.0). A vertex abstains when the band is ambiguous, off the profile, below the contrast floor, farther than `max_move`, or (recto or verso target) when its normal is nearly tangent to the radial direction |
 | `face_options(args)` | The `opts` dict for `snap_face` from parsed arguments: the per-vertex preset when `--face-per-vertex`, `target` (`recto` for `--mode recto`, else `--face-target` or `recto`), then every `--face-*` value given | `SnapError` "--mode recto snaps to the recto face; for TARGET use --mode face --face-target TARGET" | Values left out are not set, so `snap_face` takes them from `FACE_SNAP_DEFAULTS`. `--face-level-frac` is not in it: it goes to `snap_face`'s `face_opts` |
 | `planted_field(shape, shift, vary, step_r=1.0, step_c=1.0, max_slope=CHECK_MAX_SLOPE)` | A float32 (H, W) field in voxels | Nothing | shift + vary x sin(2 pi u / Lr) x cos(2 pi v / Lc), wavelengths long enough to keep the slope at most `max_slope` (0.05) |
@@ -343,7 +348,7 @@ Per mesh, with `--out OUT` and without `--check`, folder `OUT/<mesh>/`:
 | `snap.mode`, `snap.max_total`, `snap.range`, `snap.band_frac`, `snap.outer_iters` | str, float, float, float, int | Ct settings (`mode` is also set for pred, `nearest`) |
 | `snap.frac_snapped`, `snap.median_abs_off` | float, float or null | As in the report |
 | `snap.target`, `snap.max_move`, `snap.jump`, `snap.sigma` | str, float, float, float | Face mode (`mode` `face`): the target, and the settings used. `max_move` here is the offset guard, `--face-max-move` plus `--face-half` (16 at the defaults), not `--face-max-move` itself |
-| `snap.tool`, `snap.snapped_to`, `snap.level`, `snap.centres`, `snap.volume` | str, str, int, bool, str | `kit snap`; `predicted sheet`, `CT band midline`, or in face mode `CT band recto face`, `CT band midline (face snap)` or `CT band verso face`; the pyramid level (in face mode it replaces the record's own `level`, so a `--face-level` value is not kept), `--centres` and the volume read |
+| `snap.tool`, `snap.snapped_to`, `snap.level`, `snap.centres`, `snap.volume` | str, str, int, bool, str | `kit snap`; `predicted sheet`, `CT band midline`, `CT dark-to-bright edge` (rectoedge), or in face mode `CT band recto face`, `CT band midline (face snap)` or `CT band verso face`; the pyramid level (in face mode it replaces the record's own `level`, so a `--face-level` value is not kept), `--centres` and the volume read |
 | `snap.threshold` | float | Pred only |
 | `snap.recto` | object | Ct only: the `recto` statistics below |
 | `snap.sham` | bool | `true`, only with `--sham` |
@@ -354,7 +359,7 @@ Printed: one TSV row per mesh, then `done N meshes in Ss -> OUT`; with `--check`
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `tool`, `source`, `mode`, `snapped_to`, `volume`, `level` | str, str, str, str, str, int | What ran; `mode` is `nearest`, `midline` or `face` (also for `--mode recto`), `snapped_to` as in `meta.json` |
+| `tool`, `source`, `mode`, `snapped_to`, `volume`, `level` | str, str, str, str, str, int | What ran; `mode` is `nearest`, `midline`, `rectoedge` or `face` (also for `--mode recto`), `snapped_to` as in `meta.json` |
 | `seconds` | float | Wall time of the run, 2 decimals |
 | `meshes[]` | list | Without `--check`: one row per mesh |
 | `meshes[].winding`, `.n_valid` | str, int | Folder name; valid vertices |
@@ -397,7 +402,8 @@ All refusals print `kit snap: MESSAGE` on stderr and exit 2.
 | `two meshes share a folder name: [...]` | Two `MESH` folders with the same last name would write the same `OUT/<mesh>` | Rename or run them separately |
 | `--sham writes the control mesh; --check plants and controls its own displacements` | `--sham` with `--check` (checked after `OUT` is created) | Run the check and the sham separately |
 | `--source pred snaps to the nearest predicted sheet (--mode nearest)` | `--mode midline`, `face` or `recto` without `--source ct` | Add `--source ct`, or drop `--mode` |
-| `--source ct takes --mode midline (RectoRefine), face or recto (the band face snap); RectoRefine's own recto-edge variant measured harmful and is not ported` | `--source ct --mode nearest` | Drop `--mode`, or pick `midline`, `face` or `recto` |
+| `--source ct takes --mode midline or rectoedge (RectoRefine), face or recto (the band face snap)` | `--source ct --mode nearest` | Drop `--mode`, or pick `midline`, `rectoedge`, `face` or `recto` |
+| `verso_guard must be None, flag or behind, not 'X'` | `snap_face` was given another `opts["verso_guard"]` | Use `flag`, `behind` or leave it out |
 | `--mode recto snaps to the recto face; for TARGET use --mode face --face-target TARGET` | `--mode recto` with `--face-target mid` or `verso` | Use `--mode face --face-target TARGET`, or drop `--face-target` |
 | `give the scroll axis (--umbilicus or --axis-point/--axis-dir) or --recto-sign, not both` | Face mode with both an axis and `--recto-sign` | Keep one: the axis when the mesh has a scroll axis |
 | `the recto face is named by its side toward the scroll axis: give --umbilicus, --axis-point with --axis-dir, or --recto-sign` (or `the verso face ...`) | `--mode recto`, or `--mode face` with target `recto` or `verso`, with no axis and no `--recto-sign` | Give the umbilicus or the axis; for a mesh with neither, `--recto-sign` +1 when its normals point outward, or `--face-target mid` |
@@ -506,6 +512,7 @@ python -m unittest tests.test_snap tests.test_snap_face tests.test_snaptruth tes
 
 ## History
 
+- 2026-12-05: `--mode rectoedge` and `snap_recto_edge` (RectoRefine with midline off, pinned to `recto_refine.c` in `RectoEdgeUpstreamTest`; ported 29 Oct 2026 in Scrolls-private); `snap_face` options `verso_guard` and `verso_tol` (`--face-verso-guard`, `--face-verso-tol`), reason 11 `verso side`, `detail["verso_side"]` and the report's `verso_side` and `verso_behind` counts. Defaults unchanged (`be3d7f1`).
 - 2026-11-05: `snap_face` option `fallback_half` (`--face-fallback-half`) and the preset `FACE_SNAP_WINDOW16` (+-16 window, +-12 fallback, no contrast floor; [labelsnap](labelsnap.md) has the comparisons); outputs at every existing setting unchanged (on top of `cc5f793`).
 - 2026-10-29: on public `main` with kit labelsnap and kit finesnap (on top of `afcc05a`); the code is the AutoPipeline 0.1.10 copy (`eea2df5`).
 - 2026-10-21: `snap_face` also returns `detail`: per-vertex grids of the vertex's own measured offset, its reason (`FACE_REASONS`), the profile contrast, band thickness and band separation, with the contrast floor and thickness cap; existing outputs are unchanged. [labelsnap](labelsnap.md) builds its abstain mask and confidence on them (`eea2df5`).

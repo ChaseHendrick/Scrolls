@@ -584,6 +584,8 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 **verso**: The outer back side of a roll, where the fibers run vertically.
 
+**verso guard**: An experimental option of `kit snap`'s band face snap and `kit labelsnap` (`--verso-guard flag|behind`) for a label lying past its band's verso face, as where a sheet meets a void: `flag` abstains such vertices, `behind` takes the band whose recto face faces the label.
+
 **Vesuvius Challenge**: The public competition, with prizes, to read the Herculaneum scrolls from X-ray scans ([scrollprize.org](https://scrollprize.org/)).
 
 **villa**: The official ScrollPrize open-source repository ([ScrollPrize/villa](https://github.com/ScrollPrize/villa)), containing VC3D, ink detection and other tools. This repository plans runs of it and does not reimplement it.
