@@ -1,0 +1,36 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "neighbours",
+  "label": "Chart",
+  "claim_label": "Model output",
+  "alt": "Two stacked bars for PHerc1667 pairs one winding apart: no hints 51.5 % right, 12.7 % merged, 35.9 % two or more apart; ladders 61.3 %, 16.0 %, 22.7 %.",
+  "caption": "How spiral fits placed hand-traced pairs on neighbouring windings, with and without ladders.",
+  "license": "Apache-2.0",
+  "release_id": null,
+  "data": {
+    "source": "docs/logs/2026-10-25-winding-phase-hints/data.json",
+    "source_sha256": "8cc95a892039afead066cd394841f0ee0178914dc8f927b11966a63712ee1b35",
+    "credit": "Spiral fits by Chase Hendrick with villa spiral-fitting at e2254ebe and winding-phase ladders (millerandmuller/winding-phase, MIT), scored against published hand-traced segments of PHerc1667 (w028 to w041) and PHerc0139 (w023 to w040), Vesuvius Challenge open data; first drawn for villa PR 2308"
+  },
+  "outputs": [
+    {
+      "file": "neighbours.svg",
+      "bytes": 3655,
+      "sha256": "4c29531963911b53ec9c1b5b2af510f69e1223342afb6fbd1f2bb1cc3f8c8cfa",
+      "width": 960,
+      "height": 320,
+      "kind": "svg"
+    }
+  ],
+  "made": "2026-12-05",
+  "command": "python scripts/media/relwind_chart.py docs/logs/2026-10-25-winding-phase-hints/data.json docs/logs/2026-10-25-winding-phase-hints",
+  "tool": {
+    "scripts": [
+      "scripts/media/common.py",
+      "scripts/media/relwind_chart.py"
+    ],
+    "scripts_sha256": "85b01f8850d6a709041298973a83f29f4584d7722372f7b189bdcc0cbfa7afff",
+    "base_commit": "56ed45e85b38312ea5e3a050100ffa642c658867"
+  },
+  "colors": "blue, orange, light orange, green and a neutral gray for the control; dark mode through prefers-color-scheme"
+}

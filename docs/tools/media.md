@@ -303,6 +303,15 @@ The six charts of the [rented GPU guide](../compute/rented-gpus.md), SVGs with n
 | `data` | required | The charts' numbers (JSON) |
 | `out_dir` | required | The folder for the SVGs; each sidecar `NAME.json` goes beside its SVG |
 
+### `python scripts/media/relwind_chart.py`
+
+The two charts of the [winding-phase hints note](../logs/2026-10-25-winding-phase-hints.md), SVGs with no raster in them, each with a sidecar, from `docs/logs/2026-10-25-winding-phase-hints/data.json`: the exact share of hand-traced point pairs per seed and arm with the shifted-ladder control, and how pairs one winding apart were placed. Standard library only.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `data` | required | The charts' numbers (JSON) |
+| `out_dir` | required | The folder for both SVGs; each sidecar `NAME.json` goes beside its SVG |
+
 ### `python scripts/media/snap_media.py`
 
 Stills and slow GIFs of a snap for the [snapped-labels](snapped-labels.md) Space, with the motion of its Animate snap button: 1.2 s on the published line, 2.4 s to the snapped line, 1.6 s held, 2.4 s back (needs numpy and Pillow). `concept` draws a made-up cross section (two papyrus wraps, a published label snapped onto the recto face, then a dashed truth face and its one-voxel band): a Concept illustration that may go under `docs/assets/`. `real` draws a dataset segment on its own CT, read live from the open data: the lines are geometry from a band finder, so it is Model output, refused under `docs/assets/` by `common.write_guard`, and refused anywhere for a prize-eligible scroll or held-out labels (`common.real_data_problems`). It goes on the Hugging Face dataset only after Chase's yes.

@@ -12996,67 +12996,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 340,
+     "end_line": 349,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 341,
-     "end_line": 344,
+     "start_line": 350,
+     "end_line": 353,
      "applicable": false
     },
     {
      "name": "Inputs",
-     "start_line": 345,
-     "end_line": 351,
+     "start_line": 354,
+     "end_line": 360,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 352,
-     "end_line": 388,
+     "start_line": 361,
+     "end_line": 397,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 389,
-     "end_line": 451,
+     "start_line": 398,
+     "end_line": 460,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 452,
-     "end_line": 474,
+     "start_line": 461,
+     "end_line": 483,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 475,
-     "end_line": 490,
+     "start_line": 484,
+     "end_line": 499,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 491,
-     "end_line": 500,
+     "start_line": 500,
+     "end_line": 509,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 501,
-     "end_line": 504,
+     "start_line": 510,
+     "end_line": 513,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 505,
-     "end_line": 515,
+     "start_line": 514,
+     "end_line": 524,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 516,
-     "end_line": 521,
+     "start_line": 525,
+     "end_line": 530,
      "applicable": true
     }
    ]
