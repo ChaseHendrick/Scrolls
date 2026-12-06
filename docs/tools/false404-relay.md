@@ -26,6 +26,12 @@ On 8 October 2026 the Vesuvius Challenge open-data bucket answered some GETs, fr
 
 The false 404 could not be had on demand (on 12 October, 40 of 40 fresh ranged GETs were fine), so this relay plays it back. It listens on `127.0.0.1` and forwards every request to the bucket. A zarr chunk key (a path whose last part is digits, such as `0/12/3/4` or `0/12.3.4`) is "chosen" when the SHA-256 of `SEED:PATH` falls below `--rate`; the first `--bad` GETs of a chosen key get the false 404, and later GETs get the bucket's real answer. Metadata keys (`.zarray`, `zarr.json`, `meta.json`) are never chosen, so the volume always opens, and HEAD requests always go through, because S3 never failed a HEAD for us.
 
+What it showed on villa main (top) and with the fix of villa PR 2060 (bottom), PHerc0139 w035; each row is the reference render, the render with 6 false 404s, and a rerun on that cache:
+
+![VC3D before the fix: two of three renders with black chunks](../assets/false404/w035-before.png)
+
+![VC3D with the fix: all three renders complete](../assets/false404/w035-after.png)
+
 It also protects the replay from the real thing: a false 404 that the bucket itself sends (a 404 whose body is not `NoSuchKey`) is asked again on a new connection, up to 10 times, and never reaches the client. So the only false 404s a client sees are the chosen ones, and each is logged.
 
 It does not render, trace or touch VC3D's cache; it only shapes HTTP answers. The render driver that produced the published before and after renders is private and not in this repository, because it reads layers through a private helper. Nothing here involves an ink model, and the renders it helps make are CT renders, not ink maps.
