@@ -1,5 +1,8 @@
 # From a public scan to a traced surface that stays on its sheet
 
+> [!NOTE]
+> This page is the October 2026 Progress Prize entry and keeps its October versions and commands. The current release is AutoPipeline 0.1.12 (branch `submission/progress-2026-11`, tag `autopipeline-v0.1.12`, 2 December 2026); its [tool page](tools/autopipeline.md) has the current install and changes.
+
 AutoPipeline (AP) runs villa's tools on one released scan, unattended, from the scroll's center line to traced surfaces and ink maps, and gives every check a control that can fail. This entry couples four of its steps into one headless pipeline: the center line, tracing with the contact barrier against sheet switches, the surface label moved onto the papyrus, and ink with its reversed-depth control. Beside it, three tools work on the same bottlenecks and run on their own: winding labels for the spiral fit, a suggester of where to paint ink labels next, and Parting, a feature for touching sheets.
 
 ![Concept illustration of a continuous papyrus surface traced in copper and flattened into a grid.](assets/autopipeline-readme-hero.webp)

@@ -16,7 +16,7 @@ A self-label loop for the letter classifier on a scroll's placed letter boxes: a
 | Network | None. Every input is a local file you fetched |
 | Writes | `prep`: `RUN/lines.json`, `folds.json`, `prep.json`, `unlab.npz`, `unlab-between.npz`. `loop`: `RUN/state.json`, `RUN/r0/`, `RUN/ARM/rN/` (reads, decodes, pseudo-label crop files, run configs and train logs; weights are deleted after each read). `score`, `table`, `priors`: the `--out` JSON. `foldunits`, `crops`: the `--out` file. `merge`: copies `RUN_B/sham` into `RUN_A` and writes `RUN_A/r0/jobs-agree.json`. `maplook_train.py train`: `OUT/model.pt`, `config.json`, `train.json` |
 | Go-ahead | Not needed for CPU steps on public data. The loop rents a GPU (a Hugging Face Job); posting reads, numbers or weights follows the go-ahead rule (hard rule 8) |
-| Released | Not yet: a package branch for review, not on `main` |
+| Released | Public on `main` since 2026-11-29 (`selflabel-v1`), in the Scrolls kit entry of the README's "Released tools" section ([`releases.json`](../releases.json)) |
 | Checked | 2026-11-29 against commit `6b7c277` |
 
 ## What it does

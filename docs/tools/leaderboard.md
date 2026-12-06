@@ -16,7 +16,7 @@
 | Network | None |
 | Writes | `render`: `docs/leaderboard.md` (or the `--out` file), replaced whole. `check`: nothing |
 | Go-ahead | Not needed: it reads and writes files in the checkout only. Committing the page is an ordinary repository change |
-| Released | Not on public `main` yet (checked 2026-10-17): on branch `claude/project-thread-8zzi1i` since 2026-10-16 (`da27520`), in the open [PR #100](https://github.com/ChaseHendrick/Scrolls/pull/100) |
+| Released | Public on `main` since 2026-10-17 ([PR #100](https://github.com/ChaseHendrick/Scrolls/pull/100)) |
 | Guide | [leaderboard.md](../leaderboard.md), the generated board itself, with its "How to read it" list |
 | Checked | 2026-10-17 against commit `1b620c6` |
 
@@ -75,7 +75,7 @@ Window: whole
 
 | Reader | Held out | Forward | Reversed | Gap | Shuffled | Map from | Device | Source | Date |
 | --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- | --- |
-| ink_9um seed42 | held out | 0.7479 | 0.5010 | +0.2469 |  | full | cpu | [`logs/2026-10-07-community-scan.md`](logs/2026-10-07-community-scan.md) | 2026-10-07 |
+| ink_9um seed42 | held out | 0.7479 | 0.5010 | +0.2469 |  | full | cpu | [`logs/2026-10-07-community-scan.md`](../logs/2026-10-07-community-scan.md) | 2026-10-07 |
 ```
 
 It worked when both commands exit 0 and, after `render`, `git diff docs/leaderboard.md` shows only the rows you changed in `results.json`. `rows` counts table rows without header lines (42 on 2026-10-17) and `tables` the tables (13).

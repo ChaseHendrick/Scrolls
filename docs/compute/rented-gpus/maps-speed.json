@@ -1,0 +1,36 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "maps-speed",
+  "label": "Chart",
+  "claim_label": "Sourced fact",
+  "alt": "Horizontal bars of minutes of GPU loop for a 20,000-patch m7 map: H200 13, B300 13, RTX PRO 6000 16, H100 17, L4 103.",
+  "caption": "Minutes of GPU loop for a 20,000-patch m7 surface map on five cards, from measured seconds per patch on one public box.",
+  "license": "Apache-2.0",
+  "release_id": null,
+  "data": {
+    "source": "docs/compute/rented-gpus/data.json",
+    "source_sha256": "7e2df15309af60062f19f7b2aa218d54a24a111c283f97aedc2915af144233cb",
+    "credit": "Measured by Chase Hendrick on Hugging Face Jobs and Modal, 12 to 25 October 2026, on Vesuvius Challenge open data (PHerc0841 and PHerc0139, neither prize-eligible); first published in the fork branch cloud-gpu-guide of villa PR 2260"
+  },
+  "outputs": [
+    {
+      "file": "maps-speed.svg",
+      "bytes": 3592,
+      "sha256": "a8074546d42811d5cef743cac8785f3db547d9e0e1c59fde7896185d6c7445fc",
+      "width": 960,
+      "height": 346,
+      "kind": "svg"
+    }
+  ],
+  "made": "2026-12-05",
+  "command": "python scripts/media/gpuguide_chart.py docs/compute/rented-gpus/data.json docs/compute/rented-gpus",
+  "tool": {
+    "scripts": [
+      "scripts/media/common.py",
+      "scripts/media/gpuguide_chart.py"
+    ],
+    "scripts_sha256": "cc057fe823961e367c5bda4a853485cee1cea31bd760bece89cce6e223bfa5a6",
+    "base_commit": "fbf36876c9c3e47b5e0ffc15d4289f01e803a859"
+  },
+  "colors": "categorical slots 1 and 2 of the palette of greek-restoration-by-gap-length.svg (blue, orange); dark mode through prefers-color-scheme"
+}
