@@ -248,6 +248,7 @@ Free. `render` and `check` run in a fraction of a second; `run` took a few minut
 - 2026-10-24: Segment Lens, which merged into `main` while this was open, gets its panel in its Guide; `check` caught it ([PR #170](https://github.com/ChaseHendrick/Scrolls/pull/170)).
 - 2026-10-27: one page scroll bar (`onescroll.html`, `scroll`) and American English (`spelling`) on every Space ([PR #253](https://github.com/ChaseHendrick/Scrolls/pull/253)).
 - 2026-10-28: `scroll` also opens the tabs a phone folds into More tabs, falls back to a DOM click when a 3D page is too slow for Playwright's, and fails on content cut off at the right and on a page that pans sideways; with `--direct` it opens a static Space at `OWNER-NAME.static.hf.space` (its `OWNER-NAME.hf.space` answers 404, which earlier passed as a page with nothing to scroll) and fails on a page that answers with an error; its first phone run found the AFV Fibers catalog and guide cards, the Fiber Checker guide's table and a dinovol link running past the screen ([PR #254](https://github.com/ChaseHendrick/Scrolls/pull/254)).
+- 2026-12-01: Recto Slab and the ScrollSim dataset listed as live; Python snippets write `True`, `False` and `None` for boolean and null arguments instead of JSON's `true`, `false` and `null` (`3e50bba`).
 
 ## Related
 

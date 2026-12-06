@@ -16,7 +16,7 @@
 | Network | None, except that `capture_web.py` opens the page it is given, which may be a URL |
 | Writes | `hero.py`: `NAME.webp`, `BASE-card.jpg` and `NAME.json` in `--out-dir` (with `--preview`, only `NAME-preview.png`). `encode.py`: the `--mp4` and `--gif` files and, with `--meta`, one `NAME.json` beside them. `capture_web.py`: `frame-NNNNN.png` frames and named shots in `--out-dir`. `sweep.py`: `frame-NNNNN.png` in `--out-dir`. Each overwrites files of the same name |
 | Go-ahead | Not needed to make files. Publishing them anywhere (a Hugging Face Space thumbnail, release notes, a forum) needs Chase's yes first (the go-ahead rule, hard rule 8). Model output of any scroll and real-data media of prize-eligible scrolls never go into public Scrolls; other real-data media follow [the public media rule](../media/README.md) |
-| Released | Not yet: local branch `claude/release-media`, not pushed (18 October 2026) |
+| Released | Scripts public on `main` in `scripts/media/`; not listed in the README's "Released tools" section |
 | Guide | [Media labels, the reference style and every asset](../assets/README.md) |
 | License | Apache 2.0 for the scripts and the procedural pictures; scan data and anything rendered from it is CC BY-NC 4.0 |
 | Checked | 2026-10-18 against commit `4a970bd` (with the review fixes of the same day) |
