@@ -1,6 +1,6 @@
 # Compute: what you need, what it costs, and what AI agents can do
 
-Checked 2026-10-06. Every number has a source; prices change.
+Hardware and cost rows checked 2026-10-06; the note on where this repository runs paid jobs (Hugging Face since 23 Oct 2026) checked 2026-12-06. Every number has a source; prices change.
 
 ## Two different kinds of "AI compute"
 
