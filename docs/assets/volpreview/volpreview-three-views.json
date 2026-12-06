@@ -1,0 +1,43 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "volpreview-three-views",
+  "label": "Real data render",
+  "alt": "Three gray CT panels side by side, each captioned with the volume name, level 0 and the slice position: a z slice of many thin papyrus layers running top to bottom with a few bright specks, and y and x slices through the same box.",
+  "caption": "Real data render: kit volpreview --views zyx: the z, y and x slices through the middle of one box of PHerc0139. Volume 20250728140407 of PHerc0139, 9.362 um, box z, y, x 10528:10656,2963:3219,2363:2619; no labels. Vesuvius Challenge open data, CC BY-NC 4.0.",
+  "license": "CC BY-NC 4.0",
+  "release_id": null,
+  "data": {
+    "scan": "PHerc0139",
+    "voxel_size": "9.362 um",
+    "labels": "none",
+    "credit": "Vesuvius Challenge open data, CC BY-NC 4.0",
+    "volume": "20250728140407",
+    "box": "z, y, x 10528:10656,2963:3219,2363:2619 (level-0 voxels)"
+  },
+  "sources": [
+    "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0139/volumes/20250728140407-9.362um-1.2m-113keV-masked.zarr"
+  ],
+  "outputs": [
+    {
+      "file": "volpreview-three-views.png",
+      "bytes": 91705,
+      "sha256": "828975a0a6d81f34760fe65dcffd6818c10b73b8d113f5ba89769bdfd2926d59",
+      "width": 780,
+      "height": 278,
+      "kind": "still",
+      "format": "png"
+    }
+  ],
+  "inputs": [],
+  "made": "2026-12-05",
+  "tool": {
+    "scripts": [
+      "common.py",
+      "volpreview_media.py"
+    ],
+    "scripts_sha256": "ea519ef234f8108d49d5c8331e6e26b60670ac379cd420a7249bf51a16006741",
+    "base_commit": "687a6070d12b4d828498e97c795e4c36f7326852"
+  },
+  "command": "python -m kit volpreview https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0139/volumes/20250728140407-9.362um-1.2m-113keV-masked.zarr --crop 10528:10656,2963:3219,2363:2619 --views zyx -o docs/assets/volpreview/volpreview-three-views.png",
+  "made_by": "python scripts/media/volpreview_media.py docs/assets/volpreview"
+}

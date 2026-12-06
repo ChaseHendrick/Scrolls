@@ -312,6 +312,14 @@ The two charts of the [winding-phase hints note](../logs/2026-10-25-winding-phas
 | `data` | required | The charts' numbers (JSON) |
 | `out_dir` | required | The folder for both SVGs; each sidecar `NAME.json` goes beside its SVG |
 
+### `python scripts/media/volpreview_media.py`
+
+The five pictures on the [volpreview](volpreview.md) page: three views, a maximum projection, a mean projection, a sweep GIF and an orbit GIF of one 128 x 256 x 256 voxel box of PHerc0139 (volume 20250728140407, read over HTTPS from the open data), drawn by `python -m kit volpreview`, each a Real data render with its sidecar; `common.write_guard` checks the public media rule before each is written. Needs numpy, zarr, Pillow, fsspec, aiohttp and requests, and the network.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `out_dir` | required | The folder for the pictures and their sidecars, normally `docs/assets/volpreview` |
+
 ### `python scripts/media/snap_media.py`
 
 Stills and slow GIFs of a snap for the [snapped-labels](snapped-labels.md) Space, with the motion of its Animate snap button: 1.2 s on the published line, 2.4 s to the snapped line, 1.6 s held, 2.4 s back (needs numpy and Pillow). `concept` draws a made-up cross section (two papyrus wraps, a published label snapped onto the recto face, then a dashed truth face and its one-voxel band): a Concept illustration that may go under `docs/assets/`. `real` draws a dataset segment on its own CT, read live from the open data: the lines are geometry from a band finder, so it is Model output, refused under `docs/assets/` by `common.write_guard`, and refused anywhere for a prize-eligible scroll or held-out labels (`common.real_data_problems`). It goes on the Hugging Face dataset only after Chase's yes.

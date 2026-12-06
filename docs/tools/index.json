@@ -2168,67 +2168,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 225,
+     "end_line": 226,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 226,
-     "end_line": 254,
+     "start_line": 227,
+     "end_line": 255,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 255,
-     "end_line": 258,
+     "start_line": 256,
+     "end_line": 259,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 259,
-     "end_line": 269,
+     "start_line": 260,
+     "end_line": 270,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 270,
-     "end_line": 283,
+     "start_line": 271,
+     "end_line": 284,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 284,
-     "end_line": 293,
+     "start_line": 285,
+     "end_line": 294,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 294,
-     "end_line": 297,
+     "start_line": 295,
+     "end_line": 298,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 298,
-     "end_line": 307,
+     "start_line": 299,
+     "end_line": 308,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 308,
-     "end_line": 315,
+     "start_line": 309,
+     "end_line": 316,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 316,
-     "end_line": 327,
+     "start_line": 317,
+     "end_line": 328,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 328,
-     "end_line": 334,
+     "start_line": 329,
+     "end_line": 335,
      "applicable": true
     }
    ]
@@ -12996,67 +12996,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 349,
+     "end_line": 357,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 350,
-     "end_line": 353,
+     "start_line": 358,
+     "end_line": 361,
      "applicable": false
     },
     {
      "name": "Inputs",
-     "start_line": 354,
-     "end_line": 360,
+     "start_line": 362,
+     "end_line": 368,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 361,
-     "end_line": 397,
+     "start_line": 369,
+     "end_line": 405,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 398,
-     "end_line": 460,
+     "start_line": 406,
+     "end_line": 468,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 461,
-     "end_line": 483,
+     "start_line": 469,
+     "end_line": 491,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 484,
-     "end_line": 499,
+     "start_line": 492,
+     "end_line": 507,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 500,
-     "end_line": 509,
+     "start_line": 508,
+     "end_line": 517,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 510,
-     "end_line": 513,
+     "start_line": 518,
+     "end_line": 521,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 514,
-     "end_line": 524,
+     "start_line": 522,
+     "end_line": 532,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 525,
-     "end_line": 530,
+     "start_line": 533,
+     "end_line": 538,
      "applicable": true
     }
    ]
@@ -26304,6 +26304,158 @@
      "name": "Related",
      "start_line": 211,
      "end_line": 214,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "volpreview",
+   "name": "volpreview",
+   "tagline": "quick looks at a volume without a viewer",
+   "summary": "`python -m kit volpreview` draws a slice, several axes side by side, a sweep GIF, a projection, an orbit GIF, a mask overlay or a side-by-side comparison of a local or remote OME-Zarr to a PNG or GIF, reading only the chunks it draws.",
+   "status": "Current",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Viewers and apps",
+   "commands": [
+    "python -m kit volpreview",
+    "python -m kit.volpreview"
+   ],
+   "imports": [
+    "from kit import volpreview"
+   ],
+   "code": [
+    {
+     "path": "kit/volpreview.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/cli.py",
+     "symbols": [
+      "build_parser"
+     ]
+    }
+   ],
+   "tests": [
+    "tests/test_volpreview.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed. Pictures of prize-eligible scrolls stay private; public pictures follow [the public media rule](../media/README.md)"
+   },
+   "checked": {
+    "date": "2026-12-05",
+    "commit": "fbf3687"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`volpreview`",
+    "Status": "Current",
+    "Kind": "kit command, kit module",
+    "Area": "Viewers and apps",
+    "Run": "`python -m kit volpreview`, `python -m kit.volpreview`, `from kit import volpreview`",
+    "Code": "`kit/volpreview.py`, `kit/cli.py` (`build_parser`)",
+    "Tests": "`tests/test_volpreview.py`",
+    "Needs": "Python 3.10 or newer, numpy, zarr 3 and Pillow. URLs also need fsspec, aiohttp and requests; `s3://` URLs need s3fs",
+    "Runs on": "Any CPU. A 128 x 256 x 256 voxel crop of a public scan over HTTPS: 2.4 s for three views, 5.5 s for a 12-frame orbit (measured 2026-12-05, 4-core cloud container)",
+    "Network": "None for local zarrs. For a URL it reads the zarr metadata and the chunks inside the drawn box from that host, such as `vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` (anonymous)",
+    "Writes": "The one PNG or GIF named by `-o` (its folder is created). Nothing else",
+    "Go-ahead": "Not needed. Pictures of prize-eligible scrolls stay private; public pictures follow [the public media rule](../media/README.md)",
+    "Released": "Public `main` from the change that adds it, a line of the Scrolls kit release entry",
+    "Checked": "2026-12-05 against commit `fbf3687`"
+   },
+   "page": "docs/tools/volpreview.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 44,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 45,
+     "end_line": 62,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 63,
+     "end_line": 70,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 71,
+     "end_line": 105,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 106,
+     "end_line": 128,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 129,
+     "end_line": 132,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 133,
+     "end_line": 142,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 143,
+     "end_line": 159,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 160,
+     "end_line": 167,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 168,
+     "end_line": 171,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 172,
+     "end_line": 181,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 182,
+     "end_line": 185,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 186,
+     "end_line": 189,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 190,
+     "end_line": 195,
      "applicable": true
     }
    ]

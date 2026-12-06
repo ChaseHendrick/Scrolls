@@ -1212,6 +1212,18 @@
           "area": "Releases and repository"
         },
         {
+          "id": "volpreview",
+          "name": "volpreview: quick looks at a volume",
+          "released": "2026-12-05",
+          "version": "1.0",
+          "summary": "Draws a slice, three axes side by side, a sweep GIF, a max or mean projection, an orbit GIF, a mask overlay or several volumes side by side from a local or remote OME-Zarr, reading only the chunks it draws, to a PNG or GIF.",
+          "command": "python -m kit volpreview VOLUME.zarr --views zyx -o three.png",
+          "page": "docs/tools/volpreview.md",
+          "evidence": "[checks and controls](docs/tools/volpreview.md#checks-and-controls)",
+          "line": "Slices, sweeps, projections and orbits of an OME-Zarr volume to a PNG or GIF, without a viewer.",
+          "area": "Viewers and apps"
+        },
+        {
           "id": "fiberqa",
           "name": "fiberqa: checks for VC3D fibers",
           "released": "2026-12-05",
