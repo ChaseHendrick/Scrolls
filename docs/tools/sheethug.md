@@ -16,7 +16,7 @@ Makes synthetic 3D sheet stacks whose contacts are fused islands like real press
 | Network | None |
 | Writes | `block`: one `.npz`; `bank`: `DIR/block-SEED-I.npz`; `train`: one `.pt` (state and meta); `gate --out`: JSON |
 | Go-ahead | Not needed |
-| Released | Public, with the November 2026 Progress Prize entry (pending) |
+| Released | Public on `main` since 2026-11-25 (version 1.0), in the Scrolls kit entry of the README's "Released tools" section ([`releases.json`](../releases.json)) |
 | Checked | 2026-11-25 against commit `bd011dc` |
 
 ## What it does

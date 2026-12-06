@@ -756,13 +756,13 @@
     {
      "name": "History",
      "start_line": 238,
-     "end_line": 242,
+     "end_line": 243,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 243,
-     "end_line": 246,
+     "start_line": 244,
+     "end_line": 247,
      "applicable": true
     }
    ]
@@ -1376,7 +1376,7 @@
     "Network": "The open-data bucket `vesuvius-challenge-open-data` over HTTPS (scan and prediction headers and chunks, normal grids, published segments and ink labels); `api.github.com` and `github.com` for `scripts/get_vc3d.py` (villa's AppImage, sha256 checked); model downloads by the MCP tool `fetch_model`. The monitor listens on `127.0.0.1` only and loads nothing from the internet. The synthetic demo needs no network",
     "Writes": "A run folder `work/autopipe/<sample>-<volume>-<digest10>/` under the kit home (the package folder, or `KIT_HOME`): `plan.json`, `state.json`, `events.jsonl`, traces, renders, ink maps, `scores.json`, `report.json` and, when ink is handed off, `modal-job.json`; `work/vc3d/` for the catalog cache and the unpacked AppImage (about 370 MB). The demo writes to a temporary folder under `/tmp` and prints its path. `monitor --snapshot FILE.html` writes one HTML file",
     "Go-ahead": "Needed for a paid batch or any cloud (Modal) launch, which costs money (the go-ahead rule, hard rule 8); not needed for the demo, `defaults`, `plan` or a local run",
-    "Released": "0.1.12 on public branch `submission/progress-2026-11` (2026-11-30; [changes since 0.1.11](https://github.com/ChaseHendrick/Scrolls/blob/submission/progress-2026-11/submissions/progress-2026-11/CHANGES.md): open data revision 2 transforms and t2 meshes, growth seeds checked against the volume, download retries, an opt-in where-to-label-next step, newer stage options). 0.1.11: public branch `submission/progress-2026-10-fix11` at `22cecae` (2026-10-30; README entry dated 2026-10-30 in [`releases.json`](../releases.json), pinned to the top of \"Released tools\"). Tagged `autopipeline-v0.1.11`, with a [GitHub release](https://github.com/ChaseHendrick/Scrolls/releases/tag/autopipeline-v0.1.11) not marked Latest (2026-10-30); 0.1.10 is on `submission/progress-2026-10-fix10` at `eea2df5`, tagged `autopipeline-v0.1.10` (2026-10-29); 0.1.9 is on `submission/progress-2026-10-fix9` at `2144cdf`, tagged `autopipeline-v0.1.9`, with a [GitHub release](https://github.com/ChaseHendrick/Scrolls/releases/tag/autopipeline-v0.1.9) not marked Latest (2026-10-25); 0.1.8 is on `submission/progress-2026-10-fix8` at `bf807b6`, tagged `autopipeline-v0.1.8` with a [GitHub release](https://github.com/ChaseHendrick/Scrolls/releases/tag/autopipeline-v0.1.8) not marked Latest (2026-10-25); 0.1.7 is on `submission/progress-2026-10-fix7` at `24572e6`, tagged `autopipeline-v0.1.7` with a [GitHub release](https://github.com/ChaseHendrick/Scrolls/releases/tag/autopipeline-v0.1.7) not marked Latest (2026-10-24); 0.1.6 is on `submission/progress-2026-10-fix6` at `8096b46`, tagged `autopipeline-v0.1.6` with a [GitHub release](https://github.com/ChaseHendrick/Scrolls/releases/tag/autopipeline-v0.1.6) not marked Latest (2026-10-24); 0.1.5 is on `submission/progress-2026-10-fix5` at `9e50d61`. Earlier versions stay on their own branches, the first, 0.1.0, on `submission/progress-2026-10` since 2026-10-14; 0.1.4 is tagged `autopipeline-v0.1.4`",
+    "Released": "0.1.12 on public branch `submission/progress-2026-11` (2026-11-30; [changes since 0.1.11](https://github.com/ChaseHendrick/Scrolls/blob/submission/progress-2026-11/submissions/progress-2026-11/CHANGES.md): open data revision 2 transforms and t2 meshes, growth seeds checked against the volume, download retries, an opt-in where-to-label-next step, newer stage options), tagged `autopipeline-v0.1.12` with a [GitHub release](https://github.com/ChaseHendrick/Scrolls/releases/tag/autopipeline-v0.1.12) not marked Latest (2026-12-02). 0.1.11: public branch `submission/progress-2026-10-fix11` at `22cecae` (2026-10-30; README entry dated 2026-10-30 in [`releases.json`](../releases.json), pinned to the top of \"Released tools\"). Tagged `autopipeline-v0.1.11`, with a [GitHub release](https://github.com/ChaseHendrick/Scrolls/releases/tag/autopipeline-v0.1.11) not marked Latest (2026-10-30); 0.1.10 is on `submission/progress-2026-10-fix10` at `eea2df5`, tagged `autopipeline-v0.1.10` (2026-10-29); 0.1.9 is on `submission/progress-2026-10-fix9` at `2144cdf`, tagged `autopipeline-v0.1.9`, with a [GitHub release](https://github.com/ChaseHendrick/Scrolls/releases/tag/autopipeline-v0.1.9) not marked Latest (2026-10-25); 0.1.8 is on `submission/progress-2026-10-fix8` at `bf807b6`, tagged `autopipeline-v0.1.8` with a [GitHub release](https://github.com/ChaseHendrick/Scrolls/releases/tag/autopipeline-v0.1.8) not marked Latest (2026-10-25); 0.1.7 is on `submission/progress-2026-10-fix7` at `24572e6`, tagged `autopipeline-v0.1.7` with a [GitHub release](https://github.com/ChaseHendrick/Scrolls/releases/tag/autopipeline-v0.1.7) not marked Latest (2026-10-24); 0.1.6 is on `submission/progress-2026-10-fix6` at `8096b46`, tagged `autopipeline-v0.1.6` with a [GitHub release](https://github.com/ChaseHendrick/Scrolls/releases/tag/autopipeline-v0.1.6) not marked Latest (2026-10-24); 0.1.5 is on `submission/progress-2026-10-fix5` at `9e50d61`. Earlier versions stay on their own branches, the first, 0.1.0, on `submission/progress-2026-10` since 2026-10-14; 0.1.4 is tagged `autopipeline-v0.1.4`",
     "License": "Code: Apache License 2.0 ([LICENSE on the branch](https://github.com/ChaseHendrick/Scrolls/blob/2144cdfcac4ecfc33150f7e81317e5ab33f248d6/submissions/progress-2026-10-fix9/autopipeline/LICENSE)); data and model weights keep their own licenses and are not included",
     "Guide": "[`docs/autopipeline/README.md`](../autopipeline/README.md), the full reference (commands, settings, variables, stages, troubleshooting), with rules for agents in [`docs/autopipeline/AGENTS.md`](../autopipeline/AGENTS.md)",
     "Branch": "`submission/progress-2026-10-fix9` at `2144cdf`",
@@ -2596,7 +2596,7 @@
     "Network": "The surface prediction's chunks, from the open-data bucket or the URL given, cached on disk",
     "Writes": "OUT: a copy of the tifxyz with every vertex outside the kept part set to (-1, -1, -1), and a JSON record in OUT's `meta.json` and at `--record`",
     "Go-ahead": "Not needed",
-    "Released": "Inside AutoPipeline 0.1.9, public branch `submission/progress-2026-10-fix9` (2026-10-25); the default `qa.repair` method of AutoPipeline since 2026-10-22",
+    "Released": "Inside AutoPipeline since 0.1.9 (public branch `submission/progress-2026-10-fix9`, 2026-10-25), and in the current 0.1.12 (branch `submission/progress-2026-11`, tag `autopipeline-v0.1.12`, 2026-12-02); the default `qa.repair` method of AutoPipeline since 2026-10-22",
     "Branch": "`submission/progress-2026-10-fix9` at `2144cdfcac4ecfc33150f7e81317e5ab33f248d6`",
     "License": "Apache License 2.0, as AutoPipeline ([LICENSE on the branch](https://github.com/ChaseHendrick/Scrolls/blob/2144cdfcac4ecfc33150f7e81317e5ab33f248d6/submissions/progress-2026-10-fix9/autopipeline/LICENSE))",
     "Checked": "2026-10-28 against commit `2144cdf`"
@@ -3460,7 +3460,7 @@
     "Network": "None",
     "Writes": "`make`: OUT/manifest.json and OUT/TRACK/CASE-sSEED/ (x.tif, y.tif, z.tif, meta.json, truth.npz, defects.json; mini adds pred.zarr and umbilicus.json); `baseline`: DIR/TRACK/CASE-sSEED.npy or DIR/TRACK/CASE-sSEED/ tifxyz; `score --out-file`: one JSON file",
     "Go-ahead": "Not needed",
-    "Released": "Not yet",
+    "Released": "Public on `main` since 2026-11-27 (version 1.0), in the Scrolls kit entry of the README's \"Released tools\" section ([`releases.json`](../releases.json))",
     "Checked": "2026-11-27 against commit `8b97285`"
    },
    "page": "docs/tools/defectbench.md",
@@ -6082,7 +6082,7 @@
     "Network": "The CT volume's host, for the chunks under the sampled pixels (the open-data bucket for an open-data URL or key); none for a local folder",
     "Writes": "Nothing, unless `--out FILE` (the result JSON)",
     "Go-ahead": "Not needed: it reads only, and launches and sends nothing",
-    "Released": "Not yet (planned with the November 2026 Progress Prize entry)",
+    "Released": "Public on `main` since 2026-11-27 (version 1.0), in the Scrolls kit entry of the README's \"Released tools\" section ([`releases.json`](../releases.json))",
     "License": "Apache 2.0 (this repository). The rule comes from gpchain (MIT)",
     "Checked": "2026-11-27 against commit `de415de`"
    },
@@ -6406,7 +6406,7 @@
     "Network": "The Vesuvius Challenge open data bucket on S3 (m7 chunks, and the volume listing for the voxel size; anonymous), unless `--volume` is a local folder and `--voxel-um` is given",
     "Writes": "`build`: `OUT/` (summary.json, grid.npz, occ-read.bits, occ-traced.bits, meshes.json, unrolled.png, side.png) and the mesh cache (default `OUT/cache`)",
     "Go-ahead": "Not needed (free CPU, geometry and a public prediction only)",
-    "Released": "Public, with the November 2026 Progress Prize entry (pending)",
+    "Released": "Public on `main` since 2026-11-25 (version 1.0), in the Scrolls kit entry of the README's \"Released tools\" section ([`releases.json`](../releases.json))",
     "Checked": "2026-11-25 against commit `859fc14`"
    },
    "page": "docs/tools/freshmap.md",
@@ -7009,7 +7009,7 @@
     "Network": "None",
     "Writes": "`gen`: `OUT/page-SEED-I.npz`; `preview`: one PNG",
     "Go-ahead": "Not needed",
-    "Released": "Public, with the November 2026 Progress Prize entry (pending)",
+    "Released": "Public on `main` since 2026-11-25 (version 1.0), in the Scrolls kit entry of the README's \"Released tools\" section ([`releases.json`](../releases.json))",
     "Checked": "2026-11-25 against commit `bd011dc`"
    },
    "page": "docs/tools/greekpages.md",
@@ -7434,7 +7434,7 @@
     "Network": "None. It reads local files only; downloading the masks is a separate step",
     "Writes": "Nothing (prints one JSON line per segment to stdout)",
     "Go-ahead": "Not needed: it reads published label masks and prints. Asking Hecate's authors for their archived manifest, the one thing that would settle what the released run used, is an outward step and needs Chase's yes",
-    "Released": "Not on public `main` yet (checked 2026-10-17): on branch `claude/project-thread-8zzi1i` since 2026-10-16 (`f15045e`), in the open [PR #100](https://github.com/ChaseHendrick/Scrolls/pull/100)",
+    "Released": "Public on `main` since 2026-10-17 ([PR #100](https://github.com/ChaseHendrick/Scrolls/pull/100))",
     "Guide": "[Reader exposure log](../logs/2026-10-16-reader-exposure.md): measurement M1, its numbers, sources and limits",
     "Checked": "2026-10-17 against commit `1b620c6`"
    },
@@ -9537,7 +9537,7 @@
     "Network": "None for filtering, the synthetic demo or saved-score aggregation. Installing dependencies contacts the configured Python package index",
     "Writes": "The requested `.npy`, `.tif` or `.tiff` float32 map, `_reverse` map and `.json` record; creates the output folder and refuses existing files unless `--overwrite`. The demo creates a new directory containing wholly synthetic input and these outputs",
     "Go-ahead": "Not needed for local CPU use on data the user may access. Needed before publishing maps, posting or uploading (the go-ahead rule, hard rule 8)",
-    "Released": "Public branch `submission/progress-2026-10-inkfilter`, commit `4953f17851aa9b2ffd3c26c86e85ecdabd659ca6`; code is not on public `main`",
+    "Released": "Public branch `submission/progress-2026-10-inkfilter`, commit `4953f17851aa9b2ffd3c26c86e85ecdabd659ca6`; tagged `inkfilter-v0.1.0` with a [GitHub release](https://github.com/ChaseHendrick/Scrolls/releases/tag/inkfilter-v0.1.0) (2026-10-17); code is not on public `main`",
     "License": "Original code: [Apache-2.0](https://github.com/ChaseHendrick/Scrolls/blob/4953f17851aa9b2ffd3c26c86e85ecdabd659ca6/submissions/progress-2026-10-inkfilter/LICENSE). Referenced data and methods keep their own licenses; data and upstream implementations are not bundled",
     "Guide": "[Package README](https://github.com/ChaseHendrick/Scrolls/blob/4953f17851aa9b2ffd3c26c86e85ecdabd659ca6/submissions/progress-2026-10-inkfilter/README.md), [evidence and limits](https://github.com/ChaseHendrick/Scrolls/blob/4953f17851aa9b2ffd3c26c86e85ecdabd659ca6/submissions/progress-2026-10-inkfilter/evidence/README.md)",
     "Branch": "`submission/progress-2026-10-inkfilter` at `4953f17851aa9b2ffd3c26c86e85ecdabd659ca6`",
@@ -11381,7 +11381,7 @@
     "Network": "None",
     "Writes": "`render`: `docs/leaderboard.md` (or the `--out` file), replaced whole. `check`: nothing",
     "Go-ahead": "Not needed: it reads and writes files in the checkout only. Committing the page is an ordinary repository change",
-    "Released": "Not on public `main` yet (checked 2026-10-17): on branch `claude/project-thread-8zzi1i` since 2026-10-16 (`da27520`), in the open [PR #100](https://github.com/ChaseHendrick/Scrolls/pull/100)",
+    "Released": "Public on `main` since 2026-10-17 ([PR #100](https://github.com/ChaseHendrick/Scrolls/pull/100))",
     "Guide": "[leaderboard.md](../leaderboard.md), the generated board itself, with its \"How to read it\" list",
     "Checked": "2026-10-17 against commit `1b620c6`"
    },
@@ -12811,7 +12811,7 @@
     "Network": "None, except that `capture_web.py` opens the page it is given, which may be a URL",
     "Writes": "`hero.py`: `NAME.webp`, `BASE-card.jpg` and `NAME.json` in `--out-dir` (with `--preview`, only `NAME-preview.png`). `encode.py`: the `--mp4` and `--gif` files and, with `--meta`, one `NAME.json` beside them. `capture_web.py`: `frame-NNNNN.png` frames and named shots in `--out-dir`. `sweep.py`: `frame-NNNNN.png` in `--out-dir`. Each overwrites files of the same name",
     "Go-ahead": "Not needed to make files. Publishing them anywhere (a Hugging Face Space thumbnail, release notes, a forum) needs Chase's yes first (the go-ahead rule, hard rule 8). Model output of any scroll and real-data media of prize-eligible scrolls never go into public Scrolls; other real-data media follow [the public media rule](../media/README.md)",
-    "Released": "Not yet: local branch `claude/release-media`, not pushed (18 October 2026)",
+    "Released": "Scripts public on `main` in `scripts/media/`; not listed in the README's \"Released tools\" section",
     "Guide": "[Media labels, the reference style and every asset](../assets/README.md)",
     "License": "Apache 2.0 for the scripts and the procedural pictures; scan data and anything rendered from it is CC BY-NC 4.0",
     "Checked": "2026-10-18 against commit `4a970bd` (with the review fixes of the same day)"
@@ -13201,13 +13201,13 @@
     {
      "name": "History",
      "start_line": 336,
-     "end_line": 342,
+     "end_line": 343,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 343,
-     "end_line": 352,
+     "start_line": 344,
+     "end_line": 353,
      "applicable": true
     }
    ]
@@ -14993,7 +14993,7 @@
     "Network": "`first_look.py`: `vesuvius-challenge-open-data.s3.amazonaws.com` over anonymous HTTPS (zarr chunks, the w035 mesh, a bucket listing and the ink preview). `terminal_gif.py`: also `huggingface.co` (the Unroll Space's `tools/inkbench.py` and `data/bench/` images)",
     "Writes": "`first_look.py`: `work/quickstart/` by default (`slice-z170.png`, `w035.tifxyz/` with `meta.json`, `x.tif`, `y.tif`, `z.tif`, `slice-with-w035.png`, `w035-ink-preview.jpg`). `terminal_gif.py`: `docs/assets/quickstart-terminal.gif` and scratch files in `work/quickstart-gif/`",
     "Go-ahead": "Not needed to run them. Committing what `first_look.py` writes, or a GIF that shows scan imagery, to a public repository is not allowed: the data are CC BY-NC 4.0 and no scroll data goes in git",
-    "Released": "Public branch `grok/quickstart-wip` only, since 2026-10-16; never merged or listed as a release",
+    "Released": "Never merged or listed as a release. The branch `grok/quickstart-wip` has been deleted from GitHub; its commit `8681ef9` can still be fetched by hash (checked 2026-12-06). [Start Here](../start-here.md) now covers a first look at the data",
     "Branch": "`grok/quickstart-wip` at `8681ef9`",
     "Checked": "2026-10-16 against commit `8681ef9`"
    },
@@ -15038,13 +15038,13 @@
     {
      "name": "History",
      "start_line": 112,
-     "end_line": 115,
+     "end_line": 116,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 116,
-     "end_line": 121,
+     "start_line": 117,
+     "end_line": 122,
      "applicable": true
     }
    ]
@@ -15243,7 +15243,7 @@
     "Network": "None. The source files were fetched once on 2026-11-27 and are pinned by sha256",
     "Writes": "`check`, `list`, `readers`, `verify`: nothing (prints only). `build`: `kit/data/readerseen.json` (or `--out`), replacing it",
     "Go-ahead": "Not needed",
-    "Released": "Not yet (pending public merge)",
+    "Released": "Public on `main` since 2026-11-27 (version 1.0), in the Scrolls kit entry of the README's \"Released tools\" section ([`releases.json`](../releases.json))",
     "License": "Code: Apache 2.0 (this repository's). The pinned copies keep their own terms: Reader V3's and Reader v2's `train_config.json` come from their authors' repositories (Reader V3 is MIT); the ink_9um README is the organizers' (`scrollprize/datasets` bucket)",
     "Checked": "2026-11-27 against commit `999a4ad`"
    },
@@ -17272,7 +17272,7 @@
     "Network": "None",
     "Writes": "Nothing (prints only)",
     "Go-ahead": "Not needed",
-    "Released": "Not yet (this change)",
+    "Released": "Public on `main` since 2026-12-02 (ScrollSim 3.2), in the Scrolls kit entry of the README's \"Released tools\" section ([`releases.json`](../releases.json)); GitHub release `scrollsim-v3.2`",
     "Checked": "2026-12-02 against commit `eeab147`"
    },
    "page": "docs/tools/scrollfast.md",
@@ -17558,7 +17558,7 @@
     "Network": "None",
     "Writes": "Nothing, or one `.npz` with `block --out`",
     "Go-ahead": "Not needed",
-    "Released": "Not yet (this change)",
+    "Released": "Public on `main` since 2026-12-05; not yet listed in the README's \"Released tools\" section",
     "Checked": "2026-12-05 against commit `1dde49f`"
    },
    "page": "docs/tools/scrollinf.md",
@@ -18399,7 +18399,7 @@
     "Network": "None. Every input is a local file you fetched",
     "Writes": "`prep`: `RUN/lines.json`, `folds.json`, `prep.json`, `unlab.npz`, `unlab-between.npz`. `loop`: `RUN/state.json`, `RUN/r0/`, `RUN/ARM/rN/` (reads, decodes, pseudo-label crop files, run configs and train logs; weights are deleted after each read). `score`, `table`, `priors`: the `--out` JSON. `foldunits`, `crops`: the `--out` file. `merge`: copies `RUN_B/sham` into `RUN_A` and writes `RUN_A/r0/jobs-agree.json`. `maplook_train.py train`: `OUT/model.pt`, `config.json`, `train.json`",
     "Go-ahead": "Not needed for CPU steps on public data. The loop rents a GPU (a Hugging Face Job); posting reads, numbers or weights follows the go-ahead rule (hard rule 8)",
-    "Released": "Not yet: a package branch for review, not on `main`",
+    "Released": "Public on `main` since 2026-11-29 (`selflabel-v1`), in the Scrolls kit entry of the README's \"Released tools\" section ([`releases.json`](../releases.json))",
     "Checked": "2026-11-29 against commit `6b7c277`"
    },
    "page": "docs/tools/selflabel.md",
@@ -18647,13 +18647,13 @@
     {
      "name": "History",
      "start_line": 359,
-     "end_line": 362,
+     "end_line": 363,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 363,
-     "end_line": 369,
+     "start_line": 364,
+     "end_line": 370,
      "applicable": true
     }
    ]
@@ -18856,7 +18856,7 @@
     "Network": "None",
     "Writes": "`block`: one `.npz`; `bank`: `DIR/block-SEED-I.npz`; `train`: one `.pt` (state and meta); `gate --out`: JSON",
     "Go-ahead": "Not needed",
-    "Released": "Public, with the November 2026 Progress Prize entry (pending)",
+    "Released": "Public on `main` since 2026-11-25 (version 1.0), in the Scrolls kit entry of the README's \"Released tools\" section ([`releases.json`](../releases.json))",
     "Checked": "2026-11-25 against commit `bd011dc`"
    },
    "page": "docs/tools/sheethug.md",
@@ -19949,7 +19949,7 @@
     "Network": "None",
     "Writes": "Nothing (prints only); numba's own cache in `kit/__pycache__`",
     "Go-ahead": "Not needed",
-    "Released": "Not yet (this change)",
+    "Released": "Public on `main` since 2026-12-05 (optional, needs numba); not yet listed in the README's \"Released tools\" section",
     "Checked": "2026-12-05 against commit `0e17e96`"
    },
    "page": "docs/tools/simjit.md",
@@ -20543,7 +20543,7 @@
     "Network": "`reference` only: `vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` (PHerc0343P CT) and `huggingface.co` (the organizers' public surface labels, for the gray-value scale); the rest is offline",
     "Writes": "`reference`: the npz named; `score`: the record named by `--out`; `calibrate`: the JSON named by `--out`; `check`: nothing",
     "Go-ahead": "Not needed to run; publishing a record is the scorer's owner's choice",
-    "Released": "Not yet: draft PR, waiting for the owner's yes",
+    "Released": "Public on `main` since 2026-11-26 (version 1.0), in the Scrolls kit entry of the README's \"Released tools\" section ([`releases.json`](../releases.json))",
     "Checked": "2026-11-26 against commit `51e816f`"
    },
    "page": "docs/tools/simscore.md",
@@ -21538,13 +21538,13 @@
     {
      "name": "History",
      "start_line": 245,
-     "end_line": 251,
+     "end_line": 252,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 252,
-     "end_line": 256,
+     "start_line": 253,
+     "end_line": 257,
      "applicable": true
     }
    ]
@@ -23390,7 +23390,7 @@
     "Network": "The visitor's browser: `vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` (CT chunks by HTTP range request; the bucket allows any origin and the Range header), `cdn.jsdelivr.net` (three.js), `fonts.googleapis.com` and `fonts.gstatic.com` (fonts), `huggingface.co` (the center-lines dataset's newest revision, its `index.json` and line files, read on load), the Space itself. `build_lines.py`: the same bucket (each scan's `.zattrs` and the `.zarray` of all six levels, and for the CT test of line ends, range reads of 16 KB planes of level-5 chunks around each line's outer quarter of points, plus whole level-5 slices where a point has no scroll within 4 mm). `build_lasagna.py`: none (reads a local copy)",
     "Writes": "The page: nothing on any server (the URL bar holds the view; downloads are made in the browser; two `localStorage` keys: `umbilici.seen` hides the first-visit hint, `umbilici.settings` keeps the viewer settings). `build_lines.py`: `OUT.json`. `build_lasagna.py`: `OUT_DIR/cos_Z.webp` and `ori_Z.webp` for nine heights, `needles.bin`, `meta.json`",
     "Go-ahead": "Needed to make the Space public: Chase's yes, given 2026-10-23. Later redeploys from merged `main` with public data fall under the standing yes (rule 8). Not needed to use the page or run the builds",
-    "Released": "Space [`SharpMeow/umbilici`](https://huggingface.co/spaces/SharpMeow/umbilici) 1.14.0 (Space commit `56f7da24`, deployed 2026-11-04 from `main` at `a204505` on Chase's yes: `app.js`, `index.html`, `style.css` and `README.md` only, each live copy first checked equal to `main` before; `data/lines.json` unchanged; live recheck: RUNNING, served files match `main`, 35 scans and 103 lines read live at dataset revision `705c2996`, exactly one best line per scan, no page errors); 1.13.0 was Space commit `68de75ed`, deployed 2026-11-04 from `main` at `48e9346`, on Chase's yes, with `data/lines.json` built from center lines v2.9 (dataset revision `705c2996`) and `tools/lineends.py`; live recheck: RUNNING, served `app.js` and `data/lines.json` match the build, 35 scans and 103 lines read live, the 12 trimmed lines have no hidden end points, no page errors); 1.12.0 was Space commit `998873d4`, deployed 2026-10-29 from `10c7ad0` on the branch of [PR #277](https://github.com/ChaseHendrick/Scrolls/pull/277), on Chase's ask; live recheck: RUNNING, read dataset revision `fdfb6103` (v2.8, 91 lines), glow 0.25, no card and control overlap at four widths); 1.11.1 was Space commit `08497deb` (from `30e0308` on the branch of [PR #254](https://github.com/ChaseHendrick/Scrolls/pull/254)); 1.11.0 was Space commit `ef8c85d3` (from `main` at `8250b23`); 1.10.0 was Space commit `3def64b4` (from `50020b3`, lines from dataset revision `51603382`, v2.6.1); 1.9.0 was Space commit `97e602a7` (from `2b5c820`, lines from `1b866db0`, v2.5), 1.8.0 Space commit `01ea09fd`. Public since 2026-10-23 (Chase switched it public); README \"Released tools\" entry `umbilici`.",
+    "Released": "`main` has 1.14.1 (2026-11-29: summaries, lights, exports and the API follow each scan's best line), not yet deployed: the live Space was last changed 2026-11-09 (checked 2026-12-06). Space [`SharpMeow/umbilici`](https://huggingface.co/spaces/SharpMeow/umbilici) 1.14.0 (Space commit `56f7da24`, deployed 2026-11-04 from `main` at `a204505` on Chase's yes: `app.js`, `index.html`, `style.css` and `README.md` only, each live copy first checked equal to `main` before; `data/lines.json` unchanged; live recheck: RUNNING, served files match `main`, 35 scans and 103 lines read live at dataset revision `705c2996`, exactly one best line per scan, no page errors); 1.13.0 was Space commit `68de75ed`, deployed 2026-11-04 from `main` at `48e9346`, on Chase's yes, with `data/lines.json` built from center lines v2.9 (dataset revision `705c2996`) and `tools/lineends.py`; live recheck: RUNNING, served `app.js` and `data/lines.json` match the build, 35 scans and 103 lines read live, the 12 trimmed lines have no hidden end points, no page errors); 1.12.0 was Space commit `998873d4`, deployed 2026-10-29 from `10c7ad0` on the branch of [PR #277](https://github.com/ChaseHendrick/Scrolls/pull/277), on Chase's ask; live recheck: RUNNING, read dataset revision `fdfb6103` (v2.8, 91 lines), glow 0.25, no card and control overlap at four widths); 1.11.1 was Space commit `08497deb` (from `30e0308` on the branch of [PR #254](https://github.com/ChaseHendrick/Scrolls/pull/254)); 1.11.0 was Space commit `ef8c85d3` (from `main` at `8250b23`); 1.10.0 was Space commit `3def64b4` (from `50020b3`, lines from dataset revision `51603382`, v2.6.1); 1.9.0 was Space commit `97e602a7` (from `2b5c820`, lines from `1b866db0`, v2.5), 1.8.0 Space commit `01ea09fd`. Public since 2026-10-23 (Chase switched it public); README \"Released tools\" entry `umbilici`.",
     "License": "Apache 2.0 for the page and tools ([`spaces/umbilici/LICENSE`](../../spaces/umbilici/LICENSE), [`NOTICE`](../../spaces/umbilici/NOTICE)); each line keeps its own license (MIT, CC BY 4.0, CC BY-NC 4.0), the lasagna derivative and the scans are CC BY-NC 4.0",
     "Checked": "2026-11-04 against commit `ab3ab66`"
    },

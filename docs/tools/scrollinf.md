@@ -16,7 +16,7 @@ A ScrollSim-style rolled sheet with no end in z: any box at any height is render
 | Network | None |
 | Writes | Nothing, or one `.npz` with `block --out` |
 | Go-ahead | Not needed |
-| Released | Not yet (this change) |
+| Released | Public on `main` since 2026-12-05; not yet listed in the README's "Released tools" section |
 | Checked | 2026-12-05 against commit `1dde49f` |
 
 ## What it does
