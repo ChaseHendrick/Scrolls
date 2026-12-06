@@ -44,8 +44,17 @@ length; abstaining vertices are anchors pulled to their input position (weight 2
 capped at 0.85 voxels per outer iteration and 3 voxels in total, reverted where it would land within 0.9 voxels of
 another part of the input mesh, and repeated 4 times with fresh normals. Its authors measured the recto-edge
 variant as harmful on their 5x3x3 core (2026-09-02: depth seams 1.95% to 5.39%, because adjacent patches snapped
-to different local edges; recto_refine.h lines 50 to 57; Community report), so that variant is not ported;
+to different local edges; recto_refine.h lines 50 to 57; Community report), so midline is the default here;
 midline is their "one unambiguous target per sheet".
+
+--source ct --mode rectoedge: the same RectoRefine pass with midline off (their default, RectoRefineOpts_default sets
+midline = 0, recto_refine.c line 39): each vertex targets the dark-to-bright edge itself (rr_find_target without
+the outward walk, recto_refine.c lines 131 to 175 and 206 to 207), so a vertex abstains only when no edge clears
+min_edge_frac.
+Ported on 29 Oct 2026 as a community arm for comparisons (the one community mode built to aim at the recto face).
+Same commit, same license, same deviations as midline; its outputs match recto_refine.c built with a stub sampler,
+pinned in tests/test_snap.py (RectoEdgeUpstreamTest). Its authors measured it harmful on their core (above), which a
+user should know.
 
 --source ct --mode recto, or --mode face --face-target recto|mid|verso: technique D, the band face snap (ours,
 `snap_face`).
@@ -195,6 +204,8 @@ MIDLINE_SOURCE_NOTE = (" + kit snap midline (port of ScrollFiesta RectoRefine mi
                        "CT band midline)")
 REPORT_COLUMNS = ("winding", "n_valid", "frac_with_sheet", "frac_snapped", "median_abs_off", "p90_abs_off",
                   "frac_rejected", "frac_already_on")
+RECTOEDGE_SOURCE_NOTE = (" + kit snap rectoedge (port of ScrollFiesta RectoRefine with midline off: offset along "
+                         "the outward line to the dark-to-bright CT edge)")
 FACE_SOURCE_NOTE = (" + kit snap face (offset along normal to a face or the midline of the nearest CT band, "
                     "sub-voxel, regularised)")
 DEFAULT_BATCH = 4_000_000
@@ -765,7 +776,8 @@ def _profile(sampler, P, Dd, offs, batch):
 
 
 def find_targets(sampler, P, Dd, o, band, min_edge, batch=DEFAULT_BATCH):
-    """rr_find_target with midline on, vectorized: (offset along Dd, gradient, found) per vertex."""
+    """rr_find_target, vectorized: (offset along Dd, gradient, found) per vertex. With o["midline"] true (the
+    default here) it walks outward to the falling crossing and targets the midpoint; false targets the edge."""
     np = _numpy()
     rng_ = o["range"] if o["range"] > 0 else 3.0
     step = o["sample_step"] if o["sample_step"] > 0 else 0.25
@@ -792,6 +804,8 @@ def find_targets(sampler, P, Dd, o, band, min_edge, batch=DEFAULT_BATCH):
     ar = np.arange(V)
     best_t = tc[ar, best]
     best_grad = grad[ar, best]
+    if not o.get("midline", True):
+        return best_t, best_grad, found
     tmin = o["midline_min_thick"] if o["midline_min_thick"] > 0 else 1.0
     tmax = o["midline_max_thick"] if o["midline_max_thick"] > 0 else 6.0
     nf = int(math.floor(tmax / step + 0.5)) + 1
@@ -882,10 +896,12 @@ class _Occupancy:
 
 def snap_midline(xs, ys, zs, valid, sampler, opts=None, axis=None, window=None, batch=DEFAULT_BATCH):
     """Technique B on one mesh: RectoRefine_run with midline on, over the grid triangulation. Returns a dict like
-    snap_pred's, with ScrollFiesta's pass-2 statistics under "recto"."""
+    snap_pred's, with ScrollFiesta's pass-2 statistics under "recto". opts {"midline": False} gives the recto-edge
+    variant (snap_recto_edge)."""
     np = _numpy()
     o = dict(MIDLINE_DEFAULTS)
     o.update(opts or {})
+    mode_name = "midline" if o.get("midline", True) else "rectoedge"
     faces, _ = _grid_faces(valid)
     V = int(valid.sum())
     verts = np.stack([xs[valid], ys[valid], zs[valid]], 1).astype(np.float32)
@@ -1006,11 +1022,19 @@ def snap_midline(xs, ys, zs, valid, sampler, opts=None, axis=None, window=None, 
     }
     apply = np.zeros(xs.shape, bool)
     apply[valid] = moved_v
-    record = {"mode": "midline", "max_total": max_total, "range": o["range"], "band_frac": o["band_frac"],
+    record = {"mode": mode_name, "max_total": max_total, "range": o["range"], "band_frac": o["band_frac"],
               "outer_iters": o["outer_iters"], "frac_snapped": report["frac_snapped"],
               "median_abs_off": report["median_abs_off"]}
     return {"xs": xo, "ys": yo, "zs": zo, "valid": valid, "apply": apply, "report": report, "recto": recto,
-            "record": record, "note": MIDLINE_SOURCE_NOTE}
+            "record": record, "note": MIDLINE_SOURCE_NOTE if mode_name == "midline" else RECTOEDGE_SOURCE_NOTE}
+
+
+def snap_recto_edge(xs, ys, zs, valid, sampler, opts=None, axis=None, window=None, batch=DEFAULT_BATCH):
+    """RectoRefine's recto-edge variant (midline off, their default): each vertex targets the dark-to-bright edge
+    along its outward line. Same defaults, solve and guards as snap_midline."""
+    o = dict(opts or {})
+    o["midline"] = False
+    return snap_midline(xs, ys, zs, valid, sampler, o, axis, window, batch)
 
 
 # ---------------------------------------------------------------- technique D: the band face (ours)
@@ -1040,6 +1064,14 @@ FACE_SNAP_DEFAULTS = {
                            # ambiguous or off the profile, too far; never side not named) is measured again on the
                            # +-fallback_half samples of the same profile, its level set from those samples alone;
                            # the reason kept is the last window's. None: off. Must be above 0 and below half
+    "verso_guard": None,   # a vertex that sits outside its band on the band's verso side (the snap would carry it
+                           # through the band to the far face: the label lies against that band's verso, the case of a
+                           # sheet that meets a void, where the nearest band can be the neighbor's or the label was
+                           # traced on its own sheet's verso). None: off (the tested setting); "flag": abstain with
+                           # reason "verso side"; "behind": take instead the nearest band whose recto face faces the
+                           # label, within max_move, else abstain "verso side". Recto or verso target, per-profile
+                           # level only. Experimental (December 2026): synthetic tests only, no scan test yet
+    "verso_tol": 0.5,      # voxels: a vertex closer than this to the band's verso face counts as on the band
 }
 
 # Per-vertex form: no jump rejection and no support rule, holes still filled from neighbors. It is meant for stored
@@ -1068,7 +1100,9 @@ FACE_SNAP_WINDOW16 = {"jump": 1e9, "min_support": 1, "half": 16.0, "fallback_hal
 # in from measured neighbors (result["apply"]), but nothing at that vertex vouches for it.
 FACE_REASONS = {0: "measured", 1: "missing data", 2: "side not named", 3: "low contrast", 4: "no band",
                 5: "ambiguous or off the profile", 6: "too far", 7: "too thick", 8: "rejected by its neighbors",
-                9: "not a valid vertex"}
+                9: "not a valid vertex", 11: "verso side"}
+# 10 is kit.snapresolve's RESOLVED code; 11 is the verso guard (opts["verso_guard"])
+VERSO_GUARDS = (None, "flag", "behind")
 _FACE_REASON_CODE = {v: k for k, v in FACE_REASONS.items()}
 
 
@@ -1129,6 +1163,11 @@ def snap_face(xs, ys, zs, valid, sampler, axis=None, recto_sign=None, opts=None,
     o.update(opts or {})
     if o["target"] not in ("recto", "mid", "verso"):
         raise SnapError(f"face target must be recto, mid or verso, not {o['target']!r}")
+    guard = o.get("verso_guard")
+    if guard not in VERSO_GUARDS:
+        raise SnapError(f"verso_guard must be None, flag or behind, not {guard!r}")
+    if o["target"] == "mid" or o["level"] is not None:
+        guard = None
     n, ok = normals(xs, ys, zs, valid)
     vy, vx = np.nonzero(ok)
     nv = len(vy)
@@ -1168,8 +1207,11 @@ def snap_face(xs, ys, zs, valid, sampler, axis=None, recto_sign=None, opts=None,
     code = np.zeros(nv, np.uint8)
     vcon = np.full(nv, np.nan)            # profile contrast (90th minus 10th percentile after smoothing)
     vsep = np.full(nv, np.nan)            # second-nearest band distance minus the nearest's (inf with one band)
+    vside = np.zeros(nv, np.uint8)        # verso guard: 1 the label lay on its band's verso side, 2 re-picked behind
     why = {"no band": 0, "ambiguous or off the profile": 0, "too far": 0, "side not named": 0, "missing data": 0,
            "low contrast": 0, "too thick": 0}
+    if guard is not None:
+        why["verso side"] = 0
 
     def skip(i, reason):
         why[reason] += 1
@@ -1193,6 +1235,23 @@ def snap_face(xs, ys, zs, valid, sampler, axis=None, recto_sign=None, opts=None,
                 return ("no band" if r["why"] == "no band" else "ambiguous or off the profile"), None, None
             vsep[i] = r["second"] - r["dist"]
             lo, hi = (r["recto"], r["verso"]) if rs[i] > 0 else (r["verso"], r["recto"])
+            if guard is not None:
+                past = -hi if rs[i] > 0 else lo          # how far the label lies beyond the band's verso face
+                if past > float(o["verso_tol"]):
+                    vside[i] = 1
+                    if guard == "flag":
+                        return "verso side", None, None
+                    bl, _, _ = snaptruth.bands(tw, p, fo)
+                    # bands whose recto face faces the label: wholly on the label's verso-ward side
+                    behind = [(b[0], b) for b in bl if rs[i] > 0 and math.isfinite(b[0]) and b[0] > 0.0] + \
+                             [(-b[1], b) for b in bl if rs[i] < 0 and math.isfinite(b[1]) and b[1] < 0.0]
+                    behind = [(dd, b) for dd, b in behind if math.isfinite(b[0]) and math.isfinite(b[1])]
+                    if not behind:
+                        return "verso side", None, None
+                    dd, (lo, hi) = min(behind, key=lambda q: q[0])
+                    if dd > o["max_move"]:
+                        return "verso side", None, None
+                    vside[i] = 2
         else:
             ps = snaptruth.smooth(p, fo["sigma"] / step)
             vcon[i] = float(np.subtract(*np.percentile(ps, [90, 10])))
@@ -1281,6 +1340,10 @@ def snap_face(xs, ys, zs, valid, sampler, axis=None, recto_sign=None, opts=None,
               "sigma": o["sigma"], "frac_snapped": report["frac_snapped"], "median_abs_off": report["median_abs_off"]}
     if o.get("max_thick") is not None or o.get("max_thick_ratio") is not None:
         record["max_thick"], record["max_thick_ratio"] = o.get("max_thick"), o.get("max_thick_ratio")
+    if guard is not None:
+        record["verso_guard"], record["verso_tol"] = guard, float(o["verso_tol"])
+        report["verso_side"] = int((vside > 0).sum())
+        report["verso_behind"] = int((vside == 2).sum())
     # per-vertex detail (grids of the mesh's shape): the vertex's own measured offset (nan when it measured none or
     # its offset was rejected), why it has none (FACE_REASONS), the profile contrast, band thickness and band
     # separation it saw, and the mesh-wide contrast floor and thickness cap it was held to
@@ -1291,7 +1354,9 @@ def snap_face(xs, ys, zs, valid, sampler, axis=None, recto_sign=None, opts=None,
     reason = np.full(G, 9, np.uint8)
     reason[vy, vx] = code
     reason[vy, vx] = np.where((code == 0) & ~keep, _FACE_REASON_CODE["rejected by its neighbors"], code)
-    detail = {"measured": measured, "reason": reason, "contrast": np.full(G, np.nan, np.float32),
+    vs = np.zeros(G, np.uint8)
+    vs[vy, vx] = vside
+    detail = {"verso_side": vs, "measured": measured, "reason": reason, "contrast": np.full(G, np.nan, np.float32),
               "thick": np.full(G, np.nan, np.float32), "sep": np.full(G, np.nan, np.float32),
               "floor": float(floor), "ref_thick": ref_thick if math.isfinite(ref_thick) else None,
               "cap": cap if math.isfinite(cap) else None, "ambiguous": float(fo["ambiguous"])}
@@ -1448,7 +1513,7 @@ def self_check(xs, ys, zs, valid, sampler, snap, shift=4.0, vary=1.0, tol=1.0, m
 # Default planted displacement of --check by mode, voxels: along the normal for pred (4) and face (2, inside
 # snap_face's max_move of 4 from a band face, so the band stays the nearest one), along RectoRefine's outward line
 # for midline (-2, toward the recto side, where the midline search starts).
-DEFAULT_CHECK_SHIFT = {"nearest": 4.0, "midline": -2.0, "face": 2.0}
+DEFAULT_CHECK_SHIFT = {"nearest": 4.0, "midline": -2.0, "rectoedge": -2.0, "face": 2.0}
 
 SHAM_NOTE = "; sham: every vertex moved by minus its snap displacement (kit snap --sham, a control)"
 
@@ -1518,22 +1583,24 @@ def _snapper(args):
         return "nearest", snap, None
     if args.mode in ("face", "recto"):
         return _face_snapper(args)
-    if args.mode not in (None, "midline"):
-        raise SnapError("--source ct takes --mode midline (RectoRefine), face or recto (the band face snap); "
-                        "RectoRefine's own recto-edge variant measured harmful and is not ported")
+    if args.mode not in (None, "midline", "rectoedge"):
+        raise SnapError("--source ct takes --mode midline or rectoedge (RectoRefine), face or recto (the band face "
+                        "snap)")
     axis = _axis(args)
     opts = {k: getattr(args, k) for k in ("band_frac", "range", "sample_step", "edge_half", "min_edge_frac",
                                            "distance_bias", "normal_blend", "data_weight", "anchor_weight",
                                            "smooth_mu", "max_slope", "damping", "max_step", "max_total",
                                            "occ_thresh", "local_r", "outer_iters", "inner_iters", "tol")}
     opts["midline_min_thick"], opts["midline_max_thick"] = args.min_thick, args.max_thick
+    name = args.mode or "midline"
+    opts["midline"] = name == "midline"
 
     def snap(xs, ys, zs, valid, sampler):
         return snap_midline(xs, ys, zs, valid, sampler, opts, axis, args.window, args.batch)
 
     def plant(xs, ys, zs, valid):
         return outward_lines(xs, ys, zs, valid, axis, args.normal_blend)
-    return "midline", snap, plant
+    return name, snap, plant
 
 
 FACE_TARGET_NAMES = {"recto": "CT band recto face", "mid": "CT band midline (face snap)",
@@ -1554,10 +1621,14 @@ def face_options(args):
                       ("max_move", "face_max_move"),
                       ("level", "face_level"), ("min_radial", "face_min_radial"), ("jump", "face_jump"),
                       ("sigma", "face_sigma"), ("min_support", "face_min_support"),
-                      ("min_contrast", "face_min_contrast"), ("contrast_frac", "face_contrast_frac")):
+                      ("min_contrast", "face_min_contrast"), ("contrast_frac", "face_contrast_frac"),
+                      ("verso_tol", "face_verso_tol")):
         v = getattr(args, name, None)
         if v is not None:
             o[key] = v
+    vg = getattr(args, "face_verso_guard", None)
+    if vg not in (None, "off"):
+        o["verso_guard"] = vg
     return o
 
 
@@ -1607,7 +1678,8 @@ def run(args):
     if mode == "face":
         snapped_to = FACE_TARGET_NAMES[face_options(args)["target"]]
     else:
-        snapped_to = "predicted sheet" if args.source == "pred" else "CT band midline"
+        snapped_to = ("predicted sheet" if args.source == "pred" else
+                      "CT dark-to-bright edge" if mode == "rectoedge" else "CT band midline")
     record_extra = {"tool": "kit snap", "snapped_to": snapped_to,
                     "mode": mode, "level": args.level,
                     "centres": bool(args.centres), "volume": str(location)}
@@ -1687,9 +1759,10 @@ def build_parser(p):
     p.add_argument("--windings", help="file naming the meshes to snap inside the one MESH folder (his layout)")
     p.add_argument("--source", choices=("pred", "ct"), default="pred",
                    help="pred: nearest predicted sheet (default); ct: midline of the CT band")
-    p.add_argument("--mode", choices=("nearest", "midline", "face", "recto"), default=None,
-                   help="nearest for pred; for ct: midline (default, RectoRefine), face (the band face snap, "
-                        "--face-target) or recto (face with the recto target: the band face toward the scroll axis)")
+    p.add_argument("--mode", choices=("nearest", "midline", "rectoedge", "face", "recto"), default=None,
+                   help="nearest for pred; for ct: midline (default, RectoRefine), rectoedge (RectoRefine with "
+                        "midline off: the dark-to-bright edge), face (the band face snap, --face-target) or recto "
+                        "(face with the recto target: the band face toward the scroll axis)")
     p.add_argument("--level", type=int, default=0, help="pyramid level to sample (default 0)")
     p.add_argument("--centres", action="store_true",
                    help="map level-0 points to the level with voxel centers aligned (Volume.to_level) instead of "
@@ -1745,6 +1818,10 @@ def build_parser(p):
     f.add_argument("--recto-sign", type=float, default=None,
                    help="instead of an axis: +1 when the recto face lies at negative offsets along the stored normal "
                         "(normals point outward), -1 when at positive ones")
+    f.add_argument("--face-verso-guard", choices=("off", "flag", "behind"), default=None,
+                   help="a vertex lying on its band's verso side (a sheet against a void): flag abstains it, behind "
+                        "takes the band whose recto face faces it (experimental; default off)")
+    f.add_argument("--face-verso-tol", type=float, help="voxels past the verso face before the guard acts (0.5)")
     f.add_argument("--face-per-vertex", action="store_true",
                    help="FACE_SNAP_PER_VERTEX: no jump rejection and no support rule (holes still filled)")
     fd = FACE_SNAP_DEFAULTS

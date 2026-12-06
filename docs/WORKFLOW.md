@@ -32,7 +32,7 @@ A good readout rule names the threshold source (for example the median predictio
 python -m kit run status p0826-a running
 set -o pipefail
 # run the control, then the target, following the plan
-python -m kit run cost p0826-a --usd 7.15 --what "Modal A10, 6.5 h"
+python -m kit run cost p0826-a --usd 7.15 --what "Hugging Face Job, l40s, 2.5 h"
 ```
 
 For private runs, execute these ledger examples in the private checkout. Outputs go under its `work/` (gitignored). Record the checkpoint SHA-256, the command lines and the villa commit in the experiment folder.

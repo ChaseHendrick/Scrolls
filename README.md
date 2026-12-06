@@ -71,26 +71,29 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Viewers and apps</b> (5)</summary>
+<summary><b>Viewers and apps</b> (7)</summary>
 
 | Tool | What it does |
 | --- | --- |
 | [Offline ink map comparison viewer](docs/tools/view.md) | Builds one offline HTML page to compare ink maps, their differences, labels and the mask. |
 | [Terminal look and mouse viewer](docs/tools/termstyle.md) | Gives every kit command and script one styled terminal look, plain for pipes and --json, with a full-screen mouse viewer. |
 | [Tool connection instructions](docs/tools/spaceconnect.md) | Writes and checks connection instructions and code examples for the public tools' hosted pages. |
+| [vc3dtheme: theme packs for stock VC3D](docs/tools/vc3dtheme.md) | Gives stock VC3D a modern dark, light or high-contrast look from outside, with one launch flag. |
+| [volpreview: quick looks at a volume](docs/tools/volpreview.md) | Slices, sweeps, projections and orbits of an OME-Zarr volume to a PNG or GIF, without a viewer. |
 | [Volume on a sheet in Neuroglancer](docs/tools/sheetview.md) | Samples a CT or prediction volume on a tifxyz surface and writes a mesh and Neuroglancer view. |
 | [Volume overlay links](docs/tools/volumeview.md) | Creates Neuroglancer overlay links from supplied volume metadata. |
 
 </details>
 
 <details>
-<summary><b>Surfaces and tracing</b> (22)</summary>
+<summary><b>Surfaces and tracing</b> (23)</summary>
 
 | Tool | What it does |
 | --- | --- |
 | [Autocrop: good regions of a spiral fit](docs/tools/autocrop.md) | Keeps the regions of a villa spiral fit most likely on the right winding and writes them as relative windings, with controls. |
 | [Bounded surface correction (experimental)](docs/tools/surfacefix.md) | Suggests bounded surface shifts using agreement between maps from two traces and keeps only shifts that pass its controls. |
 | [defectbench: synthetic meshes with planted defects and known answers](docs/tools/defectbench.md) | Scores mesh repairs and sheet-switch alarms on meshes whose defects are known. |
+| [fiberqa: checks for VC3D fibers](docs/tools/fiberqa.md) | Finds hairpins, retraces, jumps and duplicates in VC3D fibers before they reach training. |
 | [freshmap: where a scroll's papyrus is still untraced](docs/tools/freshmap.md) | Maps a scroll's untraced m7 papyrus by band, angle and radius, ranks targets and checks new meshes against it. |
 | [Label snap on a finer registered scan](docs/tools/finesnap.md) | Snaps a label traced on a coarse scan onto the recto face seen in a finer, per-site registered scan of the same scroll. |
 | [Label snap onto the recto face](docs/tools/labelsnap.md) | Moves a tifxyz surface label along its normals onto the recto face of its papyrus band, with an abstain mask and VC3D review points. |
@@ -169,7 +172,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Data and downloads</b> (9)</summary>
+<summary><b>Data and downloads</b> (10)</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -181,6 +184,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [Public bucket downloader](docs/tools/fetch.md) | Copies files under a public data bucket prefix to a local folder and skips complete files when resuming. |
 | [Published ink labels and model exposure](docs/tools/labels.md) | Lists published ink label sets and the recorded training exposure of public ink models. |
 | [VC3D false-404 relay and cache repair](docs/tools/vc3dfix.md) | Runs VC3D through a relay that retries false missing-file responses and checks its empty-chunk cache. |
+| [volcodec: VolCodec lossless CT chunk codec](docs/tools/volcodec.md) | Compresses CT chunks losslessly to a fraction of zlib's size, with a format check anyone can rerun. |
 | [voltransform: move points between scan volumes with the revision 2 transforms](docs/tools/voltransform.md) | Moves points between scan volumes with the organizers' revision 2 transforms and skips superseded data. |
 
 </details>

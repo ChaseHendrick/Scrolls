@@ -1,0 +1,36 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "exact",
+  "label": "Chart",
+  "claim_label": "Model output",
+  "alt": "Horizontal bars. PHerc1667, three seeds: no hints 35.6, 34.1, 37.7 %; ladders 45.9, 46.8, 47.2 %; ladders shifted by one winding 19.7, 17.7, 18.9 %. PHerc0139, one seed: no hints 43.6 %, ladders at the default count 55.6 %, ladders at count 680 57.5 %.",
+  "caption": "Exact share of hand-traced point pairs in spiral fits with and without winding-phase ladders, with a shifted-ladder control.",
+  "license": "Apache-2.0",
+  "release_id": null,
+  "data": {
+    "source": "docs/logs/2026-10-25-winding-phase-hints/data.json",
+    "source_sha256": "8cc95a892039afead066cd394841f0ee0178914dc8f927b11966a63712ee1b35",
+    "credit": "Spiral fits by Chase Hendrick with villa spiral-fitting at e2254ebe and winding-phase ladders (millerandmuller/winding-phase, MIT), scored against published hand-traced segments of PHerc1667 (w028 to w041) and PHerc0139 (w023 to w040), Vesuvius Challenge open data; first drawn for villa PR 2308"
+  },
+  "outputs": [
+    {
+      "file": "exact.svg",
+      "bytes": 5841,
+      "sha256": "800fc4128d6c7bebdb089a7d440746f7f1a1261afde5d302e1d0d54be408bc4e",
+      "width": 960,
+      "height": 520,
+      "kind": "svg"
+    }
+  ],
+  "made": "2026-12-05",
+  "command": "python scripts/media/relwind_chart.py docs/logs/2026-10-25-winding-phase-hints/data.json docs/logs/2026-10-25-winding-phase-hints",
+  "tool": {
+    "scripts": [
+      "scripts/media/common.py",
+      "scripts/media/relwind_chart.py"
+    ],
+    "scripts_sha256": "85b01f8850d6a709041298973a83f29f4584d7722372f7b189bdcc0cbfa7afff",
+    "base_commit": "56ed45e85b38312ea5e3a050100ffa642c658867"
+  },
+  "colors": "blue, orange, light orange, green and a neutral gray for the control; dark mode through prefers-color-scheme"
+}
