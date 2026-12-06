@@ -1,0 +1,28 @@
+{
+  "claim_label": "Sourced fact",
+  "credit": "Measured by Chase Hendrick on Hugging Face Jobs and Modal, 12 to 25 October 2026, on Vesuvius Challenge open data (PHerc0841 and PHerc0139, neither prize-eligible); first published in the fork branch cloud-gpu-guide of villa PR 2260",
+  "maps_speed": {"patches": 20000, "rows": [
+    {"label": "H200 (HF)", "s_per_patch": 0.0379},
+    {"label": "B300 (Modal)", "s_per_patch": 0.0391},
+    {"label": "RTX PRO 6000 (HF)", "s_per_patch": 0.0486},
+    {"label": "H100 (Modal)", "s_per_patch": 0.0522},
+    {"label": "L4 (Modal)", "s_per_patch": 0.3089}]},
+  "batch_size": {"rows": [
+    {"label": "H200 (HF)", "b4": 0.0379, "b16": 0.0431},
+    {"label": "B300 (Modal)", "b4": 0.0391, "b16": 0.0683},
+    {"label": "H100 (Modal)", "b4": 0.0522, "b16": 0.0625}]},
+  "s3_vs_local": {"rows": [
+    {"label": "input copied to local disk", "minutes": 23},
+    {"label": "input streamed from S3", "minutes": 128}]},
+  "training": {"rows": [
+    {"label": "batch 1", "h200": 0.160, "rtx": 0.220},
+    {"label": "batch 2", "h200": 0.251, "rtx": 0.366},
+    {"label": "batch 4", "h200": 0.425, "rtx": 0.657},
+    {"label": "batch 8", "h200": 0.783, "rtx": 1.253}]},
+  "lasagna_small": {"rows": [
+    {"label": "tile 128", "seconds": 445, "gpu_gb": "2.3"},
+    {"label": "tile 192 (default)", "seconds": 273, "gpu_gb": "5.6"},
+    {"label": "tile 256", "seconds": 204, "gpu_gb": "about 10"}]},
+  "splitting": {"patches": 20000, "s_per_patch": 0.0486, "startup_s": 90, "usd_per_hour": 2.75,
+                "parts": [1, 2, 4, 8, 16, 32]}
+}
