@@ -2168,67 +2168,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 222,
+     "end_line": 223,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 223,
-     "end_line": 251,
+     "start_line": 224,
+     "end_line": 252,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 252,
-     "end_line": 255,
+     "start_line": 253,
+     "end_line": 256,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 256,
-     "end_line": 266,
+     "start_line": 257,
+     "end_line": 267,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 267,
-     "end_line": 280,
+     "start_line": 268,
+     "end_line": 281,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 281,
-     "end_line": 290,
+     "start_line": 282,
+     "end_line": 291,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 291,
-     "end_line": 294,
+     "start_line": 292,
+     "end_line": 295,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 295,
-     "end_line": 304,
+     "start_line": 296,
+     "end_line": 305,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 305,
-     "end_line": 312,
+     "start_line": 306,
+     "end_line": 313,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 313,
-     "end_line": 324,
+     "start_line": 314,
+     "end_line": 325,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 325,
-     "end_line": 331,
+     "start_line": 326,
+     "end_line": 332,
      "applicable": true
     }
    ]
@@ -24987,6 +24987,181 @@
      "name": "Related",
      "start_line": 222,
      "end_line": 228,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "vc3dtheme",
+   "name": "vc3dtheme",
+   "tagline": "theme stock VC3D with a Qt style sheet",
+   "summary": "`python -m kit vc3dtheme` builds, installs and checks Qt style sheets (Modern Dark, Modern Light, High Contrast, or your own theme file) that restyle stock VC3D from outside, through Qt's own `-stylesheet` flag; no VC3D change or rebuild.",
+   "status": "Current",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Viewers and apps",
+   "commands": [
+    "python -m kit vc3dtheme list",
+    "python -m kit vc3dtheme build",
+    "python -m kit vc3dtheme install",
+    "python -m kit vc3dtheme check",
+    "python -m kit.vc3dtheme"
+   ],
+   "imports": [
+    "from kit import vc3dtheme"
+   ],
+   "code": [
+    {
+     "path": "kit/vc3dtheme.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/data/vc3dthemes/theme.qss.in",
+     "symbols": []
+    },
+    {
+     "path": "kit/data/vc3dthemes/modern-dark.vc3dtheme",
+     "symbols": []
+    },
+    {
+     "path": "kit/data/vc3dthemes/modern-light.vc3dtheme",
+     "symbols": []
+    },
+    {
+     "path": "kit/data/vc3dthemes/high-contrast.vc3dtheme",
+     "symbols": []
+    },
+    {
+     "path": "kit/cli.py",
+     "symbols": [
+      "build_parser"
+     ]
+    },
+    {
+     "path": "scripts/media/vc3dtheme_shots.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_vc3dtheme.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed: it writes only your own theme folder"
+   },
+   "checked": {
+    "date": "2026-12-05",
+    "commit": "fbf3687"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`vc3dtheme`",
+    "Status": "Current",
+    "Kind": "kit command, kit module",
+    "Area": "Viewers and apps",
+    "Run": "`python -m kit vc3dtheme list`, `python -m kit vc3dtheme build`, `python -m kit vc3dtheme install`, `python -m kit vc3dtheme check`, `python -m kit.vc3dtheme`, `from kit import vc3dtheme`",
+    "Code": "`kit/vc3dtheme.py`, `kit/data/vc3dthemes/theme.qss.in`, `kit/data/vc3dthemes/modern-dark.vc3dtheme`, `kit/data/vc3dthemes/modern-light.vc3dtheme`, `kit/data/vc3dthemes/high-contrast.vc3dtheme`, `kit/cli.py` (`build_parser`), `scripts/media/vc3dtheme_shots.py`",
+    "Tests": "`tests/test_vc3dtheme.py`",
+    "Needs": "Python 3.10 or newer, standard library only. `check --qt` also needs PySide6 (tested with PySide6-Essentials 6.12.1). To use a sheet: any VC3D build with Qt 6 (checked with villa's Linux AppImage `7154682`, Qt 6.10.2)",
+    "Runs on": "Any CPU: `build` takes 0.5 s for one theme with its 32 icons (measured 2026-12-05, 4-core cloud container)",
+    "Network": "None",
+    "Writes": "`build`: `DIR/theme.qss` and `DIR/icons/*.png`. `install`: the same under `~/.config/vc3d-themes/THEME/` (`$XDG_CONFIG_HOME/vc3d-themes`, or `%APPDATA%\\vc3d-themes` on Windows, or `--root`). `check` of a theme id builds into a temporary folder. Nothing else",
+    "Go-ahead": "Not needed: it writes only your own theme folder",
+    "Released": "Public `main` from the change that adds it, in the Scrolls kit release entry",
+    "Checked": "2026-12-05 against commit `fbf3687`"
+   },
+   "page": "docs/tools/vc3dtheme.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 43,
+     "end_line": 65,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 66,
+     "end_line": 73,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 74,
+     "end_line": 133,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 134,
+     "end_line": 147,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 148,
+     "end_line": 162,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 163,
+     "end_line": 182,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 183,
+     "end_line": 204,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 205,
+     "end_line": 212,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 213,
+     "end_line": 216,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 217,
+     "end_line": 226,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 227,
+     "end_line": 230,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 231,
+     "end_line": 234,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 235,
+     "end_line": 239,
      "applicable": true
     }
    ]
