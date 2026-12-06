@@ -1212,6 +1212,18 @@
           "area": "Releases and repository"
         },
         {
+          "id": "volcodec",
+          "name": "volcodec: VolCodec lossless CT chunk codec",
+          "released": "2026-12-05",
+          "version": "1.0",
+          "summary": "Encodes and decodes 128^3 uint8 CT chunks losslessly with VolCodec's mode 6 (per-chunk fitted 40-neighbor prediction, rANS coding), compiled once from its MIT C sources through ctypes. selftest checks the format against the codec source's pinned streams; bench compares it with zlib and lzma on your chunks and checks every round trip. On public open-data chunks it measured ratio 7.00 on PHerc1667 (1.13 um) and 2.47 on PHerc0009B (8.64 um), against 1.64 and 1.18 for zlib level 9.",
+          "command": "python -m kit volcodec bench CHUNK.u8",
+          "page": "docs/tools/volcodec.md",
+          "evidence": "[checks and controls](docs/tools/volcodec.md#checks-and-controls)",
+          "line": "Compresses CT chunks losslessly to a fraction of zlib's size, with a format check anyone can rerun.",
+          "area": "Data and downloads"
+        },
+        {
           "id": "vc3dtheme",
           "name": "vc3dtheme: theme packs for stock VC3D",
           "released": "2026-12-05",

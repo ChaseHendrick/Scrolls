@@ -264,7 +264,7 @@
   "real-runs-need-villa-s-vc3d-tools-python3": {
    "line": 43,
    "sources": {
-    "docs/releases.json": "8223516de0c56541444ebc0ac89b041e469ea1463765480ab6de47dae18c55c8"
+    "docs/releases.json": "bfd11095aeca9245ad408705cf4efd18fc97a9e19f7c065a360d27050dbd312c"
    },
    "doc": "docs/pipeline-october-2026.md",
    "reasons": {

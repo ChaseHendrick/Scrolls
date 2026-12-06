@@ -54,7 +54,7 @@ packages = ["kit", "kit.windlabel_box"]
 
 [tool.setuptools.package-data]
 # Everything kit reads from its own folder at run time: the prize snapshots and the letter-weights registry.
-kit = ["data/*.json", "data/starter.html", "data/starter.js", "data/vc3dthemes/*"]
+kit = ["data/*.json", "data/starter.html", "data/starter.js", "volcodec_ng/*", "data/vc3dthemes/*"]
 
 [tool.setuptools.dynamic]
 version = { attr = "kit.__version__" }
