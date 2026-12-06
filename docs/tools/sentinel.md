@@ -359,6 +359,7 @@ Measured 2026-11-04 in a 4-core Claude cloud container: one S3 segment with `--i
 ## History
 
 - 2026-11-04: first version on branch `claude/bucket-sentinel`: scan, check, table, preflight, controls and the loader table (`09fd9b9`); fixes from the first development run (`9fcc215`); controls and back-test PASS, offset table of 13 folders; the scale check reads `metadata.min.json` first and skips stores not in the bucket.
+- 2026-11-18: volume transforms come from the sample's `volume_transforms` table through [voltransform](voltransform.md) (the open data's revision 2 of 16 Nov 2026; `volume.properties.transforms` goes after 2026-12-31) (`8e1c645`).
 
 ## Related
 
