@@ -16,7 +16,7 @@ Compiled versions of the lookups a profile found hottest in kit.scrollfast's ren
 | Network | None |
 | Writes | Nothing (prints only); numba's own cache in `kit/__pycache__` |
 | Go-ahead | Not needed |
-| Released | Not yet (this change) |
+| Released | Public on `main` since 2026-12-05 (optional, needs numba); not yet listed in the README's "Released tools" section |
 | Checked | 2026-12-05 against commit `0e17e96` |
 
 ## What it does

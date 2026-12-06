@@ -3,6 +3,10 @@ Copyright 2026 Chase Hendrick and Scrolls contributors
 
 Licensed under the Apache License, Version 2.0. See LICENSE.
 
+The folder kit/volcodec_ng/ (the volcodec_ng lossless codec, C sources) is
+licensed under the MIT License, Copyright (c) 2026 Chase Hendrick: see
+kit/volcodec_ng/LICENSE.
+
 Third-party software, data, model weights and other material retain their
 own licenses and attribution notices. Referencing or downloading them with
 Scrolls does not relicense them under Apache-2.0.

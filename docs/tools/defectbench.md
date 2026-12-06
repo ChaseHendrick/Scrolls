@@ -16,7 +16,7 @@ Builds synthetic tifxyz meshes with planted sheet switches, rough tracing, folds
 | Network | None |
 | Writes | `make`: OUT/manifest.json and OUT/TRACK/CASE-sSEED/ (x.tif, y.tif, z.tif, meta.json, truth.npz, defects.json; mini adds pred.zarr and umbilicus.json); `baseline`: DIR/TRACK/CASE-sSEED.npy or DIR/TRACK/CASE-sSEED/ tifxyz; `score --out-file`: one JSON file |
 | Go-ahead | Not needed |
-| Released | Not yet |
+| Released | Public on `main` since 2026-11-27 (version 1.0), in the Scrolls kit entry of the README's "Released tools" section ([`releases.json`](../releases.json)) |
 | Checked | 2026-11-27 against commit `8b97285` |
 
 ## What it does

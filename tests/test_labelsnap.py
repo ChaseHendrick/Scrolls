@@ -307,6 +307,20 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual(code, 2, text)
         self.assertIn("must be above 0 and below half", text)
 
+    def test_verso_guard_reaches_the_snap_and_check_passes(self):
+        out = self.root / "out_verso"
+        code, text = self.run_cli(["snap", str(self.root / "label"), "--volume", str(self.root / "ladder.zarr"),
+                                   "--out", str(out), "--axis-point", "20", "12", "-400", "--axis-dir", "1", "0", "0",
+                                   "--verso-guard", "flag", "--verso-tol", "0.75", "--no-label"])
+        self.assertEqual(code, 0, text)
+        rec = json.loads((out / "labelsnap.json").read_text())
+        self.assertEqual(rec["opts"]["verso_guard"], "flag")
+        self.assertEqual(rec["opts"]["verso_tol"], 0.75)
+        self.assertIn("verso side", rec["report"]["abstained"])
+        self.assertTrue((out / "verso_side.tif").exists())
+        code, text = self.run_cli(["check", str(out)])
+        self.assertEqual(code, 0, text)
+
     def test_refusals(self):
         code, text = self.run_cli(["snap", str(self.root / "label"), "--volume", str(self.root / "ladder.zarr"),
                                    "--out", str(self.out), "--recto-sign", "1"])

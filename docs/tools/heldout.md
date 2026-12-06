@@ -16,7 +16,7 @@
 | Network | None. It reads local files only; downloading the masks is a separate step |
 | Writes | Nothing (prints one JSON line per segment to stdout) |
 | Go-ahead | Not needed: it reads published label masks and prints. Asking Hecate's authors for their archived manifest, the one thing that would settle what the released run used, is an outward step and needs Chase's yes |
-| Released | Not on public `main` yet (checked 2026-10-17): on branch `claude/project-thread-8zzi1i` since 2026-10-16 (`f15045e`), in the open [PR #100](https://github.com/ChaseHendrick/Scrolls/pull/100) |
+| Released | Public on `main` since 2026-10-17 ([PR #100](https://github.com/ChaseHendrick/Scrolls/pull/100)) |
 | Guide | [Reader exposure log](../logs/2026-10-16-reader-exposure.md): measurement M1, its numbers, sources and limits |
 | Checked | 2026-10-17 against commit `1b620c6` |
 

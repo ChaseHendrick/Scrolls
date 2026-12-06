@@ -732,8 +732,8 @@
           "id": "labelsnap",
           "name": "Label snap onto the recto face",
           "area": "Surfaces and tracing",
-          "released": "2026-11-05",
-          "summary": "Moves a published or traced tifxyz surface label along its normals onto the recto face of its papyrus band in the CT, with a per-vertex abstain mask, confidence, an OME-Zarr surface label (1 surface, 2 ignore) and a VC3D review queue. On fresh PHerc0814 sites, scored against an independent 1.129 um scan, 71.0% of vertices were within one voxel of the face against 24.2% published. Since 5 November 2026 `--half 16 --fallback-half 12 --min-contrast 0` reads the face on a wider window: on the PHercMANBp fragment 92.7% of 220 vertices were within one voxel of a second scan's recto face, against 69.1% for the strongest community tool tested (one fragment and one truth scan, its face found with the same band rule: a comparison). Geometry, not a reading; not exact at every vertex.",
+          "released": "2026-12-05",
+          "summary": "Moves a published or traced tifxyz surface label along its normals onto the recto face of its papyrus band in the CT, with a per-vertex abstain mask, confidence, an OME-Zarr surface label (1 surface, 2 ignore) and a VC3D review queue. On fresh PHerc0814 sites, scored against an independent 1.129 um scan, 71.0% of vertices were within one voxel of the face against 24.2% published; with `--half 16 --fallback-half 12 --min-contrast 0`, 92.7% of 220 PHercMANBp fragment vertices were within one voxel of a second scan's recto face against 69.1% for the best community tool tested. Since 5 December 2026 an experimental `--verso-guard` catches labels lying past a band's verso face where a sheet meets a void (synthetic tests only, default off). Geometry, not a reading; not exact at every vertex.",
           "command": "python -m kit labelsnap snap LABEL --volume ZARR --out OUT --umbilicus UMB.json",
           "page": "docs/tools/labelsnap.md",
           "evidence": "[Snapped Labels](docs/tools/snapped-labels.md), [results](docs/results.json)",
@@ -1222,6 +1222,30 @@
           "evidence": "[checks and controls](docs/tools/fiberqa.md#checks-and-controls)",
           "line": "Finds hairpins, retraces, jumps and duplicates in VC3D fibers before they reach training.",
           "area": "Surfaces and tracing"
+        },
+        {
+          "id": "volcodec",
+          "name": "volcodec: VolCodec lossless CT chunk codec",
+          "released": "2026-12-05",
+          "version": "1.0",
+          "summary": "Encodes and decodes 128^3 uint8 CT chunks losslessly with VolCodec's mode 6 (per-chunk fitted 40-neighbor prediction, rANS coding), compiled once from its MIT C sources through ctypes. selftest checks the format against the codec source's pinned streams; bench compares it with zlib and lzma on your chunks and checks every round trip. On public open-data chunks it measured ratio 7.00 on PHerc1667 (1.13 um) and 2.47 on PHerc0009B (8.64 um), against 1.64 and 1.18 for zlib level 9.",
+          "command": "python -m kit volcodec bench CHUNK.u8",
+          "page": "docs/tools/volcodec.md",
+          "evidence": "[checks and controls](docs/tools/volcodec.md#checks-and-controls)",
+          "line": "Compresses CT chunks losslessly to a fraction of zlib's size, with a format check anyone can rerun.",
+          "area": "Data and downloads"
+        },
+        {
+          "id": "vc3dtheme",
+          "name": "vc3dtheme: theme packs for stock VC3D",
+          "released": "2026-12-05",
+          "version": "1.0",
+          "summary": "Builds Qt style sheets and their icons (Modern Dark, Modern Light, High Contrast, or your own theme file of colors and sizes) that restyle stock VC3D through Qt's own -stylesheet flag, with no VC3D change, and checks a sheet the way Qt reads it (check --qt has Qt parse it). VC3D's own menu bar gradient and dock title colors stay, since its main window sets them itself.",
+          "command": "python -m kit vc3dtheme install modern-dark",
+          "page": "docs/tools/vc3dtheme.md",
+          "evidence": "[checks and controls](docs/tools/vc3dtheme.md#checks-and-controls)",
+          "line": "Gives stock VC3D a modern dark, light or high-contrast look from outside, with one launch flag.",
+          "area": "Viewers and apps"
         }
       ],
       "where": "main"
