@@ -207,10 +207,10 @@ Measurements taken without a written standard, or standards that disagree. Each 
 | Date | Decision or change | Source |
 | --- | --- | --- |
 | 2026-10-07 | Private plans and submission material are kept out of this repository | [`../AGENTS.md`](../AGENTS.md#standing-user-decisions) |
-| 2026-10-07 | No Hugging Face or forum posting | [`../AGENTS.md`](../AGENTS.md#standing-user-decisions) |
+| 2026-10-07 | No Hugging Face or forum posting (lifted 2026-10-13: each upload or post needs the owner's yes) | [`../AGENTS.md`](../AGENTS.md#standing-user-decisions) |
 | 2026-10-07 | No paid compute without the owner's budget decision | [`../AGENTS.md`](../AGENTS.md#standing-user-decisions) |
-| 2026-10-08 | Modal for any job that needs a GPU or hours of CPU, from a written run specification | [`../AGENTS.md`](../AGENTS.md#standing-user-decisions) rule 11 |
-| 2026-10-12 | Default Modal machine: B300 with fallbacks, 16 reserved cores for CPU work; speed over saving money inside the approved budget | [`compute/modal-pricing.md`](compute/modal-pricing.md#default-gpu-and-cpu-for-new-jobs) |
+| 2026-10-08 | Modal for any job that needs a GPU or hours of CPU, from a written run specification (superseded 2026-10-23: paid compute runs on Hugging Face) | [`../AGENTS.md`](../AGENTS.md#standing-user-decisions) rule 11 |
+| 2026-10-12 | Default Modal machine: B300 with fallbacks, 16 reserved cores for CPU work; speed over saving money inside the approved budget (the Modal part superseded 2026-10-23) | [`compute/modal-pricing.md`](compute/modal-pricing.md#default-gpu-and-cpu-for-new-jobs) |
 | 2026-10-12 | Public writing for villa and the community uses the community's established terms | [`AI-AGENTS.md`](AI-AGENTS.md#public-writing-for-villa-and-the-community) |
 | 2026-10-13 | This page created, at the owner's request, to list our standards beside the community's; community sources read and the page reviewed for leakage and accuracy the same day | This page |
 | 2026-10-23 | Paid compute runs on Hugging Face (Jobs, ZeroGPU or the inference router); no new paid Modal launches; launch rules kept in Scrolls-private | [`../AGENTS.md`](../AGENTS.md#standing-user-decisions) rule 11 |

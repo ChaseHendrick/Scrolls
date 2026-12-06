@@ -25,6 +25,8 @@ the CT volume it lives in, and writes:
   review.json          VC3D point collection (vc_pointcollections_json_version 1): one point per region of connected
                        abstaining vertices, largest first, at the region's vertex nearest its middle (the label's
                        position), for a person to check in VC3D; review.tsv lists the same regions
+  verso_side.tif       with --verso-guard only: uint8 grid, 1 the label lay past its band's verso face, 2 re-picked
+                       the band behind (--verso-guard behind), 0 neither
   labelsnap.json       the record: inputs, settings, the snap's report, counts per reason, the label and the review
                        queue, timings, and the self-check when asked
 
@@ -412,6 +414,8 @@ def write_outputs(out, src, res, volume_desc, label_shape=None, label_scale=1.0,
                  " + kit labelsnap (recto-face label snap with an abstain mask)")
     _write_grid_tif(out / "abstain.tif", res["abstain"])
     _write_grid_tif(out / "reason.tif", res["reason"])
+    if res["opts"].get("verso_guard"):
+        _write_grid_tif(out / "verso_side.tif", res["detail"]["verso_side"])
     _write_grid_tif(out / "confidence.tif", res["confidence"])
     xs0 = res["xs"] if xs0 is None else xs0
     ys0 = res["ys"] if ys0 is None else ys0
@@ -535,6 +539,11 @@ def build_parser(p):
     s.add_argument("--min-contrast", type=float,
                    help="least profile contrast, CT units; 0 turns the floor off (default: a quarter of the mesh's "
                         "1st to 99th percentile window)")
+    s.add_argument("--verso-guard", choices=("off", "flag", "behind"), default="off",
+                   help="a vertex lying on its band's verso side, where a sheet meets a void: flag abstains it "
+                        "(reason 'verso side', in the review queue), behind takes the band whose recto face faces it "
+                        "(experimental; default off, the tested setting)")
+    s.add_argument("--verso-tol", type=float, help="voxels past the verso face before the guard acts (default 0.5)")
     s.add_argument("--no-label", action="store_true", help="skip the OME-Zarr surface label")
     s.add_argument("--label-level", type=int, default=0, help="the image level the label array matches")
     s.add_argument("--ignore-halo", type=float, help="ignore band along the normal, level-0 voxels (default max_move)")
@@ -585,6 +594,10 @@ def run_snap(args):
     for key in ("max_move", "half", "fallback_half", "min_contrast"):
         if getattr(args, key, None) is not None:
             extra[key] = float(getattr(args, key))
+    if getattr(args, "verso_guard", "off") not in (None, "off"):
+        extra["verso_guard"] = args.verso_guard
+        if getattr(args, "verso_tol", None) is not None:
+            extra["verso_tol"] = float(args.verso_tol)
     extra = extra or None
     res = label_snap(xs, ys, zs, valid, sampler, axis=axis, recto_sign=args.recto_sign, target=args.target,
                      merged=bool(args.merged) and not args.no_merged, face_sigma=args.face_sigma, extra_opts=extra)

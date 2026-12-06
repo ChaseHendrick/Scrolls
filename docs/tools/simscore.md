@@ -16,7 +16,7 @@ Reference scorer of SRS-1: runs the released simcritic judge with every setting 
 | Network | `reference` only: `vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` (PHerc0343P CT) and `huggingface.co` (the organizers' public surface labels, for the gray-value scale); the rest is offline |
 | Writes | `reference`: the npz named; `score`: the record named by `--out`; `calibrate`: the JSON named by `--out`; `check`: nothing |
 | Go-ahead | Not needed to run; publishing a record is the scorer's owner's choice |
-| Released | Not yet: draft PR, waiting for the owner's yes |
+| Released | Public on `main` since 2026-11-26 (version 1.0), in the Scrolls kit entry of the README's "Released tools" section ([`releases.json`](../releases.json)) |
 | Checked | 2026-11-26 against commit `51e816f` |
 
 ## What it does

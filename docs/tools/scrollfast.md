@@ -16,7 +16,7 @@ A drop-in kit.scrollsim2.Scroll2 that renders the same bytes in less time and ma
 | Network | None |
 | Writes | Nothing (prints only) |
 | Go-ahead | Not needed |
-| Released | Not yet (this change) |
+| Released | Public on `main` since 2026-12-02 (ScrollSim 3.2), in the Scrolls kit entry of the README's "Released tools" section ([`releases.json`](../releases.json)); GitHub release `scrollsim-v3.2` |
 | Checked | 2026-12-02 against commit `eeab147` |
 
 ## What it does

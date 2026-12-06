@@ -1,10 +1,14 @@
 # Open prizes
 
-**Snapshot checked 2026-11-11** from the [scrollprize.org/prizes](https://scrollprize.org/prizes) page body (not the homepage card or the page's "Open prize pool" figure) and its source [`34_prizes.md`](https://github.com/ScrollPrize/villa/blob/f0e441016900cb946bc3861025eca3a7cc2aae19/scrollprize.org/docs/34_prizes.md) and [`prizeEligibility.json`](https://github.com/ScrollPrize/villa/blob/f0e441016900cb946bc3861025eca3a7cc2aae19/scrollprize.org/src/data/prizeEligibility.json) at villa commit `f0e441016900`; the last change to either file was `c86cbd14bb34` ([#2503](https://github.com/ScrollPrize/villa/pull/2503), 10 Nov 2026). Machine-readable copy: [`../kit/data/prizes-2026-11-11.json`](../kit/data/prizes-2026-11-11.json). Earlier snapshots are kept: [`../kit/data/prizes-2026-11-03.json`](../kit/data/prizes-2026-11-03.json) (the same money and eligible lists, the Grand Prize by email and a Progress deadline of 31 Oct 2026), [`../kit/data/prizes-2026-10-11.json`](../kit/data/prizes-2026-10-11.json) (a maximum of 9 First Letters scrolls, $450,000, 21 eligible volumes including PHerc0306B) and [`../kit/data/prizes-2026-10-06.json`](../kit/data/prizes-2026-10-06.json) (a maximum of 10, $500,000, 22 volumes including PHerc0343). The live page wins on any disagreement. Eligible lists change: PHerc. 1447 left First Letters on 24 Sep 2026 when the team found text in it ([villa #1887](https://github.com/ScrollPrize/villa/pull/1887)). PHerc0343 left after its First Letters prize was awarded on 8 Oct 2026, and PHerc0306B after its award was announced on 2 Nov 2026.
+**Snapshot checked 2026-12-06** from the [scrollprize.org/prizes](https://scrollprize.org/prizes) page body (not the homepage card) and its source [`34_prizes.md`](https://github.com/ScrollPrize/villa/blob/20d3626e9ef32ce2cb0be3f75a157c4375d815a9/scrollprize.org/docs/34_prizes.md) and [`prizeEligibility.json`](https://github.com/ScrollPrize/villa/blob/20d3626e9ef32ce2cb0be3f75a157c4375d815a9/scrollprize.org/src/data/prizeEligibility.json) at villa commit `20d3626e9ef3`. Machine-readable copy: [`../kit/data/prizes-2026-12-06.json`](../kit/data/prizes-2026-12-06.json), which `python -m kit.prizewatch` found in agreement with the live page on 6 Dec 2026. Earlier snapshots are kept: [`prizes-2026-11-11.json`](../kit/data/prizes-2026-11-11.json) (20 First Letters volumes, a maximum of 8 more scrolls, $400,000, no 3D prize, Progress deadline 30 Nov 2026), [`prizes-2026-11-03.json`](../kit/data/prizes-2026-11-03.json) (the same, with the Grand Prize by email and a Progress deadline of 31 Oct 2026), [`prizes-2026-10-11.json`](../kit/data/prizes-2026-10-11.json) (a maximum of 9, $450,000, 21 volumes including PHerc0306B) and [`prizes-2026-10-06.json`](../kit/data/prizes-2026-10-06.json) (a maximum of 10, $500,000, 22 volumes including PHerc0343). The live page wins on any disagreement. Eligible lists change: PHerc. 1447 left First Letters on 24 Sep 2026 when the team found text in it ([villa #1887](https://github.com/ScrollPrize/villa/pull/1887)), and each First Letters award takes its scroll off the list.
 
-Changes since 3 Nov 2026: the 2027 Grand Prize is now submitted through its [Submission Form](https://forms.gle/wvNK7DkNKuRKjHJdA), with an easily accessible download link for the package, not by email ([#2503](https://github.com/ScrollPrize/villa/pull/2503)); its amounts, deadline and eligible scrolls are unchanged. The Progress Prizes line names 11:59pm Pacific on 30 Nov 2026 as the next deadline, with a new form ([#2301](https://github.com/ScrollPrize/villa/pull/2301), 5 Nov 2026). The Progress Prizes wording changed too ([#2450](https://github.com/ScrollPrize/villa/pull/2450), `aa8784bf`, 5 Nov 2026): it now discourages standalone analytic, auditing or evaluation tools, says theoretical fixes that rarely or never matter in practice are unlikely to be awarded, drops the point about revealing insightful, actionable information, and its bundling example is now "improvements to tooling". Money, deadlines and eligibility are not affected.
+Changes since 11 Nov 2026:
 
-On 3 Nov and again on 11 Nov 2026 two figures on scrollprize.org had not caught up with the page body: the page's frontmatter, which feeds the homepage card and the "Open prize pool" figure at the top of the prizes page, still said First Letters $500,000 (max 10 scrolls); on 3 Nov that pool read $2,140,000 ($1,000,000 + $500,000 + $50,000 + $590,000). The body text, which sets the terms, says $400,000.
+- **Three more First Letters awards.** PHerc. 211 to Priyank Aranke ([post](https://scrollprize.substack.com/p/first-letters-emerge-from-pherc-211), [villa #2596](https://github.com/ScrollPrize/villa/pull/2596), 17 Nov 2026), and both halves of PHerc. 846, 846A to Jeff Chen and David Chen and 846B to Brian Koenders ([post](https://scrollprize.substack.com/p/both-halves-of-pherc-846-give-up), [villa #2675](https://github.com/ScrollPrize/villa/pull/2675), 24 Nov 2026). First Letters now offers a maximum of 5 more scrolls, up to $250,000, on 17 volumes.
+- **A new 3D Ink Detection Prize**, $150,000, due 10 Jan 2027 ([villa #2830](https://github.com/ScrollPrize/villa/pull/2830), 1 Dec 2026; [#2836](https://github.com/ScrollPrize/villa/pull/2836) and [#2857](https://github.com/ScrollPrize/villa/pull/2857) clarified it on 2 and 3 Dec). See [its section](#3d-ink-detection-prize) below.
+- **Progress Prizes:** the next deadline is 11:59pm Pacific on 31 Dec 2026, with a new December form ([villa #2858](https://github.com/ScrollPrize/villa/pull/2858), 3 Dec 2026).
+
+The Grand Prize and the PHerc. Paris 4 title are unchanged. On 6 Dec 2026 the page's frontmatter, which feeds the homepage card, still said First Letters "Max 10 scrolls"; the body text, which sets the terms, says 5 more.
 
 Label: **Sourced fact** (see [`NOVELTY.md`](NOVELTY.md)).
 
@@ -13,9 +17,10 @@ Label: **Sourced fact** (see [`NOVELTY.md`](NOVELTY.md)).
 | Prize | Money | Deadline (11:59pm Pacific) | Submit |
 | --- | --- | --- | --- |
 | 2027 Grand Prize | $1,000,000: 1st $800k, 2nd $100k, 3rd $50k, 4th $50k | 25 Jun 2027 | [form](https://forms.gle/wvNK7DkNKuRKjHJdA), with a download link (not email since 10 Nov 2026) |
-| First Letters | $50,000 per scroll, maximum of 8 more scrolls ($400,000 remaining; two prizes already used) | 25 Jun 2027 | [form](https://forms.gle/TM5ao8GwC2mDrdLk9) |
+| 3D Ink Detection | $150,000 for the best method | 10 Jan 2027 | [form](https://docs.google.com/forms/d/e/1FAIpQLSfrtktdthBIsrDoNmh5yY64Fu0MLX1EgkDoOph2WaaYP9v2hA/viewform) |
+| First Letters | $50,000 per scroll, maximum of 5 more scrolls ($250,000 remaining; five prizes already awarded) | 25 Jun 2027 | [form](https://forms.gle/TM5ao8GwC2mDrdLk9) |
 | PHerc. Paris 4 title | $50,000 | 25 Jun 2027 | [form](https://forms.gle/4zeVPPBtNdSCAQa88) |
-| Progress Prizes | $20,000 best of month guaranteed; others $20k, $10k, $5k, $2,500, $1,000, $500, $250; about $590k per year | monthly, several entries a month allowed; next 30 Nov 2026 | [November form](https://docs.google.com/forms/d/e/1FAIpQLSeB6MC_--4UCCEGc3zalX57-uE4puRcE_vJoYJCrEt4uYaaaw/viewform) |
+| Progress Prizes | $20,000 best of month guaranteed; others $20k, $10k, $5k, $2,500, $1,000, $500, $250; about $590k per year | monthly, several entries a month allowed; next 31 Dec 2026 | [December form](https://docs.google.com/forms/d/e/1FAIpQLSf79zOCx905RYLP0LnlKZpOrlQfCu1oI7hApFwiQAPDJSwiew/viewform) |
 
 ## 2027 Grand Prize
 
@@ -33,13 +38,25 @@ Key conditions (paraphrased; read the original):
 
 The organizers suggest a team: one person on whole-scroll segmentation (start with the [spiral fitting tutorial](https://scrollprize.org/tutorial_spiral)), one on ink detection.
 
+## 3D Ink Detection Prize
+
+$150,000 for the best method that detects ink directly in the 3D CT volume, without a segmentation. Key conditions (paraphrased from the [page](https://scrollprize.org/prizes#3d-ink-detection-prize), read 6 Dec 2026; read the original):
+
+- The method takes one crop of at most 2.5 mm per side (256^3 voxels at 9 µm is fine) and predicts ink in it, using only that crop: no segmentation, mesh or outside information. Intermediate predictions (surfaces, fibers) from the same crop are allowed, and so is simple blending of overlapping crops.
+- The same weights and settings run on every evaluation scroll; no per-scroll tuning. Since #2857 a method may combine several models or non-learned steps.
+- Evaluation is on the highest-z third of each 8 to 9 µm Grand Prize volume, plus any other scan of the same region. No data from those regions may be used for training in any form, nor any model trained on them; the DINOVOL checkpoints released on Hugging Face are the one exception (#2836).
+- A winning method is expected to show legible text in at least 5 reserved regions, each with at least ten consecutive letters on one line or across two lines. Among those, the most readable text wins; ink well localized to one sheet is strongly favored.
+- Submit code, weights, an inference script for a volume or z range, instructions, a write-up and every training region with coordinates. Code, weights and training data must be public under an open license by the deadline.
+
 ## First Letters
 
-10 legible letters within one 4 cm² area of an eligible scroll. 20 eligible volumes remain. The page says prizes will be awarded for a maximum of 8 more scrolls, up to $400,000. Two prizes were already used.
+10 legible letters within one 4 cm² area of an eligible scroll. 17 eligible volumes remain. The page says prizes will be awarded for a maximum of 5 more scrolls, up to $250,000. Five prizes have been awarded.
 
 On 8 October 2026 the $50,000 First Letters prize for PHerc 343 was awarded to Erwin Nieuwlaar ([official post](https://scrollprize.substack.com/p/50k-first-letters-prize-awarded-for), [@scrollprize](https://x.com/scrollprize/status/2108285044133663084)). That is why PHerc0343 is no longer eligible. The 6 October snapshot listed 22 volumes and a maximum of 10 scrolls ($500,000), and it included PHerc0343 (volume 20250521140437, 8.64 µm).
 
 On 2 November 2026 the organizers announced a $50,000 First Letters prize for PHerc. 306B to Liam Warner and Nicola Bodill ([official post](https://scrollprize.substack.com/p/writing-seen-in-pherc-306b-for-the), [winners page](https://scrollprize.org/winners), [villa #2431](https://github.com/ScrollPrize/villa/pull/2431)). That is why PHerc0306B is no longer eligible. The 11 October snapshot listed 21 volumes and a maximum of 9 scrolls ($450,000), and it included PHerc0306B (volume 20250521133212, 8.64 µm).
+
+On 17 November 2026 the PHerc. 211 prize went to Priyank Aranke, and on 24 November 2026 both halves of PHerc. 846 were awarded: 846A to Jeff Chen and David Chen, 846B to Brian Koenders (sources in the change list above). That is why PHerc0211, PHerc0846A and PHerc0846B are no longer eligible. PHerc0211 is still a Grand Prize scroll.
 
 | Scroll | Volume | Voxel (µm) |
 | --- | --- | --- |
@@ -47,7 +64,6 @@ On 2 November 2026 the organizers announced a $50,000 First Letters prize for PH
 | PHerc0175A | 20250521115057 | 8.64 |
 | PHerc0175B | 20250521125822 | 8.64 |
 | PHerc0191 | 20250821151635 | 9.362 |
-| PHerc0211 | 20250821151803 | 9.362 |
 | PHerc0257 | 20250821151750 | 9.362 |
 | PHerc0268 | 20251110183117 | 8.64 |
 | PHerc0358 | 20250821151737 | 9.362 |
@@ -58,8 +74,6 @@ On 2 November 2026 the organizers announced a $50,000 First Letters prize for PH
 | PHerc0800 | 20250521135224 | 8.64 |
 | PHerc0813 | 20250821151723 | 9.362 |
 | PHerc0826 | 20250821151701 | 9.362 |
-| PHerc0846A | 20250728152254 | 9.362 |
-| PHerc0846B | 20250804142305 | 9.362 |
 | PHerc1203 | 20250820131727 | 9.362 |
 | PHerc1218 | 20250521120456 | 8.64 |
 | PHerc1545 | 20250821151648 | 9.362 |
@@ -78,7 +92,7 @@ $50,000 for an image of the title of Scroll 1 that the papyrologists can read, f
 
 Open-ended monthly awards for open-source contributions. The organizers favor work that is released early, actually used, measured on real data (their public [ink](https://scrollprize.org/data_datasets#ink-labels-2026-07) and [surface](https://scrollprize.org/data_datasets#surface-labels-2026-07) label sets), fixes bugs in tools people use, and is well documented. Sourced fact (read 2026-11-11, since [#2450](https://github.com/ScrollPrize/villa/pull/2450)): "We discourage standalone analytic, auditing or evaluation tools, and instead encourage work that directly advances unwrapping or ink detection." and "Fixes for issues that are theoretically wrong but rarely or never cause problems in practice are unlikely to be awarded." Anything that eases an [open problem](https://scrollprize.org/2026_open_problems) qualifies. Idea lists: [help wanted](https://github.com/ScrollPrize/villa/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22help%20wanted%22), [VC3D](https://github.com/ScrollPrize/villa/issues?q=is%3Aissue%20state%3Aopen%20label%3AVC3D), [good first issue](https://github.com/ScrollPrize/villa/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22).
 
-**The November deadline is 11:59pm Pacific on 30 November 2026.** The page says: "The next deadline is 11:59pm Pacific, November 30th, 2026!" (read 2026-11-11; Sourced fact). Since [villa #2492](https://github.com/ScrollPrize/villa/pull/2492) (9 Nov 2026) a person closes each month's form and opens the next one by hand after the deadline, so the December form may appear some hours or days into December, and a form that still takes answers after the deadline is not an extension ([rollover notes](https://github.com/ScrollPrize/villa/blob/f0e441016900cb946bc3861025eca3a7cc2aae19/scrollprize.org/scripts/progress-prizes/README.md); Sourced fact).
+**The December deadline is 11:59pm Pacific on 31 December 2026.** The page says: "The next deadline is 11:59pm Pacific, December 31st, 2026!" (read 2026-12-06; Sourced fact). Since [villa #2492](https://github.com/ScrollPrize/villa/pull/2492) (9 Nov 2026) a person closes each month's form and opens the next one by hand after the deadline, so the December form may appear some hours or days into December, and a form that still takes answers after the deadline is not an extension ([rollover notes](https://github.com/ScrollPrize/villa/blob/f0e441016900cb946bc3861025eca3a7cc2aae19/scrollprize.org/scripts/progress-prizes/README.md); Sourced fact).
 
 **Several entries a month are allowed.** The prize page says: "Submissions are evaluated monthly, and multiple submissions/awards per month are permitted" ([prizes](https://scrollprize.org/prizes#progress-prizes), read 2026-10-13; Sourced fact). Separate contributions can each be entered in the same month, and one entrant can win more than one award.
 
@@ -111,7 +125,7 @@ Read **24 October 2026** from [scrollprize.org/prizes](https://scrollprize.org/p
 | Two teams qualify: who wins? | "In case there are multiple teams that submit qualifying results, the team that submitted first will win (independent of how long our assessment takes)." | 2027 Grand Prize |
 | How long until I hear back? | "We will acknowledge having received your submission within a week." | 2027 Grand Prize |
 | One Progress Prize form or many? | "If you make multiple small contributions in a month, for example improvements to tooling, please bundle them into a single submission. More substantial contributions (new methods, models or datasets) should each be submitted separately, unless they are closely coupled." (read 2026-11-11; [#2450](https://github.com/ScrollPrize/villa/pull/2450) replaced the earlier example, several bugfix PRs on the villa monorepo) | Progress Prizes |
-| When is the next Progress Prize deadline? | "The next deadline is 11:59pm Pacific, November 30th, 2026!" (read 11 Nov 2026; on 24 Oct it said October 31st) | Progress Prizes |
+| When is the next Progress Prize deadline? | "The next deadline is 11:59pm Pacific, December 31st, 2026!" (read 6 Dec 2026; on 11 Nov it said November 30th) | Progress Prizes |
 | What gets favored for a Progress Prize? | "Are released or open-sourced early." "Actually get used." "Improve results quantitatively and/or qualitatively on real data." "Are well documented." (four of the page's five points, read 2026-11-11) | Progress Prizes |
 
 `python -m kit submitcheck FOLDER` ([page](tools/submitcheck.md)) checks a folder against the file-level lines above (mesh format and naming, flattening present, image names, the 1 cm scale bar note) and quotes each line it applies.

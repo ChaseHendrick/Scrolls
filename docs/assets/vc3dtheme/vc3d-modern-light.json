@@ -1,0 +1,33 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "vc3d-modern-light",
+  "label": "Synthetic demo",
+  "alt": "Stock VC3D with the Modern Light theme pack loaded through -stylesheet, no volume open: the menu bar, workspace tabs, empty viewers and the Viewer Controls panel.",
+  "caption": "Synthetic demo: stock VC3D with the Modern Light sheet from kit vc3dtheme, in the system's light color scheme, no volume loaded. Interface only, no scan data.",
+  "license": "Apache-2.0",
+  "release_id": null,
+  "data": null,
+  "sources": [],
+  "outputs": [
+    {
+      "file": "vc3d-modern-light.png",
+      "bytes": 79375,
+      "sha256": "f3101298d9a8a0ff81cc3a54331a23304af3480bebd9b48f553b805795e38f38",
+      "width": 1440,
+      "height": 900,
+      "kind": "still",
+      "format": "png"
+    }
+  ],
+  "inputs": [],
+  "made": "2026-12-05",
+  "tool": {
+    "scripts": [
+      "common.py",
+      "vc3dtheme_shots.py"
+    ],
+    "scripts_sha256": "452213ec7a2643ad9619439559641e0df42e9e79a24f5aca907e73c3ac49ab8e",
+    "base_commit": "fbf36876c9c3e47b5e0ffc15d4289f01e803a859"
+  },
+  "command": "python3 scripts/media/vc3dtheme_shots.py --vc3d SQUASHFS_ROOT (villa VC3D 7154682 (latest Linux AppImage of 28 Oct 2026, stock, no theme support), under Xvfb, no volume loaded; dark themes with the system color scheme set to dark)"
+}

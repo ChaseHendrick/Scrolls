@@ -1,4 +1,6 @@
-# State of play (checked 2026-10-06; PHerc. 343 award added 2026-10-09, updated 2026-10-14)
+# State of play (checked 2026-10-06; awards and prizes updated 2026-12-06)
+
+The tables of attempts and tools below were assembled in October 2026 and are not kept current; the award rows are. For today's prizes, money and eligible scrolls, read [prizes.md](prizes.md).
 
 What has been read, what has been tried, and who has been paid. Read this before choosing a target so you do not repeat a published run. Each line carries a source. Community repositories are cited for what they report; they are not organizer statements.
 
@@ -15,12 +17,16 @@ What has been read, what has been tried, and who has been paid. Read this before
 | Jun 2026 | New $1M 2027 Grand Prize and $50k-per-scroll First Letters launched | [Substack](https://scrollprize.substack.com/p/a-new-1m-grand-prize-for-2027), [prizes](https://scrollprize.org/prizes) |
 | 24 Sep 2026 | PHerc. 1447 removed from First Letters "where letters have now been found"; a new 9 µm ink recipe was announced on Discord, model not released at the time | [villa #1887](https://github.com/ScrollPrize/villa/pull/1887); reported in [nerln](https://github.com/nerln/vesuvius-first-letters-pherc0800) and [Bullo27](https://github.com/Bullo27/first-letters-survey) READMEs |
 | 8 Oct 2026 | First $50k First Letters prize awarded, for PHerc. 343, to Erwin Nieuwlaar: the first submission to meet the organizers' strict technical and papyrological criteria (10 readable letters in 4 cm²). Other submissions were acknowledged; one did not reach the 10-character target. villa's eligible list still named PHerc0343 on 2026-10-09 and had dropped it by 2026-10-11 ([villa #2037](https://github.com/ScrollPrize/villa/pull/2037)) | [Substack](https://scrollprize.substack.com/p/50k-first-letters-prize-awarded-for), [@scrollprize](https://x.com/scrollprize/status/2108285044133663084), [prizes](prizes.md) |
+| 2 Nov 2026 | $50k First Letters prize for PHerc. 306B to Liam Warner and Nicola Bodill | [Substack](https://scrollprize.substack.com/p/writing-seen-in-pherc-306b-for-the), [winners](https://scrollprize.org/winners) |
+| 17 Nov 2026 | $50k First Letters prize for PHerc. 211 to Priyank Aranke | [Substack](https://scrollprize.substack.com/p/first-letters-emerge-from-pherc-211), [villa #2596](https://github.com/ScrollPrize/villa/pull/2596) |
+| 24 Nov 2026 | $50k First Letters prizes for both halves of PHerc. 846: 846A to Jeff Chen and David Chen, 846B to Brian Koenders. First Letters now offers at most 5 more scrolls | [Substack](https://scrollprize.substack.com/p/both-halves-of-pherc-846-give-up), [villa #2675](https://github.com/ScrollPrize/villa/pull/2675) |
+| 1 Dec 2026 | New $150k 3D Ink Detection Prize, due 10 Jan 2027: ink found directly in CT crops of at most 2.5 mm, no segmentation | [prizes](https://scrollprize.org/prizes#3d-ink-detection-prize), [villa #2830](https://github.com/ScrollPrize/villa/pull/2830) |
 
 An organizer note on AI: an autonomous agent swarm adapted from karpathy/autoresearch "nearly doubled the validation Dice score (computed on pseudo-labels) on PHerc. 1667 while training only on PHerc. 139 data" ([open problems, section 5](https://scrollprize.org/2026_open_problems)).
 
-## Published First Letters attempts on eligible scrolls (nulls; the PHerc. 343 award is the exception)
+## Published First Letters attempts on eligible scrolls (nulls collected in October 2026)
 
-Every published attempt below reported no letters. The exception so far is PHerc. 343, whose First Letters prize was awarded on 8 Oct 2026 (row above, [Substack](https://scrollprize.substack.com/p/50k-first-letters-prize-awarded-for)).
+Every published attempt below reported no letters. Since then First Letters prizes have been awarded for PHerc. 343, 306B, 211, 846A and 846B (rows above), so some scrolls listed here as null have since been read by others.
 
 | Who | Scroll(s) | Result | Notes |
 | --- | --- | --- | --- |

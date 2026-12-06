@@ -16,7 +16,7 @@ Checks that a rendered surface volume matches the CT sampled at its own mesh pos
 | Network | The CT volume's host, for the chunks under the sampled pixels (the open-data bucket for an open-data URL or key); none for a local folder |
 | Writes | Nothing, unless `--out FILE` (the result JSON) |
 | Go-ahead | Not needed: it reads only, and launches and sends nothing |
-| Released | Not yet (planned with the November 2026 Progress Prize entry) |
+| Released | Public on `main` since 2026-11-27 (version 1.0), in the Scrolls kit entry of the README's "Released tools" section ([`releases.json`](../releases.json)) |
 | License | Apache 2.0 (this repository). The rule comes from gpchain (MIT) |
 | Checked | 2026-11-27 against commit `de415de` |
 
