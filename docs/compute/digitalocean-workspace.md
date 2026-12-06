@@ -2,6 +2,8 @@
 
 Recorded 2026-10-08.
 
+**Historical since 23 Oct 2026.** Paid compute now runs on Hugging Face (AGENTS.md hard rule 11), with no new paid Modal launches, so this workspace is not a route for new runs. The page is kept as a record.
+
 **Status: unvalidated fallback procedure.** End-to-end DigitalOcean provisioning, Codex connection and Modal access have not been validated for this repository.
 
 ## Why keep this option
