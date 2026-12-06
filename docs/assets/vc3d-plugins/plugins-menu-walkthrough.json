@@ -1,0 +1,40 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "plugins-menu-walkthrough",
+  "label": "Real data render",
+  "alt": "An animation of the same steps: opening the Plugins menu, choosing Mark points around focus, entering a distance, confirming the command and seeing the seven points appear.",
+  "caption": "Real data render: The whole run as a captioned GIF, about 32 s. The CT is PHerc0139, no labels. Vesuvius Challenge open data, CC BY-NC 4.0.",
+  "license": "CC BY-NC 4.0",
+  "release_id": null,
+  "data": {
+    "scan": "PHerc0139",
+    "voxel_size": "not recorded",
+    "labels": "none",
+    "credit": "Vesuvius Challenge open data, CC BY-NC 4.0",
+    "volume": "not recorded (a PHerc0139 volume open in VC3D, project pherc0139)"
+  },
+  "sources": [
+    "https://github.com/ScrollPrize/villa/pull/2219"
+  ],
+  "outputs": [
+    {
+      "file": "plugins-menu-walkthrough.gif",
+      "bytes": 1714059,
+      "sha256": "9d44319324ab0762fb0ff63281a82d9264620038dccadea7bf55346c029a1399",
+      "width": 1205,
+      "height": 878,
+      "kind": "gif",
+      "format": "gif"
+    }
+  ],
+  "inputs": [],
+  "made": "2026-12-05",
+  "tool": {
+    "scripts": [
+      "common.py"
+    ],
+    "scripts_sha256": "6725bbe212ecacfb2949c0f35812616c0c91dceb342f6c88f784356f838dc03d",
+    "base_commit": "fbf36876c9c3e47b5e0ffc15d4289f01e803a859"
+  },
+  "command": "Screenshots of VC3D built from the villa branch vc3d-plugins on 28 Oct 2026, running villa's example plugin Mark points around focus; copied from Chase Hendrick's villa fork branch pr-assets-plugins at 15fd0190d (the Plugins menu section of villa PR 2219)"
+}
