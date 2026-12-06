@@ -16,7 +16,7 @@
 | Network | `first_look.py`: `vesuvius-challenge-open-data.s3.amazonaws.com` over anonymous HTTPS (zarr chunks, the w035 mesh, a bucket listing and the ink preview). `terminal_gif.py`: also `huggingface.co` (the Unroll Space's `tools/inkbench.py` and `data/bench/` images) |
 | Writes | `first_look.py`: `work/quickstart/` by default (`slice-z170.png`, `w035.tifxyz/` with `meta.json`, `x.tif`, `y.tif`, `z.tif`, `slice-with-w035.png`, `w035-ink-preview.jpg`). `terminal_gif.py`: `docs/assets/quickstart-terminal.gif` and scratch files in `work/quickstart-gif/` |
 | Go-ahead | Not needed to run them. Committing what `first_look.py` writes, or a GIF that shows scan imagery, to a public repository is not allowed: the data are CC BY-NC 4.0 and no scroll data goes in git |
-| Released | Public branch `grok/quickstart-wip` only, since 2026-10-16; never merged or listed as a release |
+| Released | Never merged or listed as a release. The branch `grok/quickstart-wip` has been deleted from GitHub; its commit `8681ef9` can still be fetched by hash (checked 2026-12-06). [Start Here](../start-here.md) now covers a first look at the data |
 | Branch | `grok/quickstart-wip` at `8681ef9` |
 | Checked | 2026-10-16 against commit `8681ef9` |
 
@@ -32,10 +32,10 @@ The ink preview is model output, not a reading, and w035 is in the released ink 
 
 ## Where the code is
 
-Branch `grok/quickstart-wip` of public Scrolls, one commit on top of `main` at `0d34f92`: `8681ef9` ("WIP: QUICKSTART guide and scripts (not reviewed, do not merge as is)", 2026-10-16). Files: `scripts/quickstart/first_look.py` (149 lines), `scripts/quickstart/terminal_gif.py` (87 lines), `docs/QUICKSTART.md` (366 lines), and small additions to `GLOSSARY.md` (Ink Bench, `original_volume_downscale`, `torch.compile`), `README.md` (a tip linking the guide), `docs/MAP.md` and `docs/README.md`. No PR had been opened for it by 2026-10-16 (GitHub API). The GIF and `tests/test_quickstart.py` that the guide and the map row name are not in the commit.
+Branch `grok/quickstart-wip` of public Scrolls, one commit on top of `main` at `0d34f92`: `8681ef9` ("WIP: QUICKSTART guide and scripts (not reviewed, do not merge as is)", 2026-10-16). Files: `scripts/quickstart/first_look.py` (149 lines), `scripts/quickstart/terminal_gif.py` (87 lines), `docs/QUICKSTART.md` (366 lines), and small additions to `GLOSSARY.md` (Ink Bench, `original_volume_downscale`, `torch.compile`), `README.md` (a tip linking the guide), `docs/MAP.md` and `docs/README.md`. No PR had been opened for it by 2026-10-16 (GitHub API). The branch itself was deleted later; the commit is still on GitHub by its full hash (2026-12-06). The GIF and `tests/test_quickstart.py` that the guide and the map row name are not in the commit.
 
 ```bash
-git fetch origin grok/quickstart-wip
+git fetch origin 8681ef9822018f0951603314a75e983c97e57c2b
 git show 8681ef9:scripts/quickstart/first_look.py > /tmp/first_look.py
 git show 8681ef9:docs/QUICKSTART.md | less
 ```
@@ -112,6 +112,7 @@ The commit message says why: "WIP: QUICKSTART guide and scripts (not reviewed, d
 ## History
 
 - 2026-10-16: the guide and both scripts, one unreviewed commit on `grok/quickstart-wip` (`8681ef9`).
+- 2026-12-06: the branch is gone from GitHub; the page now fetches `8681ef9` by its full hash.
 
 ## Related
 

@@ -4,6 +4,11 @@
 
 *Concept illustration. [Artwork notes](../assets/README.md).*
 
+> [!NOTE]
+> **The current release is AutoPipeline 0.1.12** (branch `submission/progress-2026-11`, tag `autopipeline-v0.1.12`, 2 December 2026). This reference was written from 0.1.5 and has not been re-read against 0.1.12's code, so a flag or default added since 0.1.5 may be missing here. For 0.1.12 read its [package README](https://github.com/ChaseHendrick/Scrolls/blob/submission/progress-2026-11/submissions/progress-2026-11/autopipeline/README.md) and [release notes](https://github.com/ChaseHendrick/Scrolls/blob/submission/progress-2026-11/submissions/progress-2026-11/CHANGES.md) (revision 2 volume transforms and t2 meshes, growth seeds checked against the volume, download retries, an opt-in where-to-label-next step, newer experimental stage options); each version's changes are listed on the [tool page](../tools/autopipeline.md). The install below works the same with that branch name; its synthetic demo passed on 6 December 2026.
+>
+> Remote runs on Modal, which this page describes, are history for this repository: paid compute now runs on Hugging Face (AGENTS.md rule 11).
+
 AutoPipeline runs villa's VC3D tools and ink detection unattended on one released Vesuvius Challenge scan, from the
 scan's headers to checked surfaces, ink maps with controls, and a report. This page is a reference for people and for
 agents. It documents the released package, AutoPipeline 0.1.5, as its code reads; every command, flag, setting and
@@ -441,7 +446,7 @@ On a phone:
 | `no surface passed the acceptance rule` | Read `qa.reasons` and `qa.unmeasured`; missing `vc_tifxyz_selfcross` or `vc_gen_umbilicus` leaves checks unmeasured (the `stable` AppImage lacks both). |
 | render refused over `max_missing` | Add `render.trim`. |
 | VC3D tool exit 139 | A tool from `usr/bin` was started without the AppImage loader; set `VC_APPIMAGE` to the AppImage or its `squashfs-root`. |
-| remote renders fail on a 0.1.3 install | Upgrade to 0.1.5, the current release (0.1.4 fixed it; villa ba2bf75 changed `--volume`). |
+| remote renders fail on a 0.1.3 install | Upgrade to the current release, 0.1.12 (0.1.4 fixed it; villa ba2bf75 changed `--volume`). |
 | `DEMO FAIL` from `scripts/demo_synthetic.py` | A dependency is missing or a stand-in ink command failed (0.1.5 and newer check this); read the log it names. |
 | `DEMO FAIL` with `got 0` surfaces, and `state.json` says a folder `is inside the repository but not ignored by git` | `--out` named a folder git would track inside the clone, so the trace stage refused to write there. Use `--out work/demo-run`, or no `--out` for a temporary folder. |
 | Prepare resume command is unavailable in the monitor | The run is active, finished, unreadable or refused by its plan's rules, or the view is paused or stale; press Refresh now. |

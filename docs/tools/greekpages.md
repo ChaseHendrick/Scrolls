@@ -16,7 +16,7 @@ Synthetic pages of Greek majuscule text drawn as a reader's ink map would show t
 | Network | None |
 | Writes | `gen`: `OUT/page-SEED-I.npz`; `preview`: one PNG |
 | Go-ahead | Not needed |
-| Released | Public, with the November 2026 Progress Prize entry (pending) |
+| Released | Public on `main` since 2026-11-25 (version 1.0), in the Scrolls kit entry of the README's "Released tools" section ([`releases.json`](../releases.json)) |
 | Checked | 2026-11-25 against commit `bd011dc` |
 
 ## What it does

@@ -1,0 +1,36 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "splitting",
+  "label": "Chart",
+  "claim_label": "Sourced fact",
+  "alt": "Two line charts over 1, 2, 4, 8, 16 and 32 jobs: minutes until done fall from 17.7 to 2.0; total USD rises from 0.82 to 4.40.",
+  "caption": "Wall time and total cost of a 20,000-patch map split over 1 to 32 RTX PRO 6000 jobs (arithmetic).",
+  "license": "Apache-2.0",
+  "release_id": null,
+  "data": {
+    "source": "docs/compute/rented-gpus/data.json",
+    "source_sha256": "7e2df15309af60062f19f7b2aa218d54a24a111c283f97aedc2915af144233cb",
+    "credit": "Measured by Chase Hendrick on Hugging Face Jobs and Modal, 12 to 25 October 2026, on Vesuvius Challenge open data (PHerc0841 and PHerc0139, neither prize-eligible); first published in the fork branch cloud-gpu-guide of villa PR 2260"
+  },
+  "outputs": [
+    {
+      "file": "splitting.svg",
+      "bytes": 6438,
+      "sha256": "7b92300a1c6eb59fe975fb68b96df6f27df16419341f83d8aa31ffadf85ac4d4",
+      "width": 960,
+      "height": 480,
+      "kind": "svg"
+    }
+  ],
+  "made": "2026-12-05",
+  "command": "python scripts/media/gpuguide_chart.py docs/compute/rented-gpus/data.json docs/compute/rented-gpus",
+  "tool": {
+    "scripts": [
+      "scripts/media/common.py",
+      "scripts/media/gpuguide_chart.py"
+    ],
+    "scripts_sha256": "cc057fe823961e367c5bda4a853485cee1cea31bd760bece89cce6e223bfa5a6",
+    "base_commit": "fbf36876c9c3e47b5e0ffc15d4289f01e803a859"
+  },
+  "colors": "categorical slots 1 and 2 of the palette of greek-restoration-by-gap-length.svg (blue, orange); dark mode through prefers-color-scheme"
+}

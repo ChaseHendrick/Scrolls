@@ -335,6 +335,7 @@ python -m unittest tests.test_meshaudit -v
 
 ## History
 
+- 2026-11-18: reads revision 2 volume transforms through [voltransform](voltransform.md), leaves out the t1 cross-volume meshes that the -t2 sets of 16 Nov 2026 replaced, and picks the newest revision when both sit side by side (`8e1c645`).
 - 2026-10-17: a catalog that cannot be read or has no `samples`, an unknown `--sample` or `--segment`, and an `--out` that cannot be written are reported as `meshaudit: ...` messages with exit code 2; before, each ended in a traceback (`URLError`, `FileNotFoundError`, `KeyError` or `OSError`) with exit code 1 (`b51cb4e`).
 - 2026-10-16: the gzip reader inflates every member and refuses a cut-off body, as `gzip.decompress` did (`136b5b2`).
 - 2026-10-16: gzip and TIFF size ceilings (`KIT_MAX_GUNZIP_BYTES`, `KIT_MAX_TIFF_ELEMENTS`, `imread_capped`); only a missing chunk reads as the fill value, and `depth` counts the tiles whose reads failed (`145b0fc`).

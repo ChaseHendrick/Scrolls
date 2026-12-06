@@ -1,0 +1,36 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "s3-vs-local",
+  "label": "Chart",
+  "claim_label": "Sourced fact",
+  "alt": "Two bars: 23 minutes with the input on local disk, 128 minutes streaming from S3, on the same B300 at batch 16.",
+  "caption": "The same B300 run with its input copied to local disk and streamed from S3.",
+  "license": "Apache-2.0",
+  "release_id": null,
+  "data": {
+    "source": "docs/compute/rented-gpus/data.json",
+    "source_sha256": "7e2df15309af60062f19f7b2aa218d54a24a111c283f97aedc2915af144233cb",
+    "credit": "Measured by Chase Hendrick on Hugging Face Jobs and Modal, 12 to 25 October 2026, on Vesuvius Challenge open data (PHerc0841 and PHerc0139, neither prize-eligible); first published in the fork branch cloud-gpu-guide of villa PR 2260"
+  },
+  "outputs": [
+    {
+      "file": "s3-vs-local.svg",
+      "bytes": 2584,
+      "sha256": "038f8cba47c9816b701b680cf9c78db31f9d01cbd66a3e1155a10e2e83d75225",
+      "width": 960,
+      "height": 238,
+      "kind": "svg"
+    }
+  ],
+  "made": "2026-12-05",
+  "command": "python scripts/media/gpuguide_chart.py docs/compute/rented-gpus/data.json docs/compute/rented-gpus",
+  "tool": {
+    "scripts": [
+      "scripts/media/common.py",
+      "scripts/media/gpuguide_chart.py"
+    ],
+    "scripts_sha256": "cc057fe823961e367c5bda4a853485cee1cea31bd760bece89cce6e223bfa5a6",
+    "base_commit": "fbf36876c9c3e47b5e0ffc15d4289f01e803a859"
+  },
+  "colors": "categorical slots 1 and 2 of the palette of greek-restoration-by-gap-length.svg (blue, orange); dark mode through prefers-color-scheme"
+}

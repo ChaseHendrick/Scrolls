@@ -16,7 +16,7 @@
 | Network | None, except that `capture_web.py` opens the page it is given, which may be a URL |
 | Writes | `hero.py`: `NAME.webp`, `BASE-card.jpg` and `NAME.json` in `--out-dir` (with `--preview`, only `NAME-preview.png`). `encode.py`: the `--mp4` and `--gif` files and, with `--meta`, one `NAME.json` beside them. `capture_web.py`: `frame-NNNNN.png` frames and named shots in `--out-dir`. `sweep.py`: `frame-NNNNN.png` in `--out-dir`. Each overwrites files of the same name |
 | Go-ahead | Not needed to make files. Publishing them anywhere (a Hugging Face Space thumbnail, release notes, a forum) needs Chase's yes first (the go-ahead rule, hard rule 8). Model output of any scroll and real-data media of prize-eligible scrolls never go into public Scrolls; other real-data media follow [the public media rule](../media/README.md) |
-| Released | Not yet: local branch `claude/release-media`, not pushed (18 October 2026) |
+| Released | Scripts public on `main` in `scripts/media/`; not listed in the README's "Released tools" section |
 | Guide | [Media labels, the reference style and every asset](../assets/README.md) |
 | License | Apache 2.0 for the scripts and the procedural pictures; scan data and anything rendered from it is CC BY-NC 4.0 |
 | Checked | 2026-10-18 against commit `4a970bd` (with the review fixes of the same day) |
@@ -288,6 +288,24 @@ The slow GIF and still on the [labelsnap](labelsnap.md) page: it builds the gap 
 ### `python scripts/media/labelsnap_chart.py`
 
 The two charts on the [labelsnap](labelsnap.md) and [finesnap](finesnap.md) pages, SVGs with no raster in them, each with a sidecar, from `docs/media/label-snap-data.json` (the numbers of `label_snap_checks` in `docs/results.json`): `label-snap-within1.svg`, the share of label vertices within 1 voxel of a finer scan's recto face per test, and `label-snap-community.svg`, the pooled gain over the published label of labelsnap and seven community snaps with 95 % intervals. Standard library only.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `data` | required | The charts' numbers (JSON) |
+| `out_dir` | required | The folder for both SVGs; each sidecar `NAME.json` goes beside its SVG |
+
+### `python scripts/media/gpuguide_chart.py`
+
+The six charts of the [rented GPU guide](../compute/rented-gpus.md), SVGs with no raster in them, each with a sidecar, from `docs/compute/rented-gpus/data.json` (seconds per patch, per training step and per lasagna run measured in October 2026); the splitting chart is arithmetic on those numbers. Standard library only.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `data` | required | The charts' numbers (JSON) |
+| `out_dir` | required | The folder for the SVGs; each sidecar `NAME.json` goes beside its SVG |
+
+### `python scripts/media/relwind_chart.py`
+
+The two charts of the [winding-phase hints note](../logs/2026-10-25-winding-phase-hints.md), SVGs with no raster in them, each with a sidecar, from `docs/logs/2026-10-25-winding-phase-hints/data.json`: the exact share of hand-traced point pairs per seed and arm with the shifted-ladder control, and how pairs one winding apart were placed. Standard library only.
 
 | Option | Default | Meaning |
 | --- | --- | --- |

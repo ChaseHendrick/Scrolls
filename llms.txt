@@ -24,7 +24,7 @@ Start with AGENTS.md (rules, commands, glossary), then the current state at the 
 - [docs/logs/2026-10-07-community-scan.md](docs/logs/2026-10-07-community-scan.md): community repositories, new models, and this repository's measurements
 - [docs/plans/2026-10-07-training.md](docs/plans/2026-10-07-training.md): public model-evaluation methodology
 - [docs/prereg/2026-10-07-v8in-atlas.md](docs/prereg/2026-10-07-v8in-atlas.md): access-required private preregistration pointer
-- [docs/prizes.md](docs/prizes.md): prize terms and eligible scrolls
+- [docs/prizes.md](docs/prizes.md): prize terms and eligible scrolls (snapshot of 6 December 2026, with the 3D Ink Detection Prize); `python -m kit prizes` prints it
 
 ## Tools
 
@@ -51,6 +51,19 @@ Start with AGENTS.md (rules, commands, glossary), then the current state at the 
 - [docs/tools/scroll-lens.md](docs/tools/scroll-lens.md): Scroll Lens, a Hugging Face Space (source in `spaces/scroll-lens/`) that runs the organizers' 3D DINO, ink and surface models on a cube of a public scan, with an API and MCP tools
 - [docs/tools/unroll.md](docs/tools/unroll.md): Unroll, the browser 3D viewer that virtually unrolls traced windings with X-ray and ink layers and scores ink maps (Ink Bench); guide: [docs/unroll-space.md](docs/unroll-space.md)
 - [docs/tools/ink-lens.md](docs/tools/ink-lens.md): Ink Lens (`spaces/ink-lens/`), control-checked ink maps of one region of a VC3D segment, written back as VC3D files; experimental
+
+## Released in November and December 2026
+
+The README's "Released tools" section lists every release; these are the newest, each with its tool page.
+
+- [docs/tools/autopipeline.md](docs/tools/autopipeline.md): AutoPipeline 0.1.12, villa's VC3D tools and ink detection on a released scan with controls (tag `autopipeline-v0.1.12`)
+- [docs/tools/scrollsim2.md](docs/tools/scrollsim2.md) and [docs/scrollsim4-guide.md](docs/scrollsim4-guide.md): ScrollSim, a synthetic scroll with exact winding, ink and surface truth, now with crushed and folded scrolls; [docs/tools/simfarm.md](docs/tools/simfarm.md) renders datasets of it at scale. Synthetic data only
+- [docs/tools/inkrender.md](docs/tools/inkrender.md): Reader V3 ink maps on one GPU, identical to villa's, with a parity check
+- [docs/tools/fibrs-backend.md](docs/tools/fibrs-backend.md): AFV fiber tracing with fibrs or Qual's generator, checked to give the same fibers
+- [docs/tools/ringleader.md](docs/tools/ringleader.md): winding labels for every sheet of a z-slice in one solve, as hints for villa's spiral fit
+- [docs/tools/labelsnap.md](docs/tools/labelsnap.md) and [docs/tools/snapped-labels.md](docs/tools/snapped-labels.md): published surface labels moved onto the papyrus recto face
+- [docs/tools/atlas.md](docs/tools/atlas.md): the Segment Atlas, per-segment geometry numbers for every published mesh, refreshed daily
+- [docs/tools/vesuvius-radar.md](docs/tools/vesuvius-radar.md): new papers, code and data for the scrolls, scored around the clock (Space, API, MCP)
 
 ## Rules
 

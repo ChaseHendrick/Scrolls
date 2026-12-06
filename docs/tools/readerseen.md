@@ -16,7 +16,7 @@ Resolves Reader V3's published training list (99 keys) to 91 public segments on 
 | Network | None. The source files were fetched once on 2026-11-27 and are pinned by sha256 |
 | Writes | `check`, `list`, `readers`, `verify`: nothing (prints only). `build`: `kit/data/readerseen.json` (or `--out`), replacing it |
 | Go-ahead | Not needed |
-| Released | Not yet (pending public merge) |
+| Released | Public on `main` since 2026-11-27 (version 1.0), in the Scrolls kit entry of the README's "Released tools" section ([`releases.json`](../releases.json)) |
 | License | Code: Apache 2.0 (this repository's). The pinned copies keep their own terms: Reader V3's and Reader v2's `train_config.json` come from their authors' repositories (Reader V3 is MIT); the ink_9um README is the organizers' (`scrollprize/datasets` bucket) |
 | Checked | 2026-11-27 against commit `999a4ad` |
 

@@ -16,7 +16,7 @@ The contact barrier (`kit switchfix barrier`, AutoPipeline's `qa.repair` method 
 | Network | The surface prediction's chunks, from the open-data bucket or the URL given, cached on disk |
 | Writes | OUT: a copy of the tifxyz with every vertex outside the kept part set to (-1, -1, -1), and a JSON record in OUT's `meta.json` and at `--record` |
 | Go-ahead | Not needed |
-| Released | Inside AutoPipeline 0.1.9, public branch `submission/progress-2026-10-fix9` (2026-10-25); the default `qa.repair` method of AutoPipeline since 2026-10-22 |
+| Released | Inside AutoPipeline since 0.1.9 (public branch `submission/progress-2026-10-fix9`, 2026-10-25), and in the current 0.1.12 (branch `submission/progress-2026-11`, tag `autopipeline-v0.1.12`, 2026-12-02); the default `qa.repair` method of AutoPipeline since 2026-10-22 |
 | Branch | `submission/progress-2026-10-fix9` at `2144cdfcac4ecfc33150f7e81317e5ab33f248d6` |
 | License | Apache License 2.0, as AutoPipeline ([LICENSE on the branch](https://github.com/ChaseHendrick/Scrolls/blob/2144cdfcac4ecfc33150f7e81317e5ab33f248d6/submissions/progress-2026-10-fix9/autopipeline/LICENSE)) |
 | Checked | 2026-10-28 against commit `2144cdf` |

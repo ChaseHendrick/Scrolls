@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-label="The gain is fewer neighbours pushed apart, not fewer merged">
+<title>The gain is fewer neighbours pushed apart, not fewer merged</title>
+<style>svg{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e4e3df}.s0{fill:#2a78d6}.s1{fill:#eb6834}.s2{fill:#f2a27f}.s3{fill:#1baf7e}.s9{fill:#a8a69f}.in{fill:#ffffff}@media (prefers-color-scheme:dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.grid{stroke:#383835}.s0{fill:#3987e5}.s1{fill:#d95926}.s2{fill:#a85a3a}.s3{fill:#199e72}.s9{fill:#6b6a64}}</style>
+<rect class="bg" width="960" height="320" rx="12"/>
+<text class="t1" x="32" y="44" font-size="20" font-weight="650">The gain is fewer neighbours pushed apart, not fewer merged</text>
+<text class="t2" x="32" y="68" font-size="13">PHerc1667: pairs one winding apart, by how the fit placed them, mean of three seeds</text>
+<rect class="s3" x="32" y="88" width="12" height="12" rx="3"/>
+<text class="t2" x="50" y="99" font-size="12.5">one apart (right)</text>
+<rect class="s1" x="194.4" y="88" width="12" height="12" rx="3"/>
+<text class="t2" x="212.4" y="99" font-size="12.5">merged onto one winding</text>
+<rect class="s0" x="400.0" y="88" width="12" height="12" rx="3"/>
+<text class="t2" x="418.0" y="99" font-size="12.5">two or more apart</text>
+<text class="t1" x="188" y="151.0" font-size="13" text-anchor="end">no hints</text>
+<rect class="s3" x="200.0" y="124" width="370.8" height="44"><title>no hints, one apart (right): 51.5 %</title></rect>
+<text class="in" x="385.4" y="151.0" font-size="13" text-anchor="middle">51.5 %</text>
+<rect class="s1" x="570.8" y="124" width="91.4" height="44"><title>no hints, merged onto one winding: 12.7 %</title></rect>
+<text class="in" x="616.5" y="151.0" font-size="13" text-anchor="middle">12.7 %</text>
+<rect class="s0" x="662.2" y="124" width="258.5" height="44"><title>no hints, two or more apart: 35.9 %</title></rect>
+<text class="in" x="791.5" y="151.0" font-size="13" text-anchor="middle">35.9 %</text>
+<text class="t1" x="188" y="217.0" font-size="13" text-anchor="end">ladders (count 680)</text>
+<rect class="s3" x="200.0" y="190" width="441.4" height="44"><title>ladders (count 680), one apart (right): 61.3 %</title></rect>
+<text class="in" x="420.7" y="217.0" font-size="13" text-anchor="middle">61.3 %</text>
+<rect class="s1" x="641.4" y="190" width="115.2" height="44"><title>ladders (count 680), merged onto one winding: 16.0 %</title></rect>
+<text class="in" x="699.0" y="217.0" font-size="13" text-anchor="middle">16.0 %</text>
+<rect class="s0" x="756.6" y="190" width="163.4" height="44"><title>ladders (count 680), two or more apart: 22.7 %</title></rect>
+<text class="in" x="838.3" y="217.0" font-size="13" text-anchor="middle">22.7 %</text>
+<text class="t2" x="200.0" y="260" font-size="11.5" text-anchor="middle">0</text>
+<text class="t2" x="344.0" y="260" font-size="11.5" text-anchor="middle">20</text>
+<text class="t2" x="488.0" y="260" font-size="11.5" text-anchor="middle">40</text>
+<text class="t2" x="632.0" y="260" font-size="11.5" text-anchor="middle">60</text>
+<text class="t2" x="776.0" y="260" font-size="11.5" text-anchor="middle">80</text>
+<text class="t2" x="920.0" y="260" font-size="11.5" text-anchor="middle">100</text>
+<text class="t2" x="560.0" y="280" font-size="12" text-anchor="middle">hand-traced pairs on neighbouring windings (%)</text>
+<text class="t2" x="32" y="308" font-size="11.5">villa e2254ebe, 30,000 steps, no verified patches. Assigned pairs only.</text>
+</svg>

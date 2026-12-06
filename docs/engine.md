@@ -55,4 +55,4 @@ Candidates, roughly in order of value:
 1. Done: `kit run record` (command lines and SHA-256 of checkpoints or outputs) and `kit verify` (map agreement with a control).
 2. Done: `kit rowscore`, Bullo27's row-periodicity triage score, forward against reverse and averaged over checkpoints. Still open: candidate components above a control-derived threshold (millerandmuller's method).
 3. A thin wrapper over [`vesuvius-catalog`](https://github.com/Schurkai/vesuvius-catalog) to refresh the volume table instead of the one-off bucket listing.
-4. A Modal or RunPod launcher that enforces a cost cap.
+4. A paid-GPU launcher that enforces a cost cap. This repository's paid jobs now run as Hugging Face Jobs (AGENTS.md rule 11, since 23 Oct 2026); its launchers are not public.

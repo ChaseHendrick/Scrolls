@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 346" width="960" height="346" role="img" aria-label="Minutes of GPU loop for a 20,000-patch m7 surface map">
+<title>Minutes of GPU loop for a 20,000-patch m7 surface map</title>
+<style>svg{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e4e3df}.axis{stroke:#9c9a94}.s0{fill:#2a78d6}.s1{fill:#eb6834}.l0{stroke:#2a78d6;fill:none;stroke-width:2.5}.l1{stroke:#eb6834;fill:none;stroke-width:2.5}@media (prefers-color-scheme:dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.grid{stroke:#383835}.axis{stroke:#6b6a64}.s0{fill:#3987e5}.s1{fill:#d95926}.l0{stroke:#3987e5}.l1{stroke:#d95926}}</style>
+<rect class="bg" width="960" height="346" rx="12"/>
+<text class="t1" x="32" y="44" font-size="20" font-weight="650">Minutes of GPU loop for a 20,000-patch m7 surface map</text>
+<text class="t2" x="32" y="68" font-size="13">vesuvius.predict, scrollprize/surface_m7_nnunet, batch 4, no TTA, input on local disk</text>
+<line class="grid" x1="210.0" x2="210.0" y1="90" y2="266"/>
+<text class="t2" x="210.0" y="284" font-size="11.5" text-anchor="middle">0</text>
+<line class="grid" x1="367.5" x2="367.5" y1="90" y2="266"/>
+<text class="t2" x="367.5" y="284" font-size="11.5" text-anchor="middle">30</text>
+<line class="grid" x1="525.0" x2="525.0" y1="90" y2="266"/>
+<text class="t2" x="525.0" y="284" font-size="11.5" text-anchor="middle">60</text>
+<line class="grid" x1="682.5" x2="682.5" y1="90" y2="266"/>
+<text class="t2" x="682.5" y="284" font-size="11.5" text-anchor="middle">90</text>
+<line class="grid" x1="840.0" x2="840.0" y1="90" y2="266"/>
+<text class="t2" x="840.0" y="284" font-size="11.5" text-anchor="middle">120</text>
+<text class="t2" x="525.0" y="304" font-size="12" text-anchor="middle">minutes (lower is faster)</text>
+<text class="t1" x="198" y="112.0" font-size="13" text-anchor="end">H200 (HF)</text>
+<rect class="s0" x="210" y="98" width="66.3" height="18" rx="4"><title>H200 (HF), minutes: 13 minutes (lower is faster)</title></rect>
+<text class="t1" x="284.3" y="112.0" font-size="12">13 (0.0379 s per patch)</text>
+<text class="t1" x="198" y="148.0" font-size="13" text-anchor="end">B300 (Modal)</text>
+<rect class="s0" x="210" y="134" width="68.4" height="18" rx="4"><title>B300 (Modal), minutes: 13 minutes (lower is faster)</title></rect>
+<text class="t1" x="286.4" y="148.0" font-size="12">13 (0.0391 s per patch)</text>
+<text class="t1" x="198" y="184.0" font-size="13" text-anchor="end">RTX PRO 6000 (HF)</text>
+<rect class="s0" x="210" y="170" width="85.1" height="18" rx="4"><title>RTX PRO 6000 (HF), minutes: 16 minutes (lower is faster)</title></rect>
+<text class="t1" x="303.1" y="184.0" font-size="12">16 (0.0486 s per patch)</text>
+<text class="t1" x="198" y="220.0" font-size="13" text-anchor="end">H100 (Modal)</text>
+<rect class="s0" x="210" y="206" width="91.4" height="18" rx="4"><title>H100 (Modal), minutes: 17 minutes (lower is faster)</title></rect>
+<text class="t1" x="309.4" y="220.0" font-size="12">17 (0.0522 s per patch)</text>
+<text class="t1" x="198" y="256.0" font-size="13" text-anchor="end">L4 (Modal)</text>
+<rect class="s0" x="210" y="242" width="540.6" height="18" rx="4"><title>L4 (Modal), minutes: 103 minutes (lower is faster)</title></rect>
+<text class="t1" x="758.6" y="256.0" font-size="12">103 (0.3089 s per patch)</text>
+<text class="t2" x="32" y="330" font-size="11.5">Measured seconds per patch on one box of PHerc0841 times 20,000; HF Jobs add about 90 s of start-up per job.</text>
+</svg>
