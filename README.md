@@ -85,13 +85,14 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Surfaces and tracing</b> (22)</summary>
+<summary><b>Surfaces and tracing</b> (23)</summary>
 
 | Tool | What it does |
 | --- | --- |
 | [Autocrop: good regions of a spiral fit](docs/tools/autocrop.md) | Keeps the regions of a villa spiral fit most likely on the right winding and writes them as relative windings, with controls. |
 | [Bounded surface correction (experimental)](docs/tools/surfacefix.md) | Suggests bounded surface shifts using agreement between maps from two traces and keeps only shifts that pass its controls. |
 | [defectbench: synthetic meshes with planted defects and known answers](docs/tools/defectbench.md) | Scores mesh repairs and sheet-switch alarms on meshes whose defects are known. |
+| [fiberqa: checks for VC3D fibers](docs/tools/fiberqa.md) | Finds hairpins, retraces, jumps and duplicates in VC3D fibers before they reach training. |
 | [freshmap: where a scroll's papyrus is still untraced](docs/tools/freshmap.md) | Maps a scroll's untraced m7 papyrus by band, angle and radius, ranks targets and checks new meshes against it. |
 | [Label snap on a finer registered scan](docs/tools/finesnap.md) | Snaps a label traced on a coarse scan onto the recto face seen in a finer, per-site registered scan of the same scroll. |
 | [Label snap onto the recto face](docs/tools/labelsnap.md) | Moves a tifxyz surface label along its normals onto the recto face of its papyrus band, with an abstain mask and VC3D review points. |

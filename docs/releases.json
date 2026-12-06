@@ -1212,6 +1212,18 @@
           "area": "Releases and repository"
         },
         {
+          "id": "fiberqa",
+          "name": "fiberqa: checks for VC3D fibers",
+          "released": "2026-12-05",
+          "version": "1.0",
+          "summary": "Lists VC3D fibers worth a second look before review, ingest or training: fold-backs (hairpins), stretches traced twice, long jumps, fibers duplicating another, and ends with no recorded reason, each with the line point, arclength and nearest control point. Reads native fiber JSON or an object store, read only; every threshold is an option.",
+          "command": "python -m kit fiberqa FIBER_FOLDER --json fiberqa.json",
+          "page": "docs/tools/fiberqa.md",
+          "evidence": "[checks and controls](docs/tools/fiberqa.md#checks-and-controls)",
+          "line": "Finds hairpins, retraces, jumps and duplicates in VC3D fibers before they reach training.",
+          "area": "Surfaces and tracing"
+        },
+        {
           "id": "volcodec",
           "name": "volcodec: VolCodec lossless CT chunk codec",
           "released": "2026-12-05",

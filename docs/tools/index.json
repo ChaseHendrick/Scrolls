@@ -2168,67 +2168,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 224,
+     "end_line": 225,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 225,
-     "end_line": 253,
+     "start_line": 226,
+     "end_line": 254,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 254,
-     "end_line": 257,
+     "start_line": 255,
+     "end_line": 258,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 258,
-     "end_line": 268,
+     "start_line": 259,
+     "end_line": 269,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 269,
-     "end_line": 282,
+     "start_line": 270,
+     "end_line": 283,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 283,
-     "end_line": 292,
+     "start_line": 284,
+     "end_line": 293,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 293,
-     "end_line": 296,
+     "start_line": 294,
+     "end_line": 297,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 297,
-     "end_line": 306,
+     "start_line": 298,
+     "end_line": 307,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 307,
-     "end_line": 314,
+     "start_line": 308,
+     "end_line": 315,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 315,
-     "end_line": 326,
+     "start_line": 316,
+     "end_line": 327,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 327,
-     "end_line": 333,
+     "start_line": 328,
+     "end_line": 334,
      "applicable": true
     }
    ]
@@ -5088,6 +5088,157 @@
      "name": "Related",
      "start_line": 262,
      "end_line": 266,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "fiberqa",
+   "name": "fiberqa",
+   "tagline": "find VC3D fibers worth a second look",
+   "summary": "`python -m kit fiberqa` lists the VC3D fibers that fold back, retrace their own path, jump, duplicate another fiber or end with no recorded reason, from native fiber JSON or an object store, before they are reviewed, ingested or used as training references. Reads only.",
+   "status": "Current",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit fiberqa"
+   ],
+   "imports": [
+    "from kit import fiberqa"
+   ],
+   "code": [
+    {
+     "path": "kit/fiberqa.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/cli.py",
+     "symbols": [
+      "build_parser"
+     ]
+    }
+   ],
+   "tests": [
+    "tests/test_fiberqa.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-05",
+    "commit": "fbf3687"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`fiberqa`",
+    "Status": "Current",
+    "Kind": "kit command, kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit fiberqa`, `from kit import fiberqa`",
+    "Code": "`kit/fiberqa.py`, `kit/cli.py` (`build_parser`)",
+    "Tests": "`tests/test_fiberqa.py`",
+    "Needs": "Python 3.10 or newer and numpy. `--store` also needs villa's `vc_object_store` Python package",
+    "Runs on": "Any CPU. Not timed on a large set here; the 17 unit tests take 0.5 s (measured 2026-12-05, 4-core cloud container)",
+    "Network": "None",
+    "Writes": "Nothing, unless `--json PATH` names a report file. It never changes a fiber file or a store",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` from the change that adds it, in the Scrolls kit release entry",
+    "Checked": "2026-12-05 against commit `fbf3687`"
+   },
+   "page": "docs/tools/fiberqa.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 37,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 38,
+     "end_line": 48,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 49,
+     "end_line": 65,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 66,
+     "end_line": 73,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 74,
+     "end_line": 111,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 112,
+     "end_line": 126,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 127,
+     "end_line": 130,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 131,
+     "end_line": 149,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 150,
+     "end_line": 166,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 167,
+     "end_line": 175,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 176,
+     "end_line": 179,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 180,
+     "end_line": 189,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 190,
+     "end_line": 193,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 194,
+     "end_line": 197,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 198,
+     "end_line": 201,
      "applicable": true
     }
    ]
