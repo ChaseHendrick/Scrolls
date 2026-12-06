@@ -1,6 +1,6 @@
 # Scan availability and our processing status
 
-Snapshot assembled 2026-10-07; the d9v2 fine-tune sweep row was added on 2026-10-09. This page answers two different questions: which physical CT scans the organizers publicly list, and which processing jobs this repository has recorded. A published CT scan can still have no completed segmentation or ink test here. A completed benchmark crop is not a completed scroll.
+Snapshot assembled 2026-10-07; the d9v2 fine-tune sweep row was added on 2026-10-09. It is an October record and is not kept current: for released tools see the [README](../README.md#released-tools), and for every measurement [`results.json`](results.json). This page answers two different questions: which physical CT scans the organizers publicly list, and which processing jobs this repository has recorded. A published CT scan can still have no completed segmentation or ink test here. A completed benchmark crop is not a completed scroll.
 
 ## Our processing
 
