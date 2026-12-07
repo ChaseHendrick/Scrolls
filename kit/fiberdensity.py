@@ -1,7 +1,7 @@
 """fiberdensity: horizontal (recto) fibers per vertical cm on one sheet, from AFV V2 fiber traces.
 
 Model output: AFV V2 is a 9 um fiber model, so the count is how many distinct horizontal fibers the traces hold, not
-a count of real plant fibers. The protocol, controls and bars are docs/prereg/2026-12-07-recto-fiber-density.md.
+a count of real plant fibers. The protocols, controls, bars and the three runs are in docs/evidence/2026-12-07-recto-fiber-density/README.md.
 
     python3 -m kit fiberdensity selftest
     python3 -m kit fiberdensity box --scan PHerc0814 --box 12544 12800 3328 3584 2304 2560
@@ -288,7 +288,7 @@ def box_record(scan, box_zyx, seed):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Protocol v2 (docs/prereg/2026-12-07-recto-fiber-density-v2.md): longer mean transects, coverage, fresh boxes
+# Protocol v2 (docs/evidence/2026-12-07-recto-fiber-density/README.md#run-2-v2): longer mean transects, coverage, fresh boxes
 
 V2_TAUS = (2.0, 3.0, 4.0)
 V2_WINDOWS = (1.0, 1.5)
@@ -363,7 +363,7 @@ def scan_summary_v2(scan, records):
 V3_SEED_TAG = "recto-fiber-density-v3-1207"
 V3_RATIO_MIN = 0.05   # from synthetic only: random placement ~0.00 (+-0.02), a 40 %-traced jittered lattice 0.09 to 0.12
 V3_REPLICATE = (0.85, 1.15)
-# v2's scan gap densities (docs/evidence/recto-fiber-density-v2-1207/record.json), frozen as the replication targets
+# v2's scan gap densities (docs/evidence/2026-12-07-recto-fiber-density/run2-v2/record.json), frozen as the replication targets
 V2_GAP = {"PHerc0009B": 35.43372837578756, "PHerc0139": 33.086696546234876,
           "PHerc0814": 32.259238136397954, "PHerc0841": 30.911167845766258}
 
@@ -638,8 +638,7 @@ def run(args):
                 dens.append(r.get("tau", {}).get(str(TAU), {}).get("gap_density"))
                 frag.append(r.get("fragment_median_vox"))
         c2_fail = sum(1 for s in summaries if not s["c2_holds"])
-        record = {"prereg": "docs/prereg/2026-12-07-recto-fiber-density" + ("" if proto == "v1" else "-" + proto)
-                  + ".md", "protocol": proto, "excluded_shards": len(excl), "label": "Model output (AFV V2), "
+        record = {"prereg": "docs/evidence/2026-12-07-recto-fiber-density/README.md#run-" + {"v1": "1", "v2": "2", "v3": "3"}[proto] + "-" + proto, "protocol": proto, "excluded_shards": len(excl), "label": "Model output (AFV V2), "
                   "development, not held out", "c1": c1["pass"], "c2_failing_scans": c2_fail,
                   "c3_spearman_density_vs_fragment": spearman(dens, frag),
                   "void": (not c1["pass"]) or c2_fail >= 2, "scans": summaries}
