@@ -304,6 +304,7 @@ Checked December 3, 2026. Deadlines are at 11:59 pm Pacific. [Official rules, el
 - **Surface placement depends on the scroll.** On PHerc0814 and PHerc0841, labelsnap brought surface labels closer to the recto. On a later PHerc0009B check, the estimated gain was 0.24 voxels and its 95% interval included zero. [Finding 22 and the follow-up](docs/FINDINGS.md#tool-results)
 - **Two benchmark segments cover the same sheet.** On PHerc0841, w00 and ag896 overlap. A train/test split that treats those segments as independent can put the same papyrus on both sides. [Finding 5 and the overlap measurement](docs/FINDINGS.md#earlier-measurements-and-corrections)
 - **No lead shortcut for ink on two Paris fragments.** Comparing scans taken either side of lead's 88 keV absorption edge did not separate labeled ink from blank papyrus (mean 0.517 against a 0.55 bar; chance is 0.5). [Finding 31](docs/FINDINGS.md#pipeline-and-reader-checks)
+- **A fine scan can teach the coarse CT to keep thin gaps open.** Trained against each scroll's own 1.129 um scan, a network reading the 9.362 um CT separated thin air gaps from sheets better than the CT on PHerc0139 and PHerc0814 (AUC gain 0.039 on each); it does not carry over between scrolls. [Finding 32](docs/FINDINGS.md#pipeline-and-reader-checks)
 
 The [full findings record](docs/FINDINGS.md) keeps the original numbering, controls and corrections. The [results ledger](docs/results.json) contains the measurements.
 
