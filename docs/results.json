@@ -13733,6 +13733,88 @@
    "source": "docs/tools/slicechains.md"
   }
  ],
+ "dualink_checks": [
+  {
+   "key": "dualink_paris_frag_dev_20261125",
+   "date": "2026-11-25",
+   "label": "Measurement on public labeled data, label-free and model-free; development, labels reused, not held out",
+   "about": "Dual-energy (lead K edge) test: AUC of the log ratio ln(v88/v54) at the ink face against labeled ink, PHerc. Paris Frag1 and Frag3; rules and the 0.55 bar fixed before the labels were read. FINDINGS 31.",
+   "bar_mean_auc": 0.55,
+   "mean_auc_verdict_arm": 0.517,
+   "verdict": "DIES (below bar)",
+   "auc": {
+    "L_face": {
+     "Frag1": 0.47,
+     "Frag3": 0.497
+    },
+    "L_face_common": {
+     "Frag1": 0.499,
+     "Frag3": 0.495
+    },
+    "L_deep_depth_control": {
+     "Frag1": 0.504,
+     "Frag3": 0.517
+    },
+    "E_face_mass_conditioned": {
+     "Frag1": 0.499,
+     "Frag3": 0.505
+    },
+    "E2_face_mass_conditioned": {
+     "Frag1": 0.5,
+     "Frag3": 0.52
+    },
+    "D_face_report_only": {
+     "Frag1": 0.493,
+     "Frag3": 0.567
+    },
+    "K_face_edge_slope_report_only": {
+     "Frag1": 0.628,
+     "Frag3": 0.571
+    },
+    "B54_face_baseline": {
+     "Frag1": 0.537,
+     "Frag3": 0.538
+    },
+    "B88_face_baseline": {
+     "Frag1": 0.528,
+     "Frag3": 0.535
+    },
+    "L_face_tile_swaps": {
+     "Frag1": [
+      0.445,
+      0.465,
+      0.494
+     ],
+     "Frag3": [
+      0.508,
+      0.552,
+      0.465
+     ]
+    }
+   },
+   "scored_columns": {
+    "Frag1": {
+     "ink": 15618,
+     "background": 34874
+    },
+    "Frag3": {
+     "ink": 10789,
+     "background": 31451
+    }
+   },
+   "reach": "About 0.8 % lead by mass above the edge or 0.4 % below, for line-shaped labels; smaller amounts, other elements and other fragments not excluded; does not carry over to the rolled scrolls",
+   "energies_kev": [
+    88,
+    54
+   ],
+   "chance_auc": 0.5,
+   "reach_lead_mass_percent": {
+    "above_edge": 0.8,
+    "below_edge": 0.4
+   },
+   "source": "docs/FINDINGS.md"
+  }
+ ],
  "finesheet_checks": [
   {
    "key": "finesheet_thin_gaps_pherc0139_20261027",
