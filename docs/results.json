@@ -13926,5 +13926,151 @@
    "bar_auc_gain": 0.01,
    "ci_percent": 95
   }
+ ],
+ "contact_one_sheet_checks": [
+  {
+   "key": "contact_one_sheet_pherc0139_20261027",
+   "date": "2026-10-27",
+   "label": "Model output, development, not frozen",
+   "source": "docs/FINDINGS.md",
+   "gap_under_voxels": 2,
+   "area_ratio_fine": 0.96,
+   "area_ratio_fine_ci": [
+    0.83,
+    1.11
+   ],
+   "area_ratio_coarse": 0.89,
+   "two_sheet_ratio": 2,
+   "scan_um": {
+    "fine": 1.129,
+    "coarse": 9.362
+   },
+   "side_flip_vertex_auc": [
+    0.5,
+    0.56
+   ],
+   "traces": 36,
+   "switch_detector_auc": 0.773,
+   "random_recall": [
+    0.32,
+    0.33
+   ],
+   "false_alarms_per_100_mm2": 2,
+   "scan_um_rounded": 9
+  }
+ ],
+ "burialstrain_checks": [
+  {
+   "key": "burialstrain_20261124",
+   "date": "2026-11-24",
+   "label": "Model output on public CT outlines",
+   "source": "docs/FINDINGS.md",
+   "rayleigh_p": 1.1e-08,
+   "mean_wide_axis_deg_from_x": 9.8,
+   "n_axes": 36,
+   "rotation_control_within_deg": 3,
+   "rotation_control_pass": [
+    34,
+    34
+   ],
+   "one_axis_twist_deg": 15,
+   "one_axis_pass": 19,
+   "one_axis_needed": 24,
+   "aspect_ge2_rolls_all_pass": 10,
+   "aspect_threshold": 2.0,
+   "groups_aspect": {
+    "near_round": 1.28,
+    "flattened": 2.1
+   },
+   "dbic": 11.4,
+   "dbic_after_drop": 5.7,
+   "n_aspect": 37,
+   "one": 1
+  }
+ ],
+ "hires_ink_contrast_checks": [
+  {
+   "key": "hrink_dev_20261204",
+   "date": "2026-12-04",
+   "label": "Model output of raw CT on reused labels, development",
+   "source": "docs/FINDINGS.md",
+   "depth_bands": 28,
+   "windows": 2,
+   "best_fine_band_um": [
+    4.5,
+    6.8
+   ],
+   "mean_auc_fine": 0.6455,
+   "mean_auc_pooled": 0.6305,
+   "gain": 0.015,
+   "bar": 0.01,
+   "max_label_shift_gain": 0.011,
+   "behind_window_auc": {
+    "fine": 0.5578,
+    "pooled": 0.5619
+   },
+   "verso_gain": 0.014,
+   "recto_margin": 0.001,
+   "margin_bar": 0.01,
+   "scan_um": {
+    "fine": 1.129,
+    "pooled_approx": 9.4,
+    "coarse": 9.362
+   },
+   "inplane_um": 9.6
+  }
+ ],
+ "sheet_test_checks": [
+  {
+   "key": "textcert_0846b_dev_20261125",
+   "date": "2026-11-25",
+   "label": "Model output, development on reused sites",
+   "source": "docs/FINDINGS.md",
+   "patches": 7,
+   "patch_cm": 1,
+   "shift_loss_r": [
+    0.757,
+    1.006
+   ],
+   "shift_bar": 0.3,
+   "shift_needed": 6,
+   "sham_loss_max": 0.005,
+   "sham_bar": 0.02,
+   "two_voxel_loss": [
+    0.014,
+    0.04
+   ],
+   "two_voxels": 2
+  }
+ ],
+ "synth_pretrain_checks": [
+  {
+   "key": "ink3d_synth_pretrain_c_20261202",
+   "date": "2026-12-02",
+   "label": "Model output on held-apart synthetic crops",
+   "source": "docs/FINDINGS.md",
+   "steps": 10000,
+   "subcrops": 564,
+   "sheet_dice": 0.9519,
+   "sheet_dice_bar": 0.95,
+   "ink_auc": 0.7791,
+   "ink_auc_bar": 0.7,
+   "normal_cos": 0.9084,
+   "normal_bar": 0.92,
+   "twin_drop": 0.0158,
+   "twin_bar": 0.02,
+   "twin_pairs": 471,
+   "oracle": 1.0,
+   "all_sheet_dice_floor": 0.748,
+   "smoke_steps": 800,
+   "step_ratio": 12.5,
+   "smoke": {
+    "normal": 0.8987,
+    "twin_drop": 0.0015,
+    "ink_auc": 0.628
+   },
+   "bars_total": 4,
+   "bars_met": 2
+  }
  ]
 }
