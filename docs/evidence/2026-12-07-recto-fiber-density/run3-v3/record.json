@@ -1,0 +1,193 @@
+{
+  "prereg": "docs/evidence/2026-12-07-recto-fiber-density/README.md#run-3-v3",
+  "protocol": "v3",
+  "label": "Model output (AFV V2), development, not held out; designed after seeing runs 1 and 2",
+  "c1": true,
+  "c1_evidence": [
+    "c1-unittests.log",
+    "c1-selftest.json"
+  ],
+  "c2_failing_scans": 0,
+  "c3_spearman_density_vs_fragment": -0.14409005628517826,
+  "void": false,
+  "shards_repeated_from_runs_1_2": {
+    "PHerc0009B": [],
+    "PHerc0139": [],
+    "PHerc0814": [],
+    "PHerc0841": []
+  },
+  "scans": [
+    {
+      "scan": "PHerc0009B",
+      "protocol": "v3",
+      "boxes": 10,
+      "boxes_used": 9,
+      "voxel_um": 8.64,
+      "samples_with_gap": 6995,
+      "gap_density": 33.80708340895526,
+      "gap_ci": [
+        32.09621165989888,
+        43.410271522038904
+      ],
+      "gap_tau": {
+        "2.0": 33.04662639024153,
+        "3.0": 33.80708340895526,
+        "4.0": 34.6324333150659
+      },
+      "traced_tau": {
+        "2.0": 11.246044303797468,
+        "3.0": 13.989856297548606,
+        "4.0": 17.045646661031277
+      },
+      "duplicate_fraction": 0.000723589001447178,
+      "ratio_real": 0.5926547347133468,
+      "ratio_shuffled": 0.4848558572221122,
+      "ratio_excess": 0.10525860022127947,
+      "ratio_excess_positive_boxes": 8,
+      "cv_real": 0.4978696194966986,
+      "cv_shuffled": 0.6047971407932128,
+      "v2_gap_density": 35.43372837578756,
+      "spacing_mm": 0.2957959986974526,
+      "coverage": 0.41381435151672363,
+      "bars": {
+        "1_boxes": true,
+        "2_tau": true,
+        "3_duplicates": true,
+        "4_c2_ratio": true,
+        "5_replicates_v2": true
+      },
+      "c2_holds": true,
+      "v2_c2_rule_cv": false,
+      "verdict": "reportable"
+    },
+    {
+      "scan": "PHerc0139",
+      "protocol": "v3",
+      "boxes": 10,
+      "boxes_used": 10,
+      "voxel_um": 9.362,
+      "samples_with_gap": 8872,
+      "gap_density": 33.91722741073693,
+      "gap_ci": [
+        32.056915934336295,
+        36.29284405215935
+      ],
+      "gap_tau": {
+        "2.0": 32.633049056959074,
+        "3.0": 33.91722741073693,
+        "4.0": 34.8557052124273
+      },
+      "traced_tau": {
+        "2.0": 11.870847165961607,
+        "3.0": 14.956388217198331,
+        "4.0": 18.125228345458957
+      },
+      "duplicate_fraction": 0.0,
+      "ratio_real": 0.5851649958728637,
+      "ratio_shuffled": 0.4891547136136492,
+      "ratio_excess": 0.10376130897531183,
+      "ratio_excess_positive_boxes": 10,
+      "cv_real": 0.47558793431154767,
+      "cv_shuffled": 0.6081184371859265,
+      "v2_gap_density": 33.086696546234876,
+      "spacing_mm": 0.29483542032785304,
+      "coverage": 0.44096730066042183,
+      "bars": {
+        "1_boxes": true,
+        "2_tau": true,
+        "3_duplicates": true,
+        "4_c2_ratio": true,
+        "5_replicates_v2": true
+      },
+      "c2_holds": true,
+      "v2_c2_rule_cv": false,
+      "verdict": "reportable"
+    },
+    {
+      "scan": "PHerc0814",
+      "protocol": "v3",
+      "boxes": 10,
+      "boxes_used": 10,
+      "voxel_um": 9.362,
+      "samples_with_gap": 8663,
+      "gap_density": 31.573208082233116,
+      "gap_ci": [
+        31.104143475116288,
+        32.5529334266944
+      ],
+      "gap_tau": {
+        "2.0": 30.898612813160092,
+        "3.0": 31.573208082233116,
+        "4.0": 33.58183311736674
+      },
+      "traced_tau": {
+        "2.0": 11.352305194086467,
+        "3.0": 14.108514040107657,
+        "4.0": 16.864879144731205
+      },
+      "duplicate_fraction": 0.0007678704393149665,
+      "ratio_real": 0.6056303376132641,
+      "ratio_shuffled": 0.49125279934011845,
+      "ratio_excess": 0.10771520370997034,
+      "ratio_excess_positive_boxes": 10,
+      "cv_real": 0.44787569267789695,
+      "cv_shuffled": 0.6039084115382334,
+      "v2_gap_density": 32.259238136397954,
+      "spacing_mm": 0.31672422941485007,
+      "coverage": 0.4468508237541691,
+      "bars": {
+        "1_boxes": true,
+        "2_tau": true,
+        "3_duplicates": true,
+        "4_c2_ratio": true,
+        "5_replicates_v2": true
+      },
+      "c2_holds": true,
+      "v2_c2_rule_cv": true,
+      "verdict": "reportable"
+    },
+    {
+      "scan": "PHerc0841",
+      "protocol": "v3",
+      "boxes": 10,
+      "boxes_used": 10,
+      "voxel_um": 9.366,
+      "samples_with_gap": 7936,
+      "gap_density": 30.64640497273873,
+      "gap_ci": [
+        29.451804534574464,
+        32.86634958731298
+      ],
+      "gap_tau": {
+        "2.0": 29.5250608112107,
+        "3.0": 30.64640497273873,
+        "4.0": 31.116919638870627
+      },
+      "traced_tau": {
+        "2.0": 10.809118086990622,
+        "3.0": 12.899738793180264,
+        "4.0": 15.204466375264676
+      },
+      "duplicate_fraction": 0.001638130172367811,
+      "ratio_real": 0.5985175542658077,
+      "ratio_shuffled": 0.4919100454024251,
+      "ratio_excess": 0.09962186789066363,
+      "ratio_excess_positive_boxes": 10,
+      "cv_real": 0.4366579687947013,
+      "cv_shuffled": 0.6130929428266865,
+      "v2_gap_density": 30.911167845766258,
+      "spacing_mm": 0.32630254703269185,
+      "coverage": 0.42092176242711427,
+      "bars": {
+        "1_boxes": true,
+        "2_tau": true,
+        "3_duplicates": true,
+        "4_c2_ratio": true,
+        "5_replicates_v2": true
+      },
+      "c2_holds": true,
+      "v2_c2_rule_cv": true,
+      "verdict": "reportable"
+    }
+  ]
+}

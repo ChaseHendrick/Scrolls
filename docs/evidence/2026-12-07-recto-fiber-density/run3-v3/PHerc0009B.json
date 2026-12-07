@@ -1,0 +1,1017 @@
+{
+  "summary": {
+    "scan": "PHerc0009B",
+    "protocol": "v3",
+    "boxes": 10,
+    "boxes_used": 9,
+    "voxel_um": 8.64,
+    "samples_with_gap": 6995,
+    "gap_density": 33.80708340895526,
+    "gap_ci": [
+      32.09621165989888,
+      43.410271522038904
+    ],
+    "gap_tau": {
+      "2.0": 33.04662639024153,
+      "3.0": 33.80708340895526,
+      "4.0": 34.6324333150659
+    },
+    "traced_tau": {
+      "2.0": 11.246044303797468,
+      "3.0": 13.989856297548606,
+      "4.0": 17.045646661031277
+    },
+    "duplicate_fraction": 0.000723589001447178,
+    "ratio_real": 0.5926547347133468,
+    "ratio_shuffled": 0.4848558572221122,
+    "ratio_excess": 0.10525860022127947,
+    "ratio_excess_positive_boxes": 8,
+    "cv_real": 0.4978696194966986,
+    "cv_shuffled": 0.6047971407932128,
+    "v2_gap_density": 35.43372837578756,
+    "spacing_mm": 0.2957959986974526,
+    "coverage": 0.41381435151672363,
+    "bars": {
+      "1_boxes": true,
+      "2_tau": true,
+      "3_duplicates": true,
+      "4_c2_ratio": true,
+      "5_replicates_v2": true
+    },
+    "c2_holds": true,
+    "v2_c2_rule_cv": false,
+    "verdict": "reportable"
+  },
+  "boxes": [
+    {
+      "box_zyx": [
+        7338,
+        7850,
+        3735,
+        3991,
+        5526,
+        5782
+      ],
+      "h_fibers": 641,
+      "voxel_um": 8.64,
+      "bytes": 16094887,
+      "fragment_median_vox": 43.3873699981267,
+      "tau": {
+        "2.0": {
+          "tau": 2.0,
+          "points": 50002,
+          "eligible": 36195,
+          "samples": 2000,
+          "with_gap": 782,
+          "gap_mm": 0.3026027492764871,
+          "gap_density": 33.04662639024153,
+          "cv": 0.5002224368279756,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0,
+          "ratio_n": 309,
+          "ratio_mean": 0.6179840704801818,
+          "transect_mean": {
+            "1.0": 13.654004954582991,
+            "1.5": 11.731843575418994
+          },
+          "transect_samples": {
+            "1.0": 1211,
+            "1.5": 716
+          }
+        },
+        "3.0": {
+          "tau": 3.0,
+          "points": 50002,
+          "eligible": 36195,
+          "samples": 2000,
+          "with_gap": 1058,
+          "gap_mm": 0.2957959986974526,
+          "gap_density": 33.80708340895526,
+          "cv": 0.4978696194966986,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0,
+          "ratio_n": 572,
+          "ratio_mean": 0.5950081663641541,
+          "transect_mean": {
+            "1.0": 17.745664739884393,
+            "1.5": 15.675046554934822
+          },
+          "transect_samples": {
+            "1.0": 1211,
+            "1.5": 716
+          }
+        },
+        "4.0": {
+          "tau": 4.0,
+          "points": 50002,
+          "eligible": 36195,
+          "samples": 2000,
+          "with_gap": 1287,
+          "gap_mm": 0.28874667595619885,
+          "gap_density": 34.6324333150659,
+          "cv": 0.5008842455006373,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0005810575246949448,
+          "ratio_n": 830,
+          "ratio_mean": 0.5924208226528849,
+          "transect_mean": {
+            "1.0": 21.284062758051196,
+            "1.5": 19.42737430167598
+          },
+          "transect_samples": {
+            "1.0": 1211,
+            "1.5": 716
+          }
+        }
+      },
+      "shuffled": {
+        "tau": 3.0,
+        "points": 51923,
+        "eligible": 37267,
+        "samples": 2000,
+        "with_gap": 984,
+        "gap_mm": 0.25699978719577893,
+        "gap_density": 38.91053805574608,
+        "cv": 0.5792919838173403,
+        "transect_density": 20.0,
+        "duplicate_fraction": 0.05056553559547571,
+        "ratio_n": 478,
+        "ratio_mean": 0.5223431361107096
+      },
+      "shard": "stream/L0/z007168_y003072_x005120.parquet"
+    },
+    {
+      "box_zyx": [
+        -176,
+        336,
+        1426,
+        1682,
+        3446,
+        3702
+      ],
+      "h_fibers": 210,
+      "voxel_um": 8.64,
+      "bytes": 1323352,
+      "fragment_median_vox": 18.746127105016736,
+      "tau": {
+        "2.0": {
+          "tau": 2.0,
+          "points": 4675,
+          "eligible": 2828,
+          "samples": 2000,
+          "with_gap": 71,
+          "gap_mm": 0.2679575542765152,
+          "gap_density": 37.31934345721276,
+          "cv": 0.5735111521397408,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.13664596273291926,
+          "ratio_n": 0,
+          "ratio_mean": null,
+          "transect_mean": {
+            "1.0": 5.6475,
+            "1.5": 4.065
+          },
+          "transect_samples": {
+            "1.0": 2000,
+            "1.5": 2000
+          }
+        },
+        "3.0": {
+          "tau": 3.0,
+          "points": 4675,
+          "eligible": 2828,
+          "samples": 2000,
+          "with_gap": 88,
+          "gap_mm": 0.2742888411039208,
+          "gap_density": 36.45791771824674,
+          "cv": 0.5945981978883109,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.1506849315068493,
+          "ratio_n": 0,
+          "ratio_mean": null,
+          "transect_mean": {
+            "1.0": 5.8825,
+            "1.5": 4.35
+          },
+          "transect_samples": {
+            "1.0": 2000,
+            "1.5": 2000
+          }
+        },
+        "4.0": {
+          "tau": 4.0,
+          "points": 4675,
+          "eligible": 2828,
+          "samples": 2000,
+          "with_gap": 120,
+          "gap_mm": 0.26789453757925336,
+          "gap_density": 37.32812206759394,
+          "cv": 0.6515633969465477,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.1590909090909091,
+          "ratio_n": 3,
+          "ratio_mean": 0.7641002047712512,
+          "transect_mean": {
+            "1.0": 6.2075000000000005,
+            "1.5": 4.653333333333333
+          },
+          "transect_samples": {
+            "1.0": 2000,
+            "1.5": 2000
+          }
+        }
+      },
+      "shuffled": {
+        "tau": 3.0,
+        "points": 4675,
+        "eligible": 2828,
+        "samples": 2000,
+        "with_gap": 147,
+        "gap_mm": 0.323001867791774,
+        "gap_density": 30.95957329400519,
+        "cv": 0.6022836847176433,
+        "transect_density": 20.0,
+        "duplicate_fraction": 0.0683453237410072,
+        "ratio_n": 12,
+        "ratio_mean": 0.3986624381436521
+      },
+      "shard": "stream/L0/z000000_y001024_x003072.parquet"
+    },
+    {
+      "box_zyx": [
+        6384,
+        6896,
+        3752,
+        4008,
+        4471,
+        4727
+      ],
+      "h_fibers": 301,
+      "voxel_um": 8.64,
+      "bytes": 22327847,
+      "fragment_median_vox": 53.9748592315688,
+      "tau": {
+        "2.0": {
+          "tau": 2.0,
+          "points": 27524,
+          "eligible": 19348,
+          "samples": 2000,
+          "with_gap": 599,
+          "gap_mm": 0.277214715251685,
+          "gap_density": 36.07312112173027,
+          "cv": 0.5353602472741132,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0009765625,
+          "ratio_n": 166,
+          "ratio_mean": 0.5300497368060763,
+          "transect_mean": {
+            "1.0": 11.017017828200972,
+            "1.5": 9.141341051616015
+          },
+          "transect_samples": {
+            "1.0": 1234,
+            "1.5": 691
+          }
+        },
+        "3.0": {
+          "tau": 3.0,
+          "points": 27524,
+          "eligible": 19348,
+          "samples": 2000,
+          "with_gap": 812,
+          "gap_mm": 0.26960308633794783,
+          "gap_density": 37.09156351224031,
+          "cv": 0.5267105995682902,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.000757002271006813,
+          "ratio_n": 303,
+          "ratio_mean": 0.5383178879713256,
+          "transect_mean": {
+            "1.0": 13.853322528363048,
+            "1.5": 11.688374336710082
+          },
+          "transect_samples": {
+            "1.0": 1234,
+            "1.5": 691
+          }
+        },
+        "4.0": {
+          "tau": 4.0,
+          "points": 27524,
+          "eligible": 19348,
+          "samples": 2000,
+          "with_gap": 998,
+          "gap_mm": 0.269133985605615,
+          "gap_density": 37.156214134374885,
+          "cv": 0.517823294369347,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0006635700066357001,
+          "ratio_n": 469,
+          "ratio_mean": 0.5403413214645005,
+          "transect_mean": {
+            "1.0": 16.491085899513777,
+            "1.5": 14.182344428364688
+          },
+          "transect_samples": {
+            "1.0": 1234,
+            "1.5": 691
+          }
+        }
+      },
+      "shuffled": {
+        "tau": 3.0,
+        "points": 29207,
+        "eligible": 20435,
+        "samples": 2000,
+        "with_gap": 777,
+        "gap_mm": 0.24051398260435022,
+        "gap_density": 41.57762426831615,
+        "cv": 0.6212887533780609,
+        "transect_density": 20.0,
+        "duplicate_fraction": 0.06576862123613313,
+        "ratio_n": 305,
+        "ratio_mean": 0.5535659913838092
+      },
+      "shard": "stream/L0/z006144_y003072_x004096.parquet"
+    },
+    {
+      "box_zyx": [
+        7354,
+        7866,
+        3712,
+        3968,
+        6432,
+        6688
+      ],
+      "h_fibers": 410,
+      "voxel_um": 8.64,
+      "bytes": 8095823,
+      "fragment_median_vox": 31.531015819859082,
+      "tau": {
+        "2.0": {
+          "tau": 2.0,
+          "points": 25174,
+          "eligible": 16879,
+          "samples": 2000,
+          "with_gap": 698,
+          "gap_mm": 0.28493031614023806,
+          "gap_density": 35.09630051116836,
+          "cv": 0.5559714357825027,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0,
+          "ratio_n": 218,
+          "ratio_mean": 0.5987304759296763,
+          "transect_mean": {
+            "1.0": 12.203049759229534,
+            "1.5": 10.321180555555555
+          },
+          "transect_samples": {
+            "1.0": 1246,
+            "1.5": 768
+          }
+        },
+        "3.0": {
+          "tau": 3.0,
+          "points": 25174,
+          "eligible": 16879,
+          "samples": 2000,
+          "with_gap": 932,
+          "gap_mm": 0.2813592180823767,
+          "gap_density": 35.54175359227857,
+          "cv": 0.5427872904308164,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.000723589001447178,
+          "ratio_n": 415,
+          "ratio_mean": 0.6083703875222527,
+          "transect_mean": {
+            "1.0": 15.104333868378813,
+            "1.5": 13.142361111111112
+          },
+          "transect_samples": {
+            "1.0": 1246,
+            "1.5": 768
+          }
+        },
+        "4.0": {
+          "tau": 4.0,
+          "points": 25174,
+          "eligible": 16879,
+          "samples": 2000,
+          "with_gap": 1090,
+          "gap_mm": 0.26350775560828155,
+          "gap_density": 37.94954716575985,
+          "cv": 0.5405446639117075,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0006451612903225806,
+          "ratio_n": 596,
+          "ratio_mean": 0.6130038954891042,
+          "transect_mean": {
+            "1.0": 18.045746388443018,
+            "1.5": 15.928819444444443
+          },
+          "transect_samples": {
+            "1.0": 1246,
+            "1.5": 768
+          }
+        }
+      },
+      "shuffled": {
+        "tau": 3.0,
+        "points": 27033,
+        "eligible": 18798,
+        "samples": 2000,
+        "with_gap": 1008,
+        "gap_mm": 0.226711844044269,
+        "gap_density": 44.108855636352835,
+        "cv": 0.6463239873747216,
+        "transect_density": 20.0,
+        "duplicate_fraction": 0.035111411208642807,
+        "ratio_n": 469,
+        "ratio_mean": 0.4695992650965103
+      },
+      "shard": "stream/L0/z007168_y003072_x006144.parquet"
+    },
+    {
+      "box_zyx": [
+        5365,
+        5877,
+        4300,
+        4556,
+        3456,
+        3712
+      ],
+      "h_fibers": 293,
+      "voxel_um": 8.64,
+      "bytes": 19955584,
+      "fragment_median_vox": 48.2860137449846,
+      "tau": {
+        "2.0": {
+          "tau": 2.0,
+          "points": 19030,
+          "eligible": 12483,
+          "samples": 2000,
+          "with_gap": 606,
+          "gap_mm": 0.32346923299427244,
+          "gap_density": 30.91484128933235,
+          "cv": 0.4301767236658091,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0,
+          "ratio_n": 201,
+          "ratio_mean": 0.5792802260691211,
+          "transect_mean": {
+            "1.0": 11.246044303797468,
+            "1.5": 9.051282051282051
+          },
+          "transect_samples": {
+            "1.0": 1264,
+            "1.5": 780
+          }
+        },
+        "3.0": {
+          "tau": 3.0,
+          "points": 19030,
+          "eligible": 12483,
+          "samples": 2000,
+          "with_gap": 820,
+          "gap_mm": 0.31598957060734784,
+          "gap_density": 31.646614097989048,
+          "cv": 0.43484426424803696,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0,
+          "ratio_n": 359,
+          "ratio_mean": 0.5644410519275986,
+          "transect_mean": {
+            "1.0": 13.943829113924052,
+            "1.5": 11.84188034188034
+          },
+          "transect_samples": {
+            "1.0": 1264,
+            "1.5": 780
+          }
+        },
+        "4.0": {
+          "tau": 4.0,
+          "points": 19030,
+          "eligible": 12483,
+          "samples": 2000,
+          "with_gap": 1008,
+          "gap_mm": 0.31130238044757214,
+          "gap_density": 32.123108039272275,
+          "cv": 0.4449595208317147,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0006784260515603799,
+          "ratio_n": 550,
+          "ratio_mean": 0.5689860906772536,
+          "transect_mean": {
+            "1.0": 16.744462025316455,
+            "1.5": 14.641025641025642
+          },
+          "transect_samples": {
+            "1.0": 1264,
+            "1.5": 780
+          }
+        }
+      },
+      "shuffled": {
+        "tau": 3.0,
+        "points": 19851,
+        "eligible": 12984,
+        "samples": 2000,
+        "with_gap": 827,
+        "gap_mm": 0.26697747020717205,
+        "gap_density": 37.456344133608326,
+        "cv": 0.5788094862235725,
+        "transect_density": 20.0,
+        "duplicate_fraction": 0.04885270170244264,
+        "ratio_n": 371,
+        "ratio_mean": 0.5406085419768539
+      },
+      "shard": "stream/L0/z005120_y004096_x003072.parquet"
+    },
+    {
+      "box_zyx": [
+        9126,
+        9638,
+        3476,
+        3732,
+        3460,
+        3716
+      ],
+      "h_fibers": 825,
+      "voxel_um": 8.64,
+      "bytes": 3181981,
+      "fragment_median_vox": 19.51146984239353,
+      "tau": {
+        "2.0": {
+          "tau": 2.0,
+          "points": 22884,
+          "eligible": 13303,
+          "samples": 2000,
+          "with_gap": 475,
+          "gap_mm": 0.23778984106273895,
+          "gap_density": 42.05394122519128,
+          "cv": 0.5093104307041196,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0091324200913242,
+          "ratio_n": 118,
+          "ratio_mean": 0.5701519252302125,
+          "transect_mean": {
+            "1.0": 9.194402420574887,
+            "1.5": 7.158869395711502
+          },
+          "transect_samples": {
+            "1.0": 1322,
+            "1.5": 684
+          }
+        },
+        "3.0": {
+          "tau": 3.0,
+          "points": 22884,
+          "eligible": 13303,
+          "samples": 2000,
+          "with_gap": 602,
+          "gap_mm": 0.2303602269551139,
+          "gap_density": 43.410271522038904,
+          "cv": 0.5261825415815437,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.01499531396438613,
+          "ratio_n": 214,
+          "ratio_mean": 0.5876815654155317,
+          "transect_mean": {
+            "1.0": 10.703479576399396,
+            "1.5": 8.601364522417155
+          },
+          "transect_samples": {
+            "1.0": 1322,
+            "1.5": 684
+          }
+        },
+        "4.0": {
+          "tau": 4.0,
+          "points": 22884,
+          "eligible": 13303,
+          "samples": 2000,
+          "with_gap": 712,
+          "gap_mm": 0.22703264583987032,
+          "gap_density": 44.046528916608565,
+          "cv": 0.527996022983919,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.02152317880794702,
+          "ratio_n": 308,
+          "ratio_mean": 0.5843560138324333,
+          "transect_mean": {
+            "1.0": 12.31089258698941,
+            "1.5": 10.258284600389864
+          },
+          "transect_samples": {
+            "1.0": 1322,
+            "1.5": 684
+          }
+        }
+      },
+      "shuffled": {
+        "tau": 3.0,
+        "points": 23256,
+        "eligible": 13689,
+        "samples": 2000,
+        "with_gap": 597,
+        "gap_mm": 0.27467192396838186,
+        "gap_density": 36.40707013488253,
+        "cv": 0.6237081748143289,
+        "transect_density": 20.0,
+        "duplicate_fraction": 0.03229061553985873,
+        "ratio_n": 174,
+        "ratio_mean": 0.5045300679366971
+      },
+      "shard": "stream/L0/z009216_y003072_x003072.parquet"
+    },
+    {
+      "box_zyx": [
+        6275,
+        6787,
+        3681,
+        3937,
+        3452,
+        3708
+      ],
+      "h_fibers": 723,
+      "voxel_um": 8.64,
+      "bytes": 32981779,
+      "fragment_median_vox": 52.905830883907186,
+      "tau": {
+        "2.0": {
+          "tau": 2.0,
+          "points": 55642,
+          "eligible": 37377,
+          "samples": 2000,
+          "with_gap": 580,
+          "gap_mm": 0.3090832515543854,
+          "gap_density": 32.35374272048005,
+          "cv": 0.45838480339361787,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0,
+          "ratio_n": 189,
+          "ratio_mean": 0.5730990198858006,
+          "transect_mean": {
+            "1.0": 12.147796024200519,
+            "1.5": 10.503421309872921
+          },
+          "transect_samples": {
+            "1.0": 1157,
+            "1.5": 682
+          }
+        },
+        "3.0": {
+          "tau": 3.0,
+          "points": 55642,
+          "eligible": 37377,
+          "samples": 2000,
+          "with_gap": 843,
+          "gap_mm": 0.3115632494564471,
+          "gap_density": 32.09621165989888,
+          "cv": 0.46562176826846746,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0,
+          "ratio_n": 349,
+          "ratio_mean": 0.5926547347133468,
+          "transect_mean": {
+            "1.0": 15.453759723422644,
+            "1.5": 14.02737047898338
+          },
+          "transect_samples": {
+            "1.0": 1157,
+            "1.5": 682
+          }
+        },
+        "4.0": {
+          "tau": 4.0,
+          "points": 55642,
+          "eligible": 37377,
+          "samples": 2000,
+          "with_gap": 1077,
+          "gap_mm": 0.3014635544352455,
+          "gap_density": 33.17150565259458,
+          "cv": 0.46106854276362874,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0,
+          "ratio_n": 558,
+          "ratio_mean": 0.5981695603574463,
+          "transect_mean": {
+            "1.0": 18.64304235090752,
+            "1.5": 17.419354838709676
+          },
+          "transect_samples": {
+            "1.0": 1157,
+            "1.5": 682
+          }
+        }
+      },
+      "shuffled": {
+        "tau": 3.0,
+        "points": 58233,
+        "eligible": 39748,
+        "samples": 2000,
+        "with_gap": 915,
+        "gap_mm": 0.2601928725029842,
+        "gap_density": 38.43302817560965,
+        "cv": 0.5969496778933652,
+        "transect_density": 20.0,
+        "duplicate_fraction": 0.037215713301171606,
+        "ratio_n": 441,
+        "ratio_mean": 0.4848558572221122
+      },
+      "shard": "stream/L0/z006144_y003072_x003072.parquet"
+    },
+    {
+      "box_zyx": [
+        2179,
+        2691,
+        4390,
+        4646,
+        6490,
+        6746
+      ],
+      "h_fibers": 510,
+      "voxel_um": 8.64,
+      "bytes": 21085460,
+      "fragment_median_vox": 50.9369559372921,
+      "tau": {
+        "2.0": {
+          "tau": 2.0,
+          "points": 47112,
+          "eligible": 31897,
+          "samples": 2000,
+          "with_gap": 538,
+          "gap_mm": 0.3158824531932371,
+          "gap_density": 31.657345632562333,
+          "cv": 0.46488418205647264,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0,
+          "ratio_n": 158,
+          "ratio_mean": 0.5889074013693382,
+          "transect_mean": {
+            "1.0": 11.077768385460693,
+            "1.5": 9.466089466089466
+          },
+          "transect_samples": {
+            "1.0": 1183,
+            "1.5": 693
+          }
+        },
+        "3.0": {
+          "tau": 3.0,
+          "points": 47112,
+          "eligible": 31897,
+          "samples": 2000,
+          "with_gap": 771,
+          "gap_mm": 0.31041546338614967,
+          "gap_density": 32.21488997653519,
+          "cv": 0.4736366010415536,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0,
+          "ratio_n": 319,
+          "ratio_mean": 0.5632216398997566,
+          "transect_mean": {
+            "1.0": 13.989856297548606,
+            "1.5": 12.342472342472343
+          },
+          "transect_samples": {
+            "1.0": 1183,
+            "1.5": 693
+          }
+        },
+        "4.0": {
+          "tau": 4.0,
+          "points": 47112,
+          "eligible": 31897,
+          "samples": 2000,
+          "with_gap": 977,
+          "gap_mm": 0.2966457740813865,
+          "gap_density": 33.71023919341741,
+          "cv": 0.48599337143372257,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0,
+          "ratio_n": 520,
+          "ratio_mean": 0.5660823133562989,
+          "transect_mean": {
+            "1.0": 17.045646661031277,
+            "1.5": 15.454545454545455
+          },
+          "transect_samples": {
+            "1.0": 1183,
+            "1.5": 693
+          }
+        }
+      },
+      "shuffled": {
+        "tau": 3.0,
+        "points": 51602,
+        "eligible": 36260,
+        "samples": 2000,
+        "with_gap": 876,
+        "gap_mm": 0.27650162892963603,
+        "gap_density": 36.16615221657444,
+        "cv": 0.6047971407932128,
+        "transect_density": 20.0,
+        "duplicate_fraction": 0.03272727272727273,
+        "ratio_n": 357,
+        "ratio_mean": 0.4579630396784771
+      },
+      "shard": "stream/L0/z002048_y004096_x006144.parquet"
+    },
+    {
+      "box_zyx": [
+        8489,
+        9001,
+        3334,
+        3590,
+        1411,
+        1667
+      ],
+      "h_fibers": 141,
+      "voxel_um": 8.64,
+      "bytes": 1253363,
+      "fragment_median_vox": 16.64028595792677,
+      "tau": {
+        "2.0": {
+          "tau": 2.0,
+          "points": 3034,
+          "eligible": 1321,
+          "samples": 1321,
+          "with_gap": 254,
+          "gap_mm": 0.18397373271916262,
+          "gap_density": 54.35558572519198,
+          "cv": 0.6583548312981735,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.01699029126213592,
+          "ratio_n": 50,
+          "ratio_mean": 0.6053280640052318,
+          "transect_mean": {
+            "1.0": 8.535791757049893,
+            "1.5": 6.091644204851753
+          },
+          "transect_samples": {
+            "1.0": 922,
+            "1.5": 371
+          }
+        },
+        "3.0": {
+          "tau": 3.0,
+          "points": 3034,
+          "eligible": 1321,
+          "samples": 1321,
+          "with_gap": 312,
+          "gap_mm": 0.18397373271916262,
+          "gap_density": 54.35558572519198,
+          "cv": 0.6575734649601509,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.01953125,
+          "ratio_n": 56,
+          "ratio_mean": 0.6057923725843272,
+          "transect_mean": {
+            "1.0": 9.85357917570499,
+            "1.5": 7.115902964959569
+          },
+          "transect_samples": {
+            "1.0": 922,
+            "1.5": 371
+          }
+        },
+        "4.0": {
+          "tau": 4.0,
+          "points": 3034,
+          "eligible": 1321,
+          "samples": 1321,
+          "with_gap": 364,
+          "gap_mm": 0.19769296161280098,
+          "gap_density": 50.58349026904599,
+          "cv": 0.6407655442093316,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.021848739495798318,
+          "ratio_n": 77,
+          "ratio_mean": 0.6038928423173754,
+          "transect_mean": {
+            "1.0": 11.252711496746205,
+            "1.5": 8.050314465408805
+          },
+          "transect_samples": {
+            "1.0": 922,
+            "1.5": 371
+          }
+        }
+      },
+      "shuffled": {
+        "tau": 3.0,
+        "points": 3062,
+        "eligible": 1289,
+        "samples": 1289,
+        "with_gap": 296,
+        "gap_mm": 0.37262921971412494,
+        "gap_density": 26.836328100281126,
+        "cv": 0.5160105247213335,
+        "transect_density": 20.0,
+        "duplicate_fraction": 0.04905660377358491,
+        "ratio_n": 55,
+        "ratio_mean": 0.4631278840864523
+      },
+      "shard": "stream/L0/z008192_y003072_x001024.parquet"
+    },
+    {
+      "box_zyx": [
+        4345,
+        4857,
+        4250,
+        4506,
+        5500,
+        5756
+      ],
+      "h_fibers": 480,
+      "voxel_um": 8.64,
+      "bytes": 15271359,
+      "fragment_median_vox": 47.98611049610295,
+      "tau": {
+        "2.0": {
+          "tau": 2.0,
+          "points": 38075,
+          "eligible": 26946,
+          "samples": 2000,
+          "with_gap": 633,
+          "gap_mm": 0.3333572583429726,
+          "gap_density": 29.997846903671018,
+          "cv": 0.4715566725519908,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.000946969696969697,
+          "ratio_n": 207,
+          "ratio_mean": 0.5647015605042517,
+          "transect_mean": {
+            "1.0": 12.063213345039507,
+            "1.5": 9.792284866468842
+          },
+          "transect_samples": {
+            "1.0": 1139,
+            "1.5": 674
+          }
+        },
+        "3.0": {
+          "tau": 3.0,
+          "points": 38075,
+          "eligible": 26946,
+          "samples": 2000,
+          "with_gap": 845,
+          "gap_mm": 0.3126441574307669,
+          "gap_density": 31.985245085587238,
+          "cv": 0.47575409131154617,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0007363770250368188,
+          "ratio_n": 378,
+          "ratio_mean": 0.6012179327857646,
+          "transect_mean": {
+            "1.0": 15.188762071992976,
+            "1.5": 13.01186943620178
+          },
+          "transect_samples": {
+            "1.0": 1139,
+            "1.5": 674
+          }
+        },
+        "4.0": {
+          "tau": 4.0,
+          "points": 38075,
+          "eligible": 26946,
+          "samples": 2000,
+          "with_gap": 1058,
+          "gap_mm": 0.30005666820178023,
+          "gap_density": 33.327038055609094,
+          "cv": 0.4895315869904802,
+          "transect_density": 20.0,
+          "duplicate_fraction": 0.0006313131313131314,
+          "ratio_n": 592,
+          "ratio_mean": 0.5857445291081189,
+          "transect_mean": {
+            "1.0": 18.35820895522388,
+            "1.5": 16.142433234421365
+          },
+          "transect_samples": {
+            "1.0": 1139,
+            "1.5": 674
+          }
+        }
+      },
+      "shuffled": {
+        "tau": 3.0,
+        "points": 39775,
+        "eligible": 28739,
+        "samples": 2000,
+        "with_gap": 827,
+        "gap_mm": 0.2467849013888316,
+        "gap_density": 40.52111755509754,
+        "cv": 0.6153056250630192,
+        "transect_density": 20.0,
+        "duplicate_fraction": 0.03161141094834233,
+        "ratio_n": 357,
+        "ratio_mean": 0.4760504370706699
+      },
+      "shard": "stream/L0/z004096_y004096_x005120.parquet"
+    }
+  ]
+}

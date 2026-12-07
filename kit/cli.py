@@ -1,4 +1,4 @@
-"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,tifxyz,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,axispolish,windlabel-box,hopbench,meshaudit,snap,labelsnap,finesnap,ensemble,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,stale,integrity,volumeview,segzoo,fibers,scroll2ink,vxsummary,zarrbox,expatlas,sentinel,volcodec,vc3dtheme,fiberqa,volpreview}.
+"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,tifxyz,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,axispolish,windlabel-box,hopbench,meshaudit,snap,labelsnap,finesnap,ensemble,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,stale,integrity,volumeview,segzoo,fibers,fiberdensity,scroll2ink,vxsummary,zarrbox,expatlas,sentinel,volcodec,vc3dtheme,fiberqa,volpreview}.
 
 An installed package (pyproject.toml) has the same commands as console scripts: scrolls-workbench (every command;
 gate, releases and leaderboard read the repository's docs/ and README.md, so they need a clone), and scrolls-letterread,
@@ -933,6 +933,11 @@ def cmd_fibers(args):
     return fiberstream.run(args)
 
 
+def cmd_fiberdensity(args):
+    from . import fiberdensity   # numpy and scipy; the stream reader for real boxes
+    return fiberdensity.run(args)
+
+
 def cmd_segzoo(args):
     from . import segzoo   # standard library; the torch code is in scripts/segzoo/
     return segzoo.cmd_segzoo(args)
@@ -1029,7 +1034,7 @@ GROUPS = (
     ("Start and set up", ("start", "doctor", "prizes", "submitcheck", "plan", "cost", "help", "live", "style",
                           "vc3dtheme")),
     ("Find and fetch public data", ("find", "labels", "centerline", "cite", "fetch", "s3relay", "vc3dcache",
-                                    "volumeview", "segzoo", "fibers", "zarrbox", "sentinel", "volcodec", "fiberqa", "volpreview")),
+                                    "volumeview", "segzoo", "fibers", "fiberdensity", "zarrbox", "sentinel", "volcodec", "fiberqa", "volpreview")),
     ("Segments and geometry", ("scroll2ink", "stages", "hardcases", "simfarm", "ink3dsynth", "hardink", "ink3daug", "tifxyz", "sheetview", "atlas", "atlascomm", "coverage", "stackcheck",
                                "uvgate", "windconsistency", "axispolish",
                                "windlabel-box", "hopbench", "overlap", "expatlas", "meshaudit", "surfacefix", "layers",
@@ -1680,6 +1685,12 @@ def build_parser(prog="python -m kit", sub_progs=None):
     from . import fiberstream as _fiberstream
     _fiberstream.add_arguments(p)
     p.set_defaults(func=cmd_fibers)
+
+    p = sub.add_parser("fiberdensity", help="traced recto (horizontal) fibers per vertical cm on one sheet from AFV "
+                                            "traces: gap spacing, spacing-ratio control, planted selftests")
+    from . import fiberdensity as _fiberdensity
+    _fiberdensity.add_arguments(p)
+    p.set_defaults(func=cmd_fiberdensity)
 
     p = sub.add_parser("scroll2ink", help="one command from a public scan and a seed point to a grown, flattened, "
                                           "rendered surface and its ink map with the reverse control (Headless VC3D)")
