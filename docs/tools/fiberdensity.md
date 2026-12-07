@@ -17,7 +17,7 @@ Counts how many distinct horizontal fibers AFV V2 traces per cm along a scroll's
 | Writes | `run`: `DIR/c1-selftest.json`, `DIR/SCAN.json` per scan, `DIR/record.json`; `scan --json OUT`; nothing else |
 | Go-ahead | Not needed: public model output, CPU, no upload |
 | Released | Public Scrolls, 7 Dec 2026 |
-| Checked | 2026-12-07 against commit `7f69f98909` |
+| Checked | 2026-12-07 against commit `558d474` |
 
 ## What it does
 
@@ -183,7 +183,7 @@ Free (CPU, public data). About 45 s and 24 MB per box; a 10-box scan about 8 min
 
 ## History
 
-- 2026-12-07: public, with three runs on PHerc0009B, 0139, 0814 and 0841 ([results](../evidence/2026-12-07-recto-fiber-density/README.md)): v1 not reportable (quantized transect), v2 VOID (CV shuffle margin and a slab-dependent traced count), v3 reportable on all four (spacing-ratio control, replication against v2, boxes neither earlier run used); commit `HASH`.
+- 2026-12-07: public, with three runs on PHerc0009B, 0139, 0814 and 0841 ([results](../evidence/2026-12-07-recto-fiber-density/README.md)): v1 not reportable (quantized transect), v2 VOID (CV shuffle margin and a slab-dependent traced count), v3 reportable on all four (spacing-ratio control, replication against v2, boxes neither earlier run used); commit `558d474`.
 
 ## Related
 

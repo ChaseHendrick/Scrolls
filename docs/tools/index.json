@@ -5124,7 +5124,7 @@
    },
    "checked": {
     "date": "2026-12-07",
-    "commit": "7f69f98909"
+    "commit": "558d474"
    },
    "license": null,
    "fields": {
@@ -5141,7 +5141,7 @@
     "Writes": "`run`: `DIR/c1-selftest.json`, `DIR/SCAN.json` per scan, `DIR/record.json`; `scan --json OUT`; nothing else",
     "Go-ahead": "Not needed: public model output, CPU, no upload",
     "Released": "Public Scrolls, 7 Dec 2026",
-    "Checked": "2026-12-07 against commit `7f69f98909`"
+    "Checked": "2026-12-07 against commit `558d474`"
    },
    "page": "docs/tools/fiberdensity.md",
    "sections": [
