@@ -1,0 +1,201 @@
+{
+  "prereg": "docs/evidence/2026-12-07-recto-fiber-density/README.md#run-2-v2",
+  "protocol": "v2",
+  "label": "Model output (AFV V2), development, not held out; designed after seeing run 1",
+  "c1": true,
+  "c1_evidence": "c1-unittests.log",
+  "c2_failing_scans": 2,
+  "c3_spearman_density_vs_fragment": 0.11013133208255162,
+  "void": true,
+  "shards_repeated_from_run1": {
+    "PHerc0009B": [
+      "stream/L0/z001024_y003072_x000000.parquet",
+      "stream/L0/z004096_y003072_x005120.parquet",
+      "stream/L0/z007168_y004096_x006144.parquet"
+    ],
+    "PHerc0139": [],
+    "PHerc0814": [],
+    "PHerc0841": [
+      "stream/L0/z009216_y004096_x004096-p1.parquet",
+      "stream/L0/z014336_y004096_x002048-p1.parquet"
+    ]
+  },
+  "scans": [
+    {
+      "scan": "PHerc0009B",
+      "protocol": "v2",
+      "boxes": 10,
+      "boxes_used": 8,
+      "voxel_um": 8.64,
+      "samples_with_gap": 6589,
+      "gap_density": 35.43372837578756,
+      "gap_ci": [
+        32.05937213619381,
+        37.51023525693924
+      ],
+      "traced_density": 14.394123144123144,
+      "traced_ci": [
+        12.377488514548238,
+        16.030763695644385
+      ],
+      "traced_density_1p5": 12.153503309578173,
+      "gap_tau": {
+        "2.0": 34.91876999923646,
+        "3.0": 35.43372837578756,
+        "4.0": 34.91136534034561
+      },
+      "traced_tau": {
+        "2.0": 11.609612324509586,
+        "3.0": 14.394123144123144,
+        "4.0": 16.84088809088809
+      },
+      "duplicate_fraction": 0.0003429355281207133,
+      "cv_real": 0.4875376192115045,
+      "cv_shuffled": 0.6040925263567651,
+      "spacing_mm": 0.28221698529565864,
+      "coverage": 0.4062266039708901,
+      "bars": {
+        "1_boxes": true,
+        "2_window": true,
+        "3_tau": false,
+        "4_duplicates": true,
+        "5_c2": false,
+        "6_consistent": true
+      },
+      "c2_holds": false,
+      "verdict": "not reportable: 3_tau, 5_c2"
+    },
+    {
+      "scan": "PHerc0139",
+      "protocol": "v2",
+      "boxes": 10,
+      "boxes_used": 10,
+      "voxel_um": 9.362,
+      "samples_with_gap": 8387,
+      "gap_density": 33.086696546234876,
+      "gap_ci": [
+        30.426049403570865,
+        35.75538607681109
+      ],
+      "traced_density": 14.206279287972407,
+      "traced_ci": [
+        13.00251256281407,
+        15.989951101370032
+      ],
+      "traced_density_1p5": 12.419828611208654,
+      "gap_tau": {
+        "2.0": 32.24923349864701,
+        "3.0": 33.086696546234876,
+        "4.0": 33.82325817133665
+      },
+      "traced_tau": {
+        "2.0": 11.380982067390626,
+        "3.0": 14.206279287972407,
+        "4.0": 16.84993482537822
+      },
+      "duplicate_fraction": 0.0,
+      "cv_real": 0.4753552034750526,
+      "cv_shuffled": 0.6204235981646589,
+      "spacing_mm": 0.30223627753306054,
+      "coverage": 0.42936529695917985,
+      "bars": {
+        "1_boxes": true,
+        "2_window": true,
+        "3_tau": false,
+        "4_duplicates": true,
+        "5_c2": false,
+        "6_consistent": true
+      },
+      "c2_holds": false,
+      "verdict": "not reportable: 3_tau, 5_c2"
+    },
+    {
+      "scan": "PHerc0814",
+      "protocol": "v2",
+      "boxes": 10,
+      "boxes_used": 10,
+      "voxel_um": 9.362,
+      "samples_with_gap": 8617,
+      "gap_density": 32.259238136397954,
+      "gap_ci": [
+        30.925082251628616,
+        33.32289071122719
+      ],
+      "traced_density": 14.318779452732432,
+      "traced_ci": [
+        13.34707337180544,
+        15.899772209567198
+      ],
+      "traced_density_1p5": 12.476295118479744,
+      "gap_tau": {
+        "2.0": 30.898702752114737,
+        "3.0": 32.259238136397954,
+        "4.0": 33.27692834139018
+      },
+      "traced_tau": {
+        "2.0": 11.55170121685186,
+        "3.0": 14.318779452732432,
+        "4.0": 17.04598624578317
+      },
+      "duplicate_fraction": 0.0013909547254032338,
+      "cv_real": 0.4565346479686268,
+      "cv_shuffled": 0.6159796546759522,
+      "spacing_mm": 0.30998872191953736,
+      "coverage": 0.4438660142000259,
+      "bars": {
+        "1_boxes": true,
+        "2_window": true,
+        "3_tau": false,
+        "4_duplicates": true,
+        "5_c2": true,
+        "6_consistent": true
+      },
+      "c2_holds": true,
+      "verdict": "not reportable: 3_tau"
+    },
+    {
+      "scan": "PHerc0841",
+      "protocol": "v2",
+      "boxes": 10,
+      "boxes_used": 10,
+      "voxel_um": 9.366,
+      "samples_with_gap": 7237,
+      "gap_density": 30.911167845766258,
+      "gap_ci": [
+        29.928905948933664,
+        31.90319298528351
+      ],
+      "traced_density": 12.552878119301164,
+      "traced_ci": [
+        11.745160726160137,
+        13.440337793959525
+      ],
+      "traced_density_1p5": 10.883472084860106,
+      "gap_tau": {
+        "2.0": 29.8745476453824,
+        "3.0": 30.911167845766258,
+        "4.0": 31.173892678799685
+      },
+      "traced_tau": {
+        "2.0": 10.339898708342387,
+        "3.0": 12.552878119301164,
+        "4.0": 14.72547888789751
+      },
+      "duplicate_fraction": 0.0012933624042174292,
+      "cv_real": 0.42997455749963426,
+      "cv_shuffled": 0.6048902045460738,
+      "spacing_mm": 0.32350767366331157,
+      "coverage": 0.4060952398154205,
+      "bars": {
+        "1_boxes": true,
+        "2_window": true,
+        "3_tau": false,
+        "4_duplicates": true,
+        "5_c2": true,
+        "6_consistent": true
+      },
+      "c2_holds": true,
+      "verdict": "not reportable: 3_tau"
+    }
+  ]
+}

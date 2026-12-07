@@ -1,0 +1,21 @@
+{
+  "pass": true,
+  "cases": [
+    {
+      "spacing_um": 40.0,
+      "want_per_cm": 250.0,
+      "got_per_cm": 250.6917521312894,
+      "transect_per_cm": 260.0,
+      "duplicate_fraction": 0.1655,
+      "pass": true
+    },
+    {
+      "spacing_um": 100.0,
+      "want_per_cm": 100.0,
+      "got_per_cm": 100.38327556660786,
+      "transect_per_cm": 100.0,
+      "duplicate_fraction": 0.0945,
+      "pass": true
+    }
+  ]
+}
