@@ -303,6 +303,7 @@ Checked December 3, 2026. Deadlines are at 11:59 pm Pacific. [Official rules, el
 - **Pressed sheets can fool a tracer.** On synthetic fused contacts, widening the SheetHug network’s field of view failed to improve sheet separation under the predeclared test. Its split-recall metric scored a deliberately merged prediction at 0.44 and a perfect one at 0.996. [SheetHug benchmark and limits](docs/tools/sheethug.md)
 - **Surface placement depends on the scroll.** On PHerc0814 and PHerc0841, labelsnap brought surface labels closer to the recto. On a later PHerc0009B check, the estimated gain was 0.24 voxels and its 95% interval included zero. [Finding 22 and the follow-up](docs/FINDINGS.md#tool-results)
 - **Two benchmark segments cover the same sheet.** On PHerc0841, w00 and ag896 overlap. A train/test split that treats those segments as independent can put the same papyrus on both sides. [Finding 5 and the overlap measurement](docs/FINDINGS.md#earlier-measurements-and-corrections)
+- **A fine scan can teach the coarse CT to keep thin gaps open.** Trained against each scroll's own 1.129 um scan, a network reading the 9.362 um CT separated thin air gaps from sheets better than the CT on PHerc0139 and PHerc0814 (AUC gain 0.039 on each); it does not carry over between scrolls. [Finding 32](docs/FINDINGS.md#pipeline-and-reader-checks)
 
 The [full findings record](docs/FINDINGS.md) keeps the original numbering, controls and corrections. The [results ledger](docs/results.json) contains the measurements.
 

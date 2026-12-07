@@ -13732,5 +13732,117 @@
    "compute": "17 Hugging Face cpu-upgrade Jobs, 15 to 26 min each, under 0.25 USD in all",
    "source": "docs/tools/slicechains.md"
   }
+ ],
+ "finesheet_checks": [
+  {
+   "key": "finesheet_thin_gaps_pherc0139_20261027",
+   "label": "Model output",
+   "scroll": "PHerc0139",
+   "set": "240 fresh 48^3 crops of the 0728 frame in z 3650 to 4150 (prep.py RULE 1, digest 9b8d12b39c40, seed 27102026); 220 counted",
+   "endpoint": "mean per-crop AUC (flank papyrus above thin-gap air, truth from the registered 1.129 um scan) of the a1 papyrus head minus the better of upsampled and sharpened CT; 2,000 bootstrap resamples of 128-voxel blocks (seed 29)",
+   "verdict": "PASS",
+   "auc_gain": [
+    0.039,
+    0.0323,
+    0.0462
+   ],
+   "auc": {
+    "model_mask": 0.8133,
+    "model_int": 0.7837,
+    "ct_up": 0.7744,
+    "ct_sharp": 0.7728,
+    "m7": 0.5138
+   },
+   "ba_gain_vs_ct_sharp": [
+    0.0298,
+    0.0241,
+    0.0355
+   ],
+   "recall_w0_1": {
+    "model_mask": 0.4981,
+    "ct_sharp": 0.4859
+   },
+   "recall_w1_2": {
+    "model_mask": 0.7415,
+    "ct_sharp": 0.7114
+   },
+   "crops_better": 199,
+   "counted": 220,
+   "shift_control_auc_drop": 0.2061,
+   "dev": {
+    "a0_auc": 0.801,
+    "a1_auc": 0.833,
+    "ct_sharp_auc": 0.811
+   },
+   "run_utc": "2026-10-27",
+   "source": "docs/FINDINGS.md",
+   "scan_um": {
+    "fine": 1.129,
+    "coarse": 9.362
+   },
+   "bar_auc_gain": 0.01,
+   "ci_percent": 95,
+   "shift_control_voxels": 1.5
+  },
+  {
+   "key": "finesheet_thin_gaps_pherc0814_20261027",
+   "label": "Model output",
+   "scroll": "PHerc0814",
+   "set": "240 fresh 48^3 crops of frame 20250804134230 in z 6084 to 6684 (prep.py rule 3, digest 99fe37d5c547, seed 28102026, crop list sha256 a470993cb3b748b45e1e00ad80626b03f24fc82f93aea3ee3d121357bcdee7ba); 239 counted",
+   "endpoint": "mean per-crop AUC (flank papyrus above thin-gap air, truth from the registered 1.129 um scan 20260521123630) of the a2 papyrus head minus the better of upsampled and sharpened CT; 2,000 bootstrap resamples of 128-voxel blocks (seed 29)",
+   "verdict": "PASS",
+   "auc_gain": [
+    0.0394,
+    0.0377,
+    0.0413
+   ],
+   "auc": {
+    "model_mask": 0.8667,
+    "model_int": 0.8563,
+    "ct_up": 0.7877,
+    "ct_sharp": 0.8273,
+    "m7": 0.5048
+   },
+   "ba_gain_vs_ct_sharp": [
+    0.0214,
+    0.0181,
+    0.0247
+   ],
+   "recall_w0_1": {
+    "model_mask": 0.6792,
+    "ct_sharp": 0.6117
+   },
+   "recall_w1_2": {
+    "model_mask": 0.8966,
+    "ct_sharp": 0.8487
+   },
+   "crops_better": 236,
+   "counted": 239,
+   "shift_control_auc_drop": 0.2662,
+   "zero_shot_pherc0139_a1": {
+    "auc": 0.7302,
+    "auc_gain": [
+     -0.097,
+     -0.103,
+     -0.091
+    ],
+    "crops_better": 1,
+    "dev_auc": 0.7517,
+    "note": "a1 (sha256 5f6ac431...) with the CT standardized by PHerc0814 dev statistics; reported only; does not transfer"
+   },
+   "dev": {
+    "a2_auc": 0.8626,
+    "ct_sharp_auc": 0.8216,
+    "a1_zero_shot_auc": 0.7517
+   },
+   "run_utc": "2026-10-27",
+   "source": "docs/FINDINGS.md",
+   "scan_um": {
+    "fine": 1.129,
+    "coarse": 9.362
+   },
+   "bar_auc_gain": 0.01,
+   "ci_percent": 95
+  }
  ]
 }

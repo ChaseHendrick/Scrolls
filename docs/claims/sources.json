@@ -6,6 +6,21 @@
   "docs/pipeline-october-2026.md"
  ],
  "blocks": {
+  "a-fine-scan-can-teach-the-coarse-ct": {
+   "line": 306,
+   "sources": {
+    "r:finesheet_checks/0": "5691024a2bf7e5387ac4d132e0a2d4f575957dd3a488657dd4dd537ef9844dae",
+    "r:finesheet_checks/1": "7014da7d73a4e5b0ef1574e068b9dbc602940ff2e979465a79f85a1d1efc8b57"
+   }
+  },
+  "a-network-trained-against-a-scroll-s-own": {
+   "line": 37,
+   "sources": {
+    "r:finesheet_checks/0": "5691024a2bf7e5387ac4d132e0a2d4f575957dd3a488657dd4dd537ef9844dae",
+    "r:finesheet_checks/1": "7014da7d73a4e5b0ef1574e068b9dbc602940ff2e979465a79f85a1d1efc8b57"
+   },
+   "doc": "docs/FINDINGS.md"
+  },
   "a-threshold-taken-from-a-training-segment-misses": {
    "line": 41,
    "sources": {
@@ -155,7 +170,7 @@
   "labelsnap-moved-published-surface-labels-closer-to-the": {
    "line": 16,
    "sources": {
-    "docs/results.json": "c690346f0a963306577884c5e793e9006de3fac94ce62987b49ebb6ec3b85630",
+    "docs/results.json": "4f9ac9af5d09460290ba7b60bf596b5df3401e886831fbb83c317cf6c5fcdae1",
     "docs/tools/snapped-labels.md": "32643a2aa916dee0b23927d0dc0f14eb945f22528c108ff5fa7524f53a0cf538"
    },
    "doc": "docs/FINDINGS.md"
