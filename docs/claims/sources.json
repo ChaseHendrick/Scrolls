@@ -69,6 +69,13 @@
    },
    "doc": "docs/pipeline-october-2026.md"
   },
+  "comparing-the-88-kev-and-54-kev-scans": {
+   "line": 37,
+   "sources": {
+    "r:dualink_checks/0": "83108fcd99d9f796ceda1c61d581bdba007ba9613d71d015958a71288b33cbbb"
+   },
+   "doc": "docs/FINDINGS.md"
+  },
   "cross-trace-agreement-suggests-a-label-free-triage": {
    "line": 47,
    "sources": {
@@ -155,7 +162,7 @@
   "labelsnap-moved-published-surface-labels-closer-to-the": {
    "line": 16,
    "sources": {
-    "docs/results.json": "c690346f0a963306577884c5e793e9006de3fac94ce62987b49ebb6ec3b85630",
+    "docs/results.json": "a5c8207748ca8ce9ab569f2e7cf49dbbbc774d35ab0bbd156338319323a9ffd3",
     "docs/tools/snapped-labels.md": "32643a2aa916dee0b23927d0dc0f14eb945f22528c108ff5fa7524f53a0cf538"
    },
    "doc": "docs/FINDINGS.md"
@@ -182,6 +189,12 @@
    "reasons": {
     "1": "context: label value for surface",
     "2": "context: label value for ignore"
+   }
+  },
+  "no-lead-shortcut-for-ink-on-two-paris": {
+   "line": 306,
+   "sources": {
+    "r:dualink_checks/0": "83108fcd99d9f796ceda1c61d581bdba007ba9613d71d015958a71288b33cbbb"
    }
   },
   "on-pherc0139-w045-which-v8in-never-saw-but": {
