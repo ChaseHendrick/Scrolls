@@ -2,11 +2,16 @@
 less regular. No network."""
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
+    import scipy  # noqa: F401  (the neighbour search)
+except ImportError:
+    np = None
 
 from kit import fiberdensity as fd
 
 
+@unittest.skipIf(np is None, "numpy and scipy not installed")
 class FiberDensityTest(unittest.TestCase):
     def test_selftest_recovers_planted_spacings(self):
         res = fd.selftest()
