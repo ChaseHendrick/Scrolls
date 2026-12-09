@@ -1,10 +1,16 @@
 """Tests for kit.carbon (ScrollSim physics model 3, carbonization)."""
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
+    import scipy  # noqa: F401  (pyflakes: needed only to skip)
+    HAVE = True
+except ImportError:
+    HAVE = False
 
-from kit import carbon as cb
-from kit import scrollsim2 as s2
+if HAVE:
+    from kit import carbon as cb
+    from kit import scrollsim2 as s2
 
 
 def pts(shape, n=20000, seed=0):
@@ -12,6 +18,7 @@ def pts(shape, n=20000, seed=0):
     return np.c_[rng.uniform(0, shape[2], n), rng.uniform(0, shape[1], n), rng.uniform(0, shape[0], n)]
 
 
+@unittest.skipUnless(HAVE, "needs numpy and scipy")
 class Carbon(unittest.TestCase):
     def test_params(self):
         with self.assertRaises(cb.CarbonError):

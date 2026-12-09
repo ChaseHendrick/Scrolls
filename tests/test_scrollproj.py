@@ -3,9 +3,15 @@ import json
 import math
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
+    import scipy  # noqa: F401  (pyflakes: needed only to skip)
+    HAVE = True
+except ImportError:
+    HAVE = False
 
-from kit import scrollproj as sp
+if HAVE:
+    from kit import scrollproj as sp
 
 
 def disk(n, frac=0.3):
@@ -18,6 +24,7 @@ def centre(g, half=6):
     return g[n - half:n + half, n - half:n + half]
 
 
+@unittest.skipUnless(HAVE, "needs numpy and scipy")
 class Params(unittest.TestCase):
     def test_unknown_and_bad(self):
         with self.assertRaises(sp.ProjError):
@@ -53,6 +60,7 @@ class Params(unittest.TestCase):
         json.dumps(sp.report(p))
 
 
+@unittest.skipUnless(HAVE, "needs numpy and scipy")
 class Physics(unittest.TestCase):
     N = 64
     QUIET = {"photons": 1e12, "n_flats": 1e6}
@@ -133,6 +141,7 @@ class Physics(unittest.TestCase):
         self.assertTrue(np.isfinite(g).all())
 
 
+@unittest.skipUnless(HAVE, "needs numpy and scipy")
 class Helpers(unittest.TestCase):
     def test_pool_quantize_taper(self):
         a = np.arange(16, dtype=float).reshape(4, 4)

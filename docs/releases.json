@@ -927,7 +927,7 @@
         {
           "id": "carbon",
           "name": "ScrollSim physics: carbonization",
-          "line": "Adds carbonization to ScrollSim's plies: density drift through the roll, gas voids, blisters between plies and shrinkage cracks across the fibres.",
+          "line": "Adds carbonization to ScrollSim's plies: density drift through the roll, gas voids, blisters between plies and shrinkage cracks across the fibers.",
           "area": "Training",
           "released": "2026-12-09",
           "version": "1.0",
