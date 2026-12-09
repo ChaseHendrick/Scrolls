@@ -17,7 +17,7 @@ Turns a simulated scroll slice into CT the way a synchrotron makes it: projectio
 | Writes | `phantom --out` and `slice --out`: one .npy |
 | Go-ahead | Not needed (CPU, local) |
 | Released | Public `main`, ScrollSim physics models (9 Dec 2026) |
-| Checked | 2026-12-09 against commit `112c8b9` |
+| Checked | 2026-12-09 against commit `7732343` |
 
 ## What it does
 
@@ -164,8 +164,8 @@ CPU only, 0 USD. Measured 5 Dec 2026 in the cloud container (4 cores): 60 to 75 
 
 ## History
 
-- 2026-12-05: first version (ported in `112c8b9`); unsharp moved before the log after the literature check read nabu's source.
-- 2026-12-09: released on public `main` (`112c8b9`).
+- 2026-12-05: first version (ported in `7732343`); unsharp moved before the log after the literature check read nabu's source.
+- 2026-12-09: released on public `main` (`7732343`).
 
 ## Related
 

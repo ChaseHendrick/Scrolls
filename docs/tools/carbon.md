@@ -17,7 +17,7 @@ Adds what carbonization does to papyrus to any ScrollSim scroll's plies: density
 | Writes | Nothing |
 | Go-ahead | Not needed |
 | Released | Public `main`, ScrollSim physics models (9 Dec 2026) |
-| Checked | 2026-12-09 against commit `112c8b9` |
+| Checked | 2026-12-09 against commit `7732343` |
 
 ## What it does
 
@@ -118,8 +118,8 @@ CPU only, 0 USD. Adds a few hashed lookups per ply sample (about 20 percent more
 
 ## History
 
-- 2026-12-05: first version (ported in `112c8b9`).
-- 2026-12-09: released on public `main` (`112c8b9`); works on any scroll with kit.scrollsim2's `ply_fiber` hook.
+- 2026-12-05: first version (ported in `7732343`).
+- 2026-12-09: released on public `main` (`7732343`); works on any scroll with kit.scrollsim2's `ply_fiber` hook.
 
 ## Related
 
