@@ -29,7 +29,8 @@ since 1.8.0, PHerc1667 and PHerc0172 since 1.10.0), over X-ray CT that your brow
 Since 1.9.0 it also draws the coverage-polished Center Finder lines (twelve from dataset release v2.4, three more
 on 2.4 µm scans from v2.6) as the newest version of each line, with the original kept and drawn faded as
 superseded (the dataset's superseded_by). Since 1.10.0 the lines come from center lines v2.6.1: 57 lines on 35
-scans.
+scans. Since 1.15.0 the page shows only the best Center Finder line per scan; the older versions stay in
+the dataset, and every line shown has CT end grades ([below](#ct-end-grades-on-every-shown-line-1150)).
 
 - **Array**: every scan's lines side by side, heights to scale in millimeters: the prize scans in the front two rows
   (people's lines, then the Center Finder's), the other public scans in the back row. Each maker has its own color
@@ -126,6 +127,23 @@ gray), in the Data tables (`role` per line, `best line` per scan), in the `lines
 `umbilici.json` downloads, and in `lines()`, `at()` and `best()` for agents. Best means first in that order, not
 checked against the CT: no person has compared the lines on a scan.
 
+## CT end grades on every shown line (1.15.0)
+
+Before 1.15.0 only the first Center Finder lines carried CT end grades, so every scan, whose best line is a person's
+line or a Center Finder v2 line, read UNVERIFIED. Since 1.15.0 (dataset release v2.10, 9 Dec 2026) every line the page
+shows has a grade at each end from the same automatic CT end check, run unchanged (rule version 1): people's lines
+and each scan's Center Finder line. The page shows only the best Center Finder line per scan (the one the ranking
+above picks among the Center Finder versions); older versions (the first Center Finder lines, the polished lines and
+earlier v2 lines) stay in the dataset but leave the page, its key and its downloads. Other people's lines are shown as
+before.
+
+Some ends were not read: their CT lies in a region we hold back for a held-out test, so the check did not open it. Such
+an end says **not checked (reserved region)** with the caution light, never PASS. A line's grade comes from both ends:
+FLAG when an end is flagged, VOID when an end could not be judged, PASS only when both ends passed, **PARTIAL** when
+one end passed and the other was not checked, and **UNCHECKED** when neither was. One passing end never makes a line
+PASS. The 9 Dec 2026 run judged 116 ends of 58 lines: 26 PASS, 25 FLAG and 3 VOID; 58 ends were not checked because their CT lies in a reserved region, and 4 ends on two 2.4 µm scans (PHercParis3, PHercParis4) were not run yet (over that run's time limit; they read not checked). By its best line, 6 scans pass, 10 are flagged, 1 is VOID and 18 are unchecked. Model output: an automatic check against a CT estimate of the center; no end was checked on CT
+by a person.
+
 Version 1.14.1 binds scan summaries, traffic lights, hover labels, exports and the API to that best line. Scan exports and `scans()` identify it with `best_file` and `best_sha256`. A line without a CT-center end grade is `UNVERIFIED`, with a caution light; model cards show that status explicitly. Historical flags stay on their original line cards. Mask containment is a separate check and does not establish CT-center accuracy. This change adds no new CT checks or public grades.
 
 ## Ends outside the scroll
@@ -168,7 +186,7 @@ The page is driven from the console or a headless browser through `window.umbili
 
 | Call | Returns or does |
 | --- | --- |
-| `scans()` | every scan: scroll, scan id, volume, voxel size, shape, prize lists, sources, best (the source of its best line), best_file, best_sha256, best-line end grade (UNVERIFIED if absent) |
+| `scans()` | every scan: scroll, scan id, volume, voxel size, shape, prize lists, sources, best (the source of its best line), best_file, best_sha256, best-line end grade (PASS, FLAG, VOID, PARTIAL, UNCHECKED, or UNVERIFIED if absent) |
 | `lines(scroll)` | that scan's lines with control points `[x, y, z]` in level-0 voxels, every point of the file, `role` (`best`, `alternate` or `unused`) and `outside` (points hidden at each end, or null with `outside_why`) |
 | `at(scroll, z)` | each line's `[x, y]` at height `z` (linear between control points) and its `role` |
 | `best(scroll)` | that scan's best line (the glowing one, the line kit takes by default) with its points, or null |
@@ -180,7 +198,7 @@ The page is driven from the console or a headless browser through `window.umbili
 | `table('lines' or 'scans')`, `csv('lines' or 'scans' or 'points')` | the Data tables as objects or CSV text |
 | `guide(tab)`, `data(tab)` | open the guide (`basics`, `vc3d`, `research`, `data`, `credits`) or the Data tables |
 | `bench(n)` | renders `n` frames and returns milliseconds per frame and the pixel ratio |
-| `show(kind, name, on)` | shows or hides lines: `kind` `'source'` with a maker (`bucket`, `drobkov`, `tauil`, `dopico`, `finder`, `finder-polished`, `finder-v2`) or `'line'` with `SCROLL:SOURCE`; `on` true or false, omitted toggles; returns `{off}`, also kept in the URL as `off=` |
+| `show(kind, name, on)` | shows or hides lines: `kind` `'source'` with a maker shown on the page (`bucket`, `drobkov`, `tauil`, `dopico`, and the Center Finder source of each scan's best Center Finder line, `finder-v2` today) or `'line'` with `SCROLL:SOURCE`; `on` true or false, omitted toggles; returns `{off}`, also kept in the URL as `off=` |
 | `settings(obj)` | read or change the viewer settings: `glow` (0 to 3), `radius` (0 to 1), `quality` (`auto`, `high`, `low`), `film`, `spin`, `inset` (the slice panel shown), `turn` (the slice turns with the 3D view) |
 
 URL parameters: `?mode=scan&scan=PHerc0191&z=10400`, `?mode=lasagna&scan=PHerc0175A&z=6400`, `?ex=5`, `?outside=1`,

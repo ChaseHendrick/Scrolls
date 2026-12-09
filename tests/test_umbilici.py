@@ -199,7 +199,7 @@ class BuildLines(unittest.TestCase):
         self.assertLess(rank.index("KIND_RANK"), rank.index("isOld"))
         self.assertLess(rank.index("isOld"), rank.index("finder-polished"))
         boot = app[app.index("// ---------- boot"):]
-        self.assertIn("assignRoles(await liveData(", boot)
+        self.assertIn("assignRoles(onlyBestFinder(await liveData(", boot)
         for role in ("best", "alternate", "unused"):
             self.assertIn(f".role.{role} ", (SPACE / "style.css").read_text(), role)
 
@@ -239,6 +239,35 @@ class BuildLines(unittest.TestCase):
         self.assertEqual(line["ends"]["low"], {"grade": "PASS", "recapped": True, "D_mm": 1.1})
         self.assertEqual(line["usable"], ["low"])
         self.assertFalse(line["untested"])
+
+    def test_a_reserved_end_is_never_read_as_pass(self):
+        # 1.15.0: an end whose CT lies in a reserved region is not read; the build keeps its marker and the line is
+        # PARTIAL (one end passed), never PASS
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            fake_dataset(root)
+            ix = json.loads((root / "index.json").read_text())
+            c = ix["files"][2]
+            c["ct_ends"] = {"low": {"grade": "PASS", "recapped": False, "D_mm": 1.2, "sweep_D_mm": 9.0},
+                            "high": {"grade": "NOT_CHECKED", "reserved": True, "reason": "reserved region"}}
+            (root / "index.json").write_text(json.dumps(ix))
+            out = root / "lines.json"
+            with built():
+                build_lines.main(root, out)
+            line = json.loads(out.read_text())["scrolls"][1]["lines"][0]
+        self.assertEqual(line["grade"], "PARTIAL")
+        self.assertEqual(line["ends"]["high"], {"grade": "NOT_CHECKED", "reserved": True, "reason": "reserved region"})
+
+    def test_line_grade_rule(self):
+        g = build_lines.line_grade
+        nc = {"grade": "NOT_CHECKED", "reserved": True, "reason": "reserved region"}
+        self.assertIsNone(g({}))
+        self.assertEqual(g({"low": {"grade": "PASS"}, "high": {"grade": "PASS"}}), "PASS")
+        self.assertEqual(g({"low": {"grade": "PASS"}, "high": nc}), "PARTIAL")
+        self.assertEqual(g({"low": {"grade": "PASS"}}), "PARTIAL")
+        self.assertEqual(g({"low": nc, "high": nc}), "UNCHECKED")
+        self.assertEqual(g({"low": {"grade": "FLAG"}, "high": nc}), "FLAG")
+        self.assertEqual(g({"low": {"grade": "VOID"}, "high": {"grade": "PASS"}}), "VOID")
 
     def test_scans_off_the_prize_page_come_last_and_untested_grades_are_marked(self):
         # v2.3 adds public scans that are not on the prize page; they follow the prize scans, and a Center Finder

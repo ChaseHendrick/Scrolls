@@ -7,7 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-const VERSION = '1.14.1';
+const VERSION = '1.15.0';
 const DATASET = 'https://huggingface.co/datasets/SharpMeow/vesuvius-center-lines';
 const LASAGNA_SCROLL = 'PHerc0175A';
 const ICE = new THREE.Color('#89f0ff');
@@ -133,6 +133,18 @@ function assignRoles(data) {
   return data;
 }
 const isBest = (l) => l.role === 'best';
+// Chase's Center Finder versions (finder, finder-polished, finder-v2, ...): only the best one per scan is shown, the
+// one byRank picks among them; superseded versions stay in the dataset but leave the page, its legend and its exports
+const isCenterFinder = (l) => l.source.startsWith('finder');
+function onlyBestFinder(data) {
+  for (const s of data.scrolls) {
+    const keep = [...s.lines].filter(isCenterFinder).sort(byRank)[0];
+    s.lines = s.lines.filter((l) => !isCenterFinder(l) || l === keep);
+  }
+  const used = new Set(data.scrolls.flatMap((s) => s.lines.map((l) => l.source)));
+  data.sources = Object.fromEntries(Object.entries(data.sources).filter(([k]) => used.has(k)));
+  return data;
+}
 // lines the visitor switched off: a whole maker (legend) or one line (scan card); kept in the URL as off=
 const OFF = { src: new Set(), line: new Set() };
 const lineKey = (s, l) => `${s.scroll}:${l.source}`;
@@ -140,6 +152,20 @@ const shown = (s, l) => !OFF.src.has(l.source) && !OFF.line.has(lineKey(s, l));
 const hasFinder = (s) => s.lines.some(isFinder);
 // Scan summaries always describe the same version that glows, never a superseded finder.
 const lineGrade = (l) => l?.grade || 'UNVERIFIED';
+// a line's grade from its per-end CT grades (tools/build_lines.py line_grade() is the same rule): FLAG when an end is
+// flagged, VOID when an end could not be judged, PASS only when both ends passed, PARTIAL when one end passed and the
+// other was not checked (its CT lies in a region reserved for a held-out test, or no papyrus ends are on record), and
+// UNCHECKED when no end was checked. One passing end never makes a line PASS.
+function gradeFromEnds(ends) {
+  const g = Object.values(ends || {}).map((e) => e.grade);
+  if (!g.length) return null;
+  if (g.includes('FLAG')) return 'FLAG';
+  if (g.includes('VOID')) return 'VOID';
+  if (g.length >= 2 && g.every((x) => x === 'PASS')) return 'PASS';
+  return g.includes('PASS') ? 'PARTIAL' : 'UNCHECKED';
+}
+const notChecked = (e) => !!e && e.grade === 'NOT_CHECKED';
+const whyNot = (e) => e.reserved ? 'reserved region' : (e.reason || 'not checked');
 function gradeOf(s) { return lineGrade(bestOf(s)); }
 function summaryOf(s) {
   const l = bestOf(s);
@@ -152,9 +178,10 @@ function lightOf(l) {
   if (!l.grade || l.grade === 'UNVERIFIED') return 'caution';
   if (l.grade === 'FLAG') return 'bad';
   const recap = l.ends && Object.values(l.ends).some((e) => e.recapped);
-  return l.grade === 'VOID' || l.untested || recap ? 'caution' : 'good';
+  const unread = l.ends && Object.values(l.ends).some(notChecked);
+  return l.grade !== 'PASS' || l.untested || recap || unread ? 'caution' : 'good';
 }
-const LIGHT_WORD = { good: 'both ends passed the CT end check', caution: 'caution: no CT end check, a CT recap, an end the check could not judge, or a scan the check was not tuned for', bad: 'an end was flagged by the CT end check' };
+const LIGHT_WORD = { good: 'both ends passed the CT end check', caution: 'caution: no CT end check, an end not checked (reserved region), a CT recap, an end the check could not judge, or a scan the check was not tuned for', bad: 'an end was flagged by the CT end check' };
 const onPrize = (s) => s.first_letters || s.grand_prize;
 function numberWords(n) {
   const ones = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
@@ -172,9 +199,13 @@ function usable(l) {
   const m = /usable ends: ([a-z, ]+)/.exec(l.note || ''); return m ? m[1] : null;
 }
 // one end's grade as the dataset words it, e.g. "low PASS (CT recap)"
-function endText(l, k) { const e = l.ends && l.ends[k]; return e ? `${k} ${e.grade}${e.recapped ? ' (CT recap)' : ''}` : ''; }
+function endText(l, k) { const e = l.ends && l.ends[k]; return !e ? '' : notChecked(e) ? `${k} not checked (${whyNot(e)})` : `${k} ${e.grade}${e.recapped ? ' (CT recap)' : ''}`; }
 // the same, as colored HTML
-function endHTML(l, k) { const e = l.ends && l.ends[k]; return e ? `<span class="end">${k} <span class="grade ${e.grade}">${e.grade}</span>${e.recapped ? '<span class="rc">CT recap</span>' : ''}</span>` : ''; }
+function endHTML(l, k) {
+  const e = l.ends && l.ends[k]; if (!e) return '';
+  if (notChecked(e)) return `<span class="end">${k} <span class="grade NOT_CHECKED lt-caution" title="this end's CT was not read: ${whyNot(e)}">not checked (${whyNot(e)})</span></span>`;
+  return `<span class="end">${k} <span class="grade ${e.grade}">${e.grade}</span>${e.recapped ? '<span class="rc">CT recap</span>' : ''}</span>`;
+}
 function endsHTML(l) { return `<span class="ends">${['low', 'high'].map((k) => endHTML(l, k)).filter(Boolean).join('')}</span>`; }
 function endsText(l) { return l.ends && Object.keys(l.ends).length ? ['low', 'high'].map((k) => endText(l, k)).filter(Boolean).join(', ') : ''; }
 const GRADE_TEXT = {
@@ -182,6 +213,8 @@ const GRADE_TEXT = {
   PASS: 'both ends passed the automatic CT end check',
   FLAG: 'the automatic CT end check flagged an end: there the line sits more than 4 mm from the center the CT shows',
   VOID: 'the end check could not judge this line',
+  PARTIAL: 'one end passed the automatic CT end check and the other was not checked (its CT lies in a region reserved for a held-out test, or no papyrus ends are on record), so the line is not graded PASS',
+  UNCHECKED: 'neither end was checked: their CT lies in regions reserved for held-out tests, or no papyrus ends are on record',
 };
 const UNTESTED = 'the CT end check was tuned on 1.2 m (about 9 µm) scans only; on this scan its grades are untested, so no end is marked usable';
 
@@ -794,8 +827,9 @@ function buildCard(s) {
       : l.superseded_by ? '<div class="note">Unused: superseded by the newer version of this line on this card (NEWEST). Kept for comparison and drawn gray.</div>'
       : l.role === 'unused' ? '<div class="note">Unused: its author withdrew it. Kept for comparison and drawn gray.</div>'
       : '<div class="note">Alternate: a current line that the default passes over; a person\'s line comes first, then the newest Center Finder line. Drawn gray.</div>';
+    const ct = ends ? `<div class="note">CT end check: ${endsHTML(l)}${l.untested ? ` <span class="dim">(untested: ${UNTESTED})</span>` : ''}</div>` : '';
     const note = f ? `<div class="note">${ends ? `CT end check: ${endsHTML(l)}` : `${GRADE_TEXT[l.grade] || 'No CT end check'}.`}</div><div class="note">${l.untested ? `Untested: ${UNTESTED}. ` : ''}Usable ends: ${usable(l) || 'see note'}. Model output: no end has been checked on CT by a person.</div>`
-      : (l.note ? `<div class="note">${l.note}${/[.!?]$/.test(l.note.trim()) ? '' : '.'}</div>` : '');
+      : ct + (l.note ? `<div class="note">${l.note}${/[.!?]$/.test(l.note.trim()) ? '' : '.'}</div>` : '');
     const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
     const k = lineKey(s, l);
     return `<div class="ln${shown(s, l) ? '' : ' off'}"><div class="who"><span class="name"><label class="show" title="show or hide this line"><input type="checkbox" data-line="${k}"${OFF.line.has(k) ? '' : ' checked'}${OFF.src.has(l.source) ? ' disabled' : ''}></label><b style="color:${isBest(l) ? hexOf(l) : GRAY_HEX}">${src.label}</b></span><span class="tags">${ver}${grade}</span></div>
@@ -960,7 +994,8 @@ function cellHTML(k, v) {
   if (v == null || v === '') return '<span class="dim">·</span>';
   if (k === 'grade') return `<span class="grade ${v}">${v}</span>`;
   if (k === 'role') return `<span class="role ${v}" title="${ROLE_TEXT[v]}">${v}</span>`;
-  if (k === 'ct_end_low' || k === 'ct_end_high') { const m = /^(\w+) (PASS|FLAG)( \(CT recap\))?$/.exec(v); if (m) return `<span class="end"><span class="grade ${m[2]}">${m[2]}</span>${m[3] ? '<span class="rc">CT recap</span>' : ''}</span>`; }
+  if ((k === 'ct_end_low' || k === 'ct_end_high') && / not checked \(/.test(v)) return `<span class="end"><span class="grade NOT_CHECKED lt-caution">${v.replace(/^\w+ /, '')}</span></span>`;
+  if (k === 'ct_end_low' || k === 'ct_end_high') { const m = /^(\w+) (PASS|FLAG|VOID)( \(CT recap\))?$/.exec(v); if (m) return `<span class="end"><span class="grade ${m[2]}">${m[2]}</span>${m[3] ? '<span class="rc">CT recap</span>' : ''}</span>`; }
   if (k === 'sha256') return `<button class="lk mono" data-copy="${v}" data-what="sha256 copied">${v.slice(0, 10)}…</button>`;
   if (typeof v === 'boolean') return v ? 'yes' : '<span class="dim">no</span>';
   if (k === 'coverage') return `${fmt(v * 100, 0)}%`;
@@ -1166,12 +1201,12 @@ async function newScan(name, sc, vol) {
   return { scroll: name, scan: sc.scan, volume: vol, zarr, voxel_um: parseFloat(vol.match(/-([0-9.]+)um-/)[1]),
     shape: pyramid[0].shape, levels: levels.length, pyramid };
 }
-// one line as data/lines.json holds it (tools/build_lines.py makes the same fields)
+// one line as data/lines.json holds it (tools/build_lines.py makes the same fields; END_KEYS is its END_KEYS)
+const END_KEYS = ['grade', 'recapped', 'D_mm', 'reserved', 'reason'];
 async function liveLine(f, had, at) {
   const ends = {};
-  for (const [k, e] of Object.entries(f.ct_ends || {})) { ends[k] = {}; for (const q of ['grade', 'recapped', 'D_mm']) if (q in e) ends[k][q] = e[q]; }
-  let grade = null;
-  if (Object.keys(ends).length) grade = Object.values(ends).some((e) => e.grade !== 'PASS') ? 'FLAG' : 'PASS';
+  for (const [k, e] of Object.entries(f.ct_ends || {})) { ends[k] = {}; for (const q of END_KEYS) if (q in e) ends[k][q] = e[q]; }
+  let grade = gradeFromEnds(ends);
   else { const m = (f.note || '').match(/end check (PASS|FLAG|VOID)/); if (m) grade = m[1]; }
   let points = had?.points, stamp = had?.stamp, usable = had ? had.usable : null;
   if (!had) {
@@ -1190,7 +1225,7 @@ async function liveLine(f, had, at) {
 
 // ---------- boot ----------
 (async () => {
-  S.data = assignRoles(await liveData(await getJSON('data/lines.json')));
+  S.data = assignRoles(onlyBestFinder(await liveData(await getJSON('data/lines.json'))));
   for (const k of Object.keys(S.data.sources)) SRC_HEX[k] ||= SRC_OTHER;
   try { S.las = await getJSON('data/lasagna/meta.json'); } catch { S.las = null; document.querySelector('.chip.las').disabled = true; }
   const nPrize = S.data.scrolls.filter(onPrize).length, nOther = S.data.scrolls.length - nPrize;
