@@ -1207,7 +1207,7 @@ async function liveLine(f, had, at) {
   const ends = {};
   for (const [k, e] of Object.entries(f.ct_ends || {})) { ends[k] = {}; for (const q of END_KEYS) if (q in e) ends[k][q] = e[q]; }
   let grade = gradeFromEnds(ends);
-  else { const m = (f.note || '').match(/end check (PASS|FLAG|VOID)/); if (m) grade = m[1]; }
+  if (!Object.keys(ends).length) { const m = (f.note || '').match(/end check (PASS|FLAG|VOID)/); if (m) grade = m[1]; }
   let points = had?.points, stamp = had?.stamp, usable = had ? had.usable : null;
   if (!had) {
     const doc = await getJSON(at(f.file)), md = doc.metadata || {};

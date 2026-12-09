@@ -77,3 +77,22 @@ class GradeBinding(unittest.TestCase):
     def test_only_the_best_center_finder_is_shown(self): self.check_case('onlybest')
 
 if __name__ == '__main__': unittest.main(verbosity=2)
+
+
+class AppParses(unittest.TestCase):
+    """The whole app.js must parse: the binding tests above lift single functions and never load the module."""
+
+    def test_app_js_parses(self):
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        import tempfile
+        app = Path(__file__).resolve().parents[1] / "spaces" / "umbilici" / "app.js"
+        # checked as .mjs: node 22 can pass a broken .js file outside a "type": "module" package
+        with tempfile.TemporaryDirectory() as d:
+            mjs = Path(d) / "app.mjs"
+            mjs.write_text(app.read_text(encoding="utf-8"), encoding="utf-8")
+            r = subprocess.run([node, "--check", str(mjs)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
