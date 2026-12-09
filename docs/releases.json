@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2026-12-05",
+      "released": "2026-12-09",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -911,6 +911,30 @@
           "command": "python -m kit.scrollfast bench --crop t01",
           "page": "docs/tools/scrollfast.md",
           "evidence": "[bench](docs/evidence/2026-12-02-scrollfast-bench/README.md), [tests](tests/test_scrollfast.py)"
+        },
+        {
+          "id": "scrollproj",
+          "name": "ScrollSim physics: projection-domain CT",
+          "line": "Renders ScrollSim slices through a synchrotron's chain: propagation, photon noise, detector blur, rings, the scan's own phase retrieval and back-projection.",
+          "area": "Training",
+          "released": "2026-12-09",
+          "version": "1.0",
+          "summary": "Optional and off by default: nothing in kit.scrollsim2 calls it, so default ScrollSim renders are unchanged. Scan presets come from a scan's own record (voxel size, energy, propagation distance, Paganin and unsharp as nabu applies them). Its tests are physics controls that can fail: a disk reconstructs at its density, raw propagation shows fringes the retrieval removes, noise halves at four times the photons, flat-field errors land on rings about the axis. Simulated CT, never a scan; it has not yet made slices our realism critics mistake for real CT.",
+          "command": "python -m kit.scrollproj phantom --preset absorption --n 128 --set photons=1e9",
+          "page": "docs/tools/scrollproj.md",
+          "evidence": "[tests](tests/test_scrollproj.py), [literature check](docs/logs/2026-12-05-scrollsim-physics-literature.md)"
+        },
+        {
+          "id": "carbon",
+          "name": "ScrollSim physics: carbonization",
+          "line": "Adds carbonization to ScrollSim's plies: density drift through the roll, gas voids, blisters between plies and shrinkage cracks across the fibres.",
+          "area": "Training",
+          "released": "2026-12-09",
+          "version": "1.0",
+          "summary": "carbon_class(Scroll2) wraps kit.scrollsim2's new ply_fiber hook (kit.scrollfast inherits it) with four hashed factors of physical size and orientation; labels and geometry are unchanged, and amp 0 equals the base scroll bit for bit. Parameters are provisional literature values (the literature check, section 3), never fitted to a realism critic. Synthetic data: scores on it say nothing about a real scroll.",
+          "command": "python3 -c \"from kit import carbon as cb, scrollsim2 as s2; cb.carbon_class(s2.Scroll2)(s2.params(preset='smoke'))\"",
+          "page": "docs/tools/carbon.md",
+          "evidence": "[tests](tests/test_carbon.py)"
         },
         {
           "id": "hardcases",

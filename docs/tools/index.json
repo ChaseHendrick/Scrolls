@@ -1744,6 +1744,148 @@
    ]
   },
   {
+   "id": "carbon",
+   "name": "carbon",
+   "tagline": "carbonization in ScrollSim plies",
+   "summary": "Adds what carbonization does to papyrus to any ScrollSim scroll's plies: density drift through the roll, gas voids, blisters between the plies and shrinkage cracks across the fibres.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Training",
+   "commands": [],
+   "imports": [
+    "from kit.carbon import carbon_class"
+   ],
+   "code": [
+    {
+     "path": "kit/carbon.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_carbon.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-09",
+    "commit": "112c8b9"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`carbon`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Training",
+    "Run": "None (library): `from kit.carbon import carbon_class`",
+    "Code": "`kit/carbon.py`",
+    "Tests": "`tests/test_carbon.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy (kit.scrollsim2)",
+    "Runs on": "CPU. A 768 px native window of a carbonized scroll through kit.scrollproj: about 100 s on one core (container, 5 Dec 2026)",
+    "Network": "None",
+    "Writes": "Nothing",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main`, ScrollSim physics models (9 Dec 2026)",
+    "Checked": "2026-12-09 against commit `112c8b9`"
+   },
+   "page": "docs/tools/carbon.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 25,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 26,
+     "end_line": 32,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 33,
+     "end_line": 40,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 41,
+     "end_line": 48,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 49,
+     "end_line": 61,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 62,
+     "end_line": 75,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 76,
+     "end_line": 79,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 80,
+     "end_line": 87,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 88,
+     "end_line": 96,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 97,
+     "end_line": 100,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 101,
+     "end_line": 104,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 105,
+     "end_line": 114,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 115,
+     "end_line": 118,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 119,
+     "end_line": 123,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 124,
+     "end_line": 126,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "centerline",
    "name": "centerline",
    "tagline": "a scroll's center line into your VC3D project in one command",
@@ -17956,6 +18098,153 @@
    ]
   },
   {
+   "id": "scrollproj",
+   "name": "scrollproj",
+   "tagline": "projection-domain CT for ScrollSim",
+   "summary": "Turns a simulated scroll slice into CT the way a synchrotron makes it: projections, propagation, photon noise, detector blur, flat-field rings, the scan's own phase retrieval and filtered back-projection.",
+   "status": "Experimental",
+   "kind": [
+    "kit module",
+    "script"
+   ],
+   "area": "Training",
+   "commands": [
+    "python -m kit.scrollproj params",
+    "phantom",
+    "slice"
+   ],
+   "imports": [
+    "from kit import scrollproj"
+   ],
+   "code": [
+    {
+     "path": "kit/scrollproj.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_scrollproj.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed (CPU, local)"
+   },
+   "checked": {
+    "date": "2026-12-09",
+    "commit": "112c8b9"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`scrollproj`",
+    "Status": "Experimental",
+    "Kind": "kit module,script",
+    "Area": "Training",
+    "Run": "`from kit import scrollproj`; `python -m kit.scrollproj params`, `phantom`, `slice`",
+    "Code": "`kit/scrollproj.py`",
+    "Tests": "`tests/test_scrollproj.py`",
+    "Needs": "Python 3.10 or newer, numpy; scipy for `slice` (kit.scrollsim2)",
+    "Runs on": "CPU. One 768 px object, 552 px region, 1,707 angles: about 60 to 75 s on one core (container, 5 Dec 2026); a 128 px phantom 3 s. The `pilot` scroll's set-up peaks at 5.4 GB once, then 1.2 GB resident",
+    "Network": "None",
+    "Writes": "`phantom --out` and `slice --out`: one .npy",
+    "Go-ahead": "Not needed (CPU, local)",
+    "Released": "Public `main`, ScrollSim physics models (9 Dec 2026)",
+    "Checked": "2026-12-09 against commit `112c8b9`"
+   },
+   "page": "docs/tools/scrollproj.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 27,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 28,
+     "end_line": 36,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 37,
+     "end_line": 44,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 45,
+     "end_line": 52,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 53,
+     "end_line": 89,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 90,
+     "end_line": 112,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 113,
+     "end_line": 116,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 117,
+     "end_line": 125,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 126,
+     "end_line": 142,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 143,
+     "end_line": 146,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 147,
+     "end_line": 150,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 151,
+     "end_line": 160,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 161,
+     "end_line": 164,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 165,
+     "end_line": 169,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 170,
+     "end_line": 173,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "scrollsim2",
    "name": "scrollsim2",
    "tagline": "a full-scale synthetic scroll with exact truth",
@@ -18122,7 +18411,7 @@
     {
      "name": "Related",
      "start_line": 935,
-     "end_line": 944,
+     "end_line": 945,
      "applicable": true
     }
    ]
