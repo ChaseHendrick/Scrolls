@@ -2,8 +2,8 @@
 
 Usage: python3 tools/build_lines.py DATASET_DIR OUT.json [--no-ct]
 DATASET_DIR is a copy of SharpMeow/vesuvius-center-lines (index.json plus lines/). Only the control points, the
-public fields of index.json (with each line's per-end CT end check, ct_ends, graded by line_grade(), an end the
-check did not read kept only as NOT_CHECKED, ct_untested_scan as untested, and superseded_by, the newer version of a line), each file's frame
+public fields of index.json (with each Center Finder line's per-end CT end check, ct_ends, ct_untested_scan
+as untested, and superseded_by, the newer version of a line), each file's frame
 stamp (voxel size, volume name and grid) and its usable_ends are copied; the rest of each file's metadata is not. Scan shapes are read from the
 Vesuvius Challenge open-data bucket.
 
@@ -33,35 +33,6 @@ SOURCES = {
 
 # The frame stamp VC3D reads from an umbilicus file's metadata (villa volume-cartographer/core/src/Umbilicus.cpp).
 STAMP = ("voxelsize_um", "volume", "volume_width", "volume_height", "volume_slices")
-
-
-# the per-end fields copied from index.json ct_ends (app.js END_KEYS)
-END_KEYS = ("grade", "recapped", "D_mm")
-
-
-def end_of(e):
-    """One end as the page holds it (app.js endOf() is the same rule): an end the check did not read keeps only
-    {"grade": "NOT_CHECKED"}, whatever else index.json says about it, so every unchecked end reads the same."""
-    if e.get("grade") == "NOT_CHECKED":
-        return {"grade": "NOT_CHECKED"}
-    return {q: e[q] for q in END_KEYS if q in e}
-
-
-def line_grade(ends):
-    """A line's grade from its per-end CT grades (app.js gradeFromEnds() is the same rule): FLAG when an end is
-    flagged, VOID when an end could not be judged, PASS only when both ends passed, PARTIAL when one end passed and the
-    other was not checked (grade NOT_CHECKED), UNCHECKED when no end
-    was checked, None with no ends. One passing end never makes a line PASS."""
-    g = [e.get("grade") for e in ends.values()]
-    if not g:
-        return None
-    if "FLAG" in g:
-        return "FLAG"
-    if "VOID" in g:
-        return "VOID"
-    if len(g) >= 2 and all(x == "PASS" for x in g):
-        return "PASS"
-    return "PARTIAL" if "PASS" in g else "UNCHECKED"
 
 
 def get_json(url):
@@ -138,11 +109,13 @@ def main(src, out, *flags):
             for p in sorted(pts, key=lambda p: p["z"]):
                 flat += [round(p["x"]), round(p["y"]), round(p["z"])]
             outside, why = check_line([tuple(flat[i:i + 3]) for i in range(0, len(flat), 3)], scan)
-            # v2.2 and later grade each end on CT (index ct_ends); line_grade() makes the line's grade from them.
-            # Older releases carried one grade in the note.
-            ends = {k: end_of(e) for k, e in (f.get("ct_ends") or {}).items()}
-            grade = line_grade(ends)
-            if not ends:
+            # v2.2 and later grade each end on CT (index ct_ends); a line is FLAG if either end is. Older releases
+            # carried one grade in the note.
+            ends = {k: {q: e[q] for q in ("grade", "recapped", "D_mm") if q in e} for k, e in (f.get("ct_ends") or {}).items()}
+            grade = None
+            if ends:
+                grade = "FLAG" if any(e.get("grade") != "PASS" for e in ends.values()) else "PASS"
+            else:
                 m = re.search(r"end check (PASS|FLAG|VOID)", f.get("note", ""))
                 if m:
                     grade = m.group(1)

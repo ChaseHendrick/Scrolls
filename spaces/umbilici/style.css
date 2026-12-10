@@ -97,7 +97,6 @@ body.modal .rail, body.modal .card { overflow: hidden; }
 .src.cf { border-color: rgba(255,179,71,.7); color: var(--amber); }
 .grade { font-size: 9px; letter-spacing: .1em; text-align: right; }
 .grade.PASS { color: var(--pass); } .grade.FLAG { color: var(--flag); } .grade.VOID { color: var(--void); }
-.grade.PARTIAL, .grade.UNCHECKED, .grade.NOT_CHECKED { color: var(--caution); }
 .grade.ut { opacity: .55; text-decoration: underline dotted; }
 .rail li.sep { display: block; color: var(--dim); font-size: 9px; letter-spacing: .12em; padding: 10px 0 4px; cursor: default; pointer-events: none; padding-left: 12px; }
 /* per-end grades: a small colored pill per end, so a FLAG never reads as the Center Finder's amber */

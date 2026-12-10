@@ -32,23 +32,6 @@ const cases={
  reorder(){ s.lines.reverse();assert.equal(run('gradeOf(s)'),'UNVERIFIED');current.grade='FLAG';assert.equal(run('gradeOf(s)'),'FLAG');s.lines=[];assert.equal(run('gradeOf(s)'),'UNVERIFIED');assert.equal(run('summaryOf(s).best_file'),null); },
  exports(){ vm.runInContext(fn('scanRows')+'\n'+fn('scanJSON')+'\n'+fn('lineRows'),ctx);for(const a of [run('scanRows()[0]'),run('scanJSON(s)')]){assert.equal(a.grade,'UNVERIFIED');assert.equal(a.best_file,'current.json');assert.equal(a.best_sha256,'current-sha');}const rows=run('lineRows()');assert.equal(rows.find(x=>x.source==='finder').grade,'FLAG');assert.equal(rows.find(x=>x.source==='finder-v2').grade,'UNVERIFIED');assert.equal(run('scanJSON(s).lines.find(l=>l.source==="finder").grade'),'FLAG'); },
  api(){ const arrow=expression(/^  scans: (\(\) => .*),$/m);const a=run('('+arrow+')()')[0];assert.equal(a.grade,'UNVERIFIED');assert.equal(a.best_file,'current.json');assert.equal(a.best_sha256,'current-sha');const best=expression(/^  best: (\(name\) => .*),$/m);assert.equal(run('('+best+')("SYNTHETIC").grade'),'UNVERIFIED'); },
- partial(){ const g=e=>run('gradeFromEnds('+JSON.stringify(e)+')');
-  assert.equal(g({low:{grade:'PASS'},high:{grade:'NOT_CHECKED'}}),'PARTIAL');
-  assert.equal(g({low:{grade:'PASS'}}),'PARTIAL');
-  assert.equal(g({low:{grade:'NOT_CHECKED'},high:{grade:'NOT_CHECKED'}}),'UNCHECKED');
-  assert.equal(g({low:{grade:'PASS'},high:{grade:'PASS'}}),'PASS');
-  assert.equal(g({low:{grade:'FLAG'},high:{grade:'NOT_CHECKED'}}),'FLAG');
-  assert.equal(g({low:{grade:'VOID'},high:{grade:'PASS'}}),'VOID');
-  assert.equal(g({}),null);
-  current.ends={low:{grade:'PASS',D_mm:1},high:{grade:'NOT_CHECKED'}};current.grade=run('gradeFromEnds(current.ends)');
-  assert.equal(run('gradeOf(s)'),'PARTIAL');assert.equal(run('lightOf(bestOf(s))'),'caution');
-  assert.equal(run('endText(current,"high")'),'high not checked');assert.equal(run('endText(current,"low")'),'low PASS');
-  const h=run('endHTML(current,"high")');assert(h.includes('>not checked<'));assert(h.includes('lt-caution'));assert(!h.includes('>PASS<'));
-  assert(run('GRADE_TEXT.PARTIAL').includes('not graded PASS'));
-  vm.runInContext('const END_KEYS = '+expression(/^const END_KEYS = (.*);$/m)+';\nconst endOf = '+expression(/^const endOf = (.*);$/m)+';',ctx);
-  assert.equal(run('JSON.stringify(endOf({grade:"NOT_CHECKED",why:"x",D_mm:null}))'),'{"grade":"NOT_CHECKED"}');
-  assert.equal(run('JSON.stringify(endOf({grade:"PASS",recapped:false,D_mm:1.2,extra:1}))'),'{"grade":"PASS","recapped":false,"D_mm":1.2}');
-  current.ends={low:{grade:'PASS'},high:{grade:'PASS'}};current.grade=run('gradeFromEnds(current.ends)');assert.equal(run('lightOf(bestOf(s))'),'good'); },
  onlybest(){ const v1={source:'finder',kind:'model',file:'v1.json',note:'',superseded_by:'p.json'},pol={source:'finder-polished',kind:'model',file:'p.json',note:'',superseded_by:'current.json'};
   const v2old={source:'finder-v2',kind:'model',file:'v2old.json',note:'',superseded_by:'current.json'},person={source:'person',kind:'person',file:'person.json',note:''};
   s.lines=[v1,pol,v2old,current,person];S.data.sources.extra={label:'x',short:'x'};S.data.sources['finder-polished']={label:'p',short:'p'};
@@ -76,26 +59,22 @@ class GradeBinding(unittest.TestCase):
     def test_csv_json_exports(self): self.check_case('exports')
     def test_api_summary(self): self.check_case('api')
     def test_rail_card_hover_array(self): self.check_case('presentation')
-    def test_unchecked_end_is_partial_never_pass(self): self.check_case('partial')
     def test_only_the_best_center_finder_is_shown(self): self.check_case('onlybest')
-
-if __name__ == '__main__': unittest.main(verbosity=2)
 
 
 class AppParses(unittest.TestCase):
     """The whole app.js must parse: the binding tests above lift single functions and never load the module."""
 
     def test_app_js_parses(self):
-        import shutil
-        import subprocess
-        node = shutil.which("node")
-        if not node:
-            self.skipTest("node not installed")
         import tempfile
-        app = Path(__file__).resolve().parents[1] / "spaces" / "umbilici" / "app.js"
+        if not NODE:
+            self.skipTest("node not installed")
         # checked as .mjs: node 22 can pass a broken .js file outside a "type": "module" package
         with tempfile.TemporaryDirectory() as d:
             mjs = Path(d) / "app.mjs"
-            mjs.write_text(app.read_text(encoding="utf-8"), encoding="utf-8")
-            r = subprocess.run([node, "--check", str(mjs)], capture_output=True, text=True)
+            mjs.write_text(APP.read_text(encoding="utf-8"), encoding="utf-8")
+            r = subprocess.run([NODE, "--check", str(mjs)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
+
+
+if __name__ == '__main__': unittest.main(verbosity=2)
