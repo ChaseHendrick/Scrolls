@@ -154,8 +154,7 @@ const hasFinder = (s) => s.lines.some(isFinder);
 const lineGrade = (l) => l?.grade || 'UNVERIFIED';
 // a line's grade from its per-end CT grades (tools/build_lines.py line_grade() is the same rule): FLAG when an end is
 // flagged, VOID when an end could not be judged, PASS only when both ends passed, PARTIAL when one end passed and the
-// other was not checked (its CT lies in a region reserved for a held-out test, or no papyrus ends are on record), and
-// UNCHECKED when no end was checked. One passing end never makes a line PASS.
+// other was not checked, and UNCHECKED when no end was checked. One passing end never makes a line PASS.
 function gradeFromEnds(ends) {
   const g = Object.values(ends || {}).map((e) => e.grade);
   if (!g.length) return null;
@@ -165,7 +164,6 @@ function gradeFromEnds(ends) {
   return g.includes('PASS') ? 'PARTIAL' : 'UNCHECKED';
 }
 const notChecked = (e) => !!e && e.grade === 'NOT_CHECKED';
-const whyNot = (e) => e.reserved ? 'reserved region' : (e.reason || 'not checked');
 function gradeOf(s) { return lineGrade(bestOf(s)); }
 function summaryOf(s) {
   const l = bestOf(s);
@@ -181,7 +179,7 @@ function lightOf(l) {
   const unread = l.ends && Object.values(l.ends).some(notChecked);
   return l.grade !== 'PASS' || l.untested || recap || unread ? 'caution' : 'good';
 }
-const LIGHT_WORD = { good: 'both ends passed the CT end check', caution: 'caution: no CT end check, an end not checked (reserved region), a CT recap, an end the check could not judge, or a scan the check was not tuned for', bad: 'an end was flagged by the CT end check' };
+const LIGHT_WORD = { good: 'both ends passed the CT end check', caution: 'caution: no CT end check, an end not checked, a CT recap, an end the check could not judge, or a scan the check was not tuned for', bad: 'an end was flagged by the CT end check' };
 const onPrize = (s) => s.first_letters || s.grand_prize;
 function numberWords(n) {
   const ones = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
@@ -199,11 +197,11 @@ function usable(l) {
   const m = /usable ends: ([a-z, ]+)/.exec(l.note || ''); return m ? m[1] : null;
 }
 // one end's grade as the dataset words it, e.g. "low PASS (CT recap)"
-function endText(l, k) { const e = l.ends && l.ends[k]; return !e ? '' : notChecked(e) ? `${k} not checked (${whyNot(e)})` : `${k} ${e.grade}${e.recapped ? ' (CT recap)' : ''}`; }
+function endText(l, k) { const e = l.ends && l.ends[k]; return !e ? '' : notChecked(e) ? `${k} not checked` : `${k} ${e.grade}${e.recapped ? ' (CT recap)' : ''}`; }
 // the same, as colored HTML
 function endHTML(l, k) {
   const e = l.ends && l.ends[k]; if (!e) return '';
-  if (notChecked(e)) return `<span class="end">${k} <span class="grade NOT_CHECKED lt-caution" title="this end's CT was not read: ${whyNot(e)}">not checked (${whyNot(e)})</span></span>`;
+  if (notChecked(e)) return `<span class="end">${k} <span class="grade NOT_CHECKED lt-caution" title="the CT end check did not read this end">not checked</span></span>`;
   return `<span class="end">${k} <span class="grade ${e.grade}">${e.grade}</span>${e.recapped ? '<span class="rc">CT recap</span>' : ''}</span>`;
 }
 function endsHTML(l) { return `<span class="ends">${['low', 'high'].map((k) => endHTML(l, k)).filter(Boolean).join('')}</span>`; }
@@ -213,8 +211,8 @@ const GRADE_TEXT = {
   PASS: 'both ends passed the automatic CT end check',
   FLAG: 'the automatic CT end check flagged an end: there the line sits more than 4 mm from the center the CT shows',
   VOID: 'the end check could not judge this line',
-  PARTIAL: 'one end passed the automatic CT end check and the other was not checked (its CT lies in a region reserved for a held-out test, or no papyrus ends are on record), so the line is not graded PASS',
-  UNCHECKED: 'neither end was checked: their CT lies in regions reserved for held-out tests, or no papyrus ends are on record',
+  PARTIAL: 'one end passed the automatic CT end check and the other was not checked, so the line is not graded PASS',
+  UNCHECKED: 'neither end was checked by the automatic CT end check',
 };
 const UNTESTED = 'the CT end check was tuned on 1.2 m (about 9 µm) scans only; on this scan its grades are untested, so no end is marked usable';
 
@@ -994,7 +992,7 @@ function cellHTML(k, v) {
   if (v == null || v === '') return '<span class="dim">·</span>';
   if (k === 'grade') return `<span class="grade ${v}">${v}</span>`;
   if (k === 'role') return `<span class="role ${v}" title="${ROLE_TEXT[v]}">${v}</span>`;
-  if ((k === 'ct_end_low' || k === 'ct_end_high') && / not checked \(/.test(v)) return `<span class="end"><span class="grade NOT_CHECKED lt-caution">${v.replace(/^\w+ /, '')}</span></span>`;
+  if ((k === 'ct_end_low' || k === 'ct_end_high') && / not checked$/.test(v)) return `<span class="end"><span class="grade NOT_CHECKED lt-caution">${v.replace(/^\w+ /, '')}</span></span>`;
   if (k === 'ct_end_low' || k === 'ct_end_high') { const m = /^(\w+) (PASS|FLAG|VOID)( \(CT recap\))?$/.exec(v); if (m) return `<span class="end"><span class="grade ${m[2]}">${m[2]}</span>${m[3] ? '<span class="rc">CT recap</span>' : ''}</span>`; }
   if (k === 'sha256') return `<button class="lk mono" data-copy="${v}" data-what="sha256 copied">${v.slice(0, 10)}…</button>`;
   if (typeof v === 'boolean') return v ? 'yes' : '<span class="dim">no</span>';
@@ -1201,11 +1199,14 @@ async function newScan(name, sc, vol) {
   return { scroll: name, scan: sc.scan, volume: vol, zarr, voxel_um: parseFloat(vol.match(/-([0-9.]+)um-/)[1]),
     shape: pyramid[0].shape, levels: levels.length, pyramid };
 }
-// one line as data/lines.json holds it (tools/build_lines.py makes the same fields; END_KEYS is its END_KEYS)
-const END_KEYS = ['grade', 'recapped', 'D_mm', 'reserved', 'reason'];
+// one line as data/lines.json holds it (tools/build_lines.py makes the same fields; END_KEYS and endOf() are its
+// END_KEYS and end_of()): an end the check did not read keeps only its grade, NOT_CHECKED, whatever else the
+// dataset says about it, so every unchecked end reads the same
+const END_KEYS = ['grade', 'recapped', 'D_mm'];
+const endOf = (e) => e.grade === 'NOT_CHECKED' ? { grade: 'NOT_CHECKED' } : Object.fromEntries(END_KEYS.filter((q) => q in e).map((q) => [q, e[q]]));
 async function liveLine(f, had, at) {
   const ends = {};
-  for (const [k, e] of Object.entries(f.ct_ends || {})) { ends[k] = {}; for (const q of END_KEYS) if (q in e) ends[k][q] = e[q]; }
+  for (const [k, e] of Object.entries(f.ct_ends || {})) ends[k] = endOf(e);
   let grade = gradeFromEnds(ends);
   if (!Object.keys(ends).length) { const m = (f.note || '').match(/end check (PASS|FLAG|VOID)/); if (m) grade = m[1]; }
   let points = had?.points, stamp = had?.stamp, usable = had ? had.usable : null;

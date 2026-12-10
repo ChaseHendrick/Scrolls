@@ -137,11 +137,10 @@ above picks among the Center Finder versions); older versions (the first Center 
 earlier v2 lines) stay in the dataset but leave the page, its key and its downloads. Other people's lines are shown as
 before.
 
-Some ends were not read: their CT lies in a region we hold back for a held-out test, so the check did not open it. Such
-an end says **not checked (reserved region)** with the caution light, never PASS. A line's grade comes from both ends:
+Some ends were not read by the check. Such an end says **not checked** with the caution light, never PASS. A line's grade comes from both ends:
 FLAG when an end is flagged, VOID when an end could not be judged, PASS only when both ends passed, **PARTIAL** when
 one end passed and the other was not checked, and **UNCHECKED** when neither was. One passing end never makes a line
-PASS. The 9 Dec 2026 run judged 116 ends of 58 lines: 26 PASS, 25 FLAG and 3 VOID; 58 ends were not checked because their CT lies in a reserved region, and 4 ends on two 2.4 µm scans (PHercParis3, PHercParis4) were not run yet (over that run's time limit; they read not checked). By its best line, 6 scans pass, 10 are flagged, 1 is VOID and 18 are unchecked. Model output: an automatic check against a CT estimate of the center; no end was checked on CT
+PASS. The 9 Dec 2026 run judged 116 ends of 58 lines: 26 PASS, 25 FLAG and 3 VOID; the other 62 ends were not checked. By its best line, 6 scans pass, 10 are flagged, 1 is VOID and 18 are unchecked. Model output: an automatic check against a CT estimate of the center; no end was checked on CT
 by a person.
 
 Version 1.14.1 binds scan summaries, traffic lights, hover labels, exports and the API to that best line. Scan exports and `scans()` identify it with `best_file` and `best_sha256`. A line without a CT-center end grade is `UNVERIFIED`, with a caution light; model cards show that status explicitly. Historical flags stay on their original line cards. Mask containment is a separate check and does not establish CT-center accuracy. This change adds no new CT checks or public grades.

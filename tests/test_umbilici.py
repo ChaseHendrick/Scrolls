@@ -240,27 +240,64 @@ class BuildLines(unittest.TestCase):
         self.assertEqual(line["usable"], ["low"])
         self.assertFalse(line["untested"])
 
-    def test_a_reserved_end_is_never_read_as_pass(self):
-        # 1.15.0: an end whose CT lies in a reserved region is not read; the build keeps its marker and the line is
-        # PARTIAL (one end passed), never PASS
+    def test_an_unchecked_end_keeps_only_its_grade(self):
+        # 1.15.0: an end the check did not read is NOT_CHECKED and the line is PARTIAL (one end passed), never PASS;
+        # the build keeps only that grade, so every unchecked end reads the same whatever index.json adds to it
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             fake_dataset(root)
             ix = json.loads((root / "index.json").read_text())
             c = ix["files"][2]
             c["ct_ends"] = {"low": {"grade": "PASS", "recapped": False, "D_mm": 1.2, "sweep_D_mm": 9.0},
-                            "high": {"grade": "NOT_CHECKED", "reserved": True, "reason": "reserved region"}}
+                            "high": {"grade": "NOT_CHECKED", "why": "any words", "D_mm": None}}
             (root / "index.json").write_text(json.dumps(ix))
             out = root / "lines.json"
             with built():
                 build_lines.main(root, out)
             line = json.loads(out.read_text())["scrolls"][1]["lines"][0]
         self.assertEqual(line["grade"], "PARTIAL")
-        self.assertEqual(line["ends"]["high"], {"grade": "NOT_CHECKED", "reserved": True, "reason": "reserved region"})
+        self.assertEqual(line["ends"]["high"], {"grade": "NOT_CHECKED"})
+
+    def test_page_data_never_says_reserved(self):
+        # Chase, 10 Dec 2026: the public page and its data must not reveal which ends sit in held-back regions. An
+        # end marked that way in index.json (a "reserved" key or reason) must build to the same {"grade":
+        # "NOT_CHECKED"} as any other unchecked end, and the word must appear nowhere in the built data or the page.
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            fake_dataset(root)
+            ix = json.loads((root / "index.json").read_text())
+            ix["files"][0]["ct_ends"] = {"low": {"grade": "NOT_CHECKED", "reserved": True, "reason": "reserved region"},
+                                         "high": {"grade": "NOT_CHECKED", "reason": "no papyrus ends on record"}}
+            ix["files"][2]["ct_ends"] = {"low": {"grade": "PASS", "recapped": False, "D_mm": 1.2, "reserved": False},
+                                         "high": {"grade": "NOT_CHECKED"}}
+            (root / "index.json").write_text(json.dumps(ix))
+            out = root / "lines.json"
+            with built():
+                build_lines.main(root, out)
+            text = out.read_text(encoding="utf-8")
+        self.assertNotRegex(text.lower(), r"\breserved\b")
+
+        def keys(o):
+            if isinstance(o, dict):
+                for k, v in o.items():
+                    yield k
+                    yield from keys(v)
+            elif isinstance(o, list):
+                for v in o:
+                    yield from keys(v)
+        data = json.loads(text)
+        self.assertNotIn("reserved", {k.lower() for k in keys(data)})
+        ends = [e for s in data["scrolls"] for l in s["lines"] for e in (l.get("ends") or {}).values()
+                if e.get("grade") == "NOT_CHECKED"]
+        self.assertEqual(len(ends), 3)
+        self.assertTrue(all(e == {"grade": "NOT_CHECKED"} for e in ends), ends)
+        for name in ("index.html", "app.js", "README.md", "onescroll.html"):
+            page = (SPACE / name).read_text(encoding="utf-8").lower()
+            self.assertNotRegex(page, r"\breserved\b|held.out|hold back", name)
 
     def test_line_grade_rule(self):
         g = build_lines.line_grade
-        nc = {"grade": "NOT_CHECKED", "reserved": True, "reason": "reserved region"}
+        nc = {"grade": "NOT_CHECKED"}
         self.assertIsNone(g({}))
         self.assertEqual(g({"low": {"grade": "PASS"}, "high": {"grade": "PASS"}}), "PASS")
         self.assertEqual(g({"low": {"grade": "PASS"}, "high": nc}), "PARTIAL")
