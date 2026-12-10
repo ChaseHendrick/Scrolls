@@ -199,7 +199,7 @@ class BuildLines(unittest.TestCase):
         self.assertLess(rank.index("KIND_RANK"), rank.index("isOld"))
         self.assertLess(rank.index("isOld"), rank.index("finder-polished"))
         boot = app[app.index("// ---------- boot"):]
-        self.assertIn("assignRoles(await liveData(", boot)
+        self.assertIn("assignRoles(onlyBestFinder(await liveData(", boot)
         for role in ("best", "alternate", "unused"):
             self.assertIn(f".role.{role} ", (SPACE / "style.css").read_text(), role)
 

@@ -7,7 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-const VERSION = '1.14.1';
+const VERSION = '1.15.0';
 const DATASET = 'https://huggingface.co/datasets/SharpMeow/vesuvius-center-lines';
 const LASAGNA_SCROLL = 'PHerc0175A';
 const ICE = new THREE.Color('#89f0ff');
@@ -133,6 +133,18 @@ function assignRoles(data) {
   return data;
 }
 const isBest = (l) => l.role === 'best';
+// Chase's Center Finder versions (finder, finder-polished, finder-v2, ...): only the best one per scan is shown, the
+// one byRank picks among them; superseded versions stay in the dataset but leave the page, its legend and its exports
+const isCenterFinder = (l) => l.source.startsWith('finder');
+function onlyBestFinder(data) {
+  for (const s of data.scrolls) {
+    const keep = [...s.lines].filter(isCenterFinder).sort(byRank)[0];
+    s.lines = s.lines.filter((l) => !isCenterFinder(l) || l === keep);
+  }
+  const used = new Set(data.scrolls.flatMap((s) => s.lines.map((l) => l.source)));
+  data.sources = Object.fromEntries(Object.entries(data.sources).filter(([k]) => used.has(k)));
+  return data;
+}
 // lines the visitor switched off: a whole maker (legend) or one line (scan card); kept in the URL as off=
 const OFF = { src: new Set(), line: new Set() };
 const lineKey = (s, l) => `${s.scroll}:${l.source}`;
@@ -1190,7 +1202,7 @@ async function liveLine(f, had, at) {
 
 // ---------- boot ----------
 (async () => {
-  S.data = assignRoles(await liveData(await getJSON('data/lines.json')));
+  S.data = assignRoles(onlyBestFinder(await liveData(await getJSON('data/lines.json'))));
   for (const k of Object.keys(S.data.sources)) SRC_HEX[k] ||= SRC_OTHER;
   try { S.las = await getJSON('data/lasagna/meta.json'); } catch { S.las = null; document.querySelector('.chip.las').disabled = true; }
   const nPrize = S.data.scrolls.filter(onPrize).length, nOther = S.data.scrolls.length - nPrize;

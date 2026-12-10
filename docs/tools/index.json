@@ -23986,99 +23986,99 @@
    "page": "docs/tools/umbilici.md",
    "sections": [
     {
-     "name": "Local 1.14.1 correction (not deployed)",
+     "name": "1.15.0: only the best Center Finder line (not yet deployed)",
      "start_line": 23,
-     "end_line": 26,
+     "end_line": 30,
      "applicable": true
     },
     {
      "name": "What it does",
-     "start_line": 27,
-     "end_line": 40,
+     "start_line": 31,
+     "end_line": 44,
      "applicable": true
     },
     {
      "name": "When to use it",
-     "start_line": 41,
-     "end_line": 55,
+     "start_line": 45,
+     "end_line": 59,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 56,
-     "end_line": 66,
+     "start_line": 60,
+     "end_line": 70,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 67,
-     "end_line": 76,
+     "start_line": 71,
+     "end_line": 80,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 77,
-     "end_line": 114,
+     "start_line": 81,
+     "end_line": 118,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 115,
-     "end_line": 125,
+     "start_line": 119,
+     "end_line": 129,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 126,
-     "end_line": 131,
+     "start_line": 130,
+     "end_line": 135,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 132,
-     "end_line": 158,
+     "start_line": 136,
+     "end_line": 162,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 159,
-     "end_line": 168,
+     "start_line": 163,
+     "end_line": 172,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 169,
-     "end_line": 178,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 179,
+     "start_line": 173,
      "end_line": 182,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "Cost and time",
      "start_line": 183,
-     "end_line": 192,
+     "end_line": 186,
      "applicable": true
     },
     {
-     "name": "Tests",
-     "start_line": 193,
+     "name": "For agents",
+     "start_line": 187,
      "end_line": 196,
      "applicable": true
     },
     {
-     "name": "History",
+     "name": "Tests",
      "start_line": 197,
-     "end_line": 222,
+     "end_line": 200,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 201,
+     "end_line": 227,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 223,
-     "end_line": 227,
+     "start_line": 228,
+     "end_line": 232,
      "applicable": true
     }
    ]
