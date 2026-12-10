@@ -150,8 +150,8 @@ class FastScroll2(s2.Scroll2):
             ok &= ~self.end_at(thz, z)                          # a sheet end: no sheet, no label, no ink
             amp = np.where(hole, 0.2, 1.0)
             fib = float(p["fiber"])
-            recto = np.exp(-0.5 * ((d + half) / sig) ** 2) * (1 + fib * tr)
-            verso = np.exp(-0.5 * ((d - half) / sig) ** 2) * (1 + fib * tv)
+            recto = np.exp(-0.5 * ((d + half) / sig) ** 2) * self.ply_fiber("recto", tr, fib, s, z, d + half, t)
+            verso = np.exp(-0.5 * ((d - half) / sig) ** 2) * self.ply_fiber("verso", tv, fib, s, z, d - half, t)
             if self._crack_p > 0 or self._ply is not None:   # sheet physics: cracks and ply variation, labels kept
                 gr, gv = self._sheet_gains(s, z, ok & (np.abs(d) < half + 4 * sig))
                 recto, verso = recto * gr, verso * gv

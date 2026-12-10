@@ -1351,8 +1351,8 @@ class Roll:
             ok &= ~self.end_at(np.where(ok, thk, 0), z)         # a sheet end: no sheet, no label
             amp = np.where(hole, 0.2, 1.0)
             fib = float(p["fiber"])
-            recto = np.exp(-0.5 * ((d + half) / sig) ** 2) * (1 + fib * tr)
-            verso = np.exp(-0.5 * ((d - half) / sig) ** 2) * (1 + fib * tv)
+            recto = np.exp(-0.5 * ((d + half) / sig) ** 2) * self.ply_fiber("recto", tr, fib, s, z, d + half, t)
+            verso = np.exp(-0.5 * ((d - half) / sig) ** 2) * self.ply_fiber("verso", tv, fib, s, z, d - half, t)
             dens += np.where(ok, amp * (recto + verso), 0)
             band = np.abs(d) <= half + HALFMAX * sig
             near = ok & band & (np.abs(d) < best)
@@ -1399,6 +1399,12 @@ class Roll:
         press = self.at(self.press, TH.ravel(), ZZ.ravel()).reshape(TH.shape)
         return {"P": out, "valid": valid, "winding": wid, "theta": TH, "z_rolled": ZZ, "press": press,
                 "s": ss, "z": zs, "step": float(step), "residual": float(res.max()) if len(res) else 0.0}
+
+    def ply_fiber(self, which, tex, fib, s, z, c, t):
+        """A ply's density factor at arc length S, height Z and depth C from the ply's centre (voxels; T the winding's
+        thickness; WHICH "recto" or "verso"): the fiber tile, 1 + FIB * TEX. A subclass (kit.carbon's CarbonMixin, for
+        one) overrides it; this default keeps every render bit for bit."""
+        return 1 + fib * tex
 
 
 class Scroll2(Roll):
@@ -1546,8 +1552,8 @@ class Scroll2(Roll):
             ok &= ~self.end_at(thz, z)                          # a sheet end: no sheet, no label, no ink
             amp = np.where(hole, 0.2, 1.0)
             fib = float(p["fiber"])
-            recto = np.exp(-0.5 * ((d + half) / sig) ** 2) * (1 + fib * tr)
-            verso = np.exp(-0.5 * ((d - half) / sig) ** 2) * (1 + fib * tv)
+            recto = np.exp(-0.5 * ((d + half) / sig) ** 2) * self.ply_fiber("recto", tr, fib, s, z, d + half, t)
+            verso = np.exp(-0.5 * ((d - half) / sig) ** 2) * self.ply_fiber("verso", tv, fib, s, z, d - half, t)
             if self._crack_p > 0 or self._ply is not None:   # sheet physics: cracks and ply variation, labels kept
                 gr, gv = self._sheet_gains(s, z, ok & (np.abs(d) < half + 4 * sig))
                 recto, verso = recto * gr, verso * gv

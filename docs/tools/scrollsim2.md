@@ -935,6 +935,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; Scrol
 ## Related
 
 - [scrollfast](scrollfast.md): the same renders, bit for bit, faster, and the noink twin from one geometry pass.
+- [scrollproj](scrollproj.md): projection-domain CT for ScrollSim slices; [carbon](carbon.md): carbonization of the plies through the `ply_fiber` hook.
 - [scrollinf](scrollinf.md): a simpler rolled sheet with no end in z, rendered lazily, for streaming patches without a dataset on disk.
 
 - [ScrollSim Hard Cases](hardcases.md): exact 3D layouts of folds, cracks, delamination, contact, crushing, edges and spiral centres, as training tiles or blocks.
