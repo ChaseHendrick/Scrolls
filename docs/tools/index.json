@@ -630,6 +630,10 @@
      "symbols": []
     },
     {
+     "path": "kit/atlasqa.py",
+     "symbols": []
+    },
+    {
      "path": "kit/atlasfig.py",
      "symbols": []
     },
@@ -645,7 +649,8 @@
     }
    ],
    "tests": [
-    "tests/test_atlas.py"
+    "tests/test_atlas.py",
+    "tests/test_atlasqa.py"
    ],
    "go_ahead": {
     "needed": false,
@@ -662,9 +667,9 @@
     "Kind": "kit command, kit module, script, data",
     "Area": "Surfaces and tracing",
     "Run": "`python -m kit atlas build`, `python -m kit atlas show`, `python -m kit.atlas`, `from kit import atlas`, `python scripts/atlas/hf_atlas.py`",
-    "Code": "`kit/atlas.py`, `kit/atlasfig.py` (the card's figures), `kit/cli.py` (`build_parser`), `scripts/atlas/hf_atlas.py`",
-    "Tests": "`tests/test_atlas.py`",
-    "Needs": "Python 3.10 or newer, numpy and tifffile (imagecodecs for the LZW-compressed meshes, about a fifth of them); scipy when installed; matplotlib for the card's figures (skipped without it). `huggingface_hub` only for `scripts/atlas/hf_atlas.py`",
+    "Code": "`kit/atlas.py`, `kit/atlasqa.py` (QA flags, tiers, dates, Parquet, the representations catalog), `kit/atlasfig.py` (the card's figures), `kit/cli.py` (`build_parser`), `scripts/atlas/hf_atlas.py`",
+    "Tests": "`tests/test_atlas.py`, `tests/test_atlasqa.py`",
+    "Needs": "Python 3.10 or newer, numpy and tifffile (imagecodecs for the LZW-compressed meshes, about a fifth of them); scipy when installed; matplotlib for the card's figures (skipped without it); pyarrow for the Parquet tables (without it the configs point at the CSV files). `huggingface_hub` only for `scripts/atlas/hf_atlas.py`",
     "Runs on": "Any CPU, but the whole bucket is large: 908 meshes, 69.4 GB of x, y and z files (listed 24 Oct 2026), 50.6 GB of them PHerc. Paris 4's. Per mesh on a 4-core cloud container (24 Oct 2026, download included): 1.2 to 1.5 s at 9.362 um, 7.6 to 8.4 s at 2.4 um, 23.5 s at 1.129 um. The largest mesh (about 116 million nodes) needs about 3 GB of memory, so the daily build runs as a Hugging Face Job on `cpu-upgrade` (8 vCPU, 32 GB)",
     "Network": "`vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` (metadata.json, ListObjectsV2 listings, each mesh's four files); `show` reads the published `atlas.jsonl` from `huggingface.co` unless `--atlas` names a file",
     "Writes": "`build`: OUT/`atlas.jsonl`, `atlas.csv`, `segments.csv`, `scrolls.csv`, `summary.json`, `README.md`, `provenance.json`, `assets/*.png` (with matplotlib) and, with `--lens`, `lens/*.slg.gz`; each mesh is fetched into a temporary folder that is deleted after it is measured. `show`: nothing. `hf_atlas.py job`: the public dataset, with `SHA256SUMS` written last over every file but the card (`atlas.seal`)",
@@ -678,91 +683,91 @@
     {
      "name": "What it does",
      "start_line": 23,
-     "end_line": 38,
+     "end_line": 40,
      "applicable": true
     },
     {
      "name": "When to use it",
-     "start_line": 39,
-     "end_line": 49,
+     "start_line": 41,
+     "end_line": 51,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 50,
-     "end_line": 59,
+     "start_line": 52,
+     "end_line": 61,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 60,
-     "end_line": 73,
+     "start_line": 62,
+     "end_line": 75,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 74,
-     "end_line": 129,
+     "start_line": 76,
+     "end_line": 131,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 130,
-     "end_line": 158,
+     "start_line": 132,
+     "end_line": 160,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 159,
-     "end_line": 162,
+     "start_line": 161,
+     "end_line": 164,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 163,
-     "end_line": 195,
+     "start_line": 165,
+     "end_line": 199,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 196,
-     "end_line": 210,
+     "start_line": 200,
+     "end_line": 214,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 211,
-     "end_line": 219,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 220,
+     "start_line": 215,
      "end_line": 223,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "Cost and time",
      "start_line": 224,
-     "end_line": 233,
+     "end_line": 227,
      "applicable": true
     },
     {
-     "name": "Tests",
-     "start_line": 234,
+     "name": "For agents",
+     "start_line": 228,
      "end_line": 237,
      "applicable": true
     },
     {
-     "name": "History",
+     "name": "Tests",
      "start_line": 238,
-     "end_line": 243,
+     "end_line": 241,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 242,
+     "end_line": 248,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 244,
-     "end_line": 247,
+     "start_line": 249,
+     "end_line": 252,
      "applicable": true
     }
    ]
@@ -850,67 +855,67 @@
     {
      "name": "Commands and options",
      "start_line": 58,
-     "end_line": 77,
-     "applicable": true
-    },
-    {
-     "name": "Python API",
-     "start_line": 78,
      "end_line": 94,
      "applicable": true
     },
     {
-     "name": "Inputs",
+     "name": "Python API",
      "start_line": 95,
-     "end_line": 98,
-     "applicable": true
-    },
-    {
-     "name": "Outputs",
-     "start_line": 99,
-     "end_line": 108,
-     "applicable": true
-    },
-    {
-     "name": "Failure modes",
-     "start_line": 109,
      "end_line": 117,
      "applicable": true
     },
     {
-     "name": "How it works",
+     "name": "Inputs",
      "start_line": 118,
-     "end_line": 124,
+     "end_line": 121,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 122,
+     "end_line": 131,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 132,
+     "end_line": 141,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 142,
+     "end_line": 148,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 125,
-     "end_line": 128,
+     "start_line": 149,
+     "end_line": 152,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 129,
-     "end_line": 138,
+     "start_line": 153,
+     "end_line": 162,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 139,
-     "end_line": 142,
+     "start_line": 163,
+     "end_line": 166,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 143,
-     "end_line": 146,
+     "start_line": 167,
+     "end_line": 171,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 147,
-     "end_line": 150,
+     "start_line": 172,
+     "end_line": 175,
      "applicable": true
     }
    ]
@@ -3458,91 +3463,91 @@
     {
      "name": "What it does",
      "start_line": 22,
-     "end_line": 41,
+     "end_line": 47,
      "applicable": true
     },
     {
      "name": "When to use it",
-     "start_line": 42,
-     "end_line": 53,
+     "start_line": 48,
+     "end_line": 59,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 54,
-     "end_line": 77,
+     "start_line": 60,
+     "end_line": 83,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 78,
-     "end_line": 96,
+     "start_line": 84,
+     "end_line": 108,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 97,
-     "end_line": 125,
+     "start_line": 109,
+     "end_line": 137,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 126,
-     "end_line": 146,
+     "start_line": 138,
+     "end_line": 161,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 147,
-     "end_line": 152,
+     "start_line": 162,
+     "end_line": 167,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 153,
-     "end_line": 174,
+     "start_line": 168,
+     "end_line": 189,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 175,
-     "end_line": 192,
+     "start_line": 190,
+     "end_line": 207,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 193,
-     "end_line": 208,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 209,
-     "end_line": 213,
-     "applicable": true
-    },
-    {
-     "name": "For agents",
-     "start_line": 214,
+     "start_line": 208,
      "end_line": 223,
      "applicable": true
     },
     {
-     "name": "Tests",
+     "name": "Cost and time",
      "start_line": 224,
-     "end_line": 229,
+     "end_line": 228,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 229,
+     "end_line": 238,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 239,
+     "end_line": 244,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 230,
-     "end_line": 233,
+     "start_line": 245,
+     "end_line": 249,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 234,
-     "end_line": 238,
+     "start_line": 250,
+     "end_line": 254,
      "applicable": true
     }
    ]
@@ -20482,13 +20487,13 @@
     {
      "name": "History",
      "start_line": 166,
-     "end_line": 169,
+     "end_line": 170,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 170,
-     "end_line": 173,
+     "start_line": 171,
+     "end_line": 174,
      "applicable": true
     }
    ]

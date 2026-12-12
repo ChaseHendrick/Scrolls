@@ -31,7 +31,31 @@ IMAGE = "python:3.12"
 FLAVOR = "cpu-upgrade"
 CRON = "17 6 * * *"        # daily, 06:17 UTC
 NAME = "segment-atlas"
-PIP = "numpy tifffile imagecodecs scipy matplotlib huggingface_hub"
+PIP = "numpy tifffile imagecodecs scipy matplotlib huggingface_hub pyarrow"
+
+
+def history_first_seen(api, repo=DATASET, progress=print):
+    """{mesh id: first day in the published atlas} from the dataset's own history: the last commit of each day,
+    its atlas.csv's id column. Used once, when the published atlas has no first_seen column yet."""
+    import csv
+    import io
+    from huggingface_hub import hf_hub_download
+    from kit import atlasqa
+    last = {}
+    for c in api.list_repo_commits(repo, repo_type="dataset"):
+        day = c.created_at.date().isoformat()
+        last.setdefault(day, c.commit_id)            # newest first: the first seen per day is its last commit
+    snaps = []
+    for day, rev in sorted(last.items()):
+        try:
+            path = hf_hub_download(repo, "atlas.csv", repo_type="dataset", revision=rev)
+        except Exception as exc:  # a revision without the table (the first commits) adds nothing
+            progress(f"history {day} {rev[:8]}: no atlas.csv ({type(exc).__name__})")
+            continue
+        with open(path, newline="", encoding="utf-8") as f:
+            snaps.append((day, [r["id"] for r in csv.DictReader(io.StringIO(f.read()))]))
+    progress(f"history: {len(snaps)} daily revisions read")
+    return atlasqa.first_seen_from_history(snaps)
 
 
 def job(out="/tmp/atlas", workers=6, repo=DATASET):
@@ -47,8 +71,19 @@ def job(out="/tmp/atlas", workers=6, repo=DATASET):
         print(f"no published atlas yet ({type(exc).__name__}); building from scratch", flush=True)
     prev = out / "atlas.jsonl"
     t0 = time.time()
+    comm = out / "atlas-15k"
+    if (comm / "atlas-15k.jsonl").is_file():
+        from kit import atlascomm
+        info = comm / "atlas-15k-scrolls.json"
+        rev = json.loads(info.read_text()).get("revision") if info.is_file() else None
+        if rev != atlascomm.REVISION:              # move the ATLAS-15k table to the pinned revision (no re-measure)
+            atlascomm.refresh(comm)
+            print(f"atlas-15k moved from {str(rev)[:12]} to {atlascomm.REVISION[:12]}", flush=True)
+    seen = None
+    if prev.is_file() and not any(r.get("first_seen") for r in atlas.read_atlas(prev)):
+        seen = history_first_seen(api, repo, lambda m: print(m, flush=True))    # once, on the first v2 build
     summary = atlas.build(out, previous=prev if prev.is_file() else None, workers=workers, lens=True,
-                          progress=lambda m: print(m, flush=True), workdir="/tmp")
+                          progress=lambda m: print(m, flush=True), workdir="/tmp", first_seen=seen)
     keep = {r["lens"] for r in atlas.read_atlas(out / "atlas.jsonl") if r.get("lens")}
     stale = [p for p in (out / "lens").glob("*.slg.gz") if p.name not in keep] if (out / "lens").is_dir() else []
     for p in stale:

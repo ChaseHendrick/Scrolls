@@ -60,8 +60,6 @@ class RowTest(unittest.TestCase):
         self.assertEqual([(x["scroll"], x["measured"]) for x in s], [("PHerc0009B", 1), ("PHerc0841", 0)])
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 @unittest.skipIf(np is None, "needs numpy")
@@ -75,7 +73,7 @@ class CardTest(unittest.TestCase):
             text = C.add_to_card(self.CARD, d)
             head = text.split("\n---\n")[0]
             self.assertIn("config_name: atlas-15k", head)
-            self.assertIn("path: atlas-15k/atlas-15k.csv", head)
+            self.assertIn("path: " + C._table(d), head)
             self.assertLess(text.index("## Community surfaces"), text.index("## Changelog"))
             self.assertIn("2 patches on 2 scrolls", text)
             self.assertIn("1 patches on 1 scrolls so far", text)
@@ -86,3 +84,35 @@ class CardTest(unittest.TestCase):
             C.write(Path(d) / C.FOLDER, [C.row_of(record(), True)])
             with self.assertRaises(C.AtlasCommError):
                 C.add_to_card("# no yaml\n", d)
+
+
+@unittest.skipIf(np is None, "needs numpy")
+class RefreshTest(unittest.TestCase):
+    def test_refresh_adds_the_upstream_flag_without_measuring(self):
+        rows = [C.row_of(record(), False), C.row_of(record("PHerc0841"), False)]
+        with tempfile.TemporaryDirectory() as d:
+            C.write(d, rows)
+            ids = [r["id"] for r in rows]
+            got = C.refresh(d, "f" * 40, flags={ids[0]: True, ids[1]: False})
+            self.assertEqual([r["prize_3dink_allowed"] for r in got], [True, False])
+            head = Path(d, "atlas-15k.csv").read_text().splitlines()[0].split(",")
+            self.assertEqual(head[-1], "prize_3dink_allowed")
+            info = json.loads(Path(d, "atlas-15k-scrolls.json").read_text())
+            self.assertEqual(info["revision"], "f" * 40)
+            self.assertEqual(sum(s["prize_3dink_allowed"] for s in info["scrolls"]), 1)
+
+    def test_refresh_refuses_other_patches(self):
+        rows = [C.row_of(record(), False)]
+        with tempfile.TemporaryDirectory() as d:
+            C.write(d, rows)
+            with self.assertRaises(C.AtlasCommError):
+                C.refresh(d, "f" * 40, flags={"someone-else": True})
+
+    def test_every_column_has_a_doc(self):
+        self.assertEqual(set(C.docs()), set(C.COLUMNS))
+        self.assertEqual(C.COLUMNS[-1], "prize_3dink_allowed")         # new columns go last
+        self.assertEqual(C.source_entry()["revision"], C.REVISION)
+
+
+if __name__ == "__main__":
+    unittest.main()

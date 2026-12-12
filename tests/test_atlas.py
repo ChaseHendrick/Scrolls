@@ -271,7 +271,8 @@ class TestTablesAndCard(unittest.TestCase):
             text = (Path(d) / "README.md").read_text()
             self.assertEqual(s["figures"], [])
             self.assertNotIn("assets/hero.png", text)                    # no figure drawn: none linked
-            for name in ("config_name: default", "config_name: segments", "config_name: scrolls", "path: atlas.csv"):
+            for name in ("config_name: default", "config_name: segments", "config_name: scrolls",
+                         "config_name: representations", f"path: atlas.{s['format']}"):
                 self.assertIn(name, text)
             for c in atlas.COLUMNS:
                 self.assertIn(f"`{c}`", text)
@@ -287,7 +288,10 @@ class TestTablesAndCard(unittest.TestCase):
             (Path(d) / "provenance.json").write_text(json.dumps(atlas.provenance(s)))
             (Path(d) / "lens").mkdir()
             (Path(d) / "lens" / "a.slg.gz").write_bytes(b"grid")
-            self.assertEqual(atlas.seal(d), 7)      # 4 tables, summary, provenance and the preview
+            parquet = s["format"] == "parquet"
+            # atlas csv, jsonl; segments, scrolls and representations csv; summary, provenance, the preview;
+            # and four Parquet tables when pyarrow is installed
+            self.assertEqual(atlas.seal(d), 8 + (4 if parquet else 0))
             rec = datacard.check(datacard.Folder(d))
             self.assertEqual(rec["verdict"], "PASS", [f for f in rec["findings"] if f["level"] == "fail"])
             (Path(d) / "lens" / "b.slg.gz").write_bytes(b"new")          # a file added after sealing is caught

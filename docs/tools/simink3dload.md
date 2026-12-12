@@ -166,6 +166,7 @@ Staged on 2026-12-01 from the test split (all 11 crops `exact` against the publi
 ## History
 
 - 2026-12-01: first version (`460c687`).
+- 2026-12-12: the staged provenance pins its ScrollSim source with `revision` (the commit), as card standard 0.2 asks (`6c1d1c7`).
 
 ## Related
 

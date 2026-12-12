@@ -9,9 +9,9 @@
 | Kind | kit command, kit module, script, data |
 | Area | Surfaces and tracing |
 | Run | `python -m kit atlas build`, `python -m kit atlas show`, `python -m kit.atlas`, `from kit import atlas`, `python scripts/atlas/hf_atlas.py` |
-| Code | `kit/atlas.py`, `kit/atlasfig.py` (the card's figures), `kit/cli.py` (`build_parser`), `scripts/atlas/hf_atlas.py` |
-| Tests | `tests/test_atlas.py` |
-| Needs | Python 3.10 or newer, numpy and tifffile (imagecodecs for the LZW-compressed meshes, about a fifth of them); scipy when installed; matplotlib for the card's figures (skipped without it). `huggingface_hub` only for `scripts/atlas/hf_atlas.py` |
+| Code | `kit/atlas.py`, `kit/atlasqa.py` (QA flags, tiers, dates, Parquet, the representations catalog), `kit/atlasfig.py` (the card's figures), `kit/cli.py` (`build_parser`), `scripts/atlas/hf_atlas.py` |
+| Tests | `tests/test_atlas.py`, `tests/test_atlasqa.py` |
+| Needs | Python 3.10 or newer, numpy and tifffile (imagecodecs for the LZW-compressed meshes, about a fifth of them); scipy when installed; matplotlib for the card's figures (skipped without it); pyarrow for the Parquet tables (without it the configs point at the CSV files). `huggingface_hub` only for `scripts/atlas/hf_atlas.py` |
 | Runs on | Any CPU, but the whole bucket is large: 908 meshes, 69.4 GB of x, y and z files (listed 24 Oct 2026), 50.6 GB of them PHerc. Paris 4's. Per mesh on a 4-core cloud container (24 Oct 2026, download included): 1.2 to 1.5 s at 9.362 um, 7.6 to 8.4 s at 2.4 um, 23.5 s at 1.129 um. The largest mesh (about 116 million nodes) needs about 3 GB of memory, so the daily build runs as a Hugging Face Job on `cpu-upgrade` (8 vCPU, 32 GB) |
 | Network | `vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` (metadata.json, ListObjectsV2 listings, each mesh's four files); `show` reads the published `atlas.jsonl` from `huggingface.co` unless `--atlas` names a file |
 | Writes | `build`: OUT/`atlas.jsonl`, `atlas.csv`, `segments.csv`, `scrolls.csv`, `summary.json`, `README.md`, `provenance.json`, `assets/*.png` (with matplotlib) and, with `--lens`, `lens/*.slg.gz`; each mesh is fetched into a temporary folder that is deleted after it is measured. `show`: nothing. `hf_atlas.py job`: the public dataset, with `SHA256SUMS` written last over every file but the card (`atlas.seal`) |
@@ -31,6 +31,8 @@ The numbers are exactly those of `kit tifxyz info`, `stretch` and `check` with d
 `--previous` makes a refresh cheap: a mesh is measured again only when the ETag or size of one of its three files changed, or its row has an error, or its Lens preview is missing, or its row predates a column in `NEWER` (so a new column fills every row on the next refresh, once).
 
 Beside the mesh table, `build` writes `segments.csv` (one row per segment, from its finest-voxel measured top-level mesh, the mesh the per-scroll area counts) and `scrolls.csv` (one row per scroll), the configs `segments` and `scrolls` of the dataset, and three figures in `assets/` drawn by `kit/atlasfig.py` from the rows and Lens grids of scrolls on no prize list only: `hero.png` (twelve preview grids, shaded by surface direction, flags painted on), `by_scroll.png` (traced area and clean share) and `quality.png` (isometry and flagged area). The card (`card()`) documents every column from `COLUMN_DOCS`, which a test keeps in step with `COLUMNS`. The dataset follows the [scroll dataset card standard](../standards/dataset-card.md): `write` adds `provenance.json` (`provenance()`, with the kit commit and an empty spent list, since the atlas uses no labels, seeds or model), the card has a Spent seeds and truth section, and the Job seals the folder with `SHA256SUMS`; a test builds, seals and checks a folder with `kit.datacard`.
+
+Version 2 (12 Dec 2026) adds, on every write and without measuring anything again (`kit/atlasqa.py`): `qa_flags` (ten fixed rules on the row's own numbers: `error`, `no_voxel_size`, `voxel_guess`, `holes`, `folds`, `stretched`, `sparse`, `anisotropic`, `area_mismatch`, `tiny`) and a `quality` tier (A no flag; B only holes, folds, stretched or a guessed voxel size, flagged area under 1 %; C the rest with an area; U ungraded); `segment_date` from the segment's name; `first_seen`, carried from the previous build (the first v2 build in the Job backfills it once from the dataset's daily history, `hf_atlas.history_first_seen`); `license` and `source`; typed Parquet copies of every table, which the configs use; `representations.csv` and `.parquet`, a catalog of the names under every scroll's `SCROLL/representations/` (predicted surfaces, fibers, umbilici), parsed for volume, model and level, with nothing inside read; and a `provenance.json` under the [standard 0.2](../standards/dataset-card.md) with the typed `schema` of every table, the flag rules, `refresh` and `coverage`. Segment folders without a `mesh/` folder (such as `SCROLL/segments/raw/`) are still not read, and the card says so.
 
 `--lens` also writes, for scrolls on no prize list, a small preview grid per mesh that the Segment Lens viewer reads. Scrolls on a prize list get numbers only, never a preview (the public media rule, [docs/media/README.md](../media/README.md)).
 
@@ -116,7 +118,7 @@ usage: python -m kit atlas show [-h] [--atlas ATLAS]
 
 ### `python scripts/atlas/hf_atlas.py`
 
-`job` runs inside the Hugging Face Job: it downloads the published dataset (previews included), runs `build --previous ... --lens` with 6 workers, removes previews no row names, and uploads the folder. `run` starts that Job once on `cpu-upgrade` (`--ref` is the branch of this repository it clones, default `main`; `--timeout`, default 3 h); `schedule` creates or replaces the daily scheduled Job (`--cron`, default `17 6 * * *`, 06:17 UTC); `status` lists the scheduled Job and recent Jobs. Each needs `HF_TOKEN` with write access to the dataset and Jobs.
+`job` runs inside the Hugging Face Job: it downloads the published dataset (previews included), moves the ATLAS-15k table to `atlascomm.REVISION` with `atlascomm refresh` when its recorded revision differs, backfills `first_seen` once from the dataset's daily history when the published rows have none, runs `build --previous ... --lens` with 6 workers, removes previews no row names, and uploads the folder. `run` starts that Job once on `cpu-upgrade` (`--ref` is the branch of this repository it clones, default `main`; `--timeout`, default 3 h); `schedule` creates or replaces the daily scheduled Job (`--cron`, default `17 6 * * *`, 06:17 UTC); `status` lists the scheduled Job and recent Jobs. Each needs `HF_TOKEN` with write access to the dataset and Jobs.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -181,6 +183,8 @@ The open-data bucket's `metadata.json` and its `SCROLL/segments/SEGMENT/mesh/` f
 | `lens` | the preview file in `lens/`, or empty |
 | `fingerprint`, `last_modified` | from the three files' ETags and sizes; the newest modification time |
 
+Columns added in version 2, at the end of the row: `segment_date`, `first_seen`, `qa_flags`, `quality`, `license`, `source` (rules in `kit/atlasqa.py` and the card's QA flags section). `atlas.parquet`, `segments.parquet`, `scrolls.parquet` and `representations.parquet` hold the same tables typed; `representations.csv` is the catalog.
+
 `summary.json`: `schema`, `built`, `kit_commit`, `bucket`, `meshes`, `segments`, `errors`, and `scrolls` (per scroll: `segments`, `meshes`, `measured`, `errors`, `clean`, `area_cm2` counting each segment once from its finest-voxel top-level mesh, `prize_lists`). `summary.json` also lists `figures`. `segments.csv` and `scrolls.csv` are described in the dataset card. `README.md` is the dataset card.
 
 ### Lens files
@@ -233,10 +237,11 @@ A local build of one small scroll takes minutes. The whole bucket is a Hugging F
 
 ## Tests
 
-`python -m unittest tests.test_atlas -v`: a flat isometric sheet (clean, exact area), planted holes and stretch, bands against the whole grid, the same numbers as `kit tifxyz`, Lens round trip (positions within one quantum, missing nodes, pooled flags, bad magic), prize lists with and without part letters and from the snapshot, the survey of a fake bucket (voxel sizes from the name and from the only volume, lists, bytes), refresh logic (nothing changed, one ETag changed, a preview deleted), and `show` sorting. No network.
+`python -m unittest tests.test_atlas tests.test_atlasqa -v`: every QA flag fires on its own planted fault and stays quiet on a clean row, tiers, segment dates, first-seen history and carry-forward, the representations catalog parses names and never lists inside an item, typed Parquet round trip, a sealed build passing standard 0.2; and a flat isometric sheet (clean, exact area), planted holes and stretch, bands against the whole grid, the same numbers as `kit tifxyz`, Lens round trip (positions within one quantum, missing nodes, pooled flags, bad magic), prize lists with and without part letters and from the snapshot, the survey of a fake bucket (voxel sizes from the name and from the only volume, lists, bytes), refresh logic (nothing changed, one ETag changed, a preview deleted), and `show` sorting. No network.
 
 ## History
 
+- 2026-12-12: version 2: QA flags and quality tiers, `segment_date`, `first_seen` (backfilled once from the dataset's history), `license` and `source` columns; typed Parquet tables as the configs; the `representations` catalog; card standard 0.2 provenance (schema, flag rules, refresh, coverage); the Job installs pyarrow. Every earlier file, path and column is kept. (`d1d0430`)
 - 2026-11-27: the dataset card keeps an `atlas-15k` config and section, one row per ATLAS-15k community surface patch with its metadata, written by [atlascomm](atlascomm.md) when `OUT/atlas-15k/` holds its table; every existing file and column is unchanged (`d221373`).
 - 2026-11-26: `provenance.json`, `SHA256SUMS` (`seal`) and a Spent seeds and truth section under the scroll dataset card standard ([#391](https://github.com/ChaseHendrick/Scrolls/pull/391)).
 - 2026-10-24: added `build`, `show`, the Lens preview format and the daily Hugging Face Job (on top of `c610c7a`).

@@ -1,11 +1,24 @@
-# Scroll dataset card standard, version 0.1
+# Scroll dataset card standard, version 0.2
 
 A short, checkable format for publishing a Vesuvius Challenge dataset on Hugging Face (or anywhere a folder can
 hold files): what is in it, where it came from, under what license, what it cannot do, and which seeds and labels it
 has used up. Anyone can follow it; `python -m kit.datacard check` says whether a dataset does.
 
-Status: draft, 26 November 2026. Version 0.1 may change before 1.0; the version a dataset follows is written in its
-`provenance.json`, so a later version never silently changes an earlier verdict.
+Status: draft, 12 December 2026 (0.1: 26 November 2026). Versions may change before 1.0; the version a dataset
+follows is written in its `provenance.json`, so a later version never silently changes an earlier verdict. A dataset
+that says 0.1 still passes under the 0.1 rules: the rules 0.2 adds only warn there, and the checker says what to add.
+
+What 0.2 adds, in one line each:
+
+- **Typed tables.** Every config gets a `schema` entry in `provenance.json` (columns with type, unit and meaning),
+  and the checker compares it with the file's real header and with the card.
+- **Configs that load.** Every config path must match a file, and all configs use one file format, so the Hub viewer
+  and `datasets` load every table. Parquet is recommended for tables.
+- **Pinned sources.** A source that is a versioned repository (a Hugging Face or git repository) names the revision
+  it was read at, because upstream data and licenses change.
+- **QA flags.** A dataset that flags rows writes each flag's rule once, in `provenance.json` and the card.
+- **Refresh and coverage.** A dataset rebuilt on a schedule says when, and every dataset may state what it leaves out
+  and why.
 
 ## Why
 
@@ -56,7 +69,7 @@ those against `SHA256SUMS` without downloading them, and downloads small files (
 
 ```json
 {
-  "standard": "scroll-dataset-card/0.1",
+  "standard": "scroll-dataset-card/0.2",
   "dataset": "OWNER/NAME",
   "version": "1.0.0",
   "updated": "2026-11-26",
@@ -74,7 +87,17 @@ those against `SHA256SUMS` without downloading them, and downloads small files (
     "truth": [{"what": "ink labels", "scope": "PHerc0841 w00", "use": "testing", "note": "scored in this release"}],
     "held_back": [{"what": "evaluation regions", "scope": "release_mask.tif = 1", "note": "not in this release"}],
     "none_reason": ""
-  }
+  },
+  "schema": {
+    "default": {"path": "data/meshes.parquet", "rows": 2348, "columns": [
+      {"name": "id", "type": "string", "doc": "SCROLL/SEGMENT/MESH, unique per row"},
+      {"name": "area_cm2", "type": "number", "unit": "cm2", "doc": "surface area of the complete grid cells"},
+      {"name": "qa_flags", "type": "string", "doc": "QA flags joined by ;, empty when none"}]}
+  },
+  "qa_flags": {"holes": "holes_nodes > 0", "tiny": "area_cm2 < 1"},
+  "refresh": {"schedule": "daily at 06:17 UTC", "last_build": "2026-12-12T06:19:49Z"},
+  "coverage": {"included": "every tifxyz mesh folder under SCROLL/segments/ on the bucket",
+               "excluded": [{"what": "folders under SCROLL/segments/raw/", "reason": "another layout, not measured"}]}
 }
 ```
 
@@ -92,6 +115,11 @@ those against `SHA256SUMS` without downloading them, and downloads small files (
 | `spent.truth[]` | Labels or truth this release used: `what`, `scope`, `use` (`training`, `tuning`, `testing` or `released`), `note` | When any |
 | `spent.held_back[]` | Truth deliberately left out of the release for later tests: `what`, `scope`, `note` | When any |
 | `spent.none_reason` | Why nothing is spent (for example, a measurement table that used no labels or seeds) | When the three lists are empty |
+| `sources[].revision` | The hex commit of a versioned source (a Hugging Face or git repository) as read | 0.2: required for such sources |
+| `schema.CONFIG` | `path` (file or glob), `rows`, and `columns`: `name`, `type` (`string`, `integer`, `number`, `boolean`, `date`, `datetime`, `list`), `unit` when there is one, `doc` | 0.2: one entry per config; required when the card has configs or `kind` has `tabular` |
+| `qa_flags` | `{flag: rule}`, one entry per flag a `qa_flags` column can hold | 0.2: required with such a column |
+| `refresh` | `schedule` in words or cron, and the ISO time of the `last_build` | 0.2: required shape when present |
+| `coverage` | `included` (what the dataset covers, in one sentence) and `excluded[]` (`what`, `reason`) | 0.2: required shape when present |
 
 ## The card
 
@@ -101,7 +129,23 @@ The YAML block Hugging Face reads, with at least `license` (one id), `pretty_nam
 `vesuvius-challenge` (recommended, so the community can find every scroll dataset with one filter). Keep `configs`
 to one file type: the `datasets` library infers one builder per repository, and a Parquet or CSV config beside an
 image config loads no rows (Interpretation, from what we saw uploading the reference datasets below, 26 November
-2026).
+2026). Under 0.2 the checker enforces it: every config path must match a file, and all configs share one format.
+State `size_categories` from the largest table's row count; the checker warns when they disagree.
+
+### Tables
+
+Parquet is the recommended format for tables: it keeps types, loads fast in pandas, polars, DuckDB and `datasets`,
+and the Hub's viewer and SQL console read it directly. CSV and JSON lines may sit beside it as extra files, outside
+the configs. Each table's columns go in `provenance.json` under `schema`, and the card writes every column name in
+backticks with its meaning (a column table is the usual way). New columns go at the end, so code that reads by
+position keeps working; the changelog names them.
+
+### QA flags
+
+A dataset that grades its rows puts the grades in a `qa_flags` column (flag names joined by `;`, empty when none),
+and optionally a coarser `quality` column. Each flag is a fixed, failable rule on the row's own numbers (such as
+`holes_nodes > 0`), written once in `provenance.json`'s `qa_flags` and once in the card. A flag is a pointer for the
+user, never a verdict on the papyrus.
 
 ### Sections
 
@@ -127,7 +171,10 @@ Any heading level; the names in brackets are accepted too.
   Vesuvius Challenge and its Papyrology Team. A dataset is a publication: check those terms before releasing
   anything derived from a scroll.
 - A spent list names only what is already public. Never list reserved or unreleased test sites, or anything about a
-  prize-eligible scroll that is not yet public.
+  prize-eligible scroll that is not yet public. The same holds for `coverage.excluded`: give the public reason (a
+  layout the code does not read, a license that does not allow it), never a private one.
+- A source whose license changed upstream is described at the revision read, and the changelog says when the
+  dataset moved to a new revision.
 
 ## Rules the checker applies
 
@@ -150,8 +197,19 @@ Every rule can fail: `tests/test_datacard.py` plants one fault per rule and requ
 | `sums.present`, `sums.format`, `sums.unique`, `sums.paths`, `sums.self` | No file, a bad line, a repeated, absolute or `..` path, or the file lists itself |
 | `sums.coverage`, `sums.missing` | A file is not listed, or a listed file is absent |
 | `sums.match` | A file's SHA-256 differs from its line |
+| `configs.paths` (0.2) | A config path or glob matches no file |
+| `configs.format` (0.2) | Configs use more than one file format |
+| `schema.present`, `schema.configs`, `schema.columns` (0.2) | No schema for a table, a config without an entry (or the reverse), or a column without name, known type and doc |
+| `schema.match` (0.2) | A table's real header (CSV, JSON lines, Parquet) differs from its schema, in names or order |
+| `schema.card` (0.2) | A schema column is not written in the card as `` `name` `` |
+| `sources.pinned` (0.2) | A Hugging Face or git source has no hex `revision` |
+| `qa.vocabulary` (0.2) | A `qa_flags` column with no flag list, or a flag the card does not explain |
+| `refresh.fields`, `coverage.fields` (0.2) | `refresh` or `coverage` present with a missing field |
 
-Warnings (the verdict stays PASS): no `vesuvius-challenge` tag, no Citation, limits not written as bullets, no
+In a dataset that says 0.1, the 0.2 rules warn instead of failing.
+
+Warnings (the verdict stays PASS): `size_categories` that disagrees with the largest table, a Parquet header not
+read (no pyarrow, or past the download budget), no `vesuvius-challenge` tag, no Citation, limits not written as bullets, no
 `sha256sum -c` in the card, `README.md` listed in `SHA256SUMS`, and small Hub files left unhashed past the download
 budget.
 
@@ -190,4 +248,8 @@ The Segment Atlas writes these files on every daily build (`kit/atlas.py`); the 
 
 ## Changelog
 
+- **2026-12-12**: version 0.2: typed table schemas checked against the files and the card, configs that must match
+  files and share one format, pinned revisions for versioned sources, QA flag vocabularies, and `refresh` and
+  `coverage` records. A 0.1 dataset keeps passing; the new rules warn there. The Segment Atlas is the first 0.2
+  dataset.
 - **2026-11-26**: version 0.1 drafted, with the checker `kit.datacard`.

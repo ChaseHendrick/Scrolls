@@ -323,7 +323,7 @@ def stage(out, test_dir, train_dir=None, repo=DATASET, commit=None, link=False, 
         "standard": datacard.STANDARD, "dataset": repo, "version": "1.0.0", "updated": date,
         "kind": ["synthetic", "volumes", "labels"], "license": "cc-by-4.0",
         "sources": [{"name": "ScrollSim 3.1 (kit.simink3d, kit.scrollsim2), procedural only", "license": "apache-2.0",
-                     "url": "https://github.com/ChaseHendrick/Scrolls", "ref": f"commit {commit}"}],
+                     "url": "https://github.com/ChaseHendrick/Scrolls", "ref": f"commit {commit}", "revision": commit}],
         "code": {"repo": "https://github.com/ChaseHendrick/Scrolls", "commit": commit,
                  "command": f"python -m kit.simink3d make OUT --split test; python -m kit.simink3d make OUT "
                             f"--split train --count {ntrain}"},
