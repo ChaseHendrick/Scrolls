@@ -86,6 +86,7 @@ class CardTest(unittest.TestCase):
                 C.add_to_card("# no yaml\n", d)
 
 
+@unittest.skipIf(np is None, "needs numpy")
 class RefreshTest(unittest.TestCase):
     def test_refresh_adds_the_upstream_flag_without_measuring(self):
         rows = [C.row_of(record(), False), C.row_of(record("PHerc0841"), False)]
