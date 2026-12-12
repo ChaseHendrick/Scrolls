@@ -33,6 +33,12 @@ Challenge open data must be declared noncommercial), the model-output wording, t
 `SHA256SUMS` against the files. On the Hub, files in LFS or Xet are checked against the SHA-256 the Hub already
 stores, so large files are not downloaded; small files are downloaded up to a budget and hashed.
 
+Under standard 0.2 (12 Dec 2026) it also checks tables: every `configs` path must match a file and all configs share
+one format; each config has a typed `schema` entry in `provenance.json` whose columns match the file's real header
+(CSV, JSON lines, or Parquet with pyarrow) and are written in the card; versioned sources (Hugging Face or git) name
+a `revision`; a `qa_flags` column has its flag rules in `provenance.json` and the card; and `refresh` and `coverage`
+have their fields. A dataset that says 0.1 keeps its verdict: these rules only warn there.
+
 `sums` writes `SHA256SUMS` the way the standard wants it (sorted, relative paths, the card left out). `template`
 writes a skeleton card and provenance record that pass the structural rules once filled in.
 
@@ -85,6 +91,12 @@ saying letters were read) and requires each to turn the verdict to FAIL through 
 with a fake server: an LFS digest that differs fails, and a zero download budget leaves small files unverified with a
 warning rather than a pass. The negation guard is tested on the ink atlas's own sentence "Nothing here says that
 letters were found or read", which must not trip the reading rule.
+
+The 0.2 rules are tested the same way (`Standard02`): a table fixture passes, then one planted fault per rule (a config
+path with no file, mixed formats, no schema, a schema column the file lacks, a bad type, a column missing from the
+card, a schema entry with no config, an unpinned Hub source, a flag the card does not explain, a flag column with no
+rules, a `refresh` or `coverage` record missing a field) must fail under 0.2 and only warn under 0.1. A Parquet file's
+schema is read and a dropped column fails `schema.match`.
 
 The four reference datasets were checked read-only on 26 November 2026; the results are in the standard's
 [reference table](../standards/dataset-card.md#reference-datasets).
@@ -142,6 +154,9 @@ Claim label: Sourced fact for the reference results (the command's own output, 2
 | `make_sums(root, max_download_mb=2000.0, workers=8)` | text | `InputError` | `SHA256SUMS` for a folder, Hub dataset or overlay; refuses when any file cannot be hashed |
 | `Overlay(base, folder)` | source | `InputError` | A Hub dataset with a local folder's files uploaded over it |
 | `template(synthetic=False)` | `(README text, provenance dict)` | | Skeletons |
+| `configs(card)` | `[(config_name, [paths])]` | | The `configs` block of the card's YAML: `path: FILE`, `path: [A, B]` and block lists |
+| `size_bucket(rows)` | string | | The Hub's `size_categories` bucket for a row count |
+| `file_columns(src, rel, budget)` | `(names or None, why)` | | A table's real header: CSV, JSON lines, or Parquet with pyarrow within the download budget |
 | `main(argv=None)` | exit code | | The command line |
 
 ## Inputs
@@ -223,12 +238,13 @@ local check is bound by disk speed, one read per file. The 33 tests run in under
 
 ## Tests
 
-`python -m unittest tests.test_datacard -v` (33 tests): the template passes; one planted fault per rule fails it; parsing of
+`python -m unittest tests.test_datacard -v` (51 tests): the template passes; one planted fault per rule fails it; parsing of
 front matter, sums lines, seed ranges and headings; the Hub source, Hub sums and the overlay with a fake server. Not covered: live Hub calls
 (the reference table was produced by hand on 26 November 2026).
 
 ## History
 
+- 2026-12-12: standard 0.2: table, schema, config, source-pinning, QA flag, refresh and coverage rules (`Standard02` tests); 0.1 datasets keep passing with warnings.
 - 2026-11-26: first version with standard 0.1 (`3865a21`); Hub `sums` and `--overlay`, used to bring the four reference datasets up to the standard ([#391](https://github.com/ChaseHendrick/Scrolls/pull/391)).
 
 ## Related

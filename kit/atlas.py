@@ -35,6 +35,7 @@ import time
 import urllib.parse
 from pathlib import Path
 
+from . import atlasqa
 from . import find as _find
 from . import tifxyz
 from .verify import VerifyError
@@ -56,7 +57,10 @@ COLUMNS = ("id", "scroll", "segment", "mesh", "kind", "volume", "voxel_um", "vox
            "cell_area_p50", "angle_p5", "angle_p50", "angle_p95",
            "holes_nodes", "holes_mm2", "folds_nodes", "folds_mm2", "stretched_nodes", "stretched_mm2", "clean",
            "z_min", "z_max", "bytes", "banded", "lens", "seconds", "error", "url", "fingerprint", "last_modified",
-           "measured_at", "x_min", "x_max", "y_min", "y_max", "extent_x_mm", "extent_y_mm", "extent_z_mm")
+           "measured_at", "x_min", "x_max", "y_min", "y_max", "extent_x_mm", "extent_y_mm", "extent_z_mm",
+           "segment_date", "first_seen", "qa_flags", "quality", "license", "source")
+# Derived on every write from the measured numbers (kit/atlasqa.py): never a reason to measure a mesh again
+DERIVED = ("segment_date", "first_seen", "qa_flags", "quality", "license", "source")
 # Columns added after the first release go at the end, so code that reads the CSV by position keeps working. A row
 # measured before a column in NEWER existed is measured again on the next refresh (once), so every row has it.
 NEWER = ("x_min", "extent_x_mm")
@@ -410,11 +414,21 @@ def _commit():
 
 
 def build(out_dir, scrolls=None, previous=None, workers=None, lens=False, limit=None, get=_find.http_get,
-          progress=print, measure_fn=measure_row, workdir=None):
-    """List the bucket, measure what is new or changed, write the atlas files. Returns the summary dict."""
+          progress=print, measure_fn=measure_row, workdir=None, first_seen=None, representations=True):
+    """List the bucket, measure what is new or changed, write the atlas files. Returns the summary dict.
+    first_seen backfills {id: date} for rows the previous atlas has no first_seen for (kit/atlasqa.py)."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     rows = survey(scrolls, get)
+    reps = None
+    if representations:
+        try:
+            meta = _find.get_json(_find.METADATA, get)
+            names = sorted(meta.get("samples") or {}) if not scrolls else \
+                [_find.sample(meta, s)[0] for s in scrolls]
+            reps = atlasqa.survey_representations(names, list_keys, get)
+        except (OSError, ValueError, VerifyError) as exc:
+            progress(f"representations not listed ({exc}); keeping the previous catalog")
     if limit:
         rows = rows[:limit]
     old = {}
@@ -435,6 +449,8 @@ def build(out_dir, scrolls=None, previous=None, workers=None, lens=False, limit=
         if keep and lens and prev.get("lens") and not (lens_dir / prev["lens"]).is_file():
             keep = False                  # its preview file is not in OUT: make it again
         (done if keep else todo).append({**prev, **{k: r[k] for k in ("prize_lists", "url")}} if keep else r)
+    seen = {i: o["first_seen"] for i, o in old.items() if o.get("first_seen")}
+    seen = {**(first_seen or {}), **seen}
     progress(f"{len(rows)} meshes on the bucket; {len(done)} unchanged, {len(todo)} to measure")
     workers = workers or max(1, min(4, os.cpu_count() or 1))
     order = sorted(todo, key=lambda r: -r["bytes"])     # big first, so one large mesh does not finish last
@@ -456,16 +472,27 @@ def build(out_dir, scrolls=None, previous=None, workers=None, lens=False, limit=
                     res = {**futs[f], "error": f"{type(exc).__name__}: {exc}"[:300]}
                 note(i, res)
     done.sort(key=lambda r: r["id"])
-    return write(out, done)
+    return write(out, done, first_seen=seen, representations=reps)
 
 
 SEGMENT_COLUMNS = ("scroll", "segment", "meshes", "volumes", "best_mesh", "volume", "voxel_um", "area_cm2",
                    "filled_share", "within_10pct", "median_abs_log", "holes_mm2", "folds_mm2", "stretched_mm2", "clean",
-                   "extent_x_mm", "extent_y_mm", "extent_z_mm", "z_min", "z_max", "prize_lists", "lens", "url")
+                   "extent_x_mm", "extent_y_mm", "extent_z_mm", "z_min", "z_max", "prize_lists", "lens", "url",
+                   "segment_date", "first_seen", "qa_flags", "quality")
 SCROLL_COLUMNS = ("scroll", "segments", "meshes", "measured", "errors", "clean_meshes", "clean_segments", "area_cm2",
-                  "largest_segment_cm2", "median_segment_cm2", "median_within_10pct", "voxel_sizes_um", "prize_lists")
+                  "largest_segment_cm2", "median_segment_cm2", "median_within_10pct", "voxel_sizes_um", "prize_lists",
+                  "quality_a_segments", "quality_b_segments", "new_segments_30d", "first_seen")
+NEW_DAYS = 30                 # the card's "new" window
 FIRST_RELEASE = "2026-10-24"
 CHANGELOG = (
+    ("2026-12-12", "Version 2, under the [scroll dataset card standard 0.2](" + "https://github.com/ChaseHendrick/Scrolls/blob/main/docs/standards/dataset-card.md" + "): "
+                   "typed Parquet tables for every config (CSV and JSON lines kept beside them); new columns at the end "
+                   "of `atlas` (`segment_date`, `first_seen`, `qa_flags`, `quality`, `license`, `source`), of "
+                   "`segments` (`segment_date`, `first_seen`, `qa_flags`, `quality`) and of `scrolls` (quality "
+                   "and new-segment counts, `first_seen`); a QA flags and quality section; a What is new list; the "
+                   "`representations` catalog of predicted surfaces, fibers and umbilici; a typed schema, QA flag "
+                   "rules, refresh and coverage records in `provenance.json`; the ATLAS-15k table moved to its "
+                   "upstream revision fabd0c5. Every earlier file, path and column is still there."),
     ("2026-11-27", "Config `atlas-15k`: one row per ATLAS-15k community surface patch (Qualzz20/ATLAS-15k), its "
                    "metadata and, on measured scrolls, this atlas's numbers. Every existing file and column is "
                    "unchanged."),
@@ -543,6 +570,41 @@ COLUMN_DOCS = {
                                     "box in the scan"),
     "extent_y_mm": ("number", "mm", "the same along y"),
     "extent_z_mm": ("number", "mm", "the same along z (the scroll's long axis on most scans)"),
+    "segment_date": ("date", "", "the date in the segment's name (its leading YYYYMMDDhhmmss), when it has one: the "
+                                 "publisher's naming, not a checked trace date"),
+    "first_seen": ("date", "", "the first day this mesh was in the atlas (from the dataset's daily history before "
+                               "12 Dec 2026, then from each build)"),
+    "qa_flags": ("string", "", "QA flags joined by `;`, empty when none; each flag's rule is in the QA flags section"),
+    "quality": ("string", "", "quality tier: `A`, `B`, `C` or `U` (ungraded), from the flags and the flagged area"),
+    "license": ("string", "", "the license of the mesh the row measures (`cc-by-nc-4.0`)"),
+    "source": ("string", "", "where the mesh is published (`vesuvius-challenge-open-data`)"),
+}
+SEGMENT_DOCS = {**COLUMN_DOCS,
+                "meshes": ("integer", "", "rows of this segment in `atlas.csv`"),
+                "volumes": ("integer", "", "distinct volumes the segment is mapped to"),
+                "best_mesh": ("string", "", "`id` of the mesh this row stands for: the finest-voxel measured "
+                                            "top-level mesh"),
+                "prize_lists": ("string", "", "prize lists the scroll is on in kit's dated snapshot, joined by `;`; "
+                                              "empty when none"),
+                "first_seen": ("date", "", "the earliest `first_seen` of the segment's meshes")}
+SCROLL_DOCS = {
+    "scroll": COLUMN_DOCS["scroll"],
+    "segments": ("integer", "", "segments of the scroll"),
+    "meshes": ("integer", "", "meshes of the scroll"),
+    "measured": ("integer", "", "meshes measured"),
+    "errors": ("integer", "", "meshes not measured"),
+    "clean_meshes": ("integer", "", "measured meshes with no holes, folds or stretched nodes"),
+    "clean_segments": ("integer", "", "segments whose standing mesh is clean"),
+    "area_cm2": ("number", "cm2", "traced area, each segment once (its standing mesh)"),
+    "largest_segment_cm2": ("number", "cm2", "the largest segment's area"),
+    "median_segment_cm2": ("number", "cm2", "the median segment's area"),
+    "median_within_10pct": ("number", "0 to 1", "median `within_10pct` over top-level meshes"),
+    "voxel_sizes_um": ("string", "um", "voxel sizes of the scroll's meshes, joined by `;`"),
+    "prize_lists": SEGMENT_DOCS["prize_lists"],
+    "quality_a_segments": ("integer", "", "segments whose standing mesh is tier A"),
+    "quality_b_segments": ("integer", "", "segments whose standing mesh is tier B"),
+    "new_segments_30d": ("integer", "", "segments first seen in the 30 days before the build"),
+    "first_seen": ("date", "", "the earliest `first_seen` of the scroll's segments"),
 }
 
 
@@ -580,8 +642,12 @@ def segment_rows(rows):
                "prize_lists": _prize_text(rs[0].get("prize_lists"))}
         for c in ("volume", "voxel_um", "area_cm2", "filled_share", "within_10pct", "median_abs_log", "holes_mm2",
                   "folds_mm2", "stretched_mm2", "clean", "extent_x_mm", "extent_y_mm", "extent_z_mm", "z_min",
-                  "z_max", "lens", "url"):
+                  "z_max", "lens", "url", "segment_date", "qa_flags", "quality"):
             row[c] = b.get(c)
+        row["segment_date"] = row["segment_date"] or atlasqa.segment_date(segment)
+        row["quality"] = row["quality"] or "U"
+        days = sorted(r["first_seen"] for r in rs if r.get("first_seen"))
+        row["first_seen"] = days[0] if days else None
         out.append(row)
     return out
 
@@ -603,8 +669,17 @@ def scroll_rows(rows, segs=None):
                     "median_within_10pct": _median([r.get("within_10pct") for r in top]),
                     "voxel_sizes_um": ";".join(f"{v:g}" for v in sorted({r["voxel_um"] for r in rows if
                                                                          r["scroll"] == scroll and r.get("voxel_um")})),
-                    "prize_lists": _prize_text(s["prize_lists"])})
+                    "prize_lists": _prize_text(s["prize_lists"]),
+                    "quality_a_segments": sum(1 for g in mine if g.get("quality") == "A"),
+                    "quality_b_segments": sum(1 for g in mine if g.get("quality") == "B"),
+                    "new_segments_30d": len(atlasqa.new_since(mine, _days_before(NEW_DAYS))),
+                    "first_seen": min((g["first_seen"] for g in mine if g.get("first_seen")), default=None)})
     return out
+
+
+def _days_before(n, today=None):
+    today = today or datetime.datetime.now(datetime.timezone.utc).date()
+    return (today - datetime.timedelta(days=n)).isoformat()
 
 
 def _write_csv(path, columns, rows):
@@ -615,8 +690,19 @@ def _write_csv(path, columns, rows):
             w.writerow([r.get(c) for c in columns])
 
 
-def write(out, rows, figures=True):
+REPRESENTATIONS = "representations"       # the catalog's file stem and config name
+
+
+def _types(docs, columns):
+    return {c: docs[c][0] for c in columns}
+
+
+def write(out, rows, figures=True, first_seen=None, representations=None):
+    """Write every table (CSV, JSON lines for the meshes, typed Parquet), the figures, card and provenance.json.
+    representations: the catalog rows, or None to keep OUT's previous catalog (an empty one when there is none)."""
     out = Path(out)
+    built = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    atlasqa.derive(rows, built, first_seen)
     with open(out / "atlas.jsonl", "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps({c: r.get(c) for c in COLUMNS}, separators=(",", ":")) + "\n")
@@ -626,9 +712,29 @@ def write(out, rows, figures=True):
         for r in rows:
             w.writerow([";".join(r[c]) if c == "prize_lists" and r.get(c) else r.get(c) for c in COLUMNS])
     segs = segment_rows(rows)
+    scr = scroll_rows(rows, segs)
     _write_csv(out / "segments.csv", SEGMENT_COLUMNS, segs)
-    _write_csv(out / "scrolls.csv", SCROLL_COLUMNS, scroll_rows(rows, segs))
+    _write_csv(out / "scrolls.csv", SCROLL_COLUMNS, scr)
+    if representations is None:
+        representations = _read_csv(out / f"{REPRESENTATIONS}.csv")
+    _write_csv(out / f"{REPRESENTATIONS}.csv", atlasqa.REP_COLUMNS, representations)
+    tables = (("default", "atlas", COLUMNS, COLUMN_DOCS, rows), ("segments", "segments", SEGMENT_COLUMNS, SEGMENT_DOCS, segs),
+              ("scrolls", "scrolls", SCROLL_COLUMNS, SCROLL_DOCS, scr),
+              (REPRESENTATIONS, REPRESENTATIONS, atlasqa.REP_COLUMNS, atlasqa.REP_DOCS, representations))
+    parquet = all([atlasqa.write_parquet(out / f"{stem}.parquet", cols, _types(docs, cols), rs)
+                   for _, stem, cols, docs, rs in tables])
+    ext = "parquet" if parquet else "csv"
     summary = summarize(rows)
+    summary["built"] = built
+    summary["format"] = ext
+    summary["tables"] = {name: atlasqa.schema_entry(f"{stem}.{ext}", cols, docs, rs)
+                         for name, stem, cols, docs, rs in tables}
+    summary["quality"] = {t: sum(1 for g in segs if g.get("quality") == t) for t in atlasqa.QUALITY}
+    summary["flags"] = {f: sum(1 for r in rows if f in (r.get("qa_flags") or "").split(";")) for f in atlasqa.QA_FLAGS}
+    since = _days_before(NEW_DAYS, datetime.date.fromisoformat(built[:10]))
+    summary["new"] = {"since": since, "segments": len(atlasqa.new_since(segs, since)),
+                      "meshes": len(atlasqa.new_since(rows, since))}
+    summary["representations"] = len(representations)
     summary["figures"] = []
     if figures:
         try:
@@ -638,22 +744,37 @@ def write(out, rows, figures=True):
             pass                          # no matplotlib: the card is written without figures
         except Exception as exc:          # a figure must never stop the tables from being published
             summary["figure_error"] = f"{type(exc).__name__}: {exc}"[:300]
-    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
     from . import atlascomm   # the ATLAS-15k section, when OUT/atlas-15k/ holds its table
+    extra = atlascomm.schema_of(out)
+    if extra:
+        summary["tables"]["atlas-15k"] = extra
+    summary["recent"] = sorted(atlasqa.new_since(segs, since), key=lambda g: (g["first_seen"], g["scroll"],
+                                                                                g["segment"]), reverse=True)
     (out / "README.md").write_text(atlascomm.add_to_card(card(summary, segs), out), encoding="utf-8")
+    summary.pop("recent")
+    (out / "summary.json").write_text(json.dumps({k: v for k, v in summary.items() if k != "tables"}, indent=1)
+                                      + "\n", encoding="utf-8")
     (out / "provenance.json").write_text(json.dumps(provenance(summary), indent=2) + "\n", encoding="utf-8")
     return summary
+
+
+def _read_csv(path):
+    if not Path(path).is_file():
+        return []
+    with open(path, newline="", encoding="utf-8") as f:
+        return [{k: (v if v != "" else None) for k, v in r.items()} for r in csv.DictReader(f)]
 
 
 def provenance(summary):
     """The dataset's provenance.json under the scroll dataset card standard (docs/standards/dataset-card.md)."""
     return {
-        "standard": "scroll-dataset-card/0.1", "dataset": DATASET,
+        "standard": "scroll-dataset-card/0.2", "dataset": DATASET,
         "version": summary["built"][:10], "updated": summary["built"][:10],
         "kind": ["real-derived", "geometry", "tabular"], "license": "cc-by-nc-4.0",
         "sources": [{"name": "Vesuvius Challenge open data: published tifxyz segment meshes",
                      "url": "https://scrollprize.org/data", "license": "cc-by-nc-4.0",
-                     "ref": f"{summary['bucket']}, listed {summary['built']}; each row's url and fingerprint"}],
+                     "ref": f"{summary['bucket']}, listed {summary['built']}; each row's url and fingerprint"}]
+        + _comm_sources(summary),
         "code": {"repo": "https://github.com/ChaseHendrick/Scrolls", "commit": summary.get("kit_commit") or "",
                  "command": "python scripts/atlas/hf_atlas.py job (python -m kit atlas build --previous ... --lens)"},
         "model_output": False,
@@ -663,10 +784,36 @@ def provenance(summary):
                     "area_cm2 is.",
                     "Area counts complete grid cells only, so a mesh with many holes reads a little small.",
                     "Meshes of one segment on different volumes, and intermediate meshes, are separate rows.",
-                    "Prize lists come from a dated snapshot in kit, not the live prize page."],
+                    "Prize lists come from a dated snapshot in kit, not the live prize page.",
+                    "QA flags and quality tiers are fixed rules on the grid numbers: pointers for choosing meshes, "
+                    "not a verdict on the papyrus or the trace.",
+                    "first_seen before 12 Dec 2026 comes from the dataset's daily history, so a mesh published "
+                    "between two builds shows the day after it appeared."],
         "spent": {"seeds": [], "truth": [], "held_back": [],
                   "none_reason": "measures mesh geometry only: no labels, no random seed and no model are used"},
+        "schema": summary.get("tables") or {},
+        "qa_flags": {f: rule.replace("`", "") for f, (rule, _) in atlasqa.QA_FLAGS.items()},
+        "quality": {t: d.replace("`", "") for t, d in atlasqa.QUALITY.items()},
+        "refresh": {"schedule": "daily at 06:17 UTC (Hugging Face Job, scripts/atlas/hf_atlas.py)",
+                    "last_build": summary["built"]},
+        "coverage": {"included": "every folder up to three levels under SCROLL/segments/SEGMENT/mesh/ on the "
+                                 "open-data bucket that holds x.tif, y.tif and z.tif, for every scroll in the "
+                                 "bucket's metadata.json; and the names of every item under SCROLL/representations/",
+                     "excluded": [
+                         {"what": "segment folders without a mesh/ folder, such as SCROLL/segments/raw/",
+                          "reason": "another layout, which this build does not read"},
+                         {"what": "Segment Lens previews and figures for scrolls on a prize list",
+                          "reason": "the public media rule: numbers only for those scrolls"},
+                         {"what": "the contents of predicted surfaces, fibers and umbilici",
+                          "reason": "the catalog lists names only; it reads no volume or prediction"}]},
     }
+
+
+def _comm_sources(summary):
+    if "atlas-15k" not in (summary.get("tables") or {}):
+        return []
+    from . import atlascomm
+    return [atlascomm.source_entry()]
 
 
 def seal(out):
@@ -690,25 +837,66 @@ def _num(v, n=1):
     return "" if v is None else f"{v:,.{n}f}"
 
 
+def _size_category(n):
+    from . import datacard
+    return datacard.size_bucket(n)
+
+
 def card(summary, segs=None):
     """The dataset card (README.md) for the published atlas, from its summary (and the segment rows, for the
-    per-scroll largest segment)."""
+    per-scroll largest segment and the new-segments list)."""
     segs = segs or []
     largest = {}
     for g in segs:
         if g.get("area_cm2") is not None and g["area_cm2"] > largest.get(g["scroll"], -1):
             largest[g["scroll"]] = g["area_cm2"]
-    rows = [f"| {k} | {v['segments']} | {v['meshes']} | {v['measured']} | {v['clean']} | {_num(v['area_cm2'])} | "
+    qa_by = {}
+    for g in segs:
+        qa_by.setdefault(g["scroll"], {}).setdefault(g.get("quality") or "U", 0)
+        qa_by[g["scroll"]][g.get("quality") or "U"] += 1
+    rows = [f"| {k} | {v['segments']} | {v['meshes']} | {v['measured']} | {v['clean']} | "
+            f"{qa_by.get(k, {}).get('A', 0)} / {qa_by.get(k, {}).get('B', 0)} | {_num(v['area_cm2'])} | "
             f"{_num(largest.get(k))} | {', '.join(v['prize_lists']) or 'none'} |"
             for k, v in sorted(summary["scrolls"].items())]
     total_area = sum(v["area_cm2"] for v in summary["scrolls"].values())
     clean = sum(v["clean"] for v in summary["scrolls"].values())
     figs = set(summary.get("figures") or [])
+    ext = summary.get("format", "csv")
+    tables = summary.get("tables") or {}
+    biggest = max([t.get("rows", 0) for t in tables.values()] + [summary["meshes"]])
+    quality = summary.get("quality") or {}
+    new = summary.get("new") or {}
+    recent = summary.get("recent") or []
 
     def fig(name):
         return f"\n![{FIGURE_TEXT[name]}](assets/{name}.png)\n" if name in figs else ""
 
+    def cfg(name, stem, default=False):
+        return (f"- config_name: {name}\n" + ("  default: true\n" if default else "")
+                + f"  data_files:\n  - split: train\n    path: {stem}.{ext}\n")
+
     cols = "\n".join(f"| `{c}` | {COLUMN_DOCS[c][0]} | {COLUMN_DOCS[c][1]} | {COLUMN_DOCS[c][2]} |" for c in COLUMNS)
+    seg_extra = "\n".join(f"| `{c}` | {SEGMENT_DOCS[c][0]} | {SEGMENT_DOCS[c][2]} |"
+                          for c in ("meshes", "volumes", "best_mesh", "first_seen"))
+    scroll_cols = "\n".join(f"| `{c}` | {SCROLL_DOCS[c][0]} | {SCROLL_DOCS[c][1]} | {SCROLL_DOCS[c][2]} |"
+                            for c in SCROLL_COLUMNS)
+    rep_cols = "\n".join(f"| `{c}` | {atlasqa.REP_DOCS[c][2]} |" for c in atlasqa.REP_COLUMNS)
+    flag_rows = "\n".join(f"| `{f}` | {rule} | {(summary.get('flags') or {}).get(f, 0):,} |"
+                          for f, (rule, _) in atlasqa.QA_FLAGS.items())
+    tier_rows = "\n".join(f"| `{t}` | {d} | {quality.get(t, 0):,} |" for t, d in atlasqa.QUALITY.items())
+    if recent:
+        shown = recent[:15]
+        new_rows = "\n".join(f"| {g['first_seen']} | {g['scroll']} | {g['segment']} | {_num(g.get('area_cm2'), 2)} | "
+                             f"{g.get('quality') or 'U'} |" for g in shown)
+        more = (f"\n\n{len(recent) - len(shown):,} more are in `segments.{ext}`: filter `first_seen`."
+                if len(recent) > len(shown) else "")
+        new_text = (f"{new.get('segments', 0):,} segments first appeared in the {NEW_DAYS} days since "
+                    f"{new.get('since')}, and {new.get('meshes', 0):,} meshes, counting new volumes and intermediate "
+                    "meshes of older segments. The newest segments:\n\n"
+                    "| First seen | Scroll | Segment | Area, cm2 | Quality |\n| --- | --- | --- | --- | --- |\n"
+                    + new_rows + more)
+    else:
+        new_text = f"No segment first appeared in the {NEW_DAYS} days since {new.get('since')}."
     related = "\n".join(f"- [{rid}]({_find.HUB}/{'spaces/' if kind == 'space' else 'datasets/'}{rid}): {text}"
                         for rid, kind, text in RELATED)
     changes = "\n".join(f"- **{d}**: {t}" for d, t in CHANGELOG)
@@ -719,7 +907,7 @@ pretty_name: Vesuvius Segment Atlas
 language:
 - en
 size_categories:
-- 1K<n<10K
+- {_size_category(biggest)}
 tags:
 - vesuvius-challenge
 - herculaneum
@@ -730,47 +918,44 @@ tags:
 - segmentation
 - geometry
 - tabular
+- quality-control
 configs:
-- config_name: default
-  default: true
-  data_files:
-  - split: train
-    path: atlas.csv
-- config_name: segments
-  data_files:
-  - split: train
-    path: segments.csv
-- config_name: scrolls
-  data_files:
-  - split: train
-    path: scrolls.csv
----
+{cfg("default", "atlas", True)}{cfg("segments", "segments")}{cfg("scrolls", "scrolls")}{cfg(REPRESENTATIONS, REPRESENTATIONS)}---
 
 # Vesuvius Segment Atlas
 
 One table of geometry numbers for every traced segment the [Vesuvius Challenge open data]({_find.BUCKET}/)
 publishes, measured the same way: one row per tifxyz mesh (a segment mapped to one scan volume) with its area, how
 much of its grid is filled, how isometric the grid is, how many nodes sit in holes, folds or over-stretched edges,
-and where it lies in the scan. Use it to pick segments to work on, to compare tracing quality across scrolls and
-volumes, or to cite a segment's size with a fixed method and a dated source. A Hugging Face Job rebuilds it every
-day at 06:17 UTC and measures only new or changed meshes.
+where it lies in the scan, QA flags and a quality tier, and the day it first appeared. Use it to pick segments to
+work on, to see what is new, to compare tracing quality across scrolls and volumes, or to cite a segment's size with
+a fixed method and a dated source. A Hugging Face Job rebuilds it every day at 06:17 UTC and measures only new or
+changed meshes.
 {fig("hero")}
 **At a glance** (built {summary['built']}, kit commit `{summary['kit_commit']}`): {summary['meshes']:,} meshes of
 {summary['segments']:,} segments on {len(summary['scrolls'])} scrolls, {_num(total_area)} cm2 of traced surface
-(each segment counted once), {clean:,} meshes with no holes, folds or stretched nodes, and {summary['errors']} not
-measured (the `error` column says why).
+(each segment counted once), {clean:,} meshes with no holes, folds or stretched nodes, {quality.get('A', 0):,} segments
+of quality A and {quality.get('B', 0):,} of quality B, {new.get('segments', 0):,} segments new in the last {NEW_DAYS}
+days, and {summary['errors']} not measured (the `error` column says why). The catalog lists
+{summary.get('representations', 0):,} published predicted surfaces, fibers and umbilici.
 
 ## Quick start
 
 ```python
 import pandas as pd   # hf:// paths need huggingface_hub installed
 
-meshes = pd.read_csv("{base}/atlas.csv")         # one row per mesh
-segments = pd.read_csv("{base}/segments.csv")    # one row per segment
-scrolls = pd.read_csv("{base}/scrolls.csv")      # one row per scroll
+meshes = pd.read_parquet("{base}/atlas.{ext}")         # one row per mesh
+segments = pd.read_parquet("{base}/segments.{ext}")    # one row per segment
+scrolls = pd.read_parquet("{base}/scrolls.{ext}")      # one row per scroll
 
-# the ten largest clean segments
-print(segments[segments.clean == True].nlargest(10, "area_cm2")[["scroll", "segment", "area_cm2", "voxel_um"]])
+# the ten largest segments of quality A
+print(segments[segments.quality == "A"].nlargest(10, "area_cm2")[["scroll", "segment", "area_cm2", "voxel_um"]])
+
+# what appeared in the last week
+print(segments[segments.first_seen >= "2026-12-05"][["first_seen", "scroll", "segment", "area_cm2", "quality"]])
+
+# meshes with folds but no holes
+print(meshes[meshes.qa_flags.str.contains("folds") & ~meshes.qa_flags.str.contains("holes")])
 ```
 
 ```python
@@ -778,61 +963,101 @@ from datasets import load_dataset
 
 meshes = load_dataset("{DATASET}", split="train")                # config "default"
 segments = load_dataset("{DATASET}", "segments", split="train")
+catalog = load_dataset("{DATASET}", "{REPRESENTATIONS}", split="train")
 ```
 
 ```python
 import polars as pl
 
-pl.read_csv("{base}/scrolls.csv").sort("area_cm2", descending=True)
+pl.read_parquet("{base}/scrolls.{ext}").sort("area_cm2", descending=True)
 ```
 
 ```sql
--- DuckDB
-SELECT scroll, count(*) AS segments, round(sum(area_cm2), 1) AS cm2
-FROM '{base}/segments.csv' GROUP BY scroll ORDER BY cm2 DESC;
+-- DuckDB, or the SQL console on this page
+SELECT scroll, quality, count(*) AS segments, round(sum(area_cm2), 1) AS cm2
+FROM '{base}/segments.{ext}' GROUP BY scroll, quality ORDER BY scroll, quality;
 ```
 
 Each mesh's `url` is its folder on the open-data bucket (x.tif, y.tif, z.tif and meta.json), so a row leads straight
 to the mesh. The same numbers on the command line come from [ChaseHendrick/Scrolls](https://github.com/ChaseHendrick/Scrolls):
 `python -m kit atlas show PHerc0139 --top 5`.
 
+## What is new
+
+{new_text}
+
+`first_seen` is the first day a mesh was in this atlas; `segment_date` is the date in the segment's own name, which
+is often much earlier.
+
 ## What is in it
 
 | File | Rows | What |
 | --- | --- | --- |
-| `atlas.csv` (config `default`) | one per mesh | every column below |
-| `atlas.jsonl` | one per mesh | the same rows as JSON lines; `prize_lists` is a list there |
-| `segments.csv` (config `segments`) | one per segment | the segment's finest-voxel measured top-level mesh, with mesh and volume counts |
-| `scrolls.csv` (config `scrolls`) | one per scroll | counts, traced area, largest and median segment, voxel sizes |
-| `summary.json` | | the per-scroll counts of the table below, build time and kit commit |
+| `atlas.{ext}` (config `default`) | one per mesh | every column below, typed |
+| `atlas.csv`, `atlas.jsonl` | one per mesh | the same rows as CSV and JSON lines; `prize_lists` is a list in the JSON |
+| `segments.{ext}` (config `segments`), `segments.csv` | one per segment | the segment's finest-voxel measured top-level mesh, with mesh and volume counts |
+| `scrolls.{ext}` (config `scrolls`), `scrolls.csv` | one per scroll | counts, traced area, quality tiers, new segments, largest and median segment, voxel sizes |
+| `{REPRESENTATIONS}.{ext}` (config `{REPRESENTATIONS}`), `{REPRESENTATIONS}.csv` | one per published item | the catalog of predicted surfaces, fibers and umbilici under `SCROLL/representations/` (names only) |
+| `summary.json` | | the per-scroll counts of the table below, flag and tier counts, build time and kit commit |
 | `lens/NAME.slg.gz` | one per mesh of a scroll on no prize list | a small preview grid of the mesh, read by the Segment Lens viewer (format below) |
 | `assets/*.png` | | the figures on this page |
-| `provenance.json` | | sources, kit commit, caveats and the spent list, machine-readable ([standard](https://github.com/ChaseHendrick/Scrolls/blob/main/docs/standards/dataset-card.md)) |
+| `provenance.json` | | sources, kit commit, typed schema of every table, QA flag rules, coverage, caveats and the spent list, machine-readable ([standard 0.2](https://github.com/ChaseHendrick/Scrolls/blob/main/docs/standards/dataset-card.md)) |
 | `SHA256SUMS` | | the SHA-256 of every file but this card, written on every build |
 
-| Scroll | Segments | Meshes | Measured | Clean | Area, cm2 (each segment once) | Largest segment, cm2 | Prize lists (kit snapshot) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
+| Scroll | Segments | Meshes | Measured | Clean | Quality A / B segments | Area, cm2 (each segment once) | Largest segment, cm2 | Prize lists (kit snapshot) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 {chr(10).join(rows)}
 
 A segment often has several meshes: one per volume it was mapped to (different voxel sizes or scan energies), plus
 any intermediate meshes the publisher kept. Area per scroll counts each segment once, from its finest-voxel
-top-level mesh, the same mesh `segments.csv` uses.
+top-level mesh, the same mesh `segments.{ext}` uses.
 {fig("by_scroll")}
+## QA flags and quality
+
+Every mesh row carries `qa_flags`, the flags below joined by `;` (empty when none), and a `quality` tier. Each flag is
+a fixed rule on the row's own numbers; a flag is a pointer for choosing meshes, not a verdict on the papyrus.
+
+| Flag | Rule | Meshes |
+| --- | --- | --- |
+{flag_rows}
+
+| Tier | Rule | Segments (standing mesh) |
+| --- | --- | --- |
+{tier_rows}
+
 ## Columns
 
-`atlas.csv` and `atlas.jsonl`, in file order. Columns added after the first release are appended at the end, so
-code that reads by position keeps working. Empty means not known or not measured.
+`atlas.{ext}`, `atlas.csv` and `atlas.jsonl`, in file order. Columns added after the first release are appended at
+the end, so code that reads by position keeps working. Empty means not known or not measured. Types are those of the
+Parquet file and of `schema` in `provenance.json`.
 
 | Column | Type | Unit | Meaning |
 | --- | --- | --- | --- |
 {cols}
 
-`segments.csv` has `scroll`, `segment`, `meshes` (rows of the segment), `volumes` (distinct volumes), `best_mesh` (the
-`id` of the mesh it stands for) and that mesh's `{"`, `".join(c for c in SEGMENT_COLUMNS[5:] if c != "prize_lists")}`;
-`prize_lists` there and in `scrolls.csv` is empty when none. `scrolls.csv` has `{"`, `".join(SCROLL_COLUMNS)}`:
-`clean_meshes` counts every measured mesh, `clean_segments` the segments whose standing mesh is clean, and
-`median_within_10pct` is over top-level meshes.
+`segments.{ext}` has `scroll`, `segment`, then these, then the standing mesh's `{"`, `".join(c for c in SEGMENT_COLUMNS[5:] if c not in ("prize_lists", "first_seen"))}` and `prize_lists` (empty when none):
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+{seg_extra}
+
+`scrolls.{ext}`:
+
+| Column | Type | Unit | Meaning |
+| --- | --- | --- | --- |
+{scroll_cols}
 {fig("quality")}
+## Representations catalog (config `{REPRESENTATIONS}`)
+
+The bucket also publishes model output under `SCROLL/representations/`: predicted surfaces (zarr volumes and normal
+grids), fibers, other predictions, and umbilicus lines. The catalog lists each item by name so you can find what
+exists for a scroll; it reads none of them, and the names are parsed by pattern, so check an item before relying on
+its `volume`, `model` or `level`.
+
+| Column | Meaning |
+| --- | --- |
+{rep_cols}
+
 ### Lens files
 
 `lens/NAME.slg.gz` (NAME is the first 16 hex digits of the SHA-256 of the row's `id`) is gzip over: the 4 bytes
@@ -858,7 +1083,7 @@ def read_lens(path):
     xyz[q[0] == 65535] = np.nan
     return xyz, flags, k          # positions in voxels, (h, w, 3); flags (h, w); stride k
 
-row = pd.read_csv("{base}/atlas.csv").dropna(subset=["lens"]).iloc[0]
+row = pd.read_parquet("{base}/atlas.{ext}").dropna(subset=["lens"]).iloc[0]
 xyz, flags, k = read_lens(hf_hub_download("{DATASET}", "lens/" + row.lens, repo_type="dataset"))
 ```
 
@@ -876,22 +1101,40 @@ xyz, flags, k = read_lens(hf_hub_download("{DATASET}", "lens/" + row.lens, repo_
    preview grid to `lens/`. Scrolls on a prize list get numbers only.
 5. **Refresh.** Each row keeps a `fingerprint` of its files' ETags and sizes; the daily Job measures a mesh again
    only when that changes, when its row has an error or a missing preview, or when a newer column was added.
+6. **Flags, dates and the catalog.** Every build derives `qa_flags`, `quality`, `segment_date`, `license` and
+   `source` from the row (code: `kit/atlasqa.py`), carries each mesh's `first_seen` forward, and lists
+   `SCROLL/representations/` for the catalog.
+7. **Tables.** Every table is written as typed Parquet (the configs), CSV, and for meshes JSON lines; the Parquet
+   schema is the one in `provenance.json`, which `python -m kit.datacard check` compares with the files.
 
 The code is `kit/atlas.py` in [ChaseHendrick/Scrolls](https://github.com/ChaseHendrick/Scrolls) (tool page
 `docs/tools/atlas.md`, tests `tests/test_atlas.py`); the Job is `scripts/atlas/hf_atlas.py`, run on a Hugging Face
 `cpu-upgrade` machine from the repository's public `main`.
 
+## What it covers
+
+Every folder up to three levels under `SCROLL/segments/SEGMENT/mesh/` that holds `x.tif`, `y.tif` and `z.tif`, for
+every scroll in the bucket's `metadata.json`, and the names of everything under `SCROLL/representations/`. It leaves
+out segment folders in other layouts (those without a `mesh/` folder, such as `SCROLL/segments/raw/`), previews and
+figures for scrolls on a prize list, and the contents of predictions. `provenance.json` lists the same under
+`coverage`.
+
 ## Limits
 
 - The numbers describe the grid, not the papyrus. A clean mesh can still jump from one sheet to the next: nothing
   here looks at the CT, detects sheet switches or judges ink, and none of it is an official villa or prize check.
+- QA flags and quality tiers are fixed rules on those numbers. A tier A mesh can still be on the wrong sheet, and a
+  tier C mesh can still be the best trace of its region.
 - `extent_*_mm` is the axis-aligned bounding box of the filled nodes in scan coordinates. A rolled sheet fills
   only part of its box, so the box is not the size of the flattened papyrus; `area_cm2` is.
 - Area counts complete grid cells only, so a mesh with many holes reads a little small. Without a known voxel size
-  the area and extents are empty.
-- Meshes of one segment on different volumes, and intermediate meshes, are separate rows: sum `segments.csv`, or
+  the area and extents are empty (flag `no_voxel_size`).
+- Meshes of one segment on different volumes, and intermediate meshes, are separate rows: use `segments.{ext}`, or
   filter `kind == "mesh"` and pick one volume, to avoid counting a segment twice.
+- `first_seen` before 12 Dec 2026 comes from the dataset's daily history: a mesh published between two builds shows
+  the day of the next build.
 - Prize lists come from a dated snapshot in kit, not the live prize page.
+- The representations catalog parses names by pattern; it does not open the items.
 
 ## Spent seeds and truth
 
@@ -904,16 +1147,16 @@ Check a full download: `hf download {DATASET} --repo-type dataset --local-dir at
 
 ## License and credit
 
-The meshes are Vesuvius Challenge open data, CC BY-NC 4.0 (non-commercial); these derived numbers and preview grids
-carry the same license. Credit: Vesuvius Challenge open data, CC BY-NC 4.0. The segments are those the Vesuvius
-Challenge publishes on its open-data bucket; this dataset only measures them. The code that builds the atlas is
-Apache-2.0.
+The meshes are Vesuvius Challenge open data, CC BY-NC 4.0 (non-commercial); these derived numbers, flags and preview
+grids carry the same license, and so does the whole dataset. Credit: Vesuvius Challenge open data, CC BY-NC 4.0. The
+segments are those the Vesuvius Challenge publishes on its open-data bucket; this dataset only measures them. The code
+that builds the atlas is Apache-2.0.
 
 ## Citation
 
 ```bibtex
 @misc{{sharpmeow2026segmentatlas,
-  author       = {{SharpMeow}},
+  author       = {{Chase Hendrick}},
   title        = {{Vesuvius Segment Atlas}},
   year         = {{2026}},
   howpublished = {{\\url{{{_find.HUB}/datasets/{DATASET}}}}},

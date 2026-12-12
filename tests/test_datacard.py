@@ -275,3 +275,199 @@ class Hub(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ------------------------------------------------------------------ standard 0.2: tables, schema, QA flags
+
+TABLE_CARD = """---
+license: cc-by-nc-4.0
+pretty_name: T
+size_categories:
+- n<1K
+tags:
+- vesuvius-challenge
+configs:
+- config_name: default
+  data_files:
+  - split: train
+    path: t.csv
+---
+
+# T
+
+## What is in it
+
+Columns: `id` (row id), `area_cm2` (area), `qa_flags` (flags). Flags: `holes` (a hole), `tiny` (under 1 cm2).
+`sha256sum -c SHA256SUMS` checks a download.
+
+## How it was made
+
+Measured.
+
+## Limits
+
+- Grid only.
+
+## Spent seeds and truth
+
+None.
+
+## License and credit
+
+CC BY-NC 4.0, as the scans.
+
+## Citation
+
+none
+
+## Changelog
+
+- **2027-01-01**: first release.
+"""
+
+
+def _write_table(root, standard=dc.STANDARD, parquet=False):
+    root = Path(root)
+    card = TABLE_CARD
+    if parquet:
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        pq.write_table(pa.table({"id": ["a", "b"], "area_cm2": [1.5, 0.2], "qa_flags": ["", "tiny"]}),
+                       root / "t.parquet")
+        card = card.replace("path: t.csv", "path: t.parquet")
+    else:
+        (root / "t.csv").write_text("id,area_cm2,qa_flags\na,1.5,\nb,0.2,tiny\n", encoding="utf-8")
+    (root / "README.md").write_text(card, encoding="utf-8")
+    prov = {"standard": standard, "dataset": "O/T", "version": "1", "updated": "2027-01-01",
+            "kind": ["real-derived", "tabular"], "license": "cc-by-nc-4.0",
+            "sources": [{"name": "VC open data", "url": "https://scrollprize.org/data", "license": "cc-by-nc-4.0",
+                         "ref": "bucket"}],
+            "code": {"repo": "https://github.com/O/R", "commit": "51a17e6"}, "caveats": ["Grid only."],
+            "spent": {"none_reason": "no labels"},
+            "schema": {"default": {"path": "t.parquet" if parquet else "t.csv", "rows": 2, "columns": [
+                {"name": "id", "type": "string", "doc": "row id"},
+                {"name": "area_cm2", "type": "number", "unit": "cm2", "doc": "area"},
+                {"name": "qa_flags", "type": "string", "doc": "flags"}]}},
+            "qa_flags": {"holes": "a hole", "tiny": "under 1 cm2"},
+            "refresh": {"schedule": "daily 06:17 UTC", "last_build": "2027-01-01T06:20:00Z"},
+            "coverage": {"included": "every mesh folder", "excluded": [{"what": "raw folders", "reason": "layout"}]}}
+    _save(root, prov)
+    return prov
+
+
+def _save(root, prov, card=None):
+    root = Path(root)
+    if card is not None:
+        (root / "README.md").write_text(card, encoding="utf-8")
+    (root / "provenance.json").write_text(json.dumps(prov), encoding="utf-8")
+    (root / "SHA256SUMS").write_text(dc.make_sums(root), encoding="utf-8")
+
+
+class Standard02(unittest.TestCase):
+    def test_table_passes(self):
+        with tempfile.TemporaryDirectory() as d:
+            _write_table(d)
+            rec = dc.check(dc.Folder(d))
+            self.assertEqual(rec["verdict"], "PASS", _rules(rec))
+            self.assertIn("schema.match", _rules(rec, "pass"))
+            self.assertIn("qa.vocabulary", _rules(rec, "pass"))
+
+    def test_parquet_schema_is_read(self):
+        try:
+            import pyarrow  # noqa: F401
+        except ImportError:
+            self.skipTest("pyarrow not installed")
+        with tempfile.TemporaryDirectory() as d:
+            prov = _write_table(d, parquet=True)
+            rec = dc.check(dc.Folder(d))
+            self.assertEqual(rec["verdict"], "PASS", _rules(rec))
+            self.assertIn("schema.match", _rules(rec, "pass"))
+            prov["schema"]["default"]["columns"].pop()
+            _save(d, prov)
+            self.assertIn("schema.match", _rules(dc.check(dc.Folder(d))))
+
+    def plant(self, edit, rule):
+        """The fault fails under 0.2 and only warns under 0.1."""
+        for standard, want in ((dc.STANDARD, "fail"), (dc.STANDARD_01, "warn")):
+            with tempfile.TemporaryDirectory() as d:
+                prov = _write_table(d, standard)
+                card = edit(Path(d), prov)
+                _save(d, prov, card)
+                rec = dc.check(dc.Folder(d))
+                self.assertIn(rule, _rules(rec, want), f"{rule} under {standard}")
+                self.assertEqual(rec["verdict"], "FAIL" if want == "fail" else "PASS", (standard, _rules(rec)))
+
+    def test_config_path_missing(self):
+        self.plant(lambda r, p: TABLE_CARD.replace("path: t.csv", "path: gone.csv"), "configs.paths")
+
+    def test_mixed_formats(self):
+        def edit(r, p):
+            (r / "u.jsonl").write_text('{"id": "a"}\n', encoding="utf-8")
+            return TABLE_CARD.replace("    path: t.csv", "    path: t.csv\n- config_name: u\n  data_files: u.jsonl\n"
+                                      "  path: u.jsonl")
+        self.plant(edit, "configs.format")
+
+    def test_schema_missing(self):
+        self.plant(lambda r, p: p.pop("schema") and None, "schema.present")
+
+    def test_schema_column_mismatch(self):
+        self.plant(lambda r, p: p["schema"]["default"]["columns"].append(
+            {"name": "extra", "type": "string", "doc": "x"}) or None, "schema.match")
+
+    def test_schema_bad_type(self):
+        self.plant(lambda r, p: p["schema"]["default"]["columns"][1].update(type="float") or None, "schema.columns")
+
+    def test_schema_column_not_in_card(self):
+        self.plant(lambda r, p: TABLE_CARD.replace("`area_cm2` (area), ", ""), "schema.card")
+
+    def test_schema_for_unknown_config(self):
+        self.plant(lambda r, p: p["schema"].update(other=p["schema"]["default"]) or None, "schema.configs")
+
+    def test_unpinned_hub_source(self):
+        self.plant(lambda r, p: p["sources"].append({"name": "A community set", "license": "mit",
+                                                     "url": "https://huggingface.co/datasets/a/b"}) or None,
+                   "sources.pinned")
+
+    def test_flag_not_in_card(self):
+        self.plant(lambda r, p: p["qa_flags"].update(folds="a fold") or None, "qa.vocabulary")
+
+    def test_flag_column_without_vocabulary(self):
+        self.plant(lambda r, p: p.pop("qa_flags") and None, "qa.vocabulary")
+
+    def test_refresh_fields(self):
+        self.plant(lambda r, p: p["refresh"].pop("last_build") and None, "refresh.fields")
+
+    def test_coverage_fields(self):
+        self.plant(lambda r, p: p["coverage"]["excluded"].append({"what": "x"}) or None, "coverage.fields")
+
+    def test_pinned_source_passes(self):
+        with tempfile.TemporaryDirectory() as d:
+            prov = _write_table(d)
+            prov["sources"].append({"name": "A community set", "license": "mit", "revision": "fabd0c5",
+                                    "url": "https://huggingface.co/datasets/a/b"})
+            _save(d, prov)
+            self.assertEqual(dc.check(dc.Folder(d))["verdict"], "PASS")
+
+    def test_size_category_warns(self):
+        with tempfile.TemporaryDirectory() as d:
+            prov = _write_table(d)
+            prov["schema"]["default"]["rows"] = 14_678
+            _save(d, prov)
+            rec = dc.check(dc.Folder(d))
+            self.assertEqual(rec["verdict"], "PASS")
+            self.assertIn("front-matter.size_categories", _rules(rec, "warn"))
+
+    def test_unknown_standard_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            prov = _write_table(d)
+            prov["standard"] = "scroll-dataset-card/9"
+            _save(d, prov)
+            self.assertIn("provenance.standard", _rules(dc.check(dc.Folder(d))))
+
+    def test_configs_parser_shapes(self):
+        card = ("---\nlicense: mit\nconfigs:\n- config_name: a\n  data_files: a.csv\n  path: a.csv\n"
+                "- config_name: b\n  data_files:\n  - split: train\n    path:\n    - b1.parquet\n    - b2.parquet\n"
+                "- config_name: c\n  data_files:\n  - split: train\n    path: [c1.csv, 'c2.csv']\ntags:\n- x\n---\n")
+        self.assertEqual(dc.configs(card), [("a", ["a.csv"]), ("b", ["b1.parquet", "b2.parquet"]),
+                                            ("c", ["c1.csv", "c2.csv"])])
+        self.assertEqual(dc.size_bucket(14_678), "10K<n<100K")
