@@ -12,13 +12,13 @@
 | Code | `kit/auc.py`, `kit/aucreport.py`, `kit/cli.py` (`cmd_auc`), `kit/finite.py` (`stats`, `NonFinite`), `kit/verify.py` (`load_map`, `_numpy`, `VerifyError`), `kit/ledger.py` (`add_check`) |
 | Tests | `tests/test_auc.py`, `tests/test_auc_bootstrap_exact.py`, `tests/test_aucreport.py`, `tests/test_scoring_guards.py` (`AucGuardsTest`) |
 | Needs | Python 3.10 or newer, numpy, tifffile (imagecodecs for LZW or zstd TIFFs), zarr (3.x on Python 3.11 or newer; 2.x works for reading) |
-| Runs on | Any CPU. A full-size 5,980 x 8,240 map takes about 5 s with a control and about 6 s with `--bootstrap 300` (measured 2026-10-16, 4-core 2.1 GHz Xeon cloud container, synthetic data) |
+| Runs on | Any CPU. A full-size 5,980 x 8,240 map with a control takes about 2 to 2.5 s, and about 6 s with `--bootstrap 300` when the whole surface is labeled (measured 2026-12-12, 4-core 2.1 GHz Xeon cloud container, synthetic data; see Cost and time) |
 | Network | None |
 | Writes | Nothing (prints only); `kit.aucreport` writes only the files named by `--plot`, `--curves` and `--out`. With `--slug SLUG`, appends one check to `experiments/SLUG/run.json` (or `ROOT/SLUG/run.json` with `--root`) |
 | Go-ahead | Not needed |
-| Released | Public `main` since 2026-10-07; also inside the AutoPipeline release |
+| Released | Public `main` since 2026-10-07; listed as Controlled ink AUC scoring in the README's Released tools; also inside the AutoPipeline release |
 | Guide | [STANDARDS.md](../STANDARDS.md) (how AUC is used here), [the overlap and baseline log](../logs/2026-10-07-overlap-and-baseline.md) (sampling noise) |
-| Checked | 2026-11-19 against commit `b6ade72` |
+| Checked | 2026-12-12 against commit `e7ad676` |
 
 ## What it does
 
@@ -26,7 +26,7 @@ An ink model writes an ink map: one number per pixel of a flattened surface (a s
 
 It also scores a control. The reverse-depth map is the same model run on the same surface volume with its layers in the opposite depth order: it sees the same brightness but not the ink in the order the model learned. A map that reads ink scores well above its reverse; a map that only follows brightness or texture scores about the same both ways. `--bootstrap` adds a 95 % interval by resampling 1 mm blocks of pixels, and `--compare` says whether one map is ahead of another beyond sampling noise on the same pixels.
 
-On a labeled segment held out from the model, the score is a generalization number. The `held_out` key of [`results.json`](../results.json) says which segment is held out from which model: PHerc0841 is in the training data of none of `ink_9um`, v8in, d9v2 and Reader v2, but possibly in Hecate's ([log](../logs/2026-10-09-pherc0841-hecate.md)). On a segment the model trained on, the score only shows that the pipeline runs.
+On a labeled segment held out from the model, the score is a generalization number. The `held_out` key of [`results.json`](../results.json) says which segment is held out from which model: PHerc0841 is in the training data of none of `ink_9um`, v8in, d9v2 and Reader v2, so it is their held-out test. It is not held out from Hecate: Hecate starts from weights whose committed trainer lists all three PHerc0841 segments, although Hecate's own published split rule would keep them for validation only ([log](../logs/2026-10-16-reader-exposure.md); first look in [this log](../logs/2026-10-09-pherc0841-hecate.md)). On a segment the model trained on, the score only shows that the pipeline runs.
 
 An AUC is a score against human labels, not a reading. It never means that letters were found.
 
@@ -42,6 +42,7 @@ Do not use it:
 - To compare two maps without labels: use [`verify`](verify.md) (agreement, with a control) or [`overlap`](overlap.md).
 - On a segment with no published labels, such as a target scroll: there is nothing to score against, and target maps stay private (the no-findings rule in [`AGENTS.md`](../../AGENTS.md)).
 - To claim generalization on PHerc0139 w035 (a training segment), or on w045 for `ink_9um` and its fine-tunes, which trained on its 2.4 um render ([log](../logs/2026-10-08-w045-not-held-out.md)).
+- To claim generalization for Hecate on PHerc0841, which its starting weights trained on ([log](../logs/2026-10-16-reader-exposure.md)).
 
 ## Quick start
 
@@ -383,7 +384,7 @@ Why blocks: neighboring pixels are not independent, and a segment's labels cover
 
 ## Cost and time
 
-Measured 2026-10-16 in a 4-core 2.1 GHz Xeon cloud container, on a synthetic map the size of PHerc0139 w045 (5,980 x 8,240, uint8) with level-2 labels of 5,820 x 8,020: 4.8 s with `--control`, 5.8 s with `--bootstrap 300`, 5.0 s with `--compare`. Peak memory was about 1.1 GB with `--control` at that size. It runs on any machine; nothing here needs Modal or a GPU. `kit.aucreport` on the same map size with a 1,280 x 1,280 labeled area and a control: about 4 s for scores and curves, 6.5 s with 300 bootstrap draws, 5.7 s with 200 null draws, 6.6 s with an 8 px offset scan (measured 2026-11-19, cloud container, synthetic data); the defaults together take about 11 s.
+Measured 2026-10-16 in a 4-core 2.1 GHz Xeon cloud container, on a synthetic map the size of PHerc0139 w045 (5,980 x 8,240, uint8) with level-2 labels of 5,820 x 8,020: 4.8 s with `--control`, 5.8 s with `--bootstrap 300`, 5.0 s with `--compare`. Peak memory was about 1.1 GB with `--control` at that size. Rechecked 2026-12-12 on the same kind of container (4-core 2.1 GHz Xeon), uint8 maps of 5,980 x 8,240 with level-2 labels of 5,820 x 8,020: with a 1,280 x 1,280 labeled area, 1.7 s with `--control`, 2.0 s with `--bootstrap 300` and 2.2 s with `--compare` (peak memory 0.7 to 1.2 GB); with the whole surface labeled, 2.4 s, 6.0 s and 7.6 s (peak memory 1.1, 3.3 and 3.5 GB). Time and memory grow with the labeled area, not the map. It runs on any machine; nothing here needs a GPU or rented compute. `kit.aucreport` on the same map size with a 1,280 x 1,280 labeled area and a control: about 4 s for scores and curves, 6.5 s with 300 bootstrap draws, 5.7 s with 200 null draws, 6.6 s with an 8 px offset scan (measured 2026-11-19, cloud container, synthetic data); the defaults together take about 11 s.
 
 ## For agents
 
@@ -403,6 +404,13 @@ python -m unittest tests.test_auc tests.test_auc_bootstrap_exact tests.test_scor
 ```
 
 They cover the AUC against the pairwise definition, ties, float and uint16 maps, a forward map that reads ink and a reverse that does not, crops lining up with the full map, unpredicted zeros, `--inner`, the refusals (crop outside, missing store, a scale that differs between axes, crop without shape), the command line, and the bootstrap against a per-pixel oracle with quantization, zeros and partial blocks. `AucGuardsTest` checks that maps with a tiny range, negative values or logits keep their ranks, a constant map outside the known scale ties, maps already on a known scale quantize as before, NaN and inf are refused, and the map cannot be its own control. `tests/test_aucreport.py` (36 tests) checks that the ROC area equals the Mann-Whitney AUC and AP matches a brute-force step sum with ties, the tie bounds of a constant map, that the report's AUC is `kit auc`'s on files and arrays, the NaN and Inf refusals (exit 1), tiles finding a half where the map is inverted, a null that passes a reading map and fails a noise map, a planted label offset found by the scan, exclusion boxes (also on a crop) and offsets with their vacated edge, the map refused as its own control, `--keep-zero` in the curves, the null and `--inner`, the control gap's sign, shared pixels and paired interval, an all-zero control, every uncontrolled number labeled (report, pool lines, pool JSON and plot), a constant or near-constant control counted as no control (also after pooling, with the limit tested at 98.5 and 99.2 % ties), older report files pooled and printed, the compared map tagged as having no control of its own, `--keep-zero` in the gap, the verdict against each interval, `--compare` always getting its interval, the SVG and CSV files, and pooling. They skip without numpy, tifffile and zarr. They do not run on real segment data.
+
+## Known gaps
+
+- `kit auc` has no `--exclude` or `--label-offset`. Use `python -m kit.aucreport score`, which has both and gives the same `map.auc`.
+- `--compare` takes its two AUCs and their difference from the 1,024-bin draws, so they can differ from the exact scores in the third or fourth decimal. For an exact map minus control on shared pixels, use `kit.aucreport` (`control_gap.difference`).
+- The tests use synthetic data only; no test runs on a real labeled segment.
+- With `--bootstrap` or `--compare` on a fully labeled full-size surface, peak memory reaches about 3.5 GB (Cost and time).
 
 ## History
 

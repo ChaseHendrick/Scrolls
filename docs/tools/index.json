@@ -981,8 +981,8 @@
     "text": "Not needed"
    },
    "checked": {
-    "date": "2026-11-19",
-    "commit": "b6ade72"
+    "date": "2026-12-12",
+    "commit": "e7ad676"
    },
    "license": null,
    "fields": {
@@ -994,13 +994,13 @@
     "Code": "`kit/auc.py`, `kit/aucreport.py`, `kit/cli.py` (`cmd_auc`), `kit/finite.py` (`stats`, `NonFinite`), `kit/verify.py` (`load_map`, `_numpy`, `VerifyError`), `kit/ledger.py` (`add_check`)",
     "Tests": "`tests/test_auc.py`, `tests/test_auc_bootstrap_exact.py`, `tests/test_aucreport.py`, `tests/test_scoring_guards.py` (`AucGuardsTest`)",
     "Needs": "Python 3.10 or newer, numpy, tifffile (imagecodecs for LZW or zstd TIFFs), zarr (3.x on Python 3.11 or newer; 2.x works for reading)",
-    "Runs on": "Any CPU. A full-size 5,980 x 8,240 map takes about 5 s with a control and about 6 s with `--bootstrap 300` (measured 2026-10-16, 4-core 2.1 GHz Xeon cloud container, synthetic data)",
+    "Runs on": "Any CPU. A full-size 5,980 x 8,240 map with a control takes about 2 to 2.5 s, and about 6 s with `--bootstrap 300` when the whole surface is labeled (measured 2026-12-12, 4-core 2.1 GHz Xeon cloud container, synthetic data; see Cost and time)",
     "Network": "None",
     "Writes": "Nothing (prints only); `kit.aucreport` writes only the files named by `--plot`, `--curves` and `--out`. With `--slug SLUG`, appends one check to `experiments/SLUG/run.json` (or `ROOT/SLUG/run.json` with `--root`)",
     "Go-ahead": "Not needed",
-    "Released": "Public `main` since 2026-10-07; also inside the AutoPipeline release",
+    "Released": "Public `main` since 2026-10-07; listed as Controlled ink AUC scoring in the README's Released tools; also inside the AutoPipeline release",
     "Guide": "[STANDARDS.md](../STANDARDS.md) (how AUC is used here), [the overlap and baseline log](../logs/2026-10-07-overlap-and-baseline.md) (sampling noise)",
-    "Checked": "2026-11-19 against commit `b6ade72`"
+    "Checked": "2026-12-12 against commit `e7ad676`"
    },
    "page": "docs/tools/auc.md",
    "sections": [
@@ -1013,91 +1013,97 @@
     {
      "name": "When to use it",
      "start_line": 33,
-     "end_line": 45,
+     "end_line": 46,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 46,
-     "end_line": 72,
+     "start_line": 47,
+     "end_line": 73,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 73,
-     "end_line": 81,
+     "start_line": 74,
+     "end_line": 82,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 82,
-     "end_line": 213,
+     "start_line": 83,
+     "end_line": 214,
      "applicable": true
     },
     {
      "name": "Detailed report: `python -m kit.aucreport`",
-     "start_line": 214,
-     "end_line": 247,
+     "start_line": 215,
+     "end_line": 248,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 248,
-     "end_line": 285,
+     "start_line": 249,
+     "end_line": 286,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 286,
-     "end_line": 296,
+     "start_line": 287,
+     "end_line": 297,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 297,
-     "end_line": 327,
+     "start_line": 298,
+     "end_line": 328,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 328,
-     "end_line": 370,
+     "start_line": 329,
+     "end_line": 371,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 371,
-     "end_line": 383,
+     "start_line": 372,
+     "end_line": 384,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 384,
-     "end_line": 387,
+     "start_line": 385,
+     "end_line": 388,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 388,
-     "end_line": 398,
+     "start_line": 389,
+     "end_line": 399,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 399,
-     "end_line": 406,
+     "start_line": 400,
+     "end_line": 407,
+     "applicable": true
+    },
+    {
+     "name": "Known gaps",
+     "start_line": 408,
+     "end_line": 414,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 407,
-     "end_line": 423,
+     "start_line": 415,
+     "end_line": 431,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 424,
-     "end_line": 431,
+     "start_line": 432,
+     "end_line": 439,
      "applicable": true
     }
    ]
