@@ -24,6 +24,9 @@ only; read only except `sums --write` and `template`.
 from __future__ import annotations
 
 import argparse
+import csv
+import fnmatch
+import io
 import hashlib
 import json
 import re
@@ -35,13 +38,22 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-STANDARD = "scroll-dataset-card/0.1"
+STANDARD = "scroll-dataset-card/0.2"
+STANDARD_01 = "scroll-dataset-card/0.1"
+ACCEPTED = (STANDARD_01, STANDARD)    # a 0.1 dataset keeps passing: the 0.2 rules only warn there
 EXIT_OK, EXIT_FAIL, EXIT_INPUT = 0, 1, 2
 CARD, SUMS, PROV = "README.md", "SHA256SUMS", "provenance.json"
 # files a SHA256SUMS need not list: the card changes with every edit, and the sums file cannot list itself
 EXEMPT = {CARD, SUMS, ".gitattributes"}
 KINDS = {"real-derived", "synthetic", "model-output", "labels", "geometry", "tabular", "images", "volumes"}
 TRUTH_USES = {"training", "tuning", "testing", "released"}
+COLUMN_TYPES = {"string", "integer", "number", "boolean", "date", "datetime", "list"}
+TABLE_EXT = {".csv": "csv", ".tsv": "csv", ".jsonl": "json", ".json": "json", ".parquet": "parquet"}
+# size_categories buckets the Hub uses, by row count
+SIZE_BUCKETS = ((1_000, "n<1K"), (10_000, "1K<n<10K"), (100_000, "10K<n<100K"), (1_000_000, "100K<n<1M"),
+                (10_000_000, "1M<n<10M"), (100_000_000, "10M<n<100M"))
+# versioned sources (a Hub repository or a git repository) must name the revision they were read at
+PINNED_HOSTS = ("huggingface.co/", "github.com/", "gitlab.com/")
 # Hosts of the Vesuvius Challenge open data: CC BY-NC 4.0 unless otherwise noted for specific assets, and the
 # EduceLab-Scrolls data under its own terms (https://scrollprize.org/data, read 26 Nov 2026)
 VC_HOSTS = ("scrollprize.org", "dl.ash2txt.org", "vesuvius-challenge-open-data")
@@ -132,6 +144,52 @@ def find_section(heads, aliases):
     return None, None
 
 
+def configs(card):
+    """[(config_name, [path or glob, ...])] from the `configs` block of a card's YAML front matter. Reads the
+    common shapes: `path: FILE`, `path: [A, B]` and a block list under `path:`."""
+    if not card.startswith("---"):
+        return []
+    lines = card.splitlines()
+    end = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
+    out, inside, under_path = [], False, False
+    for raw in lines[1:end or 1]:
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        if not raw.startswith((" ", "-", "\t")):
+            inside = raw.split(":")[0].strip() == "configs"
+            under_path = False
+            continue
+        if not inside:
+            continue
+        s = raw.strip()
+        m = re.match(r"^-?\s*config_name:\s*(.+)$", s)
+        if m:
+            out.append((m.group(1).strip().strip("'\""), []))
+            under_path = False
+            continue
+        m = re.match(r"^-?\s*path:\s*(.*)$", s)
+        if m and out:
+            v = m.group(1).strip()
+            if v.startswith("["):
+                out[-1][1].extend(x.strip().strip("'\"") for x in v.strip("[]").split(",") if x.strip())
+            elif v:
+                out[-1][1].append(v.strip("'\""))
+            under_path = not v
+            continue
+        if under_path and s.startswith("- ") and ":" not in s[2:] and out:
+            out[-1][1].append(s[2:].strip().strip("'\""))
+        elif not s.startswith("- "):
+            under_path = False
+    return out
+
+
+def size_bucket(rows):
+    for limit, name in SIZE_BUCKETS:
+        if rows < limit:
+            return name
+    return "n>100M"
+
+
 def parse_sums(text):
     """([(digest, path)], [bad line numbers]). Accepts `sha256sum` text and binary marks and a leading './'."""
     rows, bad = [], []
@@ -212,6 +270,17 @@ class Folder:
         p = self.root / rel
         return (sha256_file(p), "hashed") if p.is_file() else (None, "missing")
 
+    def head(self, rel, nbytes):
+        p = self.root / rel
+        if not p.is_file():
+            return None
+        with open(p, "rb") as f:
+            return f.read(nbytes)
+
+    def whole(self, rel, budget):
+        p = self.root / rel
+        return p.read_bytes() if p.is_file() else None
+
 
 class HubDataset:
     """A Hugging Face dataset, read over HTTPS with no token (public datasets only)."""
@@ -227,8 +296,8 @@ class HubDataset:
         self._tree = None
         self._lock = threading.Lock()
 
-    def _get(self, url):
-        req = urllib.request.Request(url, headers={"User-Agent": "scrolls-kit-datacard"})
+    def _get(self, url, extra=None):
+        req = urllib.request.Request(url, headers={"User-Agent": "scrolls-kit-datacard", **(extra or {})})
         try:
             with self._open(req, timeout=60) as r:
                 return r.read(), dict(r.headers.items()) if hasattr(r, "headers") else {}
@@ -279,6 +348,26 @@ class HubDataset:
         data, _ = self._get(self.RAW.format(repo=self.repo, rev=self.rev, path=urllib.parse.quote(rel)))
         return (hashlib.sha256(data).hexdigest(), "hashed") if data is not None else (None, "missing")
 
+    def head(self, rel, nbytes):
+        if rel not in self.tree():
+            return None
+        data, _ = self._get(self.RAW.format(repo=self.repo, rev=self.rev, path=urllib.parse.quote(rel)),
+                            {"Range": f"bytes=0-{int(nbytes) - 1}"})
+        return None if data is None else data[:nbytes]
+
+    def whole(self, rel, budget):
+        """The file's bytes when it fits the download budget (a one-item list of bytes left), else None."""
+        item = self.tree().get(rel)
+        if item is None:
+            return None
+        size = int(item.get("size", 0))
+        with self._lock:
+            if size > budget[0]:
+                return None
+            budget[0] -= size
+        data, _ = self._get(self.RAW.format(repo=self.repo, rev=self.rev, path=urllib.parse.quote(rel)))
+        return data
+
 
 class Overlay:
     """A Hub dataset as it will be once the files of a local folder are uploaded over it: the folder's files win,
@@ -299,6 +388,12 @@ class Overlay:
         if (self.top.root / rel).is_file():
             return self.top.digest(rel, budget)
         return self.base.digest(rel, budget)
+
+    def head(self, rel, nbytes):
+        return self.top.head(rel, nbytes) if (self.top.root / rel).is_file() else self.base.head(rel, nbytes)
+
+    def whole(self, rel, budget):
+        return self.top.whole(rel, budget) if (self.top.root / rel).is_file() else self.base.whole(rel, budget)
 
 
 def source_for(target, revision="main", opener=None, overlay=None):
@@ -380,8 +475,11 @@ def check(src, max_download_mb=20.0, workers=8):
             add("provenance.present", "pass", PROV)
         except ValueError as e:
             add("provenance.present", "fail", f"{PROV} is not a JSON object: {e}")
+    strict = False
     if prov is not None:
         _check_provenance(prov, lic, body, card, add)
+        strict = prov.get("standard") == STANDARD
+    _check_tables(src, card, meta, prov or {}, body, files, strict, [int(max_download_mb * 1e6)], add)
 
     # 4. SHA256SUMS
     raw = src.read(SUMS)
@@ -443,10 +541,166 @@ def check(src, max_download_mb=20.0, workers=8):
             "counts": counts, "findings": findings}
 
 
+def file_columns(src, rel, budget):
+    """(column names or None, why): the header of a CSV, the keys of a JSON-lines file's first row, or a Parquet
+    file's schema (needs pyarrow and the whole file within the download budget)."""
+    kind = TABLE_EXT.get(Path(rel).suffix.lower())
+    if kind == "csv":
+        raw = src.head(rel, 1 << 16)
+        if raw is None:
+            return None, "missing"
+        first = raw.decode("utf-8", "replace").splitlines()[0] if raw else ""
+        delim = "\t" if rel.lower().endswith(".tsv") else ","
+        return next(csv.reader([first], delimiter=delim), []), "read"
+    if kind == "json" and rel.lower().endswith(".jsonl"):
+        raw = src.head(rel, 1 << 20)
+        if raw is None:
+            return None, "missing"
+        try:
+            return list(json.loads(raw.decode("utf-8", "replace").splitlines()[0])), "read"
+        except (ValueError, IndexError, TypeError):
+            return None, "first line is not a JSON object"
+    if kind == "parquet":
+        try:
+            import pyarrow.parquet as pq
+        except ImportError:
+            return None, "pyarrow is not installed"
+        data = src.whole(rel, budget)
+        if data is None:
+            return None, "past the download budget"
+        try:
+            return list(pq.read_schema(io.BytesIO(data)).names), "read"
+        except Exception as e:   # a damaged file is a finding, not a crash
+            return None, f"not a Parquet file ({type(e).__name__})"
+    return None, "not a table this checker reads"
+
+
+def _check_tables(src, card, meta, prov, body, files, strict, budget, add):
+    """The 0.2 rules: configs point at files, one table format, a typed schema that matches the files and the card,
+    pinned versioned sources, a QA flag vocabulary, refresh and coverage records. In a 0.1 dataset they warn."""
+    level = "fail" if strict else "warn"
+    cfgs = configs(card)
+    fileset = set(files)
+    exts = set()
+    for name, paths in cfgs:
+        if not paths:
+            add("configs.paths", level, f"config {name!r} names no data file")
+        for pat in paths:
+            hits = sorted(f for f in fileset if fnmatch.fnmatchcase(f, pat))
+            if not hits:
+                add("configs.paths", level, f"config {name!r}: {pat!r} matches no file")
+            exts |= {TABLE_EXT.get(Path(h).suffix.lower(), Path(h).suffix.lower()) for h in hits}
+    if len(exts) > 1:
+        add("configs.format", level, f"configs mix file types ({', '.join(sorted(exts))}); the viewer and the "
+                                     "`datasets` library infer one builder: give every config one format")
+    elif cfgs:
+        add("configs.format", "pass", f"{len(cfgs)} config(s), one format ({', '.join(sorted(exts)) or 'none'})")
+
+    schema = prov.get("schema")
+    tabular = bool(cfgs) or "tabular" in (prov.get("kind") or [])
+    if schema is None:
+        if tabular:
+            add("schema.present", level, "`schema` is missing: list every config's columns with type and meaning")
+    elif not isinstance(schema, dict) or not schema:
+        add("schema.present", level, "`schema` must be an object, one entry per config")
+    else:
+        add("schema.present", "pass", f"{len(schema)} table(s) described")
+        names = {n for n, _ in cfgs}
+        for n in sorted(names - set(schema)):
+            add("schema.configs", level, f"config {n!r} has no `schema` entry")
+        for n in sorted(set(schema) - names) if cfgs else []:
+            add("schema.configs", level, f"`schema` entry {n!r} is not a config of the card")
+        biggest = 0
+        for n, t in sorted(schema.items()):
+            if not isinstance(t, dict) or not isinstance(t.get("columns"), list) or not t["columns"]:
+                add("schema.columns", level, f"`schema.{n}` needs `columns`, a list of name, type and doc")
+                continue
+            cols = t["columns"]
+            bad = [c.get("name", "?") if isinstance(c, dict) else str(c) for c in cols
+                   if not isinstance(c, dict) or not c.get("name") or c.get("type") not in COLUMN_TYPES
+                   or not str(c.get("doc", "")).strip()]
+            if bad:
+                add("schema.columns", level, f"`schema.{n}`: {len(bad)} column(s) without a name, a type from "
+                                             f"{sorted(COLUMN_TYPES)} and a doc, such as {bad[0]!r}")
+            declared = [c.get("name") for c in cols if isinstance(c, dict)]
+            undocumented = [c for c in declared if c and f"`{c}`" not in body]
+            if undocumented:
+                add("schema.card", level, f"`schema.{n}`: {len(undocumented)} column(s) not written in the card "
+                                          f"as `name`, such as {undocumented[0]!r}")
+            if isinstance(t.get("rows"), int):
+                biggest = max(biggest, t["rows"])
+            target = t.get("path") or next((p for c, ps in cfgs if c == n for p in ps), None)
+            hits = sorted(f for f in fileset if target and fnmatch.fnmatchcase(f, target))
+            if not hits:
+                add("schema.match", level, f"`schema.{n}` names no file that exists ({target!r})")
+                continue
+            got, why = file_columns(src, hits[0], budget)
+            if got is None:
+                add("schema.unverified", "warn", f"{hits[0]}: columns not checked ({why})")
+            elif got != declared:
+                extra = [c for c in got if c not in declared]
+                gone = [c for c in declared if c not in got]
+                add("schema.match", level, f"{hits[0]}: columns differ from `schema.{n}`"
+                                           + (f"; not in schema: {extra[:3]}" if extra else "")
+                                           + (f"; not in file: {gone[:3]}" if gone else "")
+                                           + ("" if extra or gone else "; same names, other order"))
+            else:
+                add("schema.match", "pass", f"{hits[0]}: {len(got)} columns as declared")
+        sizes = meta.get("size_categories")
+        sizes = [sizes] if isinstance(sizes, str) else sizes if isinstance(sizes, list) else []
+        if biggest and sizes and size_bucket(biggest) not in sizes:
+            add("front-matter.size_categories", "warn", f"largest table has {biggest:,} rows ({size_bucket(biggest)}) "
+                                                        f"but the card says {', '.join(sizes)}")
+
+    for i, s in enumerate(prov.get("sources") or []):
+        if not isinstance(s, dict):
+            continue
+        url = str(s.get("url", ""))
+        if any(h in url for h in PINNED_HOSTS) and not COMMIT.match(str(s.get("revision", ""))):
+            add("sources.pinned", level, f"source {s.get('name', i)!r} is a versioned repository; give the "
+                                         "`revision` (hex commit) it was read at")
+
+    qa = prov.get("qa_flags")
+    has_flag_col = any(isinstance(c, dict) and c.get("name") == "qa_flags"
+                       for t in (schema.values() if isinstance(schema, dict) else []) if isinstance(t, dict)
+                       for c in (t.get("columns") or []))
+    if has_flag_col or qa is not None:
+        if not isinstance(qa, dict) or not qa or not all(str(v).strip() for v in qa.values()):
+            add("qa.vocabulary", level, "a `qa_flags` column needs `qa_flags` in provenance.json: every flag with "
+                                        "its rule")
+        else:
+            missing = [f for f in qa if f"`{f}`" not in body]
+            if missing:
+                add("qa.vocabulary", level, f"{len(missing)} QA flag(s) not explained in the card, such as "
+                                            f"{missing[0]!r}")
+            else:
+                add("qa.vocabulary", "pass", f"{len(qa)} QA flags, each in the card")
+
+    ref = prov.get("refresh")
+    if ref is not None:
+        if not isinstance(ref, dict) or not str(ref.get("schedule", "")).strip() or \
+                not re.match(r"^\d{4}-\d{2}-\d{2}T", str(ref.get("last_build", ""))):
+            add("refresh.fields", level, "`refresh` needs `schedule` and an ISO `last_build`")
+        else:
+            add("refresh.fields", "pass", f"rebuilt {ref['schedule']}, last {ref['last_build']}")
+
+    cov = prov.get("coverage")
+    if cov is not None:
+        items = cov.get("excluded") if isinstance(cov, dict) else None
+        if not isinstance(cov, dict) or not str(cov.get("included", "")).strip() or not isinstance(items, list) \
+                or any(not isinstance(x, dict) or not x.get("what") or not x.get("reason") for x in items):
+            add("coverage.fields", level, "`coverage` needs `included` and an `excluded` list of what and reason")
+        else:
+            add("coverage.fields", "pass", f"{len(items)} exclusion(s) stated")
+
+
 def _check_provenance(prov, lic, body, card, add):
     std = prov.get("standard")
-    if std != STANDARD:
+    if std not in ACCEPTED:
         add("provenance.standard", "fail", f"`standard` is {std!r}, expected {STANDARD!r}")
+    elif std != STANDARD:
+        add("provenance.standard", "warn", f"follows {std}; {STANDARD} adds typed schemas, config, source-pinning "
+                                           "and QA flag rules (they warn here)")
     for key in ("dataset", "version", "updated"):
         if not prov.get(key):
             add(f"provenance.{key}", "fail", f"`{key}` is missing")
@@ -572,7 +826,8 @@ def template(synthetic=False):
         "kind": ["synthetic", "volumes"] if synthetic else ["real-derived", "geometry"],
         "license": "cc-by-4.0" if synthetic else VC_LICENSE,
         "sources": ([{"name": "Scrolls kit simulator", "url": "https://github.com/ChaseHendrick/Scrolls",
-                      "license": "apache-2.0", "ref": "kit/scrollsim2.py"}] if synthetic else
+                      "license": "apache-2.0", "ref": "kit/scrollsim2.py",
+                      "revision": "0000000"}] if synthetic else
                     [{"name": "Vesuvius Challenge open data", "url": "https://scrollprize.org/data",
                       "license": VC_LICENSE, "ref": "SCROLL / VOLUME id"}]),
         "code": {"repo": "https://github.com/OWNER/REPO", "commit": "0000000",
