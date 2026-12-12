@@ -241,7 +241,7 @@ A local build of one small scroll takes minutes. The whole bucket is a Hugging F
 
 ## History
 
-- 2026-12-12: version 2: QA flags and quality tiers, `segment_date`, `first_seen` (backfilled once from the dataset's history), `license` and `source` columns; typed Parquet tables as the configs; the `representations` catalog; card standard 0.2 provenance (schema, flag rules, refresh, coverage); the Job installs pyarrow. Every earlier file, path and column is kept.
+- 2026-12-12: version 2: QA flags and quality tiers, `segment_date`, `first_seen` (backfilled once from the dataset's history), `license` and `source` columns; typed Parquet tables as the configs; the `representations` catalog; card standard 0.2 provenance (schema, flag rules, refresh, coverage); the Job installs pyarrow. Every earlier file, path and column is kept. (`d1d0430`)
 - 2026-11-27: the dataset card keeps an `atlas-15k` config and section, one row per ATLAS-15k community surface patch with its metadata, written by [atlascomm](atlascomm.md) when `OUT/atlas-15k/` holds its table; every existing file and column is unchanged (`d221373`).
 - 2026-11-26: `provenance.json`, `SHA256SUMS` (`seal`) and a Spent seeds and truth section under the scroll dataset card standard ([#391](https://github.com/ChaseHendrick/Scrolls/pull/391)).
 - 2026-10-24: added `build`, `show`, the Lens preview format and the daily Hugging Face Job (on top of `c610c7a`).

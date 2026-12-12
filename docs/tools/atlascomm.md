@@ -166,7 +166,7 @@ Any CPU. On 27 Nov 2026 a 4-core cloud container read all 18 shards (8.6 GB) and
 
 ## History
 
-- 2026-12-12: `refresh`; default revision `fabd0c5` (ATLAS-15k is MIT since 6 Dec 2026 and has `3DINK_PRIZE_ALLOWED` since 7 Dec); column `prize_3dink_allowed`; Parquet table; per-column docs for the card and the standard 0.2 schema. The Segment Atlas stays CC BY-NC 4.0 because the scans are.
+- 2026-12-12: `refresh`; default revision `fabd0c5` (ATLAS-15k is MIT since 6 Dec 2026 and has `3DINK_PRIZE_ALLOWED` since 7 Dec); column `prize_3dink_allowed`; Parquet table; per-column docs for the card and the standard 0.2 schema. The Segment Atlas stays CC BY-NC 4.0 because the scans are. (`d1d0430`)
 - 2026-11-27: new. The ATLAS-15k patch table for the Segment Atlas (`80930b7`).
 
 ## Related

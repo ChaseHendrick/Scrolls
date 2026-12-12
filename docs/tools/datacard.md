@@ -244,7 +244,7 @@ front matter, sums lines, seed ranges and headings; the Hub source, Hub sums and
 
 ## History
 
-- 2026-12-12: standard 0.2: table, schema, config, source-pinning, QA flag, refresh and coverage rules (`Standard02` tests); 0.1 datasets keep passing with warnings.
+- 2026-12-12: standard 0.2: table, schema, config, source-pinning, QA flag, refresh and coverage rules (`Standard02` tests); 0.1 datasets keep passing with warnings. (`d1d0430`)
 - 2026-11-26: first version with standard 0.1 (`3865a21`); Hub `sums` and `--overlay`, used to bring the four reference datasets up to the standard ([#391](https://github.com/ChaseHendrick/Scrolls/pull/391)).
 
 ## Related
