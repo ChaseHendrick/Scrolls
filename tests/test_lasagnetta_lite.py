@@ -17,8 +17,9 @@ try:
     import lasnet as M
     import lite as L
     import preview as P
-except ImportError as e:            # torch or numcodecs missing: skip, as the other lasagnetta tests do
-    raise unittest.SkipTest(f"lasagnetta lite needs numpy, torch and numcodecs: {e}")
+    MISSING = None
+except ImportError as e:            # numpy, torch or numcodecs missing: skip, as the other lasagnetta tests do
+    MISSING = str(e)
 
 TILE, UNIT = (96, 96, 96), 128          # core 32: units of 128 sit on the tile lattice and own whole chunks
 SHAPE = (256, 320, 320)
@@ -62,6 +63,7 @@ def tree(root):
             if p.is_file() and not any(x.endswith(".lite") for x in p.parts) and p.name != "lite.json"}
 
 
+@unittest.skipIf(MISSING is not None, f"lasagnetta lite needs numpy, torch and numcodecs: {MISSING}")
 class LiteTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
