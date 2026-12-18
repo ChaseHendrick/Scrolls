@@ -14,6 +14,11 @@ each, and writes them with every target a one-sheet model needs:
 - `ink` (uint16): for every voxel the ink reaches, the winding id plus 1 of the sheet that ink sits on (the nearest
   sheet voxel), 0 elsewhere. One sheet's target is `ink == w`; ink on the other windings is the neighbour-sheet hard
   negative for one-sheet localisation.
+- `ink_reach` (uint8, version 2 on): 1 on every voxel the ink layer could reach, inked or not (the same scroll
+  rendered with the page fully inked). Score ink inside this mask. A zone built from `labels > 0 | ink > 0` admits gap
+  voxels only where ink is (the deposit sits partly in the gap on the recto face), so sheet geometry alone predicts
+  ink there: a map scored in that zone can beat chance without seeing any ink.
+  `leakcheck` is the standing control.
 
 Each crop's manifest row lists, per winding in the crop, its sheet and ink voxel counts and a seed voxel (the
 winding's voxel nearest the crop centre), the share of the crop in pressed contact, whether a sheet end lies inside,
@@ -27,6 +32,7 @@ it can read is an optional texture library and noise spectrum you cut label-free
     python -m kit.ink3dsynth config 7                       # the sampled scroll parameters of seed 7
     python -m kit.ink3dsynth shard OUT --first 0 --scrolls 4 --crops 2 --workers 4
     python -m kit.ink3dsynth check OUT                      # every file against the manifest
+    python -m kit.ink3dsynth leakcheck OUT                  # the standing control: geometry scores ink at chance
 """
 import argparse
 import hashlib
@@ -38,7 +44,7 @@ import time
 
 from . import scrollsim2 as s2
 
-VERSION = 1
+VERSION = 2                    # 2 (Dec 2026): ink_reach, the ink-eligible mask, on every crop
 CROP = 256                     # the prize's largest crop edge, voxels
 MIN_SHEET = 0.12               # least share of sheet voxels a crop holds (coarse check before rendering)
 COARSE = 16                    # grid step of the coarse pre-render check, voxels
@@ -307,14 +313,35 @@ def winding_rows(labels, inkw, step=4):
     return rows
 
 
-def render_crop(sc, twin, box, crop, with_w=False):
+def reach_scroll(scroll):
+    """SCROLL (prepared) with its page fully inked: the same geometry, whose ink truth is every voxel the ink layer
+    can reach (kit.scrollsim2 Scroll2._ink_apply's `touch`, since coverage 1 marks each of them). Only its ink truth
+    is used; its CT is never written."""
+    np = _np()
+    scroll.ink_cover = lambda s, z: np.ones(np.shape(s))   # instance attribute: shadows the method for this object
+    return scroll
+
+
+def reach_block(reach, box, crop):
+    """The ink-eligible mask (bool) of one box, from a reach_scroll: the truth pass alone, no scan model."""
+    z0, y0, x0 = box
+    return reach.density_block(z0, z0 + crop, y0, y0 + crop, x0, x0 + crop)[3]
+
+
+def render_crop(sc, twin, box, crop, with_w=False, reach=None):
     """The arrays of one crop: ct, labels, ink (by sheet), with a TWIN scroll ct_noink, and WITH_W `w4`: the signed
     offset from the winding's centre surface in quarter voxels (int8, recto side positive, -128 off the sheet), the
-    exact target for which face of a sheet is the recto (it costs about one more render of the crop)."""
+    exact target for which face of a sheet is the recto (it costs about one more render of the crop). REACH (a
+    reach_scroll of the same seed) adds `ink_reach`, the ink-eligible mask; every ink voxel must lie inside it."""
     np = _np()
     z0, y0, x0 = box
     ct, labels, air, ink = sc.scan_block(z0, z0 + crop, y0, y0 + crop, x0, x0 + crop, with_ink=True)
     out = {"ct": ct, "labels": labels, "ink": ink_by_sheet(labels, ink)}
+    if reach is not None:
+        rk = np.asarray(reach_block(reach, box, crop), bool)
+        if (np.asarray(ink) > 0)[~rk].any():
+            raise SynthError("ink outside the reach mask: the reach scroll does not match the scroll")
+        out["ink_reach"] = rk.astype(np.uint8)
     if twin is not None:
         ct2, labels2, _ = twin.scan_block(z0, z0 + crop, y0, y0 + crop, x0, x0 + crop, air=air)
         if not np.array_equal(labels, labels2):
@@ -388,11 +415,17 @@ def _scroll_job(args):
     """Render every crop of one scroll seed into OUT; returns its manifest rows."""
     seed, out, crops, crop, twin_share, real, w_share = args[:7]
     hard = args[7] if len(args) > 7 else None
+    opts = args[8] if len(args) > 8 else {}
     np = _np()
     t0 = time.time()
     over = sample_scroll(seed, real)
     sc = s2.Scroll2(s2.params(over))
     sc.prepare()
+    reach = None
+    if opts.get("reach"):                              # version 2: the ink-eligible mask on every crop
+        reach = s2.Scroll2(s2.params(over))
+        reach.prepare()
+        reach = reach_scroll(reach)
     rng = np.random.default_rng([int(seed), 3102])
     want_twin = [rng.random() < twin_share for _ in range(crops)]
     want_w = [rng.random() < w_share for _ in range(crops)]
@@ -404,7 +437,7 @@ def _scroll_job(args):
     for i, box in enumerate(pick_boxes(sc, crops, crop, rng) if hard is None else
                             pick_boxes(sc, crops, crop, rng, hard=hard)):
         t = time.time()
-        arrs = render_crop(sc, twin if want_twin[i] else None, box, crop, with_w=want_w[i])
+        arrs = render_crop(sc, twin if want_twin[i] else None, box, crop, with_w=want_w[i], reach=reach)
         name = f"s{seed:06d}-c{i:02d}.npz"
         tmp = os.path.join(out, name + ".partial")
         with open(tmp, "wb") as f:
@@ -427,29 +460,35 @@ def _write_manifest(out, man):
 
 
 def shard(out, first, scrolls, crops=4, crop=CROP, twin_share=0.5, workers=1, real=None, progress=print,
-          w_share=0.0, stop_s=None, hard=None):
+          w_share=0.0, stop_s=None, hard=None, reach=True):
     """Render SCROLLS scroll seeds from FIRST, CROPS crops each, into OUT, and write OUT/manifest.json after every
     finished scroll (`complete` false until all are done). STOP_S: stop taking finished scrolls after this many
     seconds and end the workers, so a Job's own stop leaves its manifest inside its timeout. HARD (off by default;
-    weights as HARD) picks each scroll's boxes by hard_score (pick_boxes) and adds each crop's hard features."""
+    weights as HARD) picks each scroll's boxes by hard_score (pick_boxes) and adds each crop's hard features. REACH
+    (default on, version 2): every crop gets `ink_reach`, the ink-eligible mask to score ink inside (one more truth
+    pass per crop)."""
     if crop > CROP:
         raise SynthError(f"the prize's crops are at most {CROP}^3")
     os.makedirs(out, exist_ok=True)
     s2.single_thread_blas()
     texture = check_real(real)                         # refuses a prize-scroll or unnamed source before any render
-    jobs = [(first + k, out, crops, crop, twin_share, real, w_share) + ((hard,) if hard is not None else ())
-            for k in range(scrolls)]
+    opts = {"reach": True} if reach else None
+    tail = ((hard,) if hard is not None or opts else ()) + ((opts,) if opts else ())
+    jobs = [(first + k, out, crops, crop, twin_share, real, w_share) + tail for k in range(scrolls)]
     t0 = time.time()
     done = []
     man = {"tool": "ink3dsynth", "version": VERSION, "scrollsim2_code_sha256": s2.code_sha256(),
            "code_sha256": _sha(__file__), "first": first, "scrolls": scrolls, "crops_per_scroll": crops,
-           "crop": crop, "twin_share": twin_share, "w_share": w_share, "real": real, "complete": False,
+           "crop": crop, "twin_share": twin_share, "w_share": w_share, "real": real, "reach": bool(reach),
+           "complete": False,
            "texture_scans": [texture] if texture else [],
            "reserved_scans_used": ("none: checked by ink3dsynth.check_real (no texture source on any of the 13 "
                                    "prize scrolls)" if texture else "none: no real data used"),
            "targets": {"ct": "uint8 CT, native voxel size (params.voxel_um, 7.9 to 9.4 um)",
                        "labels": "uint16 winding id + 1 per sheet voxel, 0 gap",
                        "ink": "uint16 label of the sheet each ink voxel sits on, 0 none",
+                       "ink_reach": "uint8 1 where the ink layer could reach (inked or not): score ink inside it "
+                                    "(where reach is true)",
                        "ct_noink": "uint8 noink twin (where twin is true)",
                        "w4": "int8 signed offset from the winding centre surface in quarter voxels, recto (ink side) "
                              "positive, -128 off the sheet; its sign is the recto face and its gradient the sheet "
@@ -505,6 +544,112 @@ def shard(out, first, scrolls, crops=4, crop=CROP, twin_share=0.5, workers=1, re
     return man
 
 
+LEAK_BAND = (0.45, 0.55)       # leakcheck: a label-free geometry map's mean AUC must lie in this band
+LEAK_SE = 2.5                  # ... widened to 0.5 +- LEAK_SE standard errors of the crop mean when that is wider
+
+
+def _layers(mask, steps=8):
+    """How many 6-neighbour erosions each voxel of MASK survives, up to STEPS (0 off the mask): depth inside it."""
+    np = _np()
+    m = np.asarray(mask, bool)
+    depth = np.zeros(m.shape, np.int16)
+    cur = m.copy()
+    for _ in range(steps):
+        depth += cur
+        nxt = cur.copy()
+        for ax in range(3):
+            for sh in (1, -1):
+                r = np.roll(cur, sh, ax)
+                idx = [slice(None)] * 3
+                idx[ax] = slice(0, 1) if sh == 1 else slice(-1, None)
+                r[tuple(idx)] = False                  # no wrap-around at the crop edge
+                nxt &= r
+        cur = nxt
+        if not cur.any():
+            break
+    return depth
+
+
+def geometry_maps(labels):
+    """Label-free maps of one crop that know the sheets but not the ink: outside the sheet (1 in the gaps), nearness
+    to a sheet face (inside: minus depth; outside: depth into the gap), and z, y, x position."""
+    np = _np()
+    sheet = np.asarray(labels) > 0
+    near = np.where(sheet, -_layers(sheet), _layers(~sheet)).astype(np.float64)
+    zz, yy, xx = np.meshgrid(*(np.arange(n, dtype=np.float64) for n in sheet.shape), indexing="ij")
+    return {"outside_sheet": (~sheet).astype(np.float64), "near_face": -near, "z": zz, "y": yy, "x": xx}
+
+
+def zone_of(labels, ink, reach=None):
+    """The scored voxels of a crop: REACH (the ink-eligible mask) when given; else the old zone labels > 0 | ink > 0,
+    which leaks (see the module notes)."""
+    np = _np()
+    if reach is not None:
+        return np.asarray(reach) > 0
+    return (np.asarray(labels) > 0) | (np.asarray(ink) > 0)
+
+
+def leak_rows(crops):
+    """Per crop and geometry map, the rank AUC of inked against uninked voxels in the old zone and in ink_reach.
+    CROPS: dicts with labels, ink and optionally reach. A crop without both classes in a zone gives no entry there."""
+    np = _np()
+    rows = []
+    for c in crops:
+        maps = geometry_maps(c["labels"])
+        row = {}
+        for zname, reach in (("old", None), ("reach", c.get("reach"))):
+            if zname == "reach" and reach is None:
+                continue
+            zone = zone_of(c["labels"], c["ink"], reach)
+            iv = np.asarray(c["ink"])[zone] > 0
+            if not iv.any() or iv.all():
+                continue
+            row[zname] = {k: rank_auc(m[zone][iv], m[zone][~iv]) for k, m in maps.items()}
+        rows.append(row)
+    return rows
+
+
+def leak_report(crops, band=LEAK_BAND, k_se=LEAK_SE):
+    """The standing control: every geometry map's mean AUC inside ink_reach must lie in BAND, or within K_SE standard
+    errors of 0.5 when that is wider (a position map's AUC swings with where each crop's letters fall), so a model
+    that knows the sheets but not the ink cannot beat chance. The sheet maps vary little from crop to crop, so a
+    sheet-geometry leak still fails. ok false on any map outside its allowance, or when a crop has no ink_reach (an
+    old shard: rerender it with version 2)."""
+    np = _np()
+    rows = leak_rows(crops)
+    out = {"band": list(band), "k_se": k_se, "crops": len(crops), "zones": {}}
+    for zname in ("old", "reach"):
+        got = [r[zname] for r in rows if zname in r]
+        if got:
+            vals = {k: np.array([g[k] for g in got], float) for k in got[0]}
+            se = {k: float(v.std() / math.sqrt(len(v))) for k, v in vals.items()}
+            out["zones"][zname] = {"scored": len(got),
+                                   "mean_auc": {k: round(float(v.mean()), 4) for k, v in vals.items()},
+                                   "se": {k: round(v, 4) for k, v in se.items()},
+                                   "allow": {k: round(max(0.5 - band[0], band[1] - 0.5, k_se * se[k]), 4)
+                                             for k in vals}}
+    missing = sum(c.get("reach") is None for c in crops)
+    rz = out["zones"].get("reach", {})
+    bad = [k for k, v in rz.get("mean_auc", {}).items() if abs(v - 0.5) > rz["allow"][k]]
+    out.update(missing_reach=missing, outside_band=bad,
+               ok=bool(missing == 0 and "reach" in out["zones"] and not bad))
+    return out
+
+
+def load_shard(out):
+    """The crops of a shard folder as dicts with seed, labels, ink and reach (None without ink_reach)."""
+    np = _np()
+    with open(os.path.join(out, "manifest.json")) as f:
+        man = json.load(f)
+    crops = []
+    for r in man["scroll_rows"]:
+        for c in r["crops"]:
+            z = np.load(os.path.join(out, c["file"]))
+            crops.append({"seed": r["seed"], "labels": z["labels"], "ink": z["ink"],
+                          "reach": z["ink_reach"] if "ink_reach" in z.files else None})
+    return crops
+
+
 def check(out):
     """Every crop file named in OUT/manifest.json exists with its sha256 and holds consistent arrays."""
     np = _np()
@@ -523,6 +668,9 @@ def check(out):
             ok = ct.shape == lab.shape == ink.shape == (c["crop"],) * 3 and ct.dtype == np.uint8
             ok = ok and set(np.unique(ink).tolist()) - {0} <= set(np.unique(lab).tolist())   # ink on crop sheets
             ok = ok and (("ct_noink" in z.files) == c["twin"]) and (("w4" in z.files) == c.get("w4", False))
+            if ok and man.get("reach"):
+                ok = "ink_reach" in z.files and z["ink_reach"].shape == ink.shape and not (
+                    (ink > 0) & (z["ink_reach"] == 0)).any()
             if not ok:
                 bad.append(c["file"])
             n += 1
@@ -549,6 +697,9 @@ def main(argv=None):
     s.add_argument("--real", help="JSON file with library (path), nps (list) and source (scroll, volume, box): the real texture option; a source on a prize scroll is refused")
     k = sub.add_parser("check", help="check a shard folder against its manifest")
     k.add_argument("out")
+    lk = sub.add_parser("leakcheck", help="the standing control: label-free sheet-geometry maps must score ink at "
+                        "chance inside ink_reach (exit 1 otherwise, or on a shard without ink_reach)")
+    lk.add_argument("out")
     a = ap.parse_args(argv)
     try:
         if a.cmd == "config":
@@ -566,6 +717,10 @@ def main(argv=None):
         elif a.cmd == "check":
             r = check(a.out)
             print(json.dumps(r))
+            return 0 if r["ok"] else 1
+        elif a.cmd == "leakcheck":
+            r = leak_report(load_shard(a.out))
+            print(json.dumps(r, indent=1))
             return 0 if r["ok"] else 1
     except (SynthError, s2.SimError) as e:
         raise SystemExit(f"ink3dsynth: {e}")
