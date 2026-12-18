@@ -16,18 +16,19 @@ try:
     import torch
     import zarr
     import torchscript_infer as T
-except ImportError as e:
-    raise unittest.SkipTest(f"needs numpy, torch and zarr: {e}")
+    MISSING = None
+except ImportError as e:            # skip in the class decorator: the CI shard runner cannot load a module-level skip
+    MISSING = str(e)
 
+if MISSING is None:
+    class Tiny(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.c = torch.nn.Conv3d(1, 4, 3, padding=1)
+            self.o = torch.nn.Conv3d(4, 1, 1)
 
-class Tiny(torch.nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.c = torch.nn.Conv3d(1, 4, 3, padding=1)
-        self.o = torch.nn.Conv3d(4, 1, 1)
-
-    def forward(self, x):
-        return self.o(torch.relu(self.c(x))).mean(2)            # (B, 1, H, W) logits
+        def forward(self, x):
+            return self.o(torch.relu(self.c(x))).mean(2)        # (B, 1, H, W) logits
 
 
 def make_zarr(path, layers=22, h=600, w=520, seed=0):
@@ -40,6 +41,7 @@ def make_zarr(path, layers=22, h=600, w=520, seed=0):
     return vol
 
 
+@unittest.skipIf(MISSING is not None, f"needs numpy, torch and zarr: {MISSING}")
 class ResumeTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
