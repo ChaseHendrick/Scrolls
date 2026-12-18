@@ -282,7 +282,7 @@ The streaming writer hides almost all of the write; what is left is the three st
 - 2026-10-25: release 0.1.0 (`94a0e27`): the code, the self-check and the weights on Hugging Face.
 - 2026-10-27: release 0.1.1 ([#236](https://github.com/ChaseHendrick/Scrolls/pull/236)): a streaming field writer, GPU pyramid, overlapped copies and reads, and `--tile`, `--pyramid` and `--no-stream`; the same weights and recipe. 5.2x faster than villa `predict3d` end to end, 6.6x with `--tile 320 576 576` (0.1.0: 4.0x). Tagged `lasagnetta-v0.1.1` with a [GitHub release](https://github.com/ChaseHendrick/Scrolls/releases/tag/lasagnetta-v0.1.1), not marked Latest.
 
-- 2026-12-18: Lasagnetta Lite (`scripts/lasagnetta/lite.py`): resumable units, `--device auto` with MPS, bf16 and fp16, `--build w24`, and `requirements-lite.txt`; same weights.
+- 2026-12-18: Lasagnetta Lite ([#463](https://github.com/ChaseHendrick/Scrolls/pull/463), `scripts/lasagnetta/lite.py`): resumable units, `--device auto` with MPS, bf16 and fp16, `--build w24`, and `requirements-lite.txt`; same weights.
 
 ## Related
 
