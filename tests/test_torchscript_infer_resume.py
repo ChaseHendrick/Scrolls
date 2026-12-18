@@ -9,16 +9,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import numpy as np
-
 HERE = Path(__file__).resolve().parent.parent / "scripts" / "vc3d"
 sys.path.insert(0, str(HERE))
 try:
+    import numpy as np
     import torch
     import zarr
     import torchscript_infer as T
 except ImportError as e:
-    raise unittest.SkipTest(f"needs torch and zarr: {e}")
+    raise unittest.SkipTest(f"needs numpy, torch and zarr: {e}")
 
 
 class Tiny(torch.nn.Module):
