@@ -31,6 +31,7 @@ Every released tool, one line each; each name opens its guide. Generated from [`
 | --- | --- |
 | [AutoPipeline](docs/tools/autopipeline.md) | Runs villa's VC3D tools and ink detection on a released scan, from surface checks to ink maps scored with controls (package, 0.1.12). |
 | [Unroll (interactive 3D scroll viewer)](docs/tools/unroll.md) | Virtually unrolls scroll scans in 3D in your browser, with ink layers, CT tools and an Ink Bench for comparing ink models (Space). |
+| [Lasagnetta Lite (the lasagna preview on small GPUs, Apple Silicon and CPUs)](docs/tools/lasagnetta.md) | Lasagnetta in small resumable units with bf16 or fp16 on CUDA, Apple MPS or CPU, about half the CPU time in bf16 and a quarter with one student, same weights. |
 | [inkrender (Reader V3 ink maps much faster on one GPU, identical to villa's)](docs/tools/inkrender.md) | Moves villa's per-tile ink normalization to the GPU and blends whole Reader V3 maps on the GPU in one process, with a parity check against villa's command. |
 | [fibrs backend (faster AFV fiber tracing, checked to match Qual's)](docs/tools/fibrs-backend.md) | Switches AFV fiber tracing between Qual's AVF_SPLINE_GENERATOR and praveenperera's fibrs with the same flags, and checks two .afv files for identical fibers. |
 | [Ink preview server (an ink model's map of the view on screen)](docs/tools/inkpreview.md) | A local server that maps only the window a viewer shows with an ink model, on villa's flat inference grid, with a reversed-layer control view. |

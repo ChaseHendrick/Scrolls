@@ -1,0 +1,18 @@
+# Lite builds (Lasagnetta Lite, the umbilicus finder, and the TorchScript ink runner) on small GPUs, Apple Silicon
+# and CPUs. One command, from a clone of ChaseHendrick/Scrolls:
+#
+#   python3 -m pip install -r requirements-lite.txt
+#
+# CPU-only machines (no NVIDIA GPU) take the smaller CPU wheel of torch first:
+#
+#   python3 -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+#   python3 -m pip install -r requirements-lite.txt
+#
+# torch stays at 2.15.0: torch 2.16 removed TorchScript (torch.jit), which the TorchScript ink runner loads.
+# These are the versions the lite tests passed on (17 Dec 2026, Python 3.13, CPU).
+torch==2.15.0
+numpy==2.5.5
+numcodecs==0.17.1
+zarr==3.4.2
+huggingface_hub==2.8.0
+scipy==1.18.1
