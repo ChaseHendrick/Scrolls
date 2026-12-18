@@ -9774,6 +9774,7 @@
     "python -m kit.ink3dsynth config",
     "python -m kit.ink3dsynth shard",
     "python -m kit.ink3dsynth check",
+    "python -m kit.ink3dsynth leakcheck",
     "python -m kit.hardink crop",
     "python -m kit.hardink shard",
     "python -m kit.hardink check"
@@ -9791,6 +9792,7 @@
    ],
    "tests": [
     "tests/test_ink3dsynth.py",
+    "tests/test_ink3dsynth_reach.py",
     "tests/test_hardink.py"
    ],
    "go_ahead": {
@@ -9807,9 +9809,9 @@
     "Status": "Experimental",
     "Kind": "kit module",
     "Area": "Training",
-    "Run": "`python -m kit ink3dsynth`, `python -m kit hardink`, `python -m kit.ink3dsynth config`, `python -m kit.ink3dsynth shard`, `python -m kit.ink3dsynth check`, `python -m kit.hardink crop`, `python -m kit.hardink shard`, `python -m kit.hardink check`",
+    "Run": "`python -m kit ink3dsynth`, `python -m kit hardink`, `python -m kit.ink3dsynth config`, `python -m kit.ink3dsynth shard`, `python -m kit.ink3dsynth check`, `python -m kit.ink3dsynth leakcheck`, `python -m kit.hardink crop`, `python -m kit.hardink shard`, `python -m kit.hardink check`",
     "Code": "`kit/ink3dsynth.py`, `kit/hardink.py`",
-    "Tests": "`tests/test_ink3dsynth.py`, `tests/test_hardink.py`",
+    "Tests": "`tests/test_ink3dsynth.py`, `tests/test_ink3dsynth_reach.py`, `tests/test_hardink.py`",
     "Needs": "Python 3.10 or newer, numpy, scipy; Pillow for font glyphs (else stroke glyphs). No scroll data",
     "Runs on": "CPU. A 64^3 shard of one scroll with 2 crops: 15 s; three 64^3 hard-case crops: 4.3 s (one core of a 4-core cloud container, 4 Dec 2026)",
     "Network": "None",
@@ -9823,91 +9825,91 @@
     {
      "name": "What it does",
      "start_line": 22,
-     "end_line": 37,
+     "end_line": 38,
      "applicable": true
     },
     {
      "name": "When to use it",
-     "start_line": 38,
-     "end_line": 47,
+     "start_line": 39,
+     "end_line": 48,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 48,
-     "end_line": 56,
+     "start_line": 49,
+     "end_line": 57,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 57,
-     "end_line": 66,
+     "start_line": 58,
+     "end_line": 69,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 67,
-     "end_line": 159,
+     "start_line": 70,
+     "end_line": 170,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 160,
-     "end_line": 187,
+     "start_line": 171,
+     "end_line": 205,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 188,
-     "end_line": 191,
+     "start_line": 206,
+     "end_line": 209,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 192,
-     "end_line": 213,
+     "start_line": 210,
+     "end_line": 231,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 214,
-     "end_line": 230,
+     "start_line": 232,
+     "end_line": 251,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 231,
-     "end_line": 238,
+     "start_line": 252,
+     "end_line": 259,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 239,
-     "end_line": 242,
+     "start_line": 260,
+     "end_line": 263,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 243,
-     "end_line": 252,
+     "start_line": 264,
+     "end_line": 273,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 253,
-     "end_line": 258,
+     "start_line": 274,
+     "end_line": 281,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 259,
-     "end_line": 262,
+     "start_line": 282,
+     "end_line": 286,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 263,
-     "end_line": 268,
+     "start_line": 287,
+     "end_line": 292,
      "applicable": true
     }
    ]

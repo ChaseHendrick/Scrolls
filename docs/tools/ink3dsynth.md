@@ -8,9 +8,9 @@ Cuts prize-sized CT crops (at most 256^3) with exact per-voxel 3D ink, sheet, re
 | Status | Experimental |
 | Kind | kit module |
 | Area | Training |
-| Run | `python -m kit ink3dsynth`, `python -m kit hardink`, `python -m kit.ink3dsynth config`, `python -m kit.ink3dsynth shard`, `python -m kit.ink3dsynth check`, `python -m kit.hardink crop`, `python -m kit.hardink shard`, `python -m kit.hardink check` |
+| Run | `python -m kit ink3dsynth`, `python -m kit hardink`, `python -m kit.ink3dsynth config`, `python -m kit.ink3dsynth shard`, `python -m kit.ink3dsynth check`, `python -m kit.ink3dsynth leakcheck`, `python -m kit.hardink crop`, `python -m kit.hardink shard`, `python -m kit.hardink check` |
 | Code | `kit/ink3dsynth.py`, `kit/hardink.py` |
-| Tests | `tests/test_ink3dsynth.py`, `tests/test_hardink.py` |
+| Tests | `tests/test_ink3dsynth.py`, `tests/test_ink3dsynth_reach.py`, `tests/test_hardink.py` |
 | Needs | Python 3.10 or newer, numpy, scipy; Pillow for font glyphs (else stroke glyphs). No scroll data |
 | Runs on | CPU. A 64^3 shard of one scroll with 2 crops: 15 s; three 64^3 hard-case crops: 4.3 s (one core of a 4-core cloud container, 4 Dec 2026) |
 | Network | None |
@@ -30,6 +30,7 @@ The 3D Ink Detection Prize (https://scrollprize.org/prizes#3d-ink-detection-priz
 - `ink`: at every voxel the ink reaches, the label of the sheet it sits on (uint16). One sheet's target is `ink == w`; ink on other windings in the same crop is the neighbour-sheet negative a one-sheet model must learn to reject.
 - `ct_noink` (on `--twin-share` of crops): the same box of the noink twin (same seed and geometry, ink left out of the CT), the paired negative.
 - `w4` (on `--w-share` of crops): signed offset from the winding's centre surface in quarter voxels, recto side positive, -128 off the sheet; the exact target for which face is the recto.
+- `ink_reach` (version 2 on, every crop): 1 on every voxel the ink layer could reach, inked or not. Score ink inside this mask (see Checks and controls).
 
 An optional real texture option (`--real`) takes a label-free texture library and noise spectrum that you cut from CT yourself, on half the scrolls. The source must name its scroll, volume and box; `check_real` refuses an unnamed source, a source on any of the 13 prize-reserved scrolls (by its declared scroll or a scroll its volume path names; stricter than the prize, which reserves the top third of their volumes: check boxes with [ink3dreserve](ink3dreserve.md)) and a volume path naming another scroll than the one declared. The manifest's `texture_scans` records the checked source.
 
@@ -58,6 +59,8 @@ python -m kit.ink3dsynth check OUT
 
 - `check` re-hashes every crop against the manifest and checks shapes, dtypes, that every ink label is a winding present in the crop, and that the twin and `w4` arrays are where the manifest says; a changed byte fails it (test).
 - The twin's labels must equal the scroll's, else the render stops (`SynthError`).
+- Scored zone (version 2, December 2026): every crop carries `ink_reach`, 1 on every voxel the ink layer could reach, inked or not (the same scroll rendered with its page fully inked, `reach_scroll`; ink outside it stops the render). Score ink inside `ink_reach`. The old zone `labels > 0 | ink > 0` admits gap voxels only where ink is (ScrollSim's deposit sits partly in the gap on the recto face), so a map that knows the sheets but not the ink beats chance there without seeing any ink (test: on a toy crop a sheet-only map scores above 0.65 in the old zone and 0.5 inside `ink_reach`).
+- `leakcheck` (the standing control): label-free maps that know the sheets but not the ink (outside the sheet, nearness to a face, z, y, x) must score ink at chance inside `ink_reach`: mean AUC within 0.45 to 0.55, or within 2.5 standard errors of 0.5 when that is wider (position maps swing with where each crop's letters fall). Exit 1 on a map outside its allowance, or on a shard without `ink_reach` (tests).
 - Defaults: scrollsim2's and Hard Cases' default outputs hash to the values recorded before kit.hardink (test); the ink strength range `INK_SCALE` is a plain log-uniform decade, 0.1 to 1, not fitted to any scan (test).
 
 Cross-scroll validation: not applicable to the generator (synthetic data, no claim about any scroll).
@@ -112,7 +115,15 @@ Prints the scrollsim2 parameters sampled for SEED (without the real option).
 
 ### `python -m kit.ink3dsynth check OUT`
 
-Checks OUT against its manifest; prints `{"ok", "checked", "bad"}`.
+Checks OUT against its manifest; prints `{"ok", "checked", "bad"}`. On a version 2 shard it also checks that every crop has `ink_reach` and that no ink lies outside it.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `out` | required | The shard folder to check |
+
+### `python -m kit.ink3dsynth leakcheck OUT`
+
+The standing control for a shard (see Checks and controls): per geometry map, the mean AUC, its standard error and allowance in the old zone and inside `ink_reach`; `ok` and exit 0 only when every map is inside its allowance in `ink_reach` and every crop has one. Version 2 always writes the mask; it costs one more truth pass per crop.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -172,10 +183,17 @@ Hard-case CT is the Hard Cases physics render at 9.362 um voxels, not ScrollSim'
 | `sample_ink(seed)` (kit.hardink) | (P, page) | `SimError` | The crop's ink parameters (`ink_draws`) and page placement (recto sign, shifts) |
 | `crop_row(arrs, info)` (kit.hardink) | dict | | One hard-case crop's manifest row without the file fields |
 | `kit.hardink.shard(out, first, crops, crop=256, twin_share=1.0, workers=1, kinds=None)` | the manifest dict | `HardInkError` | One layout per crop |
-| `render_crop(sc, twin, box, crop, with_w=False)` | dict of arrays | `SynthError` | `ct`, `labels`, `ink`, optional `ct_noink`, `w4` |
+| `render_crop(sc, twin, box, crop, with_w=False, reach=None)` | dict of arrays | `SynthError` | `ct`, `labels`, `ink`, optional `ct_noink`, `w4`, `ink_reach` (with REACH, a `reach_scroll`; ink outside it raises) |
+| `reach_scroll(scroll)` | the scroll | | SCROLL (prepared) with its page fully inked, so its ink truth is every voxel the ink layer can reach |
+| `reach_block(reach, box, crop)` | bool array | | The ink-eligible mask of one box from a `reach_scroll` (truth pass alone, no scan model) |
+| `geometry_maps(labels)` | dict of arrays | | Label-free maps that know the sheets but not the ink: `outside_sheet`, `near_face`, `z`, `y`, `x` |
+| `zone_of(labels, ink, reach=None)` | bool array | | The scored voxels: REACH when given, else the leaking old zone `labels > 0 \| ink > 0` |
+| `leak_rows(crops)` | list of dicts | | Per crop, each geometry map's AUC in the old zone and inside `ink_reach` |
+| `leak_report(crops, band=(0.45, 0.55), k_se=2.5)` | dict | | The standing control: `ok` false when a map's mean AUC inside `ink_reach` lies outside its allowance, or a crop has no `ink_reach` |
+| `load_shard(out)` | list of dicts | | A shard's crops with seed, labels, ink and reach (None without `ink_reach`) |
 | `ink_by_sheet(labels, ink)` | uint16 array | | Nearest sheet label at each ink voxel |
 | `winding_rows(labels, inkw, step=4)` | list of dicts | | Per winding: `label`, `sheet_vox`, `ink_vox`, `seed_zyx` |
-| `shard(out, first, scrolls, crops=4, crop=256, twin_share=0.5, workers=1, real=None, progress=print, w_share=0.0, stop_s=None)` | the manifest dict | `SynthError` | |
+| `shard(out, first, scrolls, crops=4, crop=256, twin_share=0.5, workers=1, real=None, progress=print, w_share=0.0, stop_s=None, hard=None, reach=True)` | the manifest dict | `SynthError` | |
 | `check(out)` | dict | | |
 | `check_real(real)` | dict or None | `SynthError` | Refuses an unnamed or prize-scroll texture source; the manifest record of the source |
 | `prize_scroll(name)` | bool | | One of the 13 prize scrolls, by number |
@@ -226,6 +244,9 @@ Parameters only. With `--real`: a texture library `.npz` from `python -m kit.scr
 | `ink3dsynth: kolle_len must stay below ...` or another scrollsim2 refusal | A sampled parameter out of scrollsim2's range | A bug in `sample_scroll`: the test samples 30 seeds; widen it and fix the range |
 | `ink3dsynth: the volume (...) is smaller than the crop N` | A sampled box smaller than the crop | Use a smaller `--crop`; the sampled boxes are 512 or more in z |
 | `the noink twin's labels differ from the scroll's` | The twin's geometry is not the scroll's (a scrollsim2 change broke `noink`) | Stop and fix scrollsim2; never train on such a shard |
+| `ink3dsynth: ink outside the reach mask: the reach scroll does not match the scroll` | The fully inked copy of a scroll put no ink where the scroll has some: a different seed or code between the two | A bug: rerender the seed; report it if it repeats |
+| `leakcheck` prints `"ok": false` with `missing_reach` above 0, exit 1 | A version 1 shard (no `ink_reach`) | Rerender it with this version |
+| `leakcheck` prints `"ok": false` with a map in `outside_band`, exit 1 | A map that knows the sheets but not the ink scores ink above chance inside `ink_reach`: a leak in the generator or the mask | Do not train or test on the shard; find the cause first |
 | Fewer crops than asked for a scroll | No box with 12 percent sheet in 400 tries (a thin roll) | Expected now and then; the manifest lists what was written |
 
 ## How it works
@@ -245,7 +266,7 @@ Measured 2026-12-04 on one core of a 4-core cloud container: a one-scroll shard 
 - **Command:** `python -m kit.ink3dsynth shard OUT --first F --scrolls N --crops 4 --workers W --twin-share 0.5 --w-share 0.25 --stop-s S`, then `python -m kit.ink3dsynth check OUT`.
 - **Parse:** `OUT/manifest.json`: `complete`, `n_crops`, and per crop `windings[]` to choose a target sheet (`ink_vox > 0`) or a neighbour-sheet negative (`ink_vox == 0` while another winding has ink).
 - **Rerun:** Same seeds give the same crops; a rerun into the same folder overwrites them.
-- **Success:** exit 0 and `check` ok.
+- **Success:** exit 0, `check` ok and `leakcheck` ok. Score ink inside `ink_reach`, never in `labels > 0 | ink > 0`.
 - **Not a pass:** any ink score on these crops is model output on synthetic data; it says nothing about real CT.
 - **Go-ahead:** none on a local CPU; a batch run on rented compute costs money on your account.
 - **Never:** call a synthetic ink score a reading; cut a texture library from any of the 13 prize scrolls; claim the crops improve a real model without a test on real labels.
@@ -254,10 +275,13 @@ Measured 2026-12-04 on one core of a 4-core cloud container: a one-scroll shard 
 
 `python -m unittest tests.test_ink3dsynth -v`: sampling is deterministic and always passes scrollsim2's refusals; `box_y` is tight against Scroll2's own check; ink goes to the nearest sheet; per-winding rows; a shard round trip with the twin, a tampered file failing `check`, the recto-side target defined exactly on the sheet with both faces present, early stop, and the crop size limit. Not covered: 256^3 speed and memory.
 
+`python -m unittest tests.test_ink3dsynth_reach -v`: the old zone lets a sheet-only map score ink (above 0.65) and `ink_reach` puts it at chance while a true ink map still scores; `leak_report` fails without `ink_reach`, passes with it, flags a gap-only ink layer, and allows a noisy map by its standard error but never below the fixed band; `reach_scroll` marks every reachable voxel; a 32^3 shard carries an `ink_reach` wider than its ink that holds all of it, and a reach that misses an ink voxel fails `check`; `render_crop` refuses such a reach; `leakcheck` exits 0 on a good shard and 1 without `ink_reach`.
+
 `python -m unittest tests.test_hardink -v`: hard-case ink lies on the recto face of the sheet its label names (also in pressed contacts, folds and crushed mush), never in a crack where the sheet is gone; a contact keeps ink on its own sheet; a folded sheet is one connected piece with one id and a continuous page coordinate, its ink on one face; the twin paints nothing and keeps the truth; ink in one corner changes the CT only near it (crushed look included); the crop format passes `ink3dsynth check`; hard box choice ranks boxes and leaves the default choice unchanged; and on Linux x86_64 the default outputs of scrollsim2, ink3dsynth and hardcases hash as before this change (kit/scrollsim2.py itself is not edited).
 
 ## History
 
+- 2026-12-18: version 2 (`2800b52` plus this change): `ink_reach` (the ink-eligible mask) on every crop, `reach_scroll`, `leakcheck` and `leak_report`; `check` validates the mask. kit/scrollsim2.py untouched.
 - 2026-12-04: released publicly with ScrollSim 4 (`99fe291` plus this change): crops, twins, `w4`, the opt-in `--hard` box choice and `kit.hardink` hard-case crops; the ink strength range is a plain decade (0.1 to 1).
 
 ## Related
