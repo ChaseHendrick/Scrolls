@@ -8,18 +8,17 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import numpy as np
-
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts" / "lasagnetta"))
 
 try:
+    import numpy as np
     import torch
     import lasnet as M
     import lite as L
     import preview as P
 except ImportError as e:            # torch or numcodecs missing: skip, as the other lasagnetta tests do
-    raise unittest.SkipTest(f"lasagnetta lite needs torch and numcodecs: {e}")
+    raise unittest.SkipTest(f"lasagnetta lite needs numpy, torch and numcodecs: {e}")
 
 TILE, UNIT = (96, 96, 96), 128          # core 32: units of 128 sit on the tile lattice and own whole chunks
 SHAPE = (256, 320, 320)
