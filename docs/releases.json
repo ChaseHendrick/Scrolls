@@ -1578,6 +1578,21 @@
       ],
       "details": "Page: [docs/tools/inkpreview.md](docs/tools/inkpreview.md); tests: `tests/test_inkpreview.py`. inkrs (by Praveen Perera, MIT or Apache 2.0) is not included; the inkrs backend needs `pip install inkrs`. Scans are the Vesuvius Challenge open data (CC BY-NC 4.0), read by the user, never rehosted.",
       "where": "main"
+    },
+    {
+      "id": "torchscript-infer",
+      "title": "TorchScript ink runner (flat ink inference on CPU, CUDA or Apple MPS, resumable)",
+      "line": "Flat ink inference with a TorchScript ink model on CPU, CUDA or Apple MPS; --resume continues a stopped run with the same bytes.",
+      "area": "Ink maps and models",
+      "page": "docs/tools/torchscript-infer.md",
+      "released": "2026-12-18",
+      "summary": "villa's flat ink inference has no Apple MPS path; this self-contained script runs a TorchScript export of an ink checkpoint with villa's flat inference contract for ink_9um (robust per-patch normalisation, centre crop of the layer window, floored Hann blending of 128 px patches, empty patches skipped), streaming rows of patches into memory-mapped sums. With --resume each finished row is written whole to its own file and the map is built from them in row order, so a run killed anywhere and resumed gives the same bytes as an unbroken one (tested with kills inside rows). Needs torch 2.15 or older: torch 2.16 removed TorchScript. Model output; run the depth-reversed control beside every map.",
+      "commands": [
+        "python -m pip install -r requirements-lite.txt",
+        "python scripts/vc3d/torchscript_infer.py SURFACE.zarr MODEL.pt out/ink_f.npy --box 0,2048,0,2048 --device mps --dtype fp16 --resume"
+      ],
+      "details": "[Tool page](docs/tools/torchscript-infer.md), [source](scripts/vc3d/torchscript_infer.py). An earlier copy without --resume ships in the AutoPipeline release branches. Not measured: speed and memory with a real ink checkpoint.",
+      "where": "main"
     }
   ]
 }

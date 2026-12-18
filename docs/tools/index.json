@@ -23913,6 +23913,149 @@
    ]
   },
   {
+   "id": "torchscript-infer",
+   "name": "torchscript-infer",
+   "tagline": "flat ink inference with a TorchScript ink model on CPU, CUDA or Apple MPS, resumable",
+   "summary": "`scripts/vc3d/torchscript_infer.py` runs a TorchScript export of an ink checkpoint over a box of a surface volume and writes a uint8 probability map, on CPU, CUDA or Apple MPS; with `--resume` a stopped run continues where it left off.",
+   "status": "Current",
+   "kind": [
+    "script"
+   ],
+   "area": "Ink maps and models",
+   "commands": [
+    "python scripts/vc3d/torchscript_infer.py ZARR MODEL.pt OUT.npy --box R0,R1,C0,C1 [--slices 1,22] [--variant f|r|s] [--device cpu|cuda|mps] [--dtype fp32|bf16|fp16] [--resume]",
+    "torchscript_infer.run"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "scripts/vc3d/torchscript_infer.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_torchscript_infer_resume.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-18",
+    "commit": "5e3bbd9"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`torchscript-infer`",
+    "Status": "Current",
+    "Kind": "script",
+    "Area": "Ink maps and models",
+    "Run": "`python scripts/vc3d/torchscript_infer.py ZARR MODEL.pt OUT.npy --box R0,R1,C0,C1 [--slices 1,22] [--variant f|r|s] [--device cpu|cuda|mps] [--dtype fp32|bf16|fp16] [--resume]`; in Python, `torchscript_infer.run`",
+    "Code": "`scripts/vc3d/torchscript_infer.py`",
+    "Tests": "`tests/test_torchscript_infer_resume.py`",
+    "Needs": "Python 3.10 or newer, numpy, zarr (3.x), and torch with TorchScript: torch 2.15 or older, since torch 2.16 removed `torch.jit` (`requirements-lite.txt` pins 2.15.0). A TorchScript export of an ink checkpoint whose `meta.json` extra file names its `input_depth`",
+    "Runs on": "CPU, CUDA or Apple MPS. Speed and memory with a real ink checkpoint: not measured here",
+    "Network": "None (the surface volume and the model are local files)",
+    "Writes": "`OUT.npy` (the map) and `OUT.npy.json` (settings and counts); while it runs, `OUT.npy.acc.sum.npy` and `OUT.npy.acc.w.npy` (memory-mapped blend sums), and with `--resume` the folder `OUT.npy.rows/`; all three are removed when the map is written",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` from the change that adds it (18 Dec 2026). An earlier copy without `--resume` ships inside the AutoPipeline release branches (`submission/progress-2026-10-fix4`) under `submissions/.../autopipeline/scripts/vc3d/`",
+    "Checked": "2026-12-18 against commit `5e3bbd9`"
+   },
+   "page": "docs/tools/torchscript-infer.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 30,
+     "end_line": 39,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 40,
+     "end_line": 49,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 50,
+     "end_line": 55,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 56,
+     "end_line": 79,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 80,
+     "end_line": 90,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 91,
+     "end_line": 94,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 95,
+     "end_line": 112,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 113,
+     "end_line": 123,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 124,
+     "end_line": 127,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 128,
+     "end_line": 131,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 132,
+     "end_line": 141,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 142,
+     "end_line": 145,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 146,
+     "end_line": 149,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 150,
+     "end_line": 152,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "umbilici",
    "name": "umbilici",
    "tagline": "view every public center line of the 22 prize scans and 13 other public scans over live X-ray CT",

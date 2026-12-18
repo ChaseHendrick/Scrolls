@@ -1,0 +1,152 @@
+# torchscript-infer: flat ink inference with a TorchScript ink model on CPU, CUDA or Apple MPS, resumable
+
+`scripts/vc3d/torchscript_infer.py` runs a TorchScript export of an ink checkpoint over a box of a surface volume and writes a uint8 probability map, on CPU, CUDA or Apple MPS; with `--resume` a stopped run continues where it left off.
+
+| Field | Value |
+| --- | --- |
+| Id | `torchscript-infer` |
+| Status | Current |
+| Kind | script |
+| Area | Ink maps and models |
+| Run | `python scripts/vc3d/torchscript_infer.py ZARR MODEL.pt OUT.npy --box R0,R1,C0,C1 [--slices 1,22] [--variant f\|r\|s] [--device cpu\|cuda\|mps] [--dtype fp32\|bf16\|fp16] [--resume]`; in Python, `torchscript_infer.run` |
+| Code | `scripts/vc3d/torchscript_infer.py` |
+| Tests | `tests/test_torchscript_infer_resume.py` |
+| Needs | Python 3.10 or newer, numpy, zarr (3.x), and torch with TorchScript: torch 2.15 or older, since torch 2.16 removed `torch.jit` (`requirements-lite.txt` pins 2.15.0). A TorchScript export of an ink checkpoint whose `meta.json` extra file names its `input_depth` |
+| Runs on | CPU, CUDA or Apple MPS. Speed and memory with a real ink checkpoint: not measured here |
+| Network | None (the surface volume and the model are local files) |
+| Writes | `OUT.npy` (the map) and `OUT.npy.json` (settings and counts); while it runs, `OUT.npy.acc.sum.npy` and `OUT.npy.acc.w.npy` (memory-mapped blend sums), and with `--resume` the folder `OUT.npy.rows/`; all three are removed when the map is written |
+| Go-ahead | Not needed |
+| Released | Public `main` from the change that adds it (18 Dec 2026). An earlier copy without `--resume` ships inside the AutoPipeline release branches (`submission/progress-2026-10-fix4`) under `submissions/.../autopipeline/scripts/vc3d/` |
+| Checked | 2026-12-18 against commit `5e3bbd9` |
+
+## What it does
+
+An ink model reads a stack of layers of a surface volume and gives each pixel a probability of ink. villa's flat ink inference has no Apple MPS path, so this script runs a TorchScript export of the same kind of checkpoint itself. It reproduces villa's flat inference contract for ink_9um: per-patch robust normalisation (clip to the 1st and 99th percentiles, subtract the median, divide by 1.4826 times the MAD), a centre crop of the chosen layer window to the model's depth, sigmoid, and floored Hann blending of 128 px patches; patches with no surface are skipped.
+
+It reads one row of patches at a time and keeps its blend sums in memory-mapped files, so memory does not grow with the box. With `--resume`, each row of patches keeps its own sums apart and, once the row is finished, writes them whole to its own file. A kill anywhere loses at most the unfinished row and counts nothing twice, and a rerun skips the rows already written.
+
+Its output is a model's output, not a reading of any text. Run the depth-reversed control (`--variant r`) beside every forward map.
+
+## When to use it
+
+- Ink maps on a Mac (MPS) or a CPU, where villa's flat inference cannot use the GPU.
+- Long boxes on machines that may stop: run with `--resume` and rerun the same command.
+
+Do not use it:
+
+- with torch 2.16 or newer: TorchScript is gone there; install from `requirements-lite.txt`;
+- as a replacement for villa's own inference where villa runs: villa stays the reference.
+
+## Quick start
+
+```bash
+python -m pip install -r requirements-lite.txt
+python scripts/vc3d/torchscript_infer.py SURFACE.zarr MODEL.pt out/ink_f.npy --box 0,2048,0,2048 --device mps --dtype fp16 --resume
+python scripts/vc3d/torchscript_infer.py SURFACE.zarr MODEL.pt out/ink_r.npy --box 0,2048,0,2048 --device mps --dtype fp16 --resume --variant r
+```
+
+`SURFACE.zarr` is a surface volume group whose array `0` is (layers, height, width); `MODEL.pt` is a TorchScript export of an ink checkpoint. It worked when it prints a JSON line with `patches_run` above 0 and writes `out/ink_f.npy`.
+
+## Checks and controls
+
+Claim label: Model output (the maps). The resume behaviour is a software contract, checked by the tests below.
+
+Every forward map needs its depth-reversed control (`--variant r`), and a shuffled order (`--variant s`) is a second null: a map that keeps its marks under reversal is responding to something other than ink in depth order. For `--resume` the contract is exactness: a run stopped at any point and resumed gives the same bytes as an unbroken `--resume` run, and without `--resume` the script behaves as before.
+
+## Commands and options
+
+```
+python scripts/vc3d/torchscript_infer.py ZARR MODEL OUT --box R0,R1,C0,C1 [options]
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `ZARR` | required | The surface volume: a zarr group whose array `0` is (layers, height, width) |
+| `MODEL` | required | The TorchScript model file |
+| `OUT` | required | The output `.npy` path |
+| `--box` | required | `r0,r1,c0,c1` on the surface canvas |
+| `--slices` | `1,22` | The layer window `start,end` |
+| `--variant` | `f` | `f` forward, `r` depth reversed, `s` depth shuffled |
+| `--stride` | `96` | Patch stride in px |
+| `--batch` | `16` | Patches per forward |
+| `--device` | `cpu` | `cpu`, `cuda` or `mps` |
+| `--dtype` | `fp32` | `fp32`, `bf16` or `fp16` (autocast) |
+| `--threads` | `3` | CPU threads |
+| `--seed` | `20261007` | Seed of the shuffled order |
+| `--battery-guard` | off | On a Mac on battery below 25 %, pause until charging |
+| `--resume` | off | Finish and record each row, so a rerun continues |
+| `--stop-after-rows` | `0` | With `--resume`: stop after this many rows (tests) |
+
+## Python API
+
+| Function | Returns | Raises | Notes |
+| --- | --- | --- | --- |
+| `run(zarr_path, model_path, out_path, box, window, variant, stride, batch, device, dtype, threads, seed, battery_guard, log_every, resume, stop_after_rows, fail_after_patches)` | the info dict (also written to `OUT.json`), or `{"partial": True, ...}` after `stop_after_rows` | `SystemExit` on other settings at resume; `RuntimeError` from `fail_after_patches` (tests only) | The map over the box |
+| `slice_order(window, depth, variant, seed)` | numpy index array | `ValueError` on a bad variant or a short window | The layer order fed to the model |
+| `normalize_robust(patch)` | float32 array | None | villa's per-patch normalisation |
+| `hann2d(n)` | float32 array | None | The floored Hann blending window |
+| `positions(lo, hi, stride, patch)` | `list` of int | None | Patch positions, the last flush to `hi` |
+| `main(argv)` | exit code | `SystemExit` | The command line |
+
+## Inputs
+
+The surface volume (uint8 layers in a zarr group this zarr reads) and a TorchScript model taking (batch, 1, depth, 128, 128) float32 and giving logits at, or resized to, 128 x 128.
+
+## Outputs
+
+`OUT.npy`: uint8 (height, width) of the box, `rint(255 * blended probability)`, 0 where no patch ran. `OUT.npy.json`:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `box`, `window`, `variant`, `stride`, `batch`, `device`, `dtype`, `threads` | as given | The settings |
+| `slice_order` | list of int | The layers fed to the model, in order |
+| `patches_run`, `patches_skipped_empty` | int | Patches run, and skipped for having no surface |
+| `resume`, `rows_resumed` | bool, int or null | Whether `--resume` was on, and how many rows came from an earlier run |
+| `wall_s` | float | Wall time of this call in seconds |
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The map is written (or, with `--stop-after-rows`, the rows so far are) |
+| `1` | A refusal or error: a resume folder from other settings or another model, a short window, a bad variant |
+| `2` | Bad arguments |
+
+## Failure modes
+
+| What you see | Why | What to do |
+| --- | --- | --- |
+| `usage: ...` then `error: ...` on stderr, exit code 2 | A missing or wrong argument | Check the command against Commands and options |
+| `AttributeError: module 'torch.jit' has no attribute 'load'` | torch 2.16 or newer, which has no TorchScript | Install torch 2.15.0 (`requirements-lite.txt`) |
+| `window has...slices, model needs...` | The layer window is narrower than the model's depth | Widen `--slices` |
+| `variant must be f, r or s, got...` | A wrong variant in Python code | Use `f`, `r` or `s` |
+| `...was written with other settings or another model: remove it, or use another OUT` | `--resume` found a rows folder from another run | Use another `OUT`, or remove `OUT.npy.rows/` to start over |
+| `simulated kill (fail_after_patches)` | The tests' kill switch was set | Leave `fail_after_patches` at 0 outside tests |
+
+## How it works
+
+For each row of patch positions (stride 96, patch 128, the last flush to the box edge), it reads the row's strip of the chosen layers, normalises each patch, runs the model in batches, and adds the probability times the Hann window, and the window, into the sums. At the end the map is the sum over the weight, scaled to uint8. With `--resume` each row's sums are kept apart and saved as `OUT.npy.rows/rowNNNNNN.npz` (written under another name, then renamed into place); the final sums are built from the row files in row order, which is what makes a resumed run identical to an unbroken one.
+
+## Cost and time
+
+Not measured with a real ink checkpoint. The tests (a tiny model on a 600 x 520 synthetic surface) take about 15 s on a 4-core CPU.
+
+## For agents
+
+- **Command:** `python scripts/vc3d/torchscript_infer.py ZARR MODEL OUT.npy --box R0,R1,C0,C1 --resume`, then the same with `--variant r`.
+- **Parse:** the JSON line it prints, or `OUT.npy.json`: `patches_run`, `patches_skipped_empty`, `rows_resumed`, `wall_s`.
+- **Rerun:** safe with `--resume`: it skips finished rows and writes `OUT.npy` only when the map is complete. Without `--resume` a rerun starts over.
+- **Success:** exit 0 and `OUT.npy` exists with `patches_run` above 0.
+- **Not a pass:** a forward map without its reversed control; a run on torch 2.16 (it cannot load at all).
+- **Go-ahead:** Nothing.
+- **Never:** call the map a reading or say letters were found.
+
+## Tests
+
+`python -m unittest tests.test_torchscript_infer_resume -v` (needs torch 2.15 or older, numpy and zarr). A tiny traced model on a synthetic zarr: kills inside rows at four points, and two kills in a row, each resume to the same bytes as an unbroken `--resume` run; a run stopped after two rows resumes the same; a plain run is within one uint8 step of a `--resume` run; other settings are refused; patches with no surface stay 0. Not covered: a real ink checkpoint, CUDA and MPS.
+
+## History
+
+- 2026-12-18: on public `main`, with `--resume` (per-row files combined in row order) and the torch 2.15 note; earlier copies are in the AutoPipeline release branches (`603fe14`).
+
+## Related
+
+[lasagnetta](lasagnetta.md) (the same lite install), [autopipeline](autopipeline.md) (the release that first shipped this script).
