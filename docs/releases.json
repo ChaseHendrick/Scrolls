@@ -1580,6 +1580,21 @@
       "where": "main"
     },
     {
+      "id": "lasagnetta-lite",
+      "title": "Lasagnetta Lite (the lasagna preview on small GPUs, Apple Silicon and CPUs)",
+      "line": "Lasagnetta in small resumable units with bf16 or fp16 on CUDA, Apple MPS or CPU, about half the CPU time in bf16 and a quarter with one student, same weights.",
+      "area": "Surfaces and tracing",
+      "page": "docs/tools/lasagnetta.md",
+      "released": "2026-12-18",
+      "summary": "Runs the published Lasagnetta weights with the same recipe and tile lattice as preview.py, in cubes of 768 input voxels so memory holds one unit at a time; a stopped run resumes where it left off, and tiles with no CT are skipped. --device auto takes CUDA, then MPS, then CPU, and --precision auto picks bf16 or fp16. On 140 crops of five public scans no student trained on (a second scoring, not held out; Model output against villa's net): the release in bf16 matched itself in float32 at cos r 1.000 and peak F1 0.999, and the w24 student alone in bf16 scored pooled peak F1 0.849 against the release's 0.850, from 0.003 above to 0.006 below it per scan. CPU time per 256^3 crop: 20.1 s float32, 10.0 s bf16, 4.4 s for w24 in bf16. No new weights; requirements-lite.txt pins the install.",
+      "commands": [
+        "python -m pip install -r requirements-lite.txt",
+        "python scripts/lasagnetta/lite.py --ct s3://vesuvius-challenge-open-data/PHerc0139/volumes/20260102150214-2.399um-0.2m-78keV-masked.zarr/2 --region 9472 9984 3072 3584 4096 4608 --input-level 2 --out out --name PHerc0139 --device auto"
+      ],
+      "details": "[Tool page, section Lite](docs/tools/lasagnetta.md), [source](scripts/lasagnetta/lite.py), [weights and model card](https://huggingface.co/SharpMeow/lasagnetta). Not measured: an 8 GB GPU and Apple MPS with these weights. Teacher credit: villa's lasagna authors (MIT).",
+      "where": "main"
+    },
+    {
       "id": "torchscript-infer",
       "title": "TorchScript ink runner (flat ink inference on CPU, CUDA or Apple MPS, resumable)",
       "line": "Flat ink inference with a TorchScript ink model on CPU, CUDA or Apple MPS; --resume continues a stopped run with the same bytes.",
