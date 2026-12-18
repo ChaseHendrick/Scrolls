@@ -8,15 +8,16 @@ A student of villa's lasagna net that writes a lasagna field preview about 5 tim
 | Status | Experimental |
 | Kind | script folder, model |
 | Area | Surfaces and tracing |
-| Run | `python scripts/lasagnetta/preview.py --checkpoint release --ct CT --region Z0 Z1 Y0 Y1 X0 X1 --out DIR --name NAME [--self-check] [--tile 320 576 576]`, `python scripts/lasagnetta/selfcheck.py --checkpoint release --ct CT [--exit-code]`; in Python, `preview.load`, `preview.run`, `selfcheck.check` |
-| Code | `scripts/lasagnetta/preview.py` (`run`, the streaming `FieldWriter`, and `resolve`, which fetches the release), `scripts/lasagnetta/selfcheck.py` (the self-check), `scripts/lasagnetta/lasnet.py` (the student nets and the averaging recipe), `scripts/lasagnetta/teacher.py` (villa's net in process), `scripts/lasagnetta/lgcommon.py` (zarr reading and the agreement metrics). Weights: [SharpMeow/lasagnetta](https://huggingface.co/SharpMeow/lasagnetta) |
-| Tests | `tests/test_lasagnetta.py` |
+| Run | `python scripts/lasagnetta/preview.py --checkpoint release --ct CT --region Z0 Z1 Y0 Y1 X0 X1 --out DIR --name NAME [--self-check] [--tile 320 576 576]`, `python scripts/lasagnetta/selfcheck.py --checkpoint release --ct CT [--exit-code]`, `python scripts/lasagnetta/lite.py --ct CT --region Z0 Z1 Y0 Y1 X0 X1 --out DIR --name NAME [--build release\|w24] [--device auto] [--precision auto] [--unit 768]`; in Python, `preview.load`, `preview.run`, `selfcheck.check` |
+| Code | `scripts/lasagnetta/preview.py` (`run`, the streaming `FieldWriter`, and `resolve`, which fetches the release), `scripts/lasagnetta/selfcheck.py` (the self-check), `scripts/lasagnetta/lasnet.py` (the student nets and the averaging recipe), `scripts/lasagnetta/teacher.py` (villa's net in process), `scripts/lasagnetta/lgcommon.py` (zarr reading and the agreement metrics), `scripts/lasagnetta/lite.py` (Lasagnetta Lite: units, resume, devices and precision). Weights: [SharpMeow/lasagnetta](https://huggingface.co/SharpMeow/lasagnetta) |
+| Tests | `tests/test_lasagnetta.py`, `tests/test_lasagnetta_lite.py` |
 | Needs | Python 3.10 or newer, `torch` (2.x), `numpy`, `numcodecs` (blosc chunks), `huggingface_hub` (to fetch the weights and villa's checkpoint). The self-check also needs a [villa](https://github.com/ScrollPrize/villa) checkout's `lasagna/` folder and its Python dependencies (`LASAGNETTA_VILLA`) |
 | Runs on | A CUDA GPU (bf16) or CPU. RTX Pro 6000, a 1024 x 2048 x 2048 region of PHerc0800 staged on local disk (27 Oct 2026): 44.9 s end to end, or 35.2 s with `--tile 320 576 576`, against 234.2 s for villa `predict3d` on the same GPU and region (0.1.0: 58.2 s). 4-core cloud CPU: a 512^3 region of PHerc0139 in 988 s at batch 1, 5.4 GB peak memory (25 Oct 2026). Self-check: about 50 s per volume on the RTX Pro 6000 |
 | Network | `huggingface.co` (the weights with `--checkpoint release`, villa's checkpoint `scrollprize/lasagna` for the self-check) and `vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` when `--ct` is an `s3://` path |
 | Writes | `DIR/NAME.lasagna.json`, `DIR/NAME_{cos,grad_mag,nx,ny}.ome.zarr`, `DIR/preview.json`; with `--self-check`, `DIR/selfcheck.json`; the weights in `~/.cache/lasagnetta`; `selfcheck.py --out FILE` writes FILE |
 | Go-ahead | Not needed to use. The weights went public on Hugging Face with Chase's yes (25 Oct 2026) |
 | Released | 0.1.1 on 2026-10-27 (the faster writer, same weights); 0.1.0 on 2026-10-25. Code in public `main`, weights on Hugging Face; README "Released tools" entry `lasagnetta` |
+| Release id | `lasagnetta-lite` |
 | License | Code Apache-2.0. Weights CC BY-NC 4.0, like the scans. The teacher is villa's lasagna (MIT); credit to its authors |
 | Checked | 2026-10-27 against commit `69feeb0` and this change |
 
@@ -77,6 +78,27 @@ The comparison is with villa's lasagna, the one released model for this field. N
 
 Claim label: Model output (agreement of one model's output with another's on public scans; nothing here is ground truth)
 
+## Lite: small GPUs, Apple MPS and CPUs
+
+`scripts/lasagnetta/lite.py` runs the same weights with the same recipe on the same tile lattice as `preview.py`, in cubes of `--unit` input voxels (default 768) so memory holds one unit at a time, whatever the region's size. Each finished unit writes a marker, and a rerun with the same settings skips finished units; the coarser pyramid levels are pooled from disk at the end. Tiles with no CT are skipped, as in `preview.py`. `--device auto` takes CUDA, then MPS, then CPU; `--precision auto` is bf16 on CUDA (Ampere or newer) and on CPU, fp16 on older CUDA cards and on MPS. `--build w24` runs one of the three released students alone. No new weights: it downloads the published files and checks their sha256.
+
+```bash
+python -m pip install -r requirements-lite.txt
+python scripts/lasagnetta/lite.py --ct CT --region Z0 Z1 Y0 Y1 X0 X1 --out DIR --name NAME --device auto
+```
+
+What was measured (17 to 18 Dec 2026, one 4-vCPU cloud container, torch CPU wheel; Model output, agreement with villa's net, not with truth):
+
+| Build | Agreement | Median CPU s per 256^3 crop |
+| --- | --- | --- |
+| Release, float32 | the reference for bf16 | 20.1 |
+| Release, bf16 | against float32: pooled cos r 1.000, peak F1 0.999, at least 0.998 on every scan | 10.0 |
+| w24 alone, bf16 | against villa's net: pooled peak F1 0.849 (the release, bf16, on the same crops: 0.850); per scan from 0.003 above to 0.006 below the release | 4.4 |
+
+These are 140 crops of 256^3 from the five public scans no student trained on (PHerc0009B, PHerc0172, PHerc0500P2, PHercMAN5, PHercMANB): the crops of the release's own held-out test, less ten left out because other tests hold their boxes. This is the second scoring of these crops, so it is not held out. The bars were fixed before the run: bf16 cos r at least 0.99 and peak F1 at least 0.97 against float32; w24 peak F1 at least 0.825 against villa's net and at most 0.05 below the release on every scan. Both passed. The run also reproduced the release's recorded scores on the same crops within 0.0002, and maps shifted by 3 cos voxels failed (peak F1 0.16). Peak memory of one 256^3 tile on CPU, random input: 5.15 GB for the release in float32, 3.26 GB in bf16, 3.1 GB for w24 in bf16 (0.95 GB with 128^3 tiles). Not measured: an 8 GB GPU and Apple MPS with these weights.
+
+What is lost with `--build w24`: the average of three students. Against villa it scored from 0.003 higher to 0.006 lower per scan than the release here, and its median normal angle was 4.0 degrees against the release's 3.1. The self-check (`selfcheck.py`) is unchanged and still tells you where to run villa instead.
+
 ## Commands and options
 
 ### preview.py
@@ -128,6 +150,21 @@ usage: selfcheck.py [-h] --checkpoint CHECKPOINT --ct CT [--region Z0 Z1 Y0 Y1 X
 | `--exit-code` | off | Exit 3 when the decision is villa |
 | `--device` | `cuda` if available | Torch device |
 
+### lite.py
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--ct`, `--region`, `--out`, `--name`, `--base-shape` | required, except `--base-shape` | The same meanings as in `preview.py` |
+| `--input-level` | `0` | The CT level the student reads, as in `preview.py` |
+| `--levels` | `4` | Coarsest pyramid level written, as in `preview.py` |
+| `--build` | `release` | `release` (three students averaged) or `w24` (one student) |
+| `--device` | `auto` | `auto`, `cuda`, `mps` or `cpu` |
+| `--precision` | `auto` | `auto`, `fp32`, `bf16` or `fp16` |
+| `--unit` | `768` | Unit cube side in input voxels: a multiple of the tile core and of 128 |
+| `--tile` | `256` | One size or three; as `preview.py` |
+| `--batch` | `1` | Tiles per forward |
+| `--stop-after` | `0` | Stop after this many units (tests resume) |
+
 ### Environment variables
 
 | Variable | Default | Meaning |
@@ -145,6 +182,9 @@ usage: selfcheck.py [-h] --checkpoint CHECKPOINT --ct CT [--region Z0 Z1 Y0 Y1 X
 | `selfcheck.decide(rows, threshold, min_spots)` | `(decision, median, n)` | None | `"student"` or `"villa"` |
 | `lasnet.predict_maps(net, x, flips, cos_blur, cos_offset)` | `dict` of tensors | None | The averaging recipe on a batch |
 | `lgcommon.crop_metrics(pred, tgt, shift=0)` | `dict` | None | cos_r, peak_f1, normal_deg, gm_r and peak counts for one crop |
+| `lite.run(args, log=print, net=None)` | `dict` (the `lite.json` record, or `{"partial": True, ...}`) | `SystemExit` on a bad unit, tile or other settings | The preview in units; `net` replaces the weights in tests |
+| `lite.units(region, unit)` | `list` of unit boxes | None | The unit cubes in order |
+| `lite.pyramid(out, name, region, input_level, base_shape, levels)` | `dict` of levels per product | read errors | Coarser levels pooled from disk in slabs |
 
 ## Inputs
 
@@ -197,6 +237,10 @@ The self-check record (`selfcheck.json`, `--out`):
 | `tile ...: each a multiple of 32, with a core past 2 x 32 a multiple of 4` | A `--tile` size that is not a multiple of 32 | Use sizes such as `256`, `320 576 576` or `448` |
 | `--tile takes one size or three (Z Y X)` | Two `--tile` numbers | Give one size or three |
 | `decision: villa` with `spots_scored` under 8 | Too little papyrus near the region | Widen `--region`, or run villa |
+| `--unit 100 must be a multiple of the tile core 192, so units share one tile lattice` (`lite.py`) | A unit off the tile lattice | Use a multiple of the core: `768` for tile 256, `128` for tile 96 |
+| `--unit 96 must be a multiple of 128, so units own whole output chunks` (`lite.py`) | A unit off the output chunk grid | Use a multiple of 128 that is also a multiple of the core |
+| `... holds other settings: use another --out or --name, or remove ...` (`lite.py`) | A rerun with other settings into a half-finished run | Use another `--out`, or remove the `NAME.lite` folder to start over |
+| `...: not the published lasagnetta-....pt` (`lite.py`) | A downloaded weight file does not match its sha256 | Remove it from `~/.cache/lasagnetta` and rerun |
 
 ## How it works
 
@@ -231,12 +275,14 @@ The streaming writer hides almost all of the write; what is left is the three st
 
 ## Tests
 
-`python -m unittest tests.test_lasagnetta -v`. Without torch, it covers the metrics (peaks, normals, the shifted control) and zarr reading. With torch, it also covers the averaging recipe, loading comma-joined checkpoints, spot drawing, the widened region, the decision rule, one self-check end to end with a stub teacher on CPU, the streaming writer against writing at the end (the same bytes), other tile sizes, and the GPU pyramid against numpy's. CI has no torch, so only the numpy half runs there. Not covered: villa's real net (it needs a villa checkout) and the released weights.
+`python -m unittest tests.test_lasagnetta -v`. Without torch, it covers the metrics (peaks, normals, the shifted control) and zarr reading. With torch, it also covers the averaging recipe, loading comma-joined checkpoints, spot drawing, the widened region, the decision rule, one self-check end to end with a stub teacher on CPU, the streaming writer against writing at the end (the same bytes), other tile sizes, and the GPU pyramid against numpy's. CI has no torch, so only the numpy half runs there. Not covered: villa's real net (it needs a villa checkout) and the released weights. `python -m unittest tests.test_lasagnetta_lite -v` (needs torch and numcodecs) checks on a synthetic local zarr with a small random net that `lite.py`'s units and a stopped and resumed run give the same bytes as one whole-region `preview.run`, pyramid levels included; that tiles with no CT stay fill; that other settings are refused; and the unit and precision rules.
 
 ## History
 
 - 2026-10-25: release 0.1.0 (`94a0e27`): the code, the self-check and the weights on Hugging Face.
 - 2026-10-27: release 0.1.1 ([#236](https://github.com/ChaseHendrick/Scrolls/pull/236)): a streaming field writer, GPU pyramid, overlapped copies and reads, and `--tile`, `--pyramid` and `--no-stream`; the same weights and recipe. 5.2x faster than villa `predict3d` end to end, 6.6x with `--tile 320 576 576` (0.1.0: 4.0x). Tagged `lasagnetta-v0.1.1` with a [GitHub release](https://github.com/ChaseHendrick/Scrolls/releases/tag/lasagnetta-v0.1.1), not marked Latest.
+
+- 2026-12-18: Lasagnetta Lite (`scripts/lasagnetta/lite.py`): resumable units, `--device auto` with MPS, bf16 and fp16, `--build w24`, and `requirements-lite.txt`; same weights.
 
 ## Related
 
