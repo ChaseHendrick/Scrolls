@@ -13,6 +13,13 @@ Open tools, public-data benchmarks and research notes for the [Vesuvius Challeng
 > [!IMPORTANT]
 > **This repository does not claim that any letters have been found in any scroll.** An ink map is model output, not a reading.
 
+## What is here
+
+- **Released tools** (below): each with a guide, from the automatic pipeline and map scorers to viewers and a synthetic letter reader.
+- **Public benchmarks:** the [ink reader leaderboard](docs/leaderboard.md) scores every released ink reader on the labeled test segments, with its controls; every number is in [`docs/results.json`](docs/results.json).
+- **Findings:** the [findings record](docs/FINDINGS.md), failures included, with a short list under [Novel findings](#novel-findings).
+- **Notes and notebooks:** dated research notes in [`docs/logs/`](docs/logs/) and worked examples in [`docs/notebooks/`](docs/notebooks/).
+
 ## Start here
 
 - **New to the challenge?** [Start Here](docs/start-here.md) goes from a browser tour to one small task with the official tools, for macOS, Linux and Windows. You can begin without a GPU or programming experience.
@@ -313,7 +320,6 @@ Checked December 3, 2026. Deadlines are at 11:59 pm Pacific. [Official rules, el
 - **Crush axes reflect the scanning case, not the burial.** 36 rolls' crush axes cluster only because of how scrolls sit in their cases; with no find-spot per roll, flattening groups cannot be tied to where rolls lay. [Finding 34](docs/FINDINGS.md#pipeline-and-reader-checks)
 - **A finer scan adds little ink-specific contrast in raw CT.** On one PHerc0814 segment the recto's gain at 1.129 um over pooled voxels was matched by the uninked verso (margin 0.001 against a 0.01 bar). [Finding 35](docs/FINDINGS.md#pipeline-and-reader-checks)
 - **A one-sheet test for ink maps.** Moving the read surface one layer over removed agreement with a prize-winning PHerc0846B map on 7 of 7 patches, while a sham kept it. [Finding 36](docs/FINDINGS.md#pipeline-and-reader-checks)
-- **Synthetic pretraining fell short.** 10,000 steps on ScrollSim crops met two of four fixed bars for a 3D ink crop model, on synthetic crops only. [Finding 37](docs/FINDINGS.md#pipeline-and-reader-checks)
 
 The [full findings record](docs/FINDINGS.md) keeps the original numbering, controls and corrections. The [results ledger](docs/results.json) contains the measurements.
 
@@ -325,8 +331,6 @@ The [full findings record](docs/FINDINGS.md) keeps the original numbering, contr
 - [`docs/prizes.md`](docs/prizes.md), [`docs/state-of-play.md`](docs/state-of-play.md), [`docs/pipeline.md`](docs/pipeline.md): the prizes, what has been tried, and how a scan becomes text.
 - [`AGENTS.md`](AGENTS.md) and [`docs/AI-AGENTS.md`](docs/AI-AGENTS.md): rules for AI agents and for people; [`docs/QUALITY.md`](docs/QUALITY.md), [`docs/NOVELTY.md`](docs/NOVELTY.md) and [`docs/TESTING.md`](docs/TESTING.md): the bar for claims and tests.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`SECURITY.md`](SECURITY.md) and [`SUPPORT.md`](SUPPORT.md).
-
-Private plans, candidate outputs and submission material live in [Scrolls-private](https://github.com/ChaseHendrick/Scrolls-private) (access required).
 
 ## License
 

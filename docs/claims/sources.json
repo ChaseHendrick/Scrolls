@@ -423,12 +423,6 @@
     "0.1": "context: the version AutoPipeline 0.1.10"
    }
   },
-  "synthetic-pretraining-fell-short": {
-   "line": 312,
-   "sources": {
-    "r:synth_pretrain_checks/0": "286277f95ac7e91ac239913fc6193ce4846d2abf1dc1ae8ae68964e63eed13d3"
-   }
-  },
   "the-center-finder-s-held-out-lines-sit": {
    "line": 9,
    "sources": {
