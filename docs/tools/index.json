@@ -1102,25 +1102,25 @@
     {
      "name": "Known gaps",
      "start_line": 471,
-     "end_line": 477,
+     "end_line": 478,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 478,
-     "end_line": 495,
+     "start_line": 479,
+     "end_line": 496,
      "applicable": true
     },
     {
      "name": "Figures",
-     "start_line": 496,
-     "end_line": 505,
+     "start_line": 497,
+     "end_line": 506,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 506,
-     "end_line": 513,
+     "start_line": 507,
+     "end_line": 514,
      "applicable": true
     }
    ]
