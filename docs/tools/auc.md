@@ -472,6 +472,7 @@ They cover the AUC against the pairwise definition, ties, float and uint16 maps,
 
 - `kit auc` has no `--exclude` or `--label-offset`. Use `python -m kit.aucreport score`, which has both and gives the same `map.auc`.
 - `--compare` takes its two AUCs and their difference from the 1,024-bin draws, so they can differ from the exact scores in the third or fourth decimal. For an exact map minus control on shared pixels, use `kit.aucreport` (`control_gap.difference`).
+- Float maps are rounded onto 65,536 levels before counting (How it works, step 3), so two scores closer than one level tie, and ties count half. In checks on synthetic scores (19 Dec 2026), the AUC stayed within 0.00003 of an exact rank AUC, but the tied share can grow large: a logit map whose few extreme values (plus or minus 10,000) stretch the minimum-to-maximum range put its bulk on 31 levels, and 8.5 % of ink and background pairs tied. `kit.aucreport score` prints the tied share and the AUC with every tie lost or won. If that share is large, clip extreme values first, or scale the map yourself and save it as uint16.
 - The tests use synthetic data only; no test runs on a real labeled segment.
 - With `--bootstrap` or `--compare` on a fully labeled full-size surface, peak memory reaches about 3.5 GB (Cost and time).
 
