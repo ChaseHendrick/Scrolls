@@ -7,14 +7,14 @@
  ],
  "blocks": {
   "a-fine-scan-can-teach-the-coarse-ct": {
-   "line": 307,
+   "line": 129,
    "sources": {
     "r:finesheet_checks/0": "5691024a2bf7e5387ac4d132e0a2d4f575957dd3a488657dd4dd537ef9844dae",
     "r:finesheet_checks/1": "7014da7d73a4e5b0ef1574e068b9dbc602940ff2e979465a79f85a1d1efc8b57"
    }
   },
   "a-finer-scan-adds-little-ink-specific-contrast": {
-   "line": 310,
+   "line": 132,
    "sources": {
     "r:hires_ink_contrast_checks/0": "cef967f1f65ee5279c32bca9b99c4d11407caff56f38b165eb2eed67a41a32bd"
    }
@@ -28,7 +28,7 @@
    "doc": "docs/FINDINGS.md"
   },
   "a-one-sheet-test-for-ink-maps": {
-   "line": 311,
+   "line": 133,
    "sources": {
     "r:sheet_test_checks/0": "2cea3d6013aa6cc9c6d61dcb05197afab47e842c88a5d580a6ffba893a3614a5"
    }
@@ -118,7 +118,7 @@
    "doc": "docs/FINDINGS.md"
   },
   "crush-axes-reflect-the-scanning-case-not-the": {
-   "line": 309,
+   "line": 131,
    "sources": {
     "r:burialstrain_checks/0": "fa565a8cd0efec7e105494998557a06b8485430a6c6b4a253ab8641ba722d17e"
    }
@@ -232,7 +232,7 @@
    }
   },
   "no-lead-shortcut-for-ink-on-two-paris": {
-   "line": 306,
+   "line": 128,
    "sources": {
     "r:dualink_checks/0": "83108fcd99d9f796ceda1c61d581bdba007ba9613d71d015958a71288b33cbbb"
    }
@@ -309,7 +309,7 @@
    }
   },
   "pressed-sheets-can-fool-a-tracer": {
-   "line": 277,
+   "line": 125,
    "sources": {
     "docs/tools/sheethug.md": "36de1d3a4b653d14914bf64972991847f3cc43e172cadbd0cb5fb47a6b9d884f"
    }
@@ -408,7 +408,7 @@
    "doc": "docs/FINDINGS.md"
   },
   "surface-placement-depends-on-the-scroll": {
-   "line": 278,
+   "line": 126,
    "sources": {
     "docs/tools/labelsnap.md": "14bbfe036d6686ee0bedb5bad88f5e97cc75878643bddcff33b0b6a4e50fdcd7"
    }
@@ -463,7 +463,7 @@
    "doc": "docs/FINDINGS.md"
   },
   "touching-sheets-look-like-one-sheet-at-9": {
-   "line": 308,
+   "line": 130,
    "sources": {
     "r:contact_one_sheet_checks/0": "c631526c3580ffe8f42458e82cb883a28832a8a817c5f916f9c1758f0e4a6ede"
    }

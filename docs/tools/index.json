@@ -15832,7 +15832,7 @@
    "id": "releases",
    "name": "releases",
    "tagline": "keep the README's Released tools section in step with the release list",
-   "summary": "`python -m kit releases` keeps `docs/releases.json`, the list of tools released from private work into this repository, and writes the README's \"Released tools\" section from it: one table row per tool, pinned first, kit tools folded by area.",
+   "summary": "`python -m kit releases` keeps `docs/releases.json`, the list of tools released from private work into this repository, and writes the README's \"Released tools\" section from it, one row per tool and one per kit area, and `docs/releases.md`, every kit tool by area.",
    "status": "Current",
    "kind": [
     "kit command",
@@ -15890,10 +15890,10 @@
     "Run": "`python -m kit releases add`, `python -m kit releases render`, `python -m kit releases check`, `python -m kit releases list`, `python -m kit releases inventory`, `python -m kit releases pin`, `python -m kit releases unpin`, `python -m kit.releases`, `from kit import releases`",
     "Code": "`kit/releases.py`, `docs/releases.json`, `kit/cli.py` (`build_parser`)",
     "Tests": "`tests/test_releases.py`, `tests/test_releases_inventory.py`",
-    "Needs": "Python 3.10 or newer, standard library only. A clone of this repository (it reads `docs/releases.json` and `README.md` next to `kit/`), or `--list` and `--readme` pointing at the two files",
+    "Needs": "Python 3.10 or newer, standard library only. A clone of this repository (it reads `docs/releases.json`, `README.md` and `docs/releases.md` next to `kit/`), or `--list`, `--readme` and `--page` pointing at the files",
     "Runs on": "Any machine. `python -m kit releases check` takes about 0.5 s and `python -m kit.releases check` about 0.14 s, almost all of it Python start-up and imports (measured 2026-10-16, 4-core Xeon cloud container, on the 6-entry list)",
     "Network": "None. Links in an entry are written into the README, never fetched",
-    "Writes": "`check` and `list` write nothing. `add`, `render`, `pin` and `unpin` rewrite the release list (`docs/releases.json`, or `--list`) in its written form and the README (`README.md`, or `--readme`) between its two marker lines; the rest of the README is kept byte for byte",
+    "Writes": "`check` and `list` write nothing. `add`, `render`, `pin` and `unpin` rewrite the release list (`docs/releases.json`, or `--list`) in its written form and the README (`README.md`, or `--readme`) between its two marker lines; the rest of the README is kept byte for byte. When the list has a grouped entry, or the page already exists, they also rewrite `docs/releases.md` (or `--page`) whole",
     "Go-ahead": "Not needed to run it. An entry merged into public `main` is a public release: its exact text is part of the file list Chase approves (the releases rule, hard rule 15), and pushing or merging it needs his yes (the go-ahead rule, hard rule 8)",
     "Released": "Public `main` since 2026-10-14 ([PR #60](https://github.com/ChaseHendrick/Scrolls/pull/60)); pins since 2026-10-14 ([PR #83](https://github.com/ChaseHendrick/Scrolls/pull/83)). Scrolls-private's submission exporter carries an identical copy of the module",
     "Guide": "[AGENTS.md](../../AGENTS.md) (the releases rule, hard rule 15, and the standing decisions of 14 October 2026)",
@@ -15928,67 +15928,67 @@
     {
      "name": "Commands and options",
      "start_line": 94,
-     "end_line": 177,
+     "end_line": 179,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 178,
-     "end_line": 213,
+     "start_line": 180,
+     "end_line": 217,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 214,
-     "end_line": 267,
+     "start_line": 218,
+     "end_line": 273,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 268,
-     "end_line": 296,
+     "start_line": 274,
+     "end_line": 302,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 297,
-     "end_line": 362,
+     "start_line": 303,
+     "end_line": 370,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 363,
-     "end_line": 392,
+     "start_line": 371,
+     "end_line": 401,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 393,
-     "end_line": 396,
+     "start_line": 402,
+     "end_line": 405,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 397,
-     "end_line": 406,
+     "start_line": 406,
+     "end_line": 415,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 407,
-     "end_line": 417,
+     "start_line": 416,
+     "end_line": 426,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 418,
-     "end_line": 432,
+     "start_line": 427,
+     "end_line": 442,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 433,
-     "end_line": 441,
+     "start_line": 443,
+     "end_line": 452,
      "applicable": true
     }
    ]

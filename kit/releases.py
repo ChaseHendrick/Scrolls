@@ -3,11 +3,14 @@
 docs/releases.json lists this project's released tools and packages, including curated private-to-public releases,
 since the list began on 14 October 2026, and README.md's "Released tools" section, between the two marker lines below, is written
 from it as a compact index: one table row per standalone entry (pinned first, then newest first), each name linking to its
-guide, and each grouped entry's tools in fold-out tables by area (Chase, 25 October 2026: the README was too long):
+guide (Chase, 25 October 2026: the README was too long). A grouped entry's tools are listed in full, one row each by
+area, on the generated page docs/releases.md; the README shows only one short table for them, each area with its tool
+count and a link to its part of that page (19 December 2026, a tighter front page):
 
   python -m kit releases add ENTRY.json   add one entry, or replace the entry with its id, then rewrite the section
-  python -m kit releases render           rewrite the section from the list
-  python -m kit releases check            exit 1 when the section and the list disagree (a unit test runs this)
+  python -m kit releases render           rewrite the section and docs/releases.md from the list
+  python -m kit releases check            exit 1 when the section or docs/releases.md and the list disagree (a unit
+                                          test runs this)
   python -m kit releases inventory        print every released entry and grouped tool as a compact table
   python -m kit releases pin ID           show that entry first, above newer ones, until unpinned; unpin ID undoes it
 
@@ -44,9 +47,11 @@ The list's optional "pinned" holds entry ids shown first, in that order, above t
 keep AutoPipeline on top, where people see it). A pin belongs to the list, not the entry, so a new version that replaces
 a pinned entry stays pinned.
 
-The README shows each standalone entry as a table row and each tool as a row of its area's fold-out table: the name,
-linked to "page" (else to a package's folder at its commit), and "line", or the summary's first sentence when an item
-has no line. The full summary, commands, details and picture stay in the list and are what render_entry() gives, which
+The README shows each standalone entry as a table row: the name, linked to "page" (else to a package's folder at its
+commit), and "line", or the summary's first sentence when an item has no line. docs/releases.md (render_page) shows each
+tool of a grouped entry the same way, as a row of its area's table; the README's grouped part (render_group) gives each
+area one row with its tool count, linked to that area's heading on the page. The page is generated whole, so check()
+compares it byte for byte, as it does the README section. The full summary, commands, details and picture stay in the list and are what render_entry() gives, which
 the private exporter shows for review; the tool page carries the full guide.
 
 An entry's optional "image" is its hero picture: render_entry() shows it under the title, with its caption in italics
@@ -69,10 +74,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = ROOT / "docs" / "releases.json"
 README = ROOT / "README.md"
+PAGE = "docs/releases.md"   # the full list of a grouped entry's tools, beside the README (page_path())
 REPO_URL = "https://github.com/ChaseHendrick/Scrolls"
 START = ("<!-- releases:start (generated from docs/releases.json by python -m kit releases render; "
          "edit that list, not this section) -->")
 END = "<!-- releases:end -->"
+PAGE_NOTE = ("<!-- generated from docs/releases.json by python -m kit releases render; edit that list, not this "
+             "page -->")
 INTRO = ("Every released tool, one line each; each name opens its guide. Generated from "
          "[`docs/releases.json`](docs/releases.json).")
 FIELDS = {"id", "title", "released", "summary", "commands", "details", "image", "tools", "where", "line", "page", "area"}
@@ -105,6 +113,11 @@ AREAS = ("Pipeline and agents", "Viewers and apps", "Surfaces and tracing", "Ink
          "Records and provenance", "Releases and repository")
 OTHER = "Other"
 STANDALONE = "Apps, packages and datasets"
+PAGE_TITLE = "Released tools: every Scrolls kit tool"
+PAGE_INTRO = ("Every command-line tool released in a grouped entry of [`releases.json`](releases.json), one row each by area; "
+              "each name opens its guide. The README's [Released tools](../README.md#released-tools) section lists the "
+              "apps, packages and datasets and counts these tools by area. `python -m kit releases check`, which the "
+              "tests run, fails when this page and the list disagree.")
 LINE_LIMIT = 160
 # A grouped entry's tools: one row each in the section.
 TOOL_FIELDS = {"id", "name", "released", "version", "summary", "command", "page", "evidence", "line", "area"}
@@ -490,17 +503,57 @@ def render_inventory(items):
     return "\n".join(lines)
 
 
-def render_group(entry):
-    """A grouped entry's part of the section: its heading and line, then one fold-out table per area."""
+def _page_link(page):
+    """A docs/... path as a link from docs/releases.md, which sits in docs/."""
+    return page[len("docs/"):] if page.startswith("docs/") else page
+
+
+def _page_sections(registry):
+    """[(entry, [(area, tools, anchor)])] for each grouped entry, in the section's order, with GitHub's heading anchors
+    on docs/releases.md: a repeated heading gets -1, -2 and so on, as GitHub numbers it."""
+    registry = validate_list(registry)
+    seen = {}
+
+    def anchor(title):
+        base = _heading_anchor(title)
+        n = seen.get(base, 0)
+        seen[base] = n + 1
+        return base if n == 0 else f"{base}-{n}"
+
+    anchor(PAGE_TITLE)
+    out = []
+    for entry in ordered(registry["releases"], registry.get("pinned", [])):
+        if entry.get("tools"):
+            anchor(entry["title"])
+            out.append((entry, [(area, tools, anchor(area)) for area, tools in area_groups(entry["tools"])]))
+    return out
+
+
+def render_group(entry, areas=None):
+    """A grouped entry's part of the README section: its heading and line, then one row per area with its tool count,
+    linked to that area's heading on docs/releases.md. AREAS is [(area, tools, anchor)] from _page_sections; without
+    it the anchors are those of a page that lists this entry alone."""
+    if areas is None:
+        areas = _page_sections({"schema_version": 1, "releases": [entry]})[0][1]
     target = link(entry)
     lines = [f"### {entry['title']}", "",
-             line(entry) + (f" [Guide]({target})." if target else "") + " Open an area to see its tools."]
-    for area, tools in area_groups(entry["tools"]):
-        lines += ["", "<details>", f"<summary><b>{area}</b> ({len(tools)})</summary>", "",
-                  "| Tool | What it does |", "| --- | --- |"]
-        lines += [_row(t["name"], t["page"], line(t)) for t in tools]
-        lines += ["", "</details>"]
+             line(entry) + (f" [Guide]({target})." if target else "") +
+             f" Every tool, one line each, is on [{PAGE}]({PAGE}); each area below opens its part of that page.",
+             "", "| Area | Tools |", "| --- | --- |"]
+    lines += [f"| [{_cell(area)}]({PAGE}#{anchor}) | {len(tools)} |" for area, tools, anchor in areas]
     return lines
+
+
+def render_page(registry):
+    """docs/releases.md, whole: every tool of every grouped entry, one table row each, under its area's heading."""
+    lines = [f"# {PAGE_TITLE}", "", PAGE_NOTE, "", PAGE_INTRO]
+    for entry, areas in _page_sections(registry):
+        target = link(entry)
+        lines += ["", f"## {entry['title']}", "", line(entry) + (f" [Guide]({_page_link(target)})." if target else "")]
+        for area, tools, _ in areas:
+            lines += ["", f"### {area}", "", "| Tool | What it does |", "| --- | --- |"]
+            lines += [_row(t["name"], _page_link(t["page"]), line(t)) for t in tools]
+    return "\n".join(lines) + "\n"
 
 
 def render(registry):
@@ -512,9 +565,8 @@ def render(registry):
     if standalone:
         lines += ["", f"### {STANDALONE}", "", "| Tool | What it does |", "| --- | --- |"]
         lines += [_row(e["title"], link(e, e["where"]), line(e)) for e in standalone]
-    for entry in entries:
-        if entry.get("tools"):
-            lines += [""] + render_group(entry)
+    for entry, areas in _page_sections(registry):
+        lines += [""] + render_group(entry, areas)
     return "\n".join(lines + [END])
 
 
@@ -539,14 +591,27 @@ def updated(registry_text, readme_text, entry):
     return dumps(registry), apply(readme_text, registry), action
 
 
-def check(registry_path=REGISTRY, readme_path=README):
-    """Problems, as a list of strings; empty when the README section matches the list."""
+def page_path(readme_path=README):
+    """docs/releases.md beside the README: the page the README's grouped part links to."""
+    return Path(readme_path).parent / PAGE
+
+
+def check(registry_path=REGISTRY, readme_path=README, page=None):
+    """Problems, as a list of strings; empty when the README section and docs/releases.md (PAGE, by default
+    page_path(readme_path)) match the list. The page must exist when the list has a grouped entry, and must match
+    whenever it exists."""
+    page = Path(page) if page is not None else page_path(readme_path)
     try:
         registry = json.loads(Path(registry_path).read_text(encoding="utf-8"))
         readme = Path(readme_path).read_text(encoding="utf-8")
         if apply(readme, registry) != readme:
             return [f"{readme_path}'s releases section is not what {registry_path} gives; "
                     "run python -m kit releases render"]
+        if page.is_file() or any(e.get("tools") for e in registry["releases"]):
+            if not page.is_file():
+                return [f"{page} is missing; run python -m kit releases render"]
+            if page.read_text(encoding="utf-8") != render_page(registry):
+                return [f"{page} is not what {registry_path} gives; run python -m kit releases render"]
         if Path(registry_path).read_text(encoding="utf-8") != dumps(registry):
             return [f"{registry_path} is not in its written form; run python -m kit releases render"]
         missing = [e["image"]["src"] for e in registry["releases"] if e.get("image")
@@ -563,16 +628,24 @@ def check(registry_path=REGISTRY, readme_path=README):
     return []
 
 
-def write(registry_path, readme_path, registry):
+def write(registry_path, readme_path, registry, page=None):
+    """Write the list, the README section and, when the list has a grouped entry or the page exists, the page."""
+    page = Path(page) if page is not None else page_path(readme_path)
     readme = Path(readme_path).read_text(encoding="utf-8")
     new_readme = apply(readme, registry)
+    new_page = render_page(registry) if page.is_file() or any(e.get("tools") for e in registry["releases"]) else None
     Path(registry_path).write_text(dumps(registry), encoding="utf-8")
     Path(readme_path).write_text(new_readme, encoding="utf-8")
+    if new_page is not None:
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(new_page, encoding="utf-8")
 
 
 def add_arguments(p):
     p.add_argument("--list", dest="registry", default=str(REGISTRY), help="the release list (default docs/releases.json)")
     p.add_argument("--readme", default=str(README), help="the README to rewrite (default README.md)")
+    p.add_argument("--page", default=None,
+                   help="the full tool list page to rewrite (default docs/releases.md beside the README)")
     actions = p.add_subparsers(dest="action", required=True)
     a = actions.add_parser("add", help="add an entry from a JSON file (- for stdin), or replace the one with its id")
     a.add_argument("entry")
@@ -595,7 +668,7 @@ def run(args):
         return 2
     try:
         if args.action == "check":
-            problems = check(args.registry, args.readme)
+            problems = check(args.registry, args.readme, args.page)
             for problem in problems:
                 print(problem, file=sys.stderr)
             return 1 if problems else 0
@@ -617,7 +690,7 @@ def run(args):
             raw = sys.stdin.read() if args.entry == "-" else Path(args.entry).read_text(encoding="utf-8")
             registry, action = upsert(registry, json.loads(raw))
             entry_id = json.loads(raw)["id"]
-        write(args.registry, args.readme, registry)
+        write(args.registry, args.readme, registry, args.page)
         out = {"releases": len(registry["releases"]), "readme": args.readme}
         if args.action == "add":
             out.update(id=entry_id, action=action)

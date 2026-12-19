@@ -314,21 +314,45 @@ class IndexTest(unittest.TestCase):
         self.assertNotIn("```", text, "commands stay on the tool page")
         self.assertNotIn("Released 14 October", text)
 
-    def test_group_tools_fold_out_by_area_in_order(self):
+    def test_group_tools_are_counted_by_area_and_listed_on_their_page(self):
+        # 19 December 2026: the README keeps one short table for a grouped entry, each area with its tool count and a
+        # link to its part of docs/releases.md, which lists every tool, one row each.
         g = group(tool(id="b", name="beta", area="Scoring and controls"), tool(id="a", name="Alpha", area="Scoring and controls"),
                   tool(id="z", name="Zed", area="Pipeline and agents"), tool(id="o", name="Odd"),
                   page="docs/tools/cli.md", line="Tools that run from a clone.")
-        lines = r.render({"schema_version": 1, "releases": [g, entry()]}).split("\n")
-        self.assertEqual([x for x in lines if x.startswith("<summary>")],
-                         ["<summary><b>Pipeline and agents</b> (1)</summary>",
-                          "<summary><b>Scoring and controls</b> (2)</summary>", "<summary><b>Other</b> (1)</summary>"])
-        rows = [x.split(" | ")[0] for x in lines if x.startswith("| [")]
-        self.assertEqual(rows, ["| [Zed](docs/tools/demo.md)", "| [Alpha](docs/tools/demo.md)",
-                                "| [beta](docs/tools/demo.md)", "| [Odd](docs/tools/demo.md)"])
-        self.assertIn("Tools that run from a clone. [Guide](docs/tools/cli.md). Open an area to see its tools.", lines)
+        registry = {"schema_version": 1, "releases": [g, entry()]}
+        lines = r.render(registry).split("\n")
+        self.assertEqual([x for x in lines if x.startswith("| [") and "docs/releases.md#" in x],
+                         ["| [Pipeline and agents](docs/releases.md#pipeline-and-agents) | 1 |",
+                          "| [Scoring and controls](docs/releases.md#scoring-and-controls) | 2 |",
+                          "| [Other](docs/releases.md#other) | 1 |"])
+        self.assertIn("Tools that run from a clone. [Guide](docs/tools/cli.md). Every tool, one line each, is on "
+                      "[docs/releases.md](docs/releases.md); each area below opens its part of that page.", lines)
         self.assertLess(lines.index("### " + r.STANDALONE), lines.index("### Demo kit"))
-        self.assertEqual(lines.count("<details>"), lines.count("</details>"))
+        self.assertNotIn("<details>", lines)
+        self.assertFalse([x for x in lines if "tools/demo.md" in x], "the tools are listed on the page, not the README")
+        page = r.render_page(registry).split("\n")
+        self.assertEqual(page[0], "# " + r.PAGE_TITLE)
+        self.assertIn(r.PAGE_NOTE, page)
+        self.assertIn("Tools that run from a clone. [Guide](tools/cli.md).", page)
+        self.assertEqual([x for x in page if x.startswith("### ")],
+                         ["### Pipeline and agents", "### Scoring and controls", "### Other"])
+        rows = [x.split(" | ")[0] for x in page if x.startswith("| [")]
+        self.assertEqual(rows, ["| [Zed](tools/demo.md)", "| [Alpha](tools/demo.md)",
+                                "| [beta](tools/demo.md)", "| [Odd](tools/demo.md)"])
+        self.assertIn("| [Zed](tools/demo.md) | Scores one thing (Model output). |", page)
         self.assertEqual(r.area_groups([]), [])
+
+    def test_page_anchors_follow_github_numbering(self):
+        # Two grouped entries share area names: GitHub gives the repeated headings -1, and the README links them so.
+        g1 = group(tool(id="z", name="Zed", area="Pipeline and agents"), id="kit-one", title="Kit one")
+        g2 = group(tool(id="y", name="Why", area="Pipeline and agents"), id="kit-two", title="Kit two",
+                   released="2026-10-14")
+        text = r.render({"schema_version": 1, "releases": [g1, g2]})
+        self.assertIn("| [Pipeline and agents](docs/releases.md#pipeline-and-agents) | 1 |", text)
+        self.assertIn("| [Pipeline and agents](docs/releases.md#pipeline-and-agents-1) | 1 |", text)
+        self.assertEqual(r.render_group(g1), r.render_group(g1, r._page_sections(
+            {"schema_version": 1, "releases": [g1]})[0][1]))
 
     def test_check_needs_an_entry_page(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -464,6 +488,40 @@ class CommandTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("a tool in the demo-kit entry", err)
 
+    def test_the_page_is_written_and_checked_like_the_section(self):
+        self.call("render")
+        page = self.dir / "docs" / "releases.md"
+        self.assertFalse(page.exists(), "a list with no grouped entry needs no page")
+        f = self.dir / "entry.json"
+        f.write_text(json.dumps(group()))
+        self.assertEqual(self.call("add", str(f))[0], 0)
+        for name in ("demo", "other"):
+            (self.dir / "docs" / "tools" / f"{name}.md").parent.mkdir(parents=True, exist_ok=True)
+            (self.dir / "docs" / "tools" / f"{name}.md").write_text("# page\n")
+        self.assertEqual(self.call("check")[0], 0)
+        self.assertIn("| [Demo command](tools/demo.md) |", page.read_text())
+        page.write_text(page.read_text().replace("Demo command", "Hand-edited command"))
+        code, _, err = self.call("check")
+        self.assertEqual(code, 1)
+        self.assertIn("releases.md is not what", err)
+        page.unlink()
+        code, _, err = self.call("check")
+        self.assertEqual(code, 1)
+        self.assertIn("releases.md is missing", err)
+        self.assertEqual(self.call("render")[0], 0)
+        self.assertEqual(self.call("check")[0], 0)
+        other = self.dir / "elsewhere.md"
+        code, _, err = self.call_with_page(other, "check")
+        self.assertEqual(code, 1)
+        self.assertEqual(self.call_with_page(other, "render")[0], 0)
+        self.assertEqual(other.read_text(), page.read_text())
+
+    def call_with_page(self, page, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = r.main(["--list", str(self.registry), "--readme", str(self.readme), "--page", str(page), *argv])
+        return code, out.getvalue(), err.getvalue()
+
     def test_kit_command_is_registered(self):
         from kit import cli
         args = cli.build_parser().parse_args(["releases", "--list", str(self.registry), "--readme", str(self.readme), "check"])
@@ -475,6 +533,17 @@ class RepositoryTest(unittest.TestCase):
         if not (ROOT / "docs" / "releases.json").is_file():
             self.skipTest("this repository keeps no release list")
         self.assertEqual(r.check(ROOT / "docs" / "releases.json", ROOT / "README.md"), [])
+
+    def test_repository_check_fails_on_a_stale_page(self):
+        # The control: a page that no longer matches the list fails the same check.
+        if not (ROOT / "docs" / "releases.json").is_file():
+            self.skipTest("this repository keeps no release list")
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "releases.md"
+            page.write_text((ROOT / r.PAGE).read_text(encoding="utf-8").replace("| [", "| [Edited ", 1))
+            problems = r.check(ROOT / "docs" / "releases.json", ROOT / "README.md", page)
+            self.assertEqual(len(problems), 1)
+            self.assertIn("is not what", problems[0])
 
     def test_every_item_has_a_page_a_short_line_and_its_pages_area(self):
         # The README's index stays short and every name opens a guide (Chase, 25 October 2026); an item's area is
