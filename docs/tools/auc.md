@@ -18,13 +18,21 @@
 | Go-ahead | Not needed |
 | Released | Public `main` since 2026-10-07; listed as Controlled ink AUC scoring in the README's Released tools; also inside the AutoPipeline release |
 | Guide | [STANDARDS.md](../STANDARDS.md) (how AUC is used here), [the overlap and baseline log](../logs/2026-10-07-overlap-and-baseline.md) (sampling noise) |
-| Checked | 2026-12-12 against commit `e7ad676` |
+| Checked | 2026-12-19 against commit `323bf59` (page, figures and the auc tests rerun) |
 
 ## What it does
 
 An ink model writes an ink map: one number per pixel of a flattened surface (a segment's 2D render, 9.366 um per pixel here), higher where the model thinks there is ink. For a few segments the Vesuvius Challenge publishes the ink that people marked by hand (`inklabels.zarr`) and the area where they marked both ink and non-ink (`supervision.zarr`). `kit auc` measures how well a map agrees with those labels. The AUC is the chance that a labeled ink pixel scores above a labeled non-ink pixel, counted only inside the supervision mask, with ties counted half. 1.0 is perfect and 0.5 is chance.
 
+![Two pairs of score histograms. Left, a map that reads synthetic ink: ink pixel scores sit well above background scores, AUC 0.848. Right, its reverse-depth control: the two overlap, AUC 0.569.](../media/auc/auc-what-it-measures.svg)
+
+*The AUC in one picture: on a synthetic segment, ink pixels (blue) score higher than background pixels (orange) for a map that reads the ink (left, AUC 0.848), and the two overlap for its reverse-depth control (right, AUC 0.569). Synthetic data scored by `kit.auc`; how the figures are made is under [Figures](#figures).*
+
 It also scores a control. The reverse-depth map is the same model run on the same surface volume with its layers in the opposite depth order: it sees the same brightness but not the ink in the order the model learned. A map that reads ink scores well above its reverse; a map that only follows brightness or texture scores about the same both ways. `--bootstrap` adds a 95 % interval by resampling 1 mm blocks of pixels, and `--compare` says whether one map is ahead of another beyond sampling noise on the same pixels.
+
+![Paired bars for three synthetic maps. Reads the ink: forward 0.848, reverse 0.569, passes. Follows brightness: forward 0.786, reverse 0.784, fails despite a high forward score. Noise: about 0.5 both ways, fails.](../media/auc/auc-reverse-control.svg)
+
+*Why the control is required: a map that follows brightness or texture can score 0.786, higher than many real readers, and still fail, because its reverse scores 0.784. Only the gap shows reading. Synthetic data.*
 
 On a labeled segment held out from the model, the score is a generalization number. The `held_out` key of [`results.json`](../results.json) says which segment is held out from which model: PHerc0841 is in the training data of none of `ink_9um`, v8in, d9v2 and Reader v2, so it is their held-out test. It is not held out from Hecate: Hecate starts from weights whose committed trainer lists all three PHerc0841 segments, although Hecate's own published split rule would keep them for validation only ([log](../logs/2026-10-16-reader-exposure.md); first look in [this log](../logs/2026-10-09-pherc0841-hecate.md)). On a segment the model trained on, the score only shows that the pipeline runs.
 
@@ -73,12 +81,51 @@ It worked when the exit code is 0 and both the map and the control show an AUC. 
 
 ## Checks and controls
 
+![A flow chart of five questions: a control on the same pixels, a gap of at least 0.10, a held-out segment, an interval that excludes 0, and agreeing tiles with few ties; a no at any step says what the score is instead.](../media/auc/auc-decision-guide.svg)
+
+
 - **Reverse-depth control** (`--control`). The map must beat its reverse by a clear margin. Gate A in `kit/gate.py` reads "well below" as forward minus reverse of at least 0.10 (`MIN_GAP`) on every segment. The reverse is not always near 0.5: the 30 rows of `results` in `results.json` with a reversed score run from 0.33 to 0.73, most below 0.60, with `ink_9um` on PHerc0841 ag405 up to 0.67 and Reader v2 on w00 at 0.73. A forward AUC reported without its control is not a result here (the rule that every check must be able to fail, in `AGENTS.md`). The control file may not be the map's own file (exit code 2, since `521c648`); an identical copy under another name still scores, and its zero gap shows the control failing.
 - **A real pass, for scale.** `ink_9um` seed 42 on the whole of PHerc0841 w00 scores 0.7479 as stored against 0.501 reversed (`results` in `results.json`, segment `0841-w00`, source [community scan log](../logs/2026-10-07-community-scan.md)).
 - **Sampling noise** (`--bootstrap`, `--compare`). A difference whose 95 % interval includes 0 is "not distinguishable from noise", whatever its size. On PHerc0841 a strong map's interval is plus or minus 0.01 to 0.04 ([log](../logs/2026-10-07-overlap-and-baseline.md)), so a ranking by a smaller margin on one segment is noise.
 - **Held-out data.** The score generalizes only on a segment outside the model's training data; check the `held_out` key of `results.json` first.
 
 Claim label: Model output, scored against the organizers' published labels of 2026-09-18; report it with the segment, the model, the control and the interval.
+
+## Reading a result
+
+### A worked example
+
+`ink_9um` seed 42 on the whole of PHerc0841 w00 scores 0.7479 as stored and 0.501 reversed (`results` in [`results.json`](../results.json), segment `0841-w00`). Walk it through the guide above:
+
+1. **Control on the same pixels:** yes, the reverse-depth map, scored by the same command.
+2. **Gap:** 0.7479 minus 0.501 is +0.247, above Gate A's 0.10 (`MIN_GAP` in `kit/gate.py`).
+3. **Held out:** yes. PHerc0841 is in the training data of none of `ink_9um`, v8in, d9v2 and Reader v2 (`held_out` in `results.json`). The same score for Hecate would only be a pipeline check, since its starting weights trained on PHerc0841.
+4. **Interval:** add `--bootstrap 300` for the map's own interval. To say it beats another map, run `--compare` and check that the interval of the difference excludes 0. On PHerc0841 a strong map's interval is plus or minus 0.01 to 0.04 ([log](../logs/2026-10-07-overlap-and-baseline.md)), so a lead smaller than that on one segment is noise.
+5. **Tiles and ties:** `python -m kit.aucreport score` gives both; a float map has almost no ties, and the tiles show whether one patch carries the score.
+
+Written up, that is: "Model output: `ink_9um` seed 42 on PHerc0841 w00 (held out), pixel AUC 0.7479 against 0.501 for the reverse-depth control on the same pixels, scored against the organizers' published labels of 2026-09-18." Add the interval when you ran it.
+
+### Common mistakes
+
+| Mistake | Why it misleads | Do instead |
+| --- | --- | --- |
+| Reporting a forward AUC alone | A brightness follower can score 0.78 or more (figure above) | Always pass `--control` and report both numbers |
+| Ranking two maps by their point AUCs | On one segment the noise is about 0.01 to 0.04 | `--compare MAP`, and call it a lead only when the interval excludes 0 |
+| Scoring on a segment the model trained on | It measures memory, not generalization | Check `held_out` in `results.json` first; w035, and w045 for `ink_9um` and its fine-tunes, are pipeline checks |
+| A per-pixel bootstrap from your own code | Neighboring pixels share noise, so it is about ten times too narrow on the synthetic map below | Use `kit auc --bootstrap`, which resamples 1 mm blocks |
+| Scoring a thresholded or uint8 map without the tie share | With few levels, the AUC moves with the tie convention | `kit.aucreport score` prints the tied share and both bounds |
+| Quoting AP alone | AP's no-skill value is the ink share, which differs by segment | Report AP with `curves.ink_share` beside it |
+| Scoring a crop as if it were the full map | The labels land on the wrong pixels | Pass `--crop Y0 Y1 X0 X1 --surface-shape H W`, and `--inner 64` for maps inferred on a crop |
+| Reporting the best AUC of an offset scan | It picks the luckiest shift | Use the offset scan only to find misregistration, never as a score |
+| Calling an AUC a reading | It is agreement with human labels | Write "Model output" and never say letters were found |
+
+### Questions
+
+- **Why AUC and not accuracy or Dice?** Both need a threshold, and the right threshold differs by model and scroll. The AUC uses every threshold at once. For a thresholded view, `kit.aucreport` gives the best F1 and the Youden threshold beside the AUC.
+- **My reverse control scores 0.6 or 0.7. Is something broken?** Not necessarily. The 30 reversed scores in `results.json` run from 0.33 to 0.73, because brightness and texture carry some of the label pattern in either depth order. What counts is the gap, not the control's own value.
+- **Why does a sharper map sometimes score lower?** Pixel AUC rewards blur near stroke edges. For letter shapes use [`hpscore`](hpscore.md).
+- **Why do `--compare`'s AUCs differ from the plain ones in the fourth decimal?** The resampled AUCs come from 1,024-bin histograms; the plain scores are exact (How it works).
+- **Can I score a target scroll?** No: it has no published labels, and its maps stay private.
 
 ## Commands and options
 
@@ -239,6 +286,18 @@ python -m kit.aucreport pool w00_report.json ag896_report.json ag405_report.json
 | Finite check | Every map goes through [`kit.finite`](finite.md) before scoring | A map holding NaN or Inf is refused with exit code 1 and the count of bad values |
 | Pool | `pool` over reports (or `kit auc --json` files): per-segment rows, mean, range, ink-weighted mean, how many segments beat their control (by the shared-pixel gap for these reports; for a `kit auc --json` file, map AUC minus control AUC, each on its own pixels), segments whose control cannot fail marked uncontrolled (a `kit auc --json` file carries no tie data, so a constant control inside one still pools as controlled), and from 5 segments on a bootstrap interval over segments | Segments differ more than pixels within one; with fewer than 5 the report says so instead of giving an interval |
 
+![ROC curves (left) and precision-recall curves (right) of a synthetic map, AUC 0.848 and AP 0.635, and its reverse control near the chance lines; the no-skill AP equals the ink share, 0.210.](../media/auc/auc-roc-pr.svg)
+
+*Curves: the ROC curve (left) is what the AUC summarizes; the precision-recall curve (right) shows how clean the pixels called ink would be. The dashed no-skill line of the precision-recall curve is the ink share, 0.210 here, which is why AP is always quoted beside it. The amber points are the true-positive rates at 1, 5 and 10 % false positives. Synthetic data.*
+
+![Range bars for one synthetic map stored on 65,536, 255, 16, 4 and 2 levels: the range between ties lost and ties won grows as levels drop, reaching 0.567 to 0.949 at 2 levels.](../media/auc/auc-ties.svg)
+
+*Ties: the same map stored on fewer levels. A float map has almost no tied pairs, so its AUC (blue) has no wiggle room. At 4 levels 26 % of ink and background pairs tie, and the AUC could be anywhere from 0.673 to 0.935 depending on how ties are counted; `kit auc` counts them half. Synthetic data.*
+
+![A grid of tile AUCs on a synthetic segment: tiles on the left read near 0.87, tiles on the right near 0.10, while the whole-segment AUC is 0.682.](../media/auc/auc-tiles.svg)
+
+*Tiles: a synthetic map that reads ink on three quarters of the segment and is inverted on the last quarter. The whole-segment AUC, 0.682, looks like a weak but working map; the tiles show a region ranking ink below background. Synthetic data, 80 px tiles for the picture (the default is 534 px).*
+
 Two options change which labels count, for every map scored: `--exclude Y0 Y1 X0 X1` (repeatable, surface grid, grown by `--exclude-margin`) removes a region already looked at, and `--label-offset DY DX` moves the labels, label[y, x] = labels[y - dy, x - dx], with the vacated edge left out (TAUIL-Abd-Elilah's label-shift convention). The report records both.
 
 Options are under [Commands and options](#python--m-kitaucreport-score). `--json` prints the whole report; `--out` saves it. Main fields: `map.auc`, `map.curves.ap`, `map.curves.ink_share`, `map.curves.ties`, `controlled` and `warning` (false, and a warning, when no reverse-depth control scored, or the control ties at least 99 % of ink and background pairs on the shared pixels (`control_gap.control_tied_pair_share`), so it cannot fail: the text then marks every line `[uncontrolled]`), `compare.controlled` and `bootstrap.compare.other_controlled` (always false: the compared map has no control of its own), `control_gap.difference` (map minus control, each scored exactly on the pixels both maps scored, with `control_gap.auc_map_shared`, `auc_control_shared` and `shared_px`) and `control_gap.ci95` (its paired block-bootstrap interval), `bootstrap.ci95`, `tiles.median`, `tiles.worst`, `null.p`, `null.null_95th`, `offset_scan.best`. Exit codes: 0 scored, 1 a map is not finite, 2 bad input.
@@ -382,6 +441,10 @@ The point estimates (`forward.auc`, `control.auc`) are exact. The resampled AUCs
 
 Why blocks: neighboring pixels are not independent, and a segment's labels cover about 1 cm2 (PHerc0841: 0.9 to 1.4 cm2 each), so a per-pixel bootstrap would give intervals that are far too narrow.
 
+![Line chart of interval half-width against bootstrap block size for a synthetic map with correlated noise: a per-pixel bootstrap gives 0.0020, about a tenth of the reference spread over fresh noise draws, 0.0208; blocks of 8 px and more land near the reference.](../media/auc/auc-block-bootstrap.svg)
+
+*A check that can fail: on a synthetic map whose noise is correlated over about 40 px, the AUC was rescored on 40 fresh noise draws, and their spread (dashed, a half-width of 0.0208) is the interval a bootstrap should reproduce. A per-pixel bootstrap gives 0.0020, about a tenth of it. Block bootstraps land near the reference; single runs of 300 draws scatter by a few thousandths around it. Synthetic data.*
+
 ## Cost and time
 
 Measured 2026-10-16 in a 4-core 2.1 GHz Xeon cloud container, on a synthetic map the size of PHerc0139 w045 (5,980 x 8,240, uint8) with level-2 labels of 5,820 x 8,020: 4.8 s with `--control`, 5.8 s with `--bootstrap 300`, 5.0 s with `--compare`. Peak memory was about 1.1 GB with `--control` at that size. Rechecked 2026-12-12 on the same kind of container (4-core 2.1 GHz Xeon), uint8 maps of 5,980 x 8,240 with level-2 labels of 5,820 x 8,020: with a 1,280 x 1,280 labeled area, 1.7 s with `--control`, 2.0 s with `--bootstrap 300` and 2.2 s with `--compare` (peak memory 0.7 to 1.2 GB); with the whole surface labeled, 2.4 s, 6.0 s and 7.6 s (peak memory 1.1, 3.3 and 3.5 GB). Time and memory grow with the labeled area, not the map. It runs on any machine; nothing here needs a GPU or rented compute. `kit.aucreport` on the same map size with a 1,280 x 1,280 labeled area and a control: about 4 s for scores and curves, 6.5 s with 300 bootstrap draws, 5.7 s with 200 null draws, 6.6 s with an 8 px offset scan (measured 2026-11-19, cloud container, synthetic data); the defaults together take about 11 s.
@@ -414,6 +477,7 @@ They cover the AUC against the pairwise definition, ties, float and uint16 maps,
 
 ## History
 
+- 2026-12-19: page reworked: seven figures drawn from the scoring code on synthetic data (`scripts/media/auc_figures.py`, [Figures](#figures)), a Reading a result section with a worked example, a common-mistakes table and answers to common questions.
 - 2026-11-19: `kit.aucreport pool` keeps each report's `controlled` flag and takes the mean gap from controlled segments only, a control tying at least 99 % of pairs counts as no control, and older report files pool and print with their control checked ([#372](https://github.com/ChaseHendrick/Scrolls/pull/372)).
 - 2026-11-19: `kit.aucreport --plot` prints the uncontrolled warning on the SVG and tags its legend, `pool --json` carries `controlled`, a constant control counts as none, `--compare` numbers are tagged `[no control of its own]`, and the verdict names a control ahead beyond noise ([#371](https://github.com/ChaseHendrick/Scrolls/pull/371)).
 - 2026-11-19: `kit.aucreport` labels every number scored without a reverse-depth control `[uncontrolled]`, takes map minus control on the pixels both maps scored, survives an all-zero control and gives `--compare` its interval with `--bootstrap 0` ([#370](https://github.com/ChaseHendrick/Scrolls/pull/370)).
@@ -428,6 +492,16 @@ They cover the AUC against the pairwise definition, ties, float and uint16 maps,
 - 2026-10-07: `--bootstrap`, `--compare` and `--block-px` added (`25070df`, [overlap and baseline log](../logs/2026-10-07-overlap-and-baseline.md)).
 - 2026-10-07: review fixes, and QUICK mode in `scripts/mac-w045.sh` scores on the crop only (`cdc08bc`).
 - 2026-10-07: first version, with the reverse-depth control, `--crop`, `--inner` and the zero rule (`1caa69e`).
+
+## Figures
+
+The seven figures on this page are SVG drawings with no raster inside, light and dark aware, each with a sidecar JSON beside it in [`docs/media/auc/`](../media/auc/). `scripts/media/auc_figures.py` makes all of them in about 5 seconds:
+
+```bash
+python scripts/media/auc_figures.py docs/media/auc
+```
+
+Every number in them comes from the scoring code itself (`kit.auc.score_array`, `kit.auc.block_bootstrap`, `kit.aucreport.report_arrays`, `kit.aucreport.tile_breakdown`), run on made-up maps and labels with fixed seeds: the synthetic segment of `python -m kit.aucreport demo`, plus a brightness follower, noise, maps stored on fewer levels, a map with an inverted quarter and a map with correlated noise. The script also writes `auc-figures-numbers.json`, every number drawn. Rerun it after a change to `kit/auc.py` or `kit/aucreport.py`, and the figures follow the code. No scan, label, segment or model output of any scroll is read or drawn (the [public media rule](../media/README.md)).
 
 ## Related
 

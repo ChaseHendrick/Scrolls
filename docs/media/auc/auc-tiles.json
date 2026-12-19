@@ -1,0 +1,35 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "auc-tiles",
+  "label": "Synthetic demo",
+  "claim_label": "Synthetic demo: made-up maps and labels scored by kit.auc and kit.aucreport; no scan, label or model output of any scroll",
+  "alt": "A grid of tile AUCs on a synthetic segment: tiles on the left read near 0.87, tiles on the right near 0.10, while the whole-segment AUC is 0.682.",
+  "caption": "Tile AUCs reveal an inverted half that the whole-segment AUC hides. Synthetic demo; not a reading.",
+  "license": "Apache-2.0",
+  "release_id": null,
+  "data": {
+    "source": "synthetic (kit.aucreport.demo_arrays and the generators in scripts/media/auc_figures.py, fixed seeds)",
+    "credit": "none: no scan data"
+  },
+  "outputs": [
+    {
+      "file": "auc-tiles.svg",
+      "bytes": 16836,
+      "sha256": "56114555ab1f6331fd2326e77120409f2d9356437e3497b1178189a898bd58a6",
+      "width": 960,
+      "height": 540,
+      "kind": "svg"
+    }
+  ],
+  "made": "2026-12-19",
+  "command": "python scripts/media/auc_figures.py docs/media/auc",
+  "tool": {
+    "scripts": [
+      "scripts/media/common.py",
+      "scripts/media/auc_figures.py"
+    ],
+    "scripts_sha256": "9cff91e1aa4e81f338e3ffec51fc375d40101e34d597e3f5135f40ee3e59b9a7",
+    "base_commit": "323bf59a7a5eced73f093455a9f80b0496f49f2f"
+  },
+  "colors": "categorical slots 1, 2 and 4 of the palette of docs/media/greek-restoration-by-gap-length.svg (blue, orange, amber) with a neutral gray for controls and references; dark mode through prefers-color-scheme"
+}

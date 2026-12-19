@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-label="Reading a kit auc result, step by step">
+<title>Reading a kit auc result, step by step</title>
+<style>svg{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e4e3df}.axis{stroke:#9c9a94}.s0{fill:#2a78d6}.s1{fill:#eb6834}.s3{fill:#eda100}.s9{fill:#a8a69f}.l0{stroke:#2a78d6;fill:none}.l1{stroke:#eb6834;fill:none}.l9{stroke:#a8a69f;fill:none}.box{fill:#f3f2ef;stroke:#c9c7c0}.ok{fill:#e3eefb;stroke:#2a78d6}.no{fill:#fde9e1;stroke:#eb6834}.ar{stroke:#52514e;fill:none}.ah{fill:#52514e}.ci{stroke:#0b0b0b}@media (prefers-color-scheme:dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.grid{stroke:#383835}.axis{stroke:#6b6a64}.s0{fill:#3987e5}.s1{fill:#d95926}.s3{fill:#c98500}.s9{fill:#6b6a64}.l0{stroke:#3987e5}.l1{stroke:#d95926}.l9{stroke:#6b6a64}.box{fill:#262624;stroke:#4a4945}.ok{fill:#16283d;stroke:#3987e5}.no{fill:#3a2016;stroke:#d95926}.ar{stroke:#c3c2b7}.ah{fill:#c3c2b7}.ci{stroke:#f0efec}}</style>
+<rect class="bg" width="960" height="600" rx="12"/>
+<text class="t1" x="32" y="42" font-size="20" font-weight="650">Reading a kit auc result, step by step</text>
+<text class="t2" x="32" y="66" font-size="13">Each question must pass before the next one counts. Stop at the first no.</text>
+<rect class="box" x="60" y="100" width="470" height="58" rx="10"/>
+<text class="t1" x="76.0" y="124.0" font-size="13" text-anchor="start" font-weight="600">1. Is there a reverse-depth control on the same pixels?</text>
+<text class="t2" x="76.0" y="144.0" font-size="12" text-anchor="start">Yes: go on.</text>
+<path class="ar" stroke-width="1.6" d="M530 129.0 H582"/>
+<path class="ah" d="M582 124.0 L590 129.0 L582 134.0 Z"/>
+<rect class="no" x="590" y="108" width="330" height="42" rx="8"/>
+<text class="t1" x="604.0" y="133.0" font-size="12.5" text-anchor="start">No: not a result here (rule 4).</text>
+<path class="ar" stroke-width="1.6" d="M100 158 V176"/>
+<path class="ah" d="M95 176 L100 184 L105 176 Z"/>
+<rect class="box" x="60" y="184" width="470" height="58" rx="10"/>
+<text class="t1" x="76.0" y="208.0" font-size="13" text-anchor="start" font-weight="600">2. Is the map at least 0.10 above its control?</text>
+<text class="t2" x="76.0" y="228.0" font-size="12" text-anchor="start">Yes: go on.</text>
+<path class="ar" stroke-width="1.6" d="M530 213.0 H582"/>
+<path class="ah" d="M582 208.0 L590 213.0 L582 218.0 Z"/>
+<rect class="no" x="590" y="192" width="330" height="42" rx="8"/>
+<text class="t1" x="604.0" y="217.0" font-size="12.5" text-anchor="start">No: the map is not shown to read ink.</text>
+<path class="ar" stroke-width="1.6" d="M100 242 V260"/>
+<path class="ah" d="M95 260 L100 268 L105 260 Z"/>
+<rect class="box" x="60" y="268" width="470" height="58" rx="10"/>
+<text class="t1" x="76.0" y="292.0" font-size="13" text-anchor="start" font-weight="600">3. Is the segment held out from this model and its teachers?</text>
+<text class="t2" x="76.0" y="312.0" font-size="12" text-anchor="start">Yes: go on.</text>
+<path class="ar" stroke-width="1.6" d="M530 297.0 H582"/>
+<path class="ah" d="M582 292.0 L590 297.0 L582 302.0 Z"/>
+<rect class="no" x="590" y="276" width="330" height="42" rx="8"/>
+<text class="t1" x="604.0" y="301.0" font-size="12.5" text-anchor="start">No: a pipeline check only.</text>
+<path class="ar" stroke-width="1.6" d="M100 326 V344"/>
+<path class="ah" d="M95 344 L100 352 L105 344 Z"/>
+<rect class="box" x="60" y="352" width="470" height="58" rx="10"/>
+<text class="t1" x="76.0" y="376.0" font-size="13" text-anchor="start" font-weight="600">4. Does the 95 % interval of a gap exclude 0?</text>
+<text class="t2" x="76.0" y="396.0" font-size="12" text-anchor="start">Yes: go on.</text>
+<path class="ar" stroke-width="1.6" d="M530 381.0 H582"/>
+<path class="ah" d="M582 376.0 L590 381.0 L582 386.0 Z"/>
+<rect class="no" x="590" y="360" width="330" height="42" rx="8"/>
+<text class="t1" x="604.0" y="385.0" font-size="12.5" text-anchor="start">No: not distinguishable from noise.</text>
+<path class="ar" stroke-width="1.6" d="M100 410 V428"/>
+<path class="ah" d="M95 428 L100 436 L105 428 Z"/>
+<rect class="box" x="60" y="436" width="470" height="58" rx="10"/>
+<text class="t1" x="76.0" y="460.0" font-size="13" text-anchor="start" font-weight="600">5. Do the tiles agree, and is the tie share small?</text>
+<text class="t2" x="76.0" y="480.0" font-size="12" text-anchor="start">Yes: go on.</text>
+<path class="ar" stroke-width="1.6" d="M530 465.0 H582"/>
+<path class="ah" d="M582 460.0 L590 465.0 L582 470.0 Z"/>
+<rect class="no" x="590" y="444" width="330" height="42" rx="8"/>
+<text class="t1" x="604.0" y="469.0" font-size="12.5" text-anchor="start">No: report the weak region or the tie bounds.</text>
+<rect class="ok" x="60" y="510" width="470" height="44" rx="10"/>
+<text class="t1" x="76.0" y="537.0" font-size="13" text-anchor="start" font-weight="600">All yes: a controlled generalization score. Still not a reading.</text>
+<text class="t2" x="32.0" y="586.0" font-size="11.5" text-anchor="start">Claim label: Model output, scored against the organizers' published labels; report it with the segment, the model, the control and the interval.</text>
+</svg>

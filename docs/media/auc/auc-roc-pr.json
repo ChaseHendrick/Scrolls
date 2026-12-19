@@ -1,0 +1,35 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "auc-roc-pr",
+  "label": "Synthetic demo",
+  "claim_label": "Synthetic demo: made-up maps and labels scored by kit.auc and kit.aucreport; no scan, label or model output of any scroll",
+  "alt": "ROC curves (left) and precision-recall curves (right) of a synthetic map, AUC 0.848 and AP 0.635, and its reverse control near the chance lines; the no-skill AP equals the ink share, 0.210.",
+  "caption": "ROC and precision-recall curves of a synthetic map and its reverse control, with the no-skill lines. Synthetic demo; not a reading.",
+  "license": "Apache-2.0",
+  "release_id": null,
+  "data": {
+    "source": "synthetic (kit.aucreport.demo_arrays and the generators in scripts/media/auc_figures.py, fixed seeds)",
+    "credit": "none: no scan data"
+  },
+  "outputs": [
+    {
+      "file": "auc-roc-pr.svg",
+      "bytes": 11819,
+      "sha256": "2c6d16c9a911ef1d56f387788fcb38d50cf59b0ce930ce0ee90d132834b04190",
+      "width": 960,
+      "height": 524,
+      "kind": "svg"
+    }
+  ],
+  "made": "2026-12-19",
+  "command": "python scripts/media/auc_figures.py docs/media/auc",
+  "tool": {
+    "scripts": [
+      "scripts/media/common.py",
+      "scripts/media/auc_figures.py"
+    ],
+    "scripts_sha256": "9cff91e1aa4e81f338e3ffec51fc375d40101e34d597e3f5135f40ee3e59b9a7",
+    "base_commit": "323bf59a7a5eced73f093455a9f80b0496f49f2f"
+  },
+  "colors": "categorical slots 1, 2 and 4 of the palette of docs/media/greek-restoration-by-gap-length.svg (blue, orange, amber) with a neutral gray for controls and references; dark mode through prefers-color-scheme"
+}

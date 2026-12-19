@@ -1,0 +1,59 @@
+{
+ "bootstrap.block_half_widths": {
+  "8": 0.0152,
+  "16": 0.0173,
+  "32": 0.0204,
+  "64": 0.0181,
+  "107": 0.0234,
+  "160": 0.015
+ },
+ "bootstrap.pixel_half_width": 0.002,
+ "bootstrap.truth_half_width": 0.0208,
+ "control.brightness_forward": 0.7864,
+ "control.brightness_reverse": 0.7836,
+ "control.noise_forward": 0.5003,
+ "control.noise_reverse": 0.4997,
+ "control.reads_forward": 0.8484,
+ "control.reads_reverse": 0.5693,
+ "curves.control_ap": 0.2523,
+ "curves.ink_share": 0.2097,
+ "curves.map_ap": 0.6353,
+ "curves.map_auc": 0.8484,
+ "curves.map_tpr_at_5pct_fpr": 0.4241,
+ "distributions.control_auc": 0.5693,
+ "distributions.map_auc": 0.8484,
+ "ties.levels_16": {
+  "auc": 0.8456,
+  "lost": 0.8132,
+  "won": 0.878,
+  "tied_share": 0.064764
+ },
+ "ties.levels_2": {
+  "auc": 0.758,
+  "lost": 0.5668,
+  "won": 0.9491,
+  "tied_share": 0.382262
+ },
+ "ties.levels_255": {
+  "auc": 0.8484,
+  "lost": 0.8464,
+  "won": 0.8505,
+  "tied_share": 0.004064
+ },
+ "ties.levels_4": {
+  "auc": 0.804,
+  "lost": 0.6728,
+  "won": 0.9351,
+  "tied_share": 0.262325
+ },
+ "ties.levels_65536": {
+  "auc": 0.8484,
+  "lost": 0.8484,
+  "won": 0.8485,
+  "tied_share": 1.6e-05
+ },
+ "tiles.max": 0.8665,
+ "tiles.min": 0.1006,
+ "tiles.scored": 64,
+ "tiles.whole_auc": 0.6819
+}
