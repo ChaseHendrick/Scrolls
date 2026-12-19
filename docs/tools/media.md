@@ -8,7 +8,7 @@
 | Status | Current |
 | Kind | script folder |
 | Area | Releases and repository |
-| Run | `python scripts/media/hero.py`, `python scripts/media/encode.py`, `python scripts/media/capture_web.py`, `python scripts/media/record_ap_monitor.py`, `python scripts/media/sweep.py`, `python scripts/media/tifxyz_stills.py`, `python scripts/media/isometry_media.py`, `python scripts/media/coverage_still.py`, `python scripts/media/vc3d_agent_session.py`, `python scripts/media/hfrows_demo.py`, `python scripts/media/snap_media.py`, `python scripts/media/barrier_demo.py`, `python scripts/media/barrier_chart.py`, `python scripts/media/windings_chart.py`, `python scripts/media/labelsnap_demo.py`, `python scripts/media/labelsnap_chart.py` |
+| Run | `python scripts/media/hero.py`, `python scripts/media/encode.py`, `python scripts/media/capture_web.py`, `python scripts/media/record_ap_monitor.py`, `python scripts/media/sweep.py`, `python scripts/media/tifxyz_stills.py`, `python scripts/media/isometry_media.py`, `python scripts/media/coverage_still.py`, `python scripts/media/vc3d_agent_session.py`, `python scripts/media/hfrows_demo.py`, `python scripts/media/snap_media.py`, `python scripts/media/barrier_demo.py`, `python scripts/media/barrier_chart.py`, `python scripts/media/windings_chart.py`, `python scripts/media/labelsnap_demo.py`, `python scripts/media/labelsnap_chart.py`, `python scripts/media/auc_figures.py` |
 | Code | `scripts/media/` |
 | Tests | `tests/test_media.py`, `tests/test_repo.py` (`test_assets_are_listed_labeled_and_within_limits`) |
 | Needs | Python 3.10 or newer. `hero.py` and `sweep.py`: numpy and Pillow, and the Inter font for social cards. `encode.py`: ffmpeg (libx264) and gifsicle. `capture_web.py`: the `playwright` package and a Chromium it can start (it never downloads one). `common.py` is standard library only |
@@ -294,6 +294,15 @@ The two charts on the [labelsnap](labelsnap.md) and [finesnap](finesnap.md) page
 | `data` | required | The charts' numbers (JSON) |
 | `out_dir` | required | The folder for both SVGs; each sidecar `NAME.json` goes beside its SVG |
 
+### `python scripts/media/auc_figures.py`
+
+The seven figures on the [auc](auc.md) page, SVGs with no raster in them, each with a sidecar, plus `auc-figures-numbers.json`: score histograms, the reverse-depth control, ROC and precision-recall curves, ties, the block bootstrap, tiles and a reading guide. Every number comes from `kit.auc` and `kit.aucreport` run on synthetic maps and labels with fixed seeds, so the figures follow the code. Needs numpy; about 5 s.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `out_dir` | required | The folder for the SVGs, their sidecars and `auc-figures-numbers.json` (the page uses `docs/media/auc`) |
+| `--only NAME ...` | all | Make only these figures |
+
 ### `python scripts/media/gpuguide_chart.py`
 
 The six charts of the [rented GPU guide](../compute/rented-gpus.md), SVGs with no raster in them, each with a sidecar, from `docs/compute/rented-gpus/data.json` (seconds per patch, per training step and per lasagna run measured in October 2026); the splitting chart is arithmetic on those numbers. Standard library only.
@@ -413,6 +422,8 @@ The sidecar (`common.write_sidecar`, schema `scrolls-media/1`):
 | `the barrier did not cut the hop and keep the control; no media written` | The barrier kept or cut differently on the made-up cases | Check the package version; do not publish pictures of a barrier that fails its own tests |
 | `PATH was over the public size limit and was removed` | `barrier_demo.py`'s GIF or MP4 came out over 1920 px or 4 MB under `docs/assets/` | Shorten the clip or lower its width |
 | `long dash in the chart text` | `barrier_chart.py`'s or `labelsnap_chart.py`'s data holds U+2014 or U+2013 | Rewrite the text without long dashes |
+| `NAME: long dash in the text` | A title, caption or label in `auc_figures.py` holds U+2014 or U+2013 | Rewrite that text without long dashes |
+| `NAME: the figure embeds a raster picture` | An `auc_figures.py` figure would carry an image inside the SVG | Draw it with vector shapes; public SVGs may not embed rasters |
 | `the chart embeds a raster picture` | The written SVG links or embeds a raster image | Draw it from shapes only |
 | `snap_media.py: refused under the public media rule: ...`, exit code 2 | `snap_media.py real` on a prize-eligible scroll or held-out labels, or any Model output aimed at `docs/assets/` | Use a scan on no prize list and an output folder outside `docs/assets/` |
 | `compressed scan: this script reads uncompressed chunks only` | `snap_media.py real` on a dataset whose volume is compressed | Use the dataset's own volumes, which are uncompressed |
@@ -524,6 +535,7 @@ Peak memory of a hero render was 1,687 MB (maximum resident set, the earlier len
 - 2026-10-18: added `hero.py`, `scene.py`, `scenes.py`, `encode.py`, `capture_web.py`, `sweep.py` and `common.py`, with heroes and clips for every released tool and the `image` field of `kit/releases.py` (branch `claude/release-media`, `4a970bd` is the base commit).
 - 2026-10-18: after review of `c33e159`, the guards check sources and clips, not only labels (`common.input_guard`, `--meta` required under `docs/assets/`, no raw frames there, panels always a Synthetic demo), and `tests/test_repo.py` allows only Concept illustration and Synthetic demo there and requires a sidecar for every file. The heroes were remade with the reference's warm key light, low cameras and diagonal subjects, fibrous papyrus, spiral cross-sections and cards with a solid text band; the Scroll Text Reader hero no longer draws letters, boxes or bars, and StrokeNet's hero is withdrawn until its rework. The AutoPipeline clip was recaptured at 12 fps from the first stage with a pointer (`cursor`, `point`, `tap`, `glide`, `scrollto`, wall-clock `frames`), the umbilicus sweep redrawn in the scanner's fixed frame, and `encode.py` gained `--dither` and `--made-with`.
 - 2026-10-18: the public media rule ([`docs/media/README.md`](../media/README.md), set on Chase's delegation) replaced "only Concept illustrations and Synthetic demos": `common.write_guard` now also allows a Real data render of a public scan that is not prize-eligible and shows no held-out labels (`real_data_problems`, `prize_scrolls`, `eligible_prizes`), `common.size_guard` and `encode.py` hold every file there to 1920 px and 4 MB, `common.public_problems` checks every committed sidecar, `common.media_size` reads MP4 sizes too, the credit became "Vesuvius Challenge open data, CC BY-NC 4.0", `data.labels` is required and `data.segment` optional, and `hero.py` checks the rule before importing Pillow. The audit found every existing file conforming.
+- 2026-12-19: added `auc_figures.py` for the [auc](auc.md) page's seven figures.
 - 2026-10-29: added `labelsnap_demo.py` and `labelsnap_chart.py` for the [labelsnap](labelsnap.md) and [finesnap](finesnap.md) pages.
 - 2026-10-28: added `barrier_demo.py` and `barrier_chart.py` for the contact barrier's page (`6bf0b4a`).
 - 2026-10-29: added `windings_chart.py` for the windlabel-box page's frozen test chart (on top of `afcc05a`).
