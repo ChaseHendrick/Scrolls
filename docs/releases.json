@@ -854,8 +854,8 @@
         },
         {
           "id": "ink3dreserve",
-          "name": "3D ink reserved-region checker",
-          "line": "Says whether a training crop touches the 3D Ink Detection Prize's reserved regions, placing it by open-data volume ids, never by a typed scroll name.",
+          "name": "3D ink scoring-region checker",
+          "line": "Says whether a training crop touches the regions the 3D Ink Detection Prize keeps for scoring, placing it by open-data volume ids, never by a typed scroll name.",
           "area": "Planning and prizes",
           "released": "2026-12-01",
           "version": "1.0",

@@ -14,7 +14,7 @@ Start with AGENTS.md (rules, commands, glossary), then the current state at the 
 - [docs/plans/roadmap.md](docs/plans/roadmap.md): pointer to the access-required private roadmap
 - [docs/results.json](docs/results.json): every benchmark number with settings and source (machine-readable)
 - [README.md](README.md): includes "Novel findings", only results not published elsewhere
-- [docs/releases.json](docs/releases.json): tools released from private work since the list began on 14 October 2026, newest first; the README's "Released tools" section is generated from it
+- [docs/releases.json](docs/releases.json): tools released from private work since the list began on 14 October 2026, newest first; the "Released tools" page, [docs/releases.md](docs/releases.md), is generated from it
 
 ## Research
 
@@ -54,7 +54,7 @@ Start with AGENTS.md (rules, commands, glossary), then the current state at the 
 
 ## Released in November and December 2026
 
-The README's "Released tools" section lists every release; these are the newest, each with its tool page.
+The [Released tools](docs/releases.md) page lists every release; these are the newest, each with its tool page.
 
 - [docs/tools/autopipeline.md](docs/tools/autopipeline.md): AutoPipeline 0.1.12, villa's VC3D tools and ink detection on a released scan with controls (tag `autopipeline-v0.1.12`)
 - [docs/tools/scrollsim2.md](docs/tools/scrollsim2.md) and [docs/scrollsim4-guide.md](docs/scrollsim4-guide.md): ScrollSim, a synthetic scroll with exact winding, ink and surface truth, now with crushed and folded scrolls; [docs/tools/simfarm.md](docs/tools/simfarm.md) renders datasets of it at scale. Synthetic data only

@@ -6,19 +6,6 @@
   "docs/pipeline-october-2026.md"
  ],
  "blocks": {
-  "a-fine-scan-can-teach-the-coarse-ct": {
-   "line": 307,
-   "sources": {
-    "r:finesheet_checks/0": "5691024a2bf7e5387ac4d132e0a2d4f575957dd3a488657dd4dd537ef9844dae",
-    "r:finesheet_checks/1": "7014da7d73a4e5b0ef1574e068b9dbc602940ff2e979465a79f85a1d1efc8b57"
-   }
-  },
-  "a-finer-scan-adds-little-ink-specific-contrast": {
-   "line": 310,
-   "sources": {
-    "r:hires_ink_contrast_checks/0": "cef967f1f65ee5279c32bca9b99c4d11407caff56f38b165eb2eed67a41a32bd"
-   }
-  },
   "a-network-trained-against-a-scroll-s-own": {
    "line": 39,
    "sources": {
@@ -116,12 +103,6 @@
     "docs/logs/2026-10-07-overlap-and-baseline.md": "4c4e5150fcabef2e452c8e6a0b9c0badaabb87c0179a4baee1e62af2e4866dae"
    },
    "doc": "docs/FINDINGS.md"
-  },
-  "crush-axes-reflect-the-scanning-case-not-the": {
-   "line": 309,
-   "sources": {
-    "r:burialstrain_checks/0": "fa565a8cd0efec7e105494998557a06b8485430a6c6b4a253ab8641ba722d17e"
-   }
   },
   "each-step-is-a-stage-of-autopipeline-0": {
    "line": 23,
@@ -231,12 +212,6 @@
     "2": "context: label value for ignore"
    }
   },
-  "no-lead-shortcut-for-ink-on-two-paris": {
-   "line": 306,
-   "sources": {
-    "r:dualink_checks/0": "83108fcd99d9f796ceda1c61d581bdba007ba9613d71d015958a71288b33cbbb"
-   }
-  },
   "on-one-pherc0814-segment-raw-ct-ink-contrast": {
    "line": 45,
    "sources": {
@@ -331,7 +306,7 @@
   "real-runs-need-villa-s-vc3d-tools-python3": {
    "line": 43,
    "sources": {
-    "docs/releases.json": "406bfa52ed9f6cbbb391413d6d3055957091c9cdc05b0498ae10ae8f68d0a5b3"
+    "docs/releases.json": "b760b7b10957103b69c9eeb46432bb6a970a7eb19b379a06872cd196e41ffd68"
    },
    "doc": "docs/pipeline-october-2026.md",
    "reasons": {
@@ -407,12 +382,6 @@
    },
    "doc": "docs/FINDINGS.md"
   },
-  "surface-placement-depends-on-the-scroll": {
-   "line": 278,
-   "sources": {
-    "docs/tools/labelsnap.md": "14bbfe036d6686ee0bedb5bad88f5e97cc75878643bddcff33b0b6a4e50fdcd7"
-   }
-  },
   "synthetic-demo-made-up-ct-and-surface-the": {
    "line": 132,
    "sources": {
@@ -461,12 +430,6 @@
     "r:text_restoration_checks/0": "f030bf477aa0ff96c846459374e1e2be222ea20bdbf975a55c5bc6a70e9497df"
    },
    "doc": "docs/FINDINGS.md"
-  },
-  "touching-sheets-look-like-one-sheet-at-9": {
-   "line": 308,
-   "sources": {
-    "r:contact_one_sheet_checks/0": "c631526c3580ffe8f42458e82cb883a28832a8a817c5f916f9c1758f0e4a6ede"
-   }
   },
   "two-grouped-bar-charts-left-area-on-the": {
    "line": 124,

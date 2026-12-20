@@ -42,7 +42,7 @@ Scrolls-private carries an identical copy of `kit/tooldocs.py` and its own copy 
 Do not use it:
 
 - To check the repository's other rules (dashes in every file, documented commands existing, the `w045` wording): `tests/test_repo.py` does that, with `python -m unittest tests.test_repo`.
-- To check the README's "Released tools" section: use [`releases`](releases.md) (`python -m kit releases check`).
+- To check the "Released tools" page: use [`releases`](releases.md) (`python -m kit releases check`).
 - To learn what a page must say: read [`docs/TOOL-DOCS.md`](../TOOL-DOCS.md); this tool only enforces it.
 
 ## Quick start
@@ -387,6 +387,6 @@ python -m unittest tests.test_tooldocs -v
 - [TOOL-DOCS.md](../TOOL-DOCS.md): the standard this tool enforces.
 - [Tool pages index](README.md) and [index.json](index.json): what `index` writes; `pending.json`, when it exists, lists pages still to be written.
 - [cli](cli.md): the `python -m kit` parser that the command checks read.
-- [releases](releases.md): the other generated README section, for released tools.
+- [releases](releases.md): the other generated index, the Released tools page.
 - [AGENTS.md](../../AGENTS.md): the tool-pages rule (hard rule 16) and the docs-index rule.
 - [MAP.md](../MAP.md): one line per module, to find a path.

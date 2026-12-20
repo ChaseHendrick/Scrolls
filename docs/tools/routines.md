@@ -40,7 +40,7 @@ At commit `d882f33`, `docs/routines.json` lists eight, all daily:
 | --- | --- | --- | --- | --- |
 | `prize-page` | 60 s | yes | `kit.prizewatch --state work/routines/prize-page.json` | The live prize page against the dated snapshot ([prizewatch](prizewatch.md)) |
 | `prizes` | 30 s | yes | `kit prizes` | The open prizes and days left from the snapshot ([prizes](prizes.md)) |
-| `releases` | 30 s | yes | `kit releases check` | The README's Released tools section matches `docs/releases.json` ([releases](releases.md)) |
+| `releases` | 30 s | yes | `kit releases check` | The Released tools page (`docs/releases.md`) matches `docs/releases.json` ([releases](releases.md)) |
 | `leaderboard` | 60 s | yes | `kit leaderboard check` (needs `kit/leaderboard.py`) | The ink reader leaderboard page matches `docs/results.json` ([leaderboard](leaderboard.md)) |
 | `stale` | 120 s | yes | `kit stale` | Live pages and registries that no longer hold: handoff rows unchanged for a week, branches the handoff names that are gone or quietly merged, retired names, dead relative links, `docs/MAP.md` rows and routines still waiting for a tool ([stale](stale.md)). In the workflow's depth-1 checkout the branch check skips and an age finding can appear only after that many days without a commit on `main` |
 | `autopipeline-watch` | 300 s | no | `kit run watch --exit-code` | New or changed open-data bucket volumes, queued and priced in dry run; it launches nothing ([batch](batch.md)). Not in the workflow: a runner keeps no state, so every volume would look new |

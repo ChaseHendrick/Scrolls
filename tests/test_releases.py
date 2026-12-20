@@ -5,6 +5,7 @@ The same file runs in both repositories; the repository check below applies wher
 
 import io
 import json
+import re
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -170,6 +171,51 @@ class RenderTest(unittest.TestCase):
         lines = block.split("\n")
         self.assertEqual((lines[0], lines[1], lines[-1]), (r.START, r.INTRO, r.END))
         self.assertEqual(r.render({"schema_version": 1, "releases": []}), r.START + "\n" + r.INTRO + "\n" + r.END)
+
+
+class FolderTest(unittest.TestCase):
+    """The section lives on docs/releases.md since 20 December 2026, so its links are written relative to docs/."""
+
+    def test_relink_keeps_urls_and_anchors_and_rebases_paths(self):
+        self.assertEqual(r.relink("docs/tools/demo.md", "docs"), "tools/demo.md")
+        self.assertEqual(r.relink("docs/releases.json", "docs"), "releases.json")
+        self.assertEqual(r.relink("README.md", "docs"), "../README.md")
+        self.assertEqual(r.relink("docs/tools/demo.md", "."), "docs/tools/demo.md")
+        for kept in ("https://example.org/x", "#anchor", None):
+            self.assertEqual(r.relink(kept, "docs"), kept)
+
+    def test_render_in_docs_links_from_docs(self):
+        registry = {"schema_version": 1, "releases": [entry(page="docs/tools/demo.md"), group(), entry(
+            id="pkg", title="Package", where=PACKAGE, details=None)]}
+        out = r.render(registry, "docs")
+        self.assertIn("| [Demo tool](tools/demo.md) |", out)
+        self.assertIn("| [Demo command](tools/demo.md) |", out)
+        self.assertIn("](releases.json).", out)
+        self.assertIn("(https://github.com/ChaseHendrick/Scrolls/tree/" + PACKAGE["commit"], out)
+        self.assertNotIn("](docs/", out)
+        self.assertEqual(r.render(registry), r.render(registry, "."))
+        self.assertIn("| [Demo tool](docs/tools/demo.md) |", r.render(registry))
+
+    def test_place_names_the_folder_inside_this_repository(self):
+        self.assertEqual(r.place(r.PAGE), (r.ROOT, "docs"))
+        self.assertEqual(r.place(r.ROOT / "README.md"), (r.ROOT, "."))
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(r.place(Path(d) / "page.md"), (Path(d).resolve(), "."))
+
+    def test_check_fails_on_root_relative_links_in_docs(self):
+        # A page in docs/ rendered with the README's links would point at docs/docs/tools/...; check refuses it.
+        registry = json.loads((ROOT / "docs" / "releases.json").read_text(encoding="utf-8"))
+        page = (ROOT / "docs" / "releases.md").read_text(encoding="utf-8")
+        wrong = r.apply(page, registry, ".")
+        self.assertNotEqual(wrong, page)
+        with tempfile.NamedTemporaryFile("w", suffix=".md", dir=ROOT / "docs", delete=False) as f:
+            f.write(wrong)
+        try:
+            self.assertIn("run python -m kit releases render", " ".join(r.check(ROOT / "docs" / "releases.json", f.name)))
+            r.write(ROOT / "docs" / "releases.json", f.name, registry)
+            self.assertEqual(Path(f.name).read_text(encoding="utf-8"), page)
+        finally:
+            Path(f.name).unlink()
 
 
 class ApplyTest(unittest.TestCase):
@@ -471,10 +517,25 @@ class CommandTest(unittest.TestCase):
 
 
 class RepositoryTest(unittest.TestCase):
-    def test_readme_section_matches_the_list(self):
+    def test_page_section_matches_the_list(self):
         if not (ROOT / "docs" / "releases.json").is_file():
             self.skipTest("this repository keeps no release list")
-        self.assertEqual(r.check(ROOT / "docs" / "releases.json", ROOT / "README.md"), [])
+        self.assertEqual(r.check(ROOT / "docs" / "releases.json", ROOT / "docs" / "releases.md"), [])
+
+    def test_readme_is_short_and_links_the_full_list(self):
+        # Chase, 20 December 2026: a README other people read in a couple of minutes, with a short hand-written
+        # "Most used" table whose names open tool pages, and one link to the full generated list.
+        if not (ROOT / "docs" / "releases.json").is_file():
+            self.skipTest("this repository keeps no release list")
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn("<!-- releases:", text)
+        self.assertIn("](docs/releases.md)", text)
+        self.assertLessEqual(len(text.splitlines()), 120)
+        part = text[text.index("## Most used"):text.index("\n## ", text.index("## Most used") + 1)]
+        targets = re.findall(r"^\| \[[^\]]+\]\(([^)]+)\) \|", part, re.M)
+        self.assertTrue(4 <= len(targets) <= 10, targets)
+        for target in targets:
+            self.assertTrue((ROOT / target).is_file(), target)
 
     def test_every_item_has_a_page_a_short_line_and_its_pages_area(self):
         # The README's index stays short and every name opens a guide (Chase, 25 October 2026); an item's area is

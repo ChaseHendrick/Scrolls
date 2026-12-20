@@ -127,14 +127,14 @@ class GuideCommandsTest(unittest.TestCase):
         self.assertEqual(bad, [], "a comment line in a shell block may hold letters, digits, spaces and .,:/+%- only")
 
     def test_readme_shell_blocks_run_when_pasted(self):
-        # The README's hand-written parts; its Released tools section is generated from docs/releases.json,
-        # whose letter-reader entry test_no_trailing_comments_in_the_readme_entry checks.
-        text = (ROOT / "README.md").read_text(encoding="utf-8")
-        start, end = text.index("<!-- releases:start"), text.index("<!-- releases:end -->")
-        hand = text[:start] + text[end:]
+        # The README is hand-written; its Released tools section moved to docs/releases.md on 20 December 2026,
+        # generated from docs/releases.json, whose letter-reader entry test_no_trailing_comments_in_the_readme_entry
+        # checks.
+        hand = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn("<!-- releases:start", hand)
         lines = [line for m in SHELL_BLOCK.finditer(hand) if m.group(1) in ("bash", "sh", "shell", "console")
                  for line in m.group(2).splitlines()]
-        self.assertGreater(len(lines), 10)   # the short README of 25 October 2026 has one 16-line block
+        self.assertGreater(len(lines), 10)   # the short README of 20 December 2026 has one 11-line block
         self.assertEqual([line.strip() for line in lines if unsafe_comment(line)], [],
                          "a comment line in a shell block may hold letters, digits, spaces and .,:/+%- only")
         self.assertEqual([line for line in lines if trailing_comment(line)], [],

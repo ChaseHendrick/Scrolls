@@ -1,12 +1,15 @@
-"""The list of released tools, and the README section made from it.
+"""The list of released tools, and the page made from it.
 
 docs/releases.json lists this project's released tools and packages, including curated private-to-public releases,
-since the list began on 14 October 2026, and README.md's "Released tools" section, between the two marker lines below, is written
-from it as a compact index: one table row per standalone entry (pinned first, then newest first), each name linking to its
-guide, and each grouped entry's tools in fold-out tables by area (Chase, 25 October 2026: the README was too long):
+since the list began on 14 October 2026, and docs/releases.md, the "Released tools" page, between the two marker lines
+below, is written from it as a compact index: one table row per standalone entry (pinned first, then newest first),
+each name linking to its guide, and each grouped entry's tools in fold-out tables by area (Chase, 25 October 2026: the
+README was too long). The section moved from README.md to its own page on 20 December 2026 (Chase: make the README
+more concise and easier to read for other people); the README keeps a short hand-written "Most used" table and links
+the page. Links in the section are written relative to the page's folder.
 
-  python -m kit releases add ENTRY.json   add one entry, or replace the entry with its id, then rewrite the section
-  python -m kit releases render           rewrite the section from the list
+  python -m kit releases add ENTRY.json   add one entry, or replace the entry with its id, then rewrite the page
+  python -m kit releases render           rewrite the page's section from the list
   python -m kit releases check            exit 1 when the section and the list disagree (a unit test runs this)
   python -m kit releases inventory        print every released entry and grouped tool as a compact table
   python -m kit releases pin ID           show that entry first, above newer ones, until unpinned; unpin ID undoes it
@@ -18,8 +21,8 @@ An entry: {"id": "letter-reader", "title": "Greek letter reader", "released": "2
            "image": {"src": "docs/assets/letter-reader/reader-hero.webp",  (optional; shown under the title)
                      "alt": "What the picture shows, for screen readers.",
                      "caption": "Synthetic demo. What it is and where it came from."},
-           "line": "One short sentence for the README's table.",       (optional; else the summary's first sentence)
-           "page": "docs/tools/letterread.md",                        (optional; the README links the name to it)
+           "line": "One short sentence for the page's table.",         (optional; else the summary's first sentence)
+           "page": "docs/tools/letterread.md",                        (optional; the page links the name to it)
            "area": "Letters and titles",                              (optional; one of AREAS)
            "where": "main"}
 "where" is "main" for files merged here, or {"branch": B, "commit": C, "path": P} for a reviewed package that lives on
@@ -44,7 +47,7 @@ The list's optional "pinned" holds entry ids shown first, in that order, above t
 keep AutoPipeline on top, where people see it). A pin belongs to the list, not the entry, so a new version that replaces
 a pinned entry stays pinned.
 
-The README shows each standalone entry as a table row and each tool as a row of its area's fold-out table: the name,
+The page shows each standalone entry as a table row and each tool as a row of its area's fold-out table: the name,
 linked to "page" (else to a package's folder at its commit), and "line", or the summary's first sentence when an item
 has no line. The full summary, commands, details and picture stay in the list and are what render_entry() gives, which
 the private exporter shows for review; the tool page carries the full guide.
@@ -61,6 +64,7 @@ package it releases with it, so keep the two copies the same. Standard library o
 
 import argparse
 import json
+import posixpath
 import re
 import sys
 from datetime import date
@@ -68,7 +72,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = ROOT / "docs" / "releases.json"
-README = ROOT / "README.md"
+PAGE = ROOT / "docs" / "releases.md"
+README = PAGE            # the old name: the section lived in README.md until 20 December 2026
 REPO_URL = "https://github.com/ChaseHendrick/Scrolls"
 START = ("<!-- releases:start (generated from docs/releases.json by python -m kit releases render; "
          "edit that list, not this section) -->")
@@ -81,14 +86,14 @@ MONTHS = ("January", "February", "March", "April", "May", "June", "July", "Augus
           "November", "December")
 LONG_DASHES = (chr(0x2014), chr(0x2013))
 # Summary and details start their own Markdown paragraph. A code fence, an HTML block or an indented code block opened
-# there would run on past the end marker and swallow the rest of the README, so a value may not start with one.
+# there would run on past the end marker and swallow the rest of the page, so a value may not start with one.
 BLOCK_OPENER = re.compile(r"\s|```|~~~|<")
 # A package keeps its own kit; public tests check every "python -m kit X" in README.md against this repository's kit.
 KIT_COMMAND = re.compile(r"python3? -m kit ")
 # A package's files are not on main, so a relative link in its entry would point at the wrong tree.
 RELATIVE_LINK = re.compile(r"\]\((?!https://)")
 # Inline raw HTML anywhere in a title, summary or details (an unclosed <details> or <a href> hides or relinks the rest of
-# the README), and link targets other than https:// or a relative path (javascript:, http:, //host), are refused.
+# the page), and link targets other than https:// or a relative path (javascript:, http:, //host), are refused.
 INLINE_HTML = re.compile(r"<\s*[A-Za-z/!?]")
 HTTPS_AUTOLINK = re.compile(r"<https://[^\s<>]*>")
 LINK_TARGET = re.compile(r"\]\(\s*<?([^)\s>]*)|^\s{0,3}\[[^\]]*\]:\s*<?(\S*)")
@@ -99,7 +104,7 @@ IMAGE_SRC = re.compile(r"(?:docs/assets/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*|htt
                        r"\.(?:webp|png|jpg|jpeg|gif)")
 # Every picture says what it is (docs/assets/README.md); a caption starts with one of these.
 LABELS = ("Concept illustration", "Real data render", "Model output", "Synthetic demo")
-# The areas of the tool pages (docs/tools/*.md, the Area field), in the order the README shows them.
+# The areas of the tool pages (docs/tools/*.md, the Area field), in the order the page shows them.
 AREAS = ("Pipeline and agents", "Viewers and apps", "Surfaces and tracing", "Ink maps and models", "Scoring and controls",
          "Letters and titles", "Data and downloads", "Training", "Planning and prizes", "Compute and cost",
          "Records and provenance", "Releases and repository")
@@ -173,7 +178,7 @@ def _image(entry):
 
 
 def _index_fields(item, label, package=False):
-    """Check an entry's or a tool's optional line, page and area: what the README's tables show."""
+    """Check an entry's or a tool's optional line, page and area: what the page's tables show."""
     line = _text(dict(item, id=label), "line", LINE_LIMIT, required=False)
     if line is not None:
         if line != line.strip() or BLOCK_OPENER.match(line):
@@ -431,17 +436,25 @@ def _heading_anchor(title):
     return re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
 
 
-def link(item, where="main"):
+def relink(target, folder="."):
+    """A repository-relative link target as seen from a page in folder (relative to the repository root); full URLs
+    and anchors are kept."""
+    if not target or folder in ("", ".") or "://" in target or target.startswith("#"):
+        return target
+    return posixpath.relpath(target, folder)
+
+
+def link(item, where="main", folder="."):
     """Where an entry's or a tool's name links: its tool page, else a package's folder at its commit, else None."""
     if item.get("page"):
-        return item["page"]
+        return relink(item["page"], folder)
     if isinstance(where, dict):
         return f"{REPO_URL}/tree/{where['commit']}/{where['path']}"
     return None
 
 
 def line(item):
-    """An entry's or a tool's one line for the README's tables: its line, else its summary's first sentence."""
+    """An entry's or a tool's one line for the page's tables: its line, else its summary's first sentence."""
     if item.get("line"):
         return item["line"]
     m = re.match(r"(.+?[.!?])(?=\s+[A-Z(\[`*]|$)", item["summary"])
@@ -473,7 +486,7 @@ def inventory(registry):
         if entry.get("page"):
             url = f"{REPO_URL}/blob/main/{entry['page']}"
         else:
-            url = f"{REPO_URL}#{_heading_anchor(entry['title'])}"
+            url = f"{REPO_URL}/blob/main/docs/releases.md#{_heading_anchor(entry['title'])}"
         items.append({"id": entry["id"], "name": entry["title"], "url": url})
         for tool in entry.get("tools", []):
             items.append({"id": tool["id"], "name": tool["name"],
@@ -490,31 +503,32 @@ def render_inventory(items):
     return "\n".join(lines)
 
 
-def render_group(entry):
+def render_group(entry, folder="."):
     """A grouped entry's part of the section: its heading and line, then one fold-out table per area."""
-    target = link(entry)
+    target = link(entry, folder=folder)
     lines = [f"### {entry['title']}", "",
              line(entry) + (f" [Guide]({target})." if target else "") + " Open an area to see its tools."]
     for area, tools in area_groups(entry["tools"]):
         lines += ["", "<details>", f"<summary><b>{area}</b> ({len(tools)})</summary>", "",
                   "| Tool | What it does |", "| --- | --- |"]
-        lines += [_row(t["name"], t["page"], line(t)) for t in tools]
+        lines += [_row(t["name"], relink(t["page"], folder), line(t)) for t in tools]
         lines += ["", "</details>"]
     return lines
 
 
-def render(registry):
-    """The whole generated section, marker lines included."""
+def render(registry, folder="."):
+    """The whole generated section, marker lines included, its links relative to folder (the page's folder relative to
+    the repository root: "docs" for docs/releases.md)."""
     registry = validate_list(registry)
-    lines = [START, intro(registry)]
+    lines = [START, intro(registry).replace("](docs/releases.json)", f"]({relink('docs/releases.json', folder)})")]
     entries = ordered(registry["releases"], registry.get("pinned", []))
     standalone = [e for e in entries if not e.get("tools")]
     if standalone:
         lines += ["", f"### {STANDALONE}", "", "| Tool | What it does |", "| --- | --- |"]
-        lines += [_row(e["title"], link(e, e["where"]), line(e)) for e in standalone]
+        lines += [_row(e["title"], link(e, e["where"], folder), line(e)) for e in standalone]
     for entry in entries:
         if entry.get("tools"):
-            lines += [""] + render_group(entry)
+            lines += [""] + render_group(entry, folder)
     return "\n".join(lines + [END])
 
 
@@ -523,39 +537,49 @@ def _span(readme):
     starts = [i for i, line in enumerate(lines) if line.startswith("<!-- releases:start")]
     ends = [i for i, line in enumerate(lines) if line.strip() == END]
     if len(starts) != 1 or len(ends) != 1 or ends[0] < starts[0]:
-        raise ReleaseListError("README needs exactly one releases:start line followed by one releases:end line")
+        raise ReleaseListError("the page needs exactly one releases:start line followed by one releases:end line")
     return lines, starts[0], ends[0]
 
 
-def apply(readme, registry):
-    """README text with its generated section rewritten from the list; everything outside the markers kept."""
+def apply(readme, registry, folder="."):
+    """The page's text with its generated section rewritten from the list; everything outside the markers kept."""
     lines, start, end = _span(readme)
-    return "\n".join(lines[:start] + render(registry).split("\n") + lines[end + 1:])
+    return "\n".join(lines[:start] + render(registry, folder).split("\n") + lines[end + 1:])
 
 
-def updated(registry_text, readme_text, entry):
-    """(new docs/releases.json text, new README text, "added" or "replaced") with entry in the list."""
+def updated(registry_text, readme_text, entry, folder="."):
+    """(new docs/releases.json text, new page text, "added" or "replaced") with entry in the list."""
     registry, action = upsert(json.loads(registry_text), entry)
-    return dumps(registry), apply(readme_text, registry), action
+    return dumps(registry), apply(readme_text, registry, folder), action
 
 
-def check(registry_path=REGISTRY, readme_path=README):
-    """Problems, as a list of strings; empty when the README section matches the list."""
+def place(page_path):
+    """(repository root, the page's folder relative to it): this repository's root when the page is in it, else the
+    page's own folder (a page written outside the repository, as the tests do, links from where it is)."""
+    page = Path(page_path).resolve()
+    if ROOT in page.parents:
+        return ROOT, page.parent.relative_to(ROOT).as_posix()
+    return page.parent, "."
+
+
+def check(registry_path=REGISTRY, readme_path=PAGE):
+    """Problems, as a list of strings; empty when the page's section matches the list."""
     try:
         registry = json.loads(Path(registry_path).read_text(encoding="utf-8"))
         readme = Path(readme_path).read_text(encoding="utf-8")
-        if apply(readme, registry) != readme:
+        root, folder = place(readme_path)
+        if apply(readme, registry, folder) != readme:
             return [f"{readme_path}'s releases section is not what {registry_path} gives; "
                     "run python -m kit releases render"]
         if Path(registry_path).read_text(encoding="utf-8") != dumps(registry):
             return [f"{registry_path} is not in its written form; run python -m kit releases render"]
         missing = [e["image"]["src"] for e in registry["releases"] if e.get("image")
                    and not e["image"]["src"].startswith("https://")
-                   and not (Path(readme_path).parent / e["image"]["src"]).is_file()]
+                   and not (root / e["image"]["src"]).is_file()]
         if missing:
             return [f"{registry_path} shows pictures that are not in the tree: {', '.join(missing)}"]
         pages = [item["page"] for e in registry["releases"] for item in (e, *e.get("tools", []))
-                 if item.get("page") and not (Path(readme_path).parent / item["page"]).is_file()]
+                 if item.get("page") and not (root / item["page"]).is_file()]
         if pages:
             return [f"{registry_path} links tool pages that are not in the tree: {', '.join(pages)}"]
     except (OSError, ValueError) as exc:
@@ -565,19 +589,20 @@ def check(registry_path=REGISTRY, readme_path=README):
 
 def write(registry_path, readme_path, registry):
     readme = Path(readme_path).read_text(encoding="utf-8")
-    new_readme = apply(readme, registry)
+    new_readme = apply(readme, registry, place(readme_path)[1])
     Path(registry_path).write_text(dumps(registry), encoding="utf-8")
     Path(readme_path).write_text(new_readme, encoding="utf-8")
 
 
 def add_arguments(p):
     p.add_argument("--list", dest="registry", default=str(REGISTRY), help="the release list (default docs/releases.json)")
-    p.add_argument("--readme", default=str(README), help="the README to rewrite (default README.md)")
+    p.add_argument("--page", "--readme", dest="readme", metavar="PAGE", default=str(PAGE),
+                   help="the page to rewrite (default docs/releases.md; --readme is its old name)")
     actions = p.add_subparsers(dest="action", required=True)
     a = actions.add_parser("add", help="add an entry from a JSON file (- for stdin), or replace the one with its id")
     a.add_argument("entry")
-    actions.add_parser("render", help="rewrite the README's releases section from the list")
-    actions.add_parser("check", help="exit 1 when the README's releases section and the list disagree")
+    actions.add_parser("render", help="rewrite the releases page's section from the list")
+    actions.add_parser("check", help="exit 1 when the releases page's section and the list disagree")
     inv = actions.add_parser("inventory", help="print the compact released-tool inventory")
     inv.add_argument("--json", action="store_true", help="print inventory records as JSON instead of Markdown")
     actions.add_parser("list", help="one line per release, in the section's order")
@@ -585,8 +610,8 @@ def add_arguments(p):
         actions.add_parser(name, help=text).add_argument("id")
 
 
-CLONE_HINT = ("it reads the repository's docs/releases.json and README.md, which an installed package does not have: "
-              "run it from a clone (git clone https://github.com/ChaseHendrick/Scrolls), or give --list and --readme")
+CLONE_HINT = ("it reads the repository's docs/releases.json and docs/releases.md, which an installed package does not have: "
+              "run it from a clone (git clone https://github.com/ChaseHendrick/Scrolls), or give --list and --page")
 
 
 def run(args):

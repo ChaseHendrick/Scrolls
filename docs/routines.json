@@ -23,7 +23,7 @@
       "timeout_s": 30,
       "ci": true,
       "command": ["{python}", "-m", "kit", "releases", "check"],
-      "why": "AGENTS.md rule 15: the README's Released tools section and docs/releases.json agree"
+      "why": "AGENTS.md rule 15: docs/releases.md's Released tools section and docs/releases.json agree"
     },
     {
       "name": "leaderboard",

@@ -1,6 +1,6 @@
-# releases: keep the README's Released tools section in step with the release list
+# releases: keep the Released tools page in step with the release list
 
-`python -m kit releases` keeps `docs/releases.json`, the list of tools released from private work into this repository, and writes the README's "Released tools" section from it: one table row per tool, pinned first, kit tools folded by area.
+`python -m kit releases` keeps `docs/releases.json`, the list of tools released from private work into this repository, and writes the "Released tools" page, `docs/releases.md`, from it: one table row per tool, pinned first, kit tools folded by area.
 
 | Field | Value |
 | --- | --- |
@@ -11,10 +11,10 @@
 | Run | `python -m kit releases add`, `python -m kit releases render`, `python -m kit releases check`, `python -m kit releases list`, `python -m kit releases inventory`, `python -m kit releases pin`, `python -m kit releases unpin`, `python -m kit.releases`, `from kit import releases` |
 | Code | `kit/releases.py`, `docs/releases.json`, `kit/cli.py` (`build_parser`) |
 | Tests | `tests/test_releases.py`, `tests/test_releases_inventory.py` |
-| Needs | Python 3.10 or newer, standard library only. A clone of this repository (it reads `docs/releases.json` and `README.md` next to `kit/`), or `--list` and `--readme` pointing at the two files |
+| Needs | Python 3.10 or newer, standard library only. A clone of this repository (it reads `docs/releases.json` and `docs/releases.md` next to `kit/`), or `--list` and `--page` pointing at the two files |
 | Runs on | Any machine. `python -m kit releases check` takes about 0.5 s and `python -m kit.releases check` about 0.14 s, almost all of it Python start-up and imports (measured 2026-10-16, 4-core Xeon cloud container, on the 6-entry list) |
-| Network | None. Links in an entry are written into the README, never fetched |
-| Writes | `check` and `list` write nothing. `add`, `render`, `pin` and `unpin` rewrite the release list (`docs/releases.json`, or `--list`) in its written form and the README (`README.md`, or `--readme`) between its two marker lines; the rest of the README is kept byte for byte |
+| Network | None. Links in an entry are written into the page, never fetched |
+| Writes | `check` and `list` write nothing. `add`, `render`, `pin` and `unpin` rewrite the release list (`docs/releases.json`, or `--list`) in its written form and the page (`docs/releases.md`, or `--page`) between its two marker lines; the rest of the page is kept byte for byte |
 | Go-ahead | Not needed to run it. An entry merged into public `main` is a public release: its exact text is part of the file list Chase approves (the releases rule, hard rule 15), and pushing or merging it needs his yes (the go-ahead rule, hard rule 8) |
 | Released | Public `main` since 2026-10-14 ([PR #60](https://github.com/ChaseHendrick/Scrolls/pull/60)); pins since 2026-10-14 ([PR #83](https://github.com/ChaseHendrick/Scrolls/pull/83)). Scrolls-private's submission exporter carries an identical copy of the module |
 | Guide | [AGENTS.md](../../AGENTS.md) (the releases rule, hard rule 15, and the standing decisions of 14 October 2026) |
@@ -32,17 +32,19 @@ An entry's `where` is either `"main"`, for files merged into this repository's `
 
 It does not publish anything, push, open a PR, or decide what may be released. It checks the form of an entry (lengths, one paragraph, no long dashes, no raw HTML, links only to `https://` or relative targets, no Markdown that could swallow the rest of the README), not whether its links resolve, whether a package's branch and commit exist, or whether the summary's claims are true. A summary that mentions an ink map or ink layer must still say it is model output, not a reading; the tool cannot check that.
 
+On 20 December 2026 Chase asked for a shorter README that reads well for other people, so the generated section moved to its own page, [`docs/releases.md`](../releases.md). The README keeps a short hand-written "Most used" table and a link to the page. Links in the section are written relative to the page's folder (`tools/NAME.md`, not `docs/tools/NAME.md`), so they resolve from `docs/`; `check` rebuilds them the same way. `--readme` still works as the old name of `--page`.
+
 ## When to use it
 
 - Releasing a tool from private work into public `main`: add its entry in the same change, with `python -m kit releases add ENTRY.json` (the releases rule, hard rule 15).
 - A new version or fix of a released tool: `add` an entry with the same `id` and `title`; it replaces the old entry in place and keeps its pin.
 - After editing `docs/releases.json` by hand, such as fixing a typo in a summary: `render`, then `check`.
-- Before committing anything that touches `README.md` or `docs/releases.json`: `check`.
+- Before committing anything that touches `docs/releases.md` or `docs/releases.json`: `check`.
 - When Chase says to pin or unpin an entry: `pin ID` or `unpin ID`.
 
 Do not use it:
 
-- To change the README's "Released tools" section by hand: edit the list and `render` instead; `check` fails on a hand edit.
+- To change the "Released tools" page's section by hand: edit the list and `render` instead; `check` fails on a hand edit.
 - To write a tool's reference page: every release also needs a tool page whose id, or Release id field, is the release's id; start it with [`tooldocs`](tooldocs.md) (`python -m kit.tooldocs new`).
 - To publish a GitHub release, a Hugging Face Space or a post: those are outward actions that need Chase's yes; this tool only writes two local files.
 - From an installed package (`scrolls-workbench releases`): it has no `docs/`; run it from a clone.
@@ -53,7 +55,7 @@ Do not use it:
 ```bash
 # From the repository root: the section's order, then the check the tests run
 python -m kit releases list
-python -m kit releases check && echo "README and docs/releases.json agree"
+python -m kit releases check && echo "docs/releases.md and docs/releases.json agree"
 
 # Add or replace an entry, then check again
 python -m kit releases add ENTRY.json
@@ -85,7 +87,7 @@ It worked when the exit code is 0 and `python -m kit releases check` then exits 
 ## Checks and controls
 
 - **The check can fail, and does on drift.** `check` rebuilds the section from the list and compares it with the README byte for byte, and also checks that the list file is in its written form. On the scratch README above it printed `... README.md's releases section is not what ... releases.json gives; run python -m kit releases render` and exited 1 before `render`, and 0 after. `tests/test_releases.py` shows it catching a one-sentence hand edit of the intro and a valid list that was not written by the tool (`test_hand_edits_are_caught`).
-- **The repository check.** `RepositoryTest.test_readme_section_matches_the_list` runs `check` on this repository's `README.md` and `docs/releases.json` with the unit tests, so CI fails when they disagree. It passed at `29e7e8c` (run 2026-10-16).
+- **The repository check.** `RepositoryTest.test_page_section_matches_the_list` runs `check` on this repository's `docs/releases.md` and `docs/releases.json` with the unit tests, so CI fails when they disagree. It passed at `29e7e8c` (run 2026-10-16).
 - **Bad entries change nothing.** Every action validates the whole list before writing; a refused entry leaves both files untouched (`test_bad_entry_changes_nothing`).
 - **What a pass does not show.** A pass means only that the README section and the list agree. It does not show that the links resolve (the repository test of relative links in `tests/test_repo.py` covers those for `main` entries), that a package's branch and commit exist, that the summary is true, or that Chase approved the entry.
 
@@ -96,16 +98,17 @@ Claim label: None. The tool checks form only; the claims inside an entry's summa
 ### Options of `python -m kit releases` (before the action)
 
 ```
-usage: python -m kit releases [-h] [--list REGISTRY] [--readme README]
+usage: python -m kit releases [-h] [--list REGISTRY] [--page PAGE]
                               {add,render,check,list,inventory,pin,unpin} ...
 ```
 
-These two options belong to `releases` itself, so they go before the action: `python -m kit releases --list L --readme R check`. After the action they are refused (`unrecognized arguments`).
+These two options belong to `releases` itself, so they go before the action: `python -m kit releases --list L --page P check`. After the action they are refused (`unrecognized arguments`).
 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `--list REGISTRY` | `docs/releases.json` of the checkout that holds `kit/` (`REGISTRY`, an absolute path) | The release list to read and rewrite |
-| `--readme README` | `README.md` of the checkout that holds `kit/` (`README`, an absolute path) | The README whose generated section is rewritten or checked |
+| `--page PAGE` | `docs/releases.md` of the checkout that holds `kit/` (`PAGE`, an absolute path) | The page whose generated section is rewritten or checked; inside this checkout its links are written relative to its folder |
+| `--readme PAGE` | The same as `--page` | Its old name, kept so older scripts and the private exporter still run |
 
 `python -m kit.releases` takes the same options and actions and prints the same usage (its program name is `python -m kit releases`).
 
@@ -153,7 +156,7 @@ usage: python -m kit releases inventory [-h] [--json]
 | --- | --- | --- |
 | `--json` | off | Print the compact inventory records as JSON instead of a Markdown table |
 
-This reads the release list and writes nothing. It includes each standalone entry and each tool inside a grouped entry, in release display order, and links each to its tool page (an entry without a `page` links to its old README heading). Every link points to public Scrolls. The README's section lists the same items as tables with one line each; Scrolls-private's README keeps this table of a dated snapshot.
+This reads the release list and writes nothing. It includes each standalone entry and each tool inside a grouped entry, in release display order, and links each to its tool page (an entry without a `page` links to its heading on `docs/releases.md`). Every link points to public Scrolls. The README's section lists the same items as tables with one line each; Scrolls-private's README keeps this table of a dated snapshot.
 
 ### `python -m kit releases pin`
 
@@ -203,11 +206,13 @@ registry_text, readme_text, action = releases.updated(open("docs/releases.json")
 | `area_groups(tools)` | list of `(area, tools)` | Nothing | In `AREAS` order, then `OTHER` for tools without an area; empty areas left out; tools sorted by name, ignoring case |
 | `render_group(entry)` | list of str: a grouped entry's Markdown lines | Nothing; `render` validates first | `### TITLE`, its line with a Guide link to its page, then per area a `<details>` block whose `<summary>` names the area and its count, around a two-column table |
 | `render(registry)` | str: the whole section, marker lines included | `ReleaseListError` | What `render` writes between the markers: the intro, the `### Apps, packages and datasets` table of standalone entries (`STANDALONE`), then each grouped entry (`render_group`) |
-| `apply(readme, registry)` | str: the README with its section rewritten | `ReleaseListError` when the markers are wrong or the list is invalid | Everything outside the markers is kept |
-| `updated(registry_text, readme_text, entry)` | `(new list text, new README text, "added" or "replaced")` | `ReleaseListError`; `json.JSONDecodeError` for a list text that is not JSON | Touches no file; the private exporter uses it |
-| `check(registry_path=REGISTRY, readme_path=README)` | list of str: problems, empty when the two agree | Nothing for unreadable files, bad JSON or an invalid list: each is returned as a problem | What `check` runs; it also reports an `image.src` under `docs/assets/` that is not a file next to the README |
-| `write(registry_path, readme_path, registry)` | None | `OSError`; `ReleaseListError` | Reads the README, builds both texts, then writes the list and then the README |
-| `add_arguments(p)` | None | Nothing | Adds `--list`, `--readme` and the actions to an argparse parser; `kit/cli.py` uses it for `python -m kit releases` |
+| `apply(readme, registry, folder=".")` | str: the page with its section rewritten, links relative to `folder` | `ReleaseListError` when the markers are wrong or the list is invalid | Everything outside the markers is kept |
+| `updated(registry_text, readme_text, entry, folder=".")` | `(new list text, new README text, "added" or "replaced")` | `ReleaseListError`; `json.JSONDecodeError` for a list text that is not JSON | Touches no file; the private exporter uses it |
+| `check(registry_path=REGISTRY, readme_path=PAGE)` | list of str: problems, empty when the two agree | Nothing for unreadable files, bad JSON or an invalid list: each is returned as a problem | What `check` runs; it also reports an `image.src` under `docs/assets/` that is not a file next to the README |
+| `write(registry_path, readme_path, registry)` | None | `OSError`; `ReleaseListError` | Reads the page, builds both texts, then writes the list and then the page |
+| `relink(target, folder=".")` | str: a repository-relative link as seen from a page in `folder` | Nothing | `https://` URLs, anchors and `None` are kept; `relink("docs/tools/x.md", "docs")` is `tools/x.md` |
+| `place(page_path)` | `(root, folder)`: the repository root and the page's folder relative to it | Nothing | Inside this checkout the root is the checkout and `docs/releases.md` gives `docs`; a page outside it gives its own folder and `.` |
+| `add_arguments(p)` | None | Nothing | Adds `--list`, `--page` (old name `--readme`) and the actions to an argparse parser; `kit/cli.py` uses it for `python -m kit releases` |
 | `run(args)` | int: the exit code, 0, 1 or 2 | Nothing for `OSError` and `ValueError`, which it prints | The command; `kit/cli.py` sets it as the command's function |
 | `main(argv=None)` | int: the exit code | `SystemExit` with code 2 on a usage error | Builds its own parser; `python -m kit.releases` and the tests call it |
 
@@ -263,7 +268,7 @@ Rules for a package (`where` is an object): exactly the three keys; `branch` mat
 
 At `29e7e8c` the list holds 6 entries; the longest summary, AutoPipeline's, is 1,480 characters, near the 1,500 limit. Since 20 October 2026 it holds 6 entries, one of them Scrolls kit with 4 tools.
 
-**The README** (or `--readme`): it must hold exactly one line that starts with `<!-- releases:start` and exactly one line that is `<!-- releases:end -->`, in that order. Everything between and including them is generated.
+**The page** (`docs/releases.md`, or `--page`): it must hold exactly one line that starts with `<!-- releases:start` and exactly one line that is `<!-- releases:end -->`, in that order. Everything between and including them is generated.
 
 ## Outputs
 
@@ -301,12 +306,12 @@ Messages of `add`, `render`, `list`, `pin` and `unpin` start with `releases: ` (
 | What you see | Why | What to do |
 | --- | --- | --- |
 | `usage: ...` then `error: ...` on stderr, exit code 2 | A missing or wrong argument | Check the command against Commands and options |
-| `python -m kit: error: unrecognized arguments: --list ...` | `--list` or `--readme` given after the action | Put them before the action: `python -m kit releases --list L --readme R check` |
+| `python -m kit: error: unrecognized arguments: --list ...` | `--list` or `--page` given after the action | Put them before the action: `python -m kit releases --list L --page P check` |
 | `python -m kit releases: error: the following arguments are required: action` | No action given | Add one of `add`, `render`, `check`, `list`, `pin`, `unpin` |
-| `releases: no release list at PATH; it reads the repository's docs/releases.json and README.md, which an installed package does not have: run it from a clone (git clone https://github.com/ChaseHendrick/Scrolls), or give --list and --readme` | The list file is not there: an installed package (`scrolls-workbench releases`), or a wrong `--list` | Run it from a clone, or give `--list` and `--readme` |
+| `releases: no release list at PATH; it reads the repository's docs/releases.json and docs/releases.md, which an installed package does not have: run it from a clone (git clone https://github.com/ChaseHendrick/Scrolls), or give --list and --page` | The list file is not there: an installed package (`scrolls-workbench releases`), or a wrong `--list` | Run it from a clone, or give `--list` and `--readme` |
 | `PATH's releases section is not what PATH gives; run python -m kit releases render` | `check`: the README section was edited by hand, or the list changed without `render` | Run `python -m kit releases render` and review the README diff; move any wanted hand edit into the list first |
 | `PATH is not in its written form; run python -m kit releases render` | `check`: the list is valid but was not written by the tool (other indentation, key order or no final newline) | Run `python -m kit releases render` |
-| `README needs exactly one releases:start line followed by one releases:end line` | A marker line is missing, doubled or in the wrong order | Restore the two marker lines exactly as in `START` and `END` |
+| `the page needs exactly one releases:start line followed by one releases:end line` | A marker line is missing, doubled or in the wrong order | Restore the two marker lines exactly as in `START` and `END` |
 | `an entry must be a JSON object` | The entry file holds a list or a string | Give one object |
 | `ID: unknown fields [...]` | A field outside `id`, `title`, `released`, `summary`, `commands`, `details`, `image`, `tools`, `line`, `page`, `area`, `where` | Remove it |
 | `ID: line may not start or end with a space or start with a code fence or tag` | An entry's or tool's `line` with an edge space, or starting with three backticks, three tildes or `<` | Trim it; start with a word |
@@ -417,6 +422,7 @@ python -m unittest tests.test_releases -v
 
 ## History
 
+- 2026-12-20: the generated section moved from the README to its own page, `docs/releases.md`, at Chase's request for a README that is shorter and easier for other people to read; links are written relative to the page's folder; `--page` replaces `--readme`, which still works; the README keeps a short hand-written "Most used" table (`fbd63ff` base).
 - 2026-12-02: a grouped entry may hold up to 128 tools (was 96), so the 3D ink entrant tools fit in the Scrolls kit entry ([PR 418](https://github.com/ChaseHendrick/Scrolls/pull/418)).
 - 2026-10-25: the README section became a compact index, at Chase's request for a shorter README: one table row per standalone entry and fold-out tables by area for the kit tools, each name linked to its tool page; entries and tools gained the optional `line`, `page` and `area`; the full entry text moved out of the README to the tool pages, and the hero pictures onto them (`0b5147c` base).
 - 2026-10-25: added the compact inventory API and command, with README consistency tests (`651231c` base).
@@ -432,7 +438,7 @@ python -m unittest tests.test_releases -v
 
 ## Related
 
-- [README "Released tools"](../../README.md#released-tools): the section this tool writes.
+- [Released tools](../releases.md): the page this tool writes.
 - [`releases.json`](../releases.json): the list itself.
 - [`tooldocs`](tooldocs.md): every release also needs a tool page whose id or Release id is the release id.
 - [`autopipeline`](autopipeline.md), [`unroll`](unroll.md), [`scroll-lens`](scroll-lens.md), [`inkfilter`](inkfilter.md), [`starter`](starter.md): the pages of the standalone products; [`cli`](cli.md) (Release id `scrolls-kit`), [`letterread`](letterread.md), [`strokenet`](strokenet.md), [`stackcheck`](stackcheck.md), [`umbilicus`](umbilicus.md): the Scrolls kit entry and its tools.

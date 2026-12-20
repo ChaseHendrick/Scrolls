@@ -15,7 +15,7 @@ Read [`README.md`](README.md) first; section 18 is the machine-readable part. Th
    electricity rate in local config.
 6. Keep the monitor on 127.0.0.1.
 7. Maps and scores are model output, not readings.
-8. Do not edit the README's "Released tools" section by hand (root AGENTS.md rule 15).
+8. Do not edit the "Released tools" section of `docs/releases.md` by hand (root AGENTS.md rule 15).
 9. No long dashes in tracked text. Never print tokens.
 10. Every scan (README section 19): `python -m kit run all --dry-run` plans and prices; nothing launches before the
     owner approves that plan's digest (`--approve`). `python -m kit run watch` only queues and prices new volumes. The

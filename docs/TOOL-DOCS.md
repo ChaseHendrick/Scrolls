@@ -57,7 +57,7 @@ One home per topic (the docs-index rule, hard rule 13). The tool page is the **r
 | [`MAP.md`](MAP.md) | One line per module, script and docs area, to find a path | Links nothing back; the map row may link the page |
 | A guide, such as [`letter-reader.md`](letter-reader.md), [`strokenet.md`](strokenet.md) or [`unroll-space.md`](unroll-space.md) | The tutorial, the model card, the evidence | Links it in the Guide field instead of copying it |
 | [`results.json`](results.json) and the dated logs | Every measured number with its settings and source | Quotes a number with its key or log as the source |
-| The README's "Released tools" section | Generated from `releases.json` (the releases rule, hard rule 15) | Covers the release by id |
+| The "Released tools" page, `docs/releases.md` | Generated from `releases.json` (the releases rule, hard rule 15) | Covers the release by id |
 | [`../GLOSSARY.md`](../GLOSSARY.md) | Terms, A to Z | Defines internal names on first use; new terms go in the glossary too |
 
 ## A page, top to bottom
