@@ -27,9 +27,9 @@ class InventoryTest(unittest.TestCase):
         items = releases.inventory(original)
         self.assertEqual(items, [
             {"id": "pipeline", "name": "Pipeline (local tools)",
-             "url": "https://github.com/ChaseHendrick/Scrolls#pipeline-local-tools"},
+             "url": "https://github.com/ChaseHendrick/Scrolls/blob/main/docs/releases.md#pipeline-local-tools"},
             {"id": "kit", "name": "Example kit",
-             "url": "https://github.com/ChaseHendrick/Scrolls#example-kit"},
+             "url": "https://github.com/ChaseHendrick/Scrolls/blob/main/docs/releases.md#example-kit"},
             {"id": "sampler", "name": "Sample | inspect",
              "url": "https://github.com/ChaseHendrick/Scrolls/blob/main/docs/tools/sampler.md"}])
         self.assertEqual(json.dumps(original, sort_keys=True), before)
