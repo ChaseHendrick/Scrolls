@@ -1,0 +1,185 @@
+{
+ "all_controls_pass": false,
+ "baseline": null,
+ "controls": {
+  "main_matches_control": {
+   "detail": {
+    "shared_steps": 8
+   },
+   "pass": false
+  },
+  "other_seed_differs": {
+   "detail": {
+    "digest_seed": "76bf5f3329d136ab3b16372b14715a7fbf212f5b5702a130fd5fef58f9a1d413",
+    "digest_seed_plus_1": "80d74693ed09e51213cf96daa45697dec2cc4166ab9c0bdc88bcabc05901972e"
+   },
+   "pass": true
+  },
+  "resume_tail_exact": {
+   "detail": {
+    "resume_at": 4,
+    "resumed_workers": 3,
+    "tail_steps": 4
+   },
+   "pass": true
+  },
+  "same_seed_identical": {
+   "detail": {
+    "bytes_equal": true,
+    "digest_a": "76bf5f3329d136ab3b16372b14715a7fbf212f5b5702a130fd5fef58f9a1d413",
+    "digest_b": "76bf5f3329d136ab3b16372b14715a7fbf212f5b5702a130fd5fef58f9a1d413"
+   },
+   "pass": true
+  },
+  "union_exact": {
+   "detail": {
+    "bad_steps": [
+     0
+    ],
+    "steps_checked": 20
+   },
+   "pass": false
+  }
+ },
+ "devices": [
+  "cuda:0",
+  "cuda:1",
+  "cuda:2",
+  "cuda:3"
+ ],
+ "order": {
+  "dropped_per_epoch": 15,
+  "global_batch": 32,
+  "n": 3375,
+  "order_version": 1,
+  "padded_per_epoch": 0,
+  "policy": "drop_last",
+  "rounds": 8,
+  "seed": 0,
+  "steps_per_epoch": 105
+ },
+ "ours": {
+  "gb_per_s": 7.542027557693809,
+  "order_digest": "bcc4ae4b4b91951a5a9bbaacbcffbce0a930dfb2b8a056fb369df82d580d8b4a",
+  "per_gpu_gb_per_s": 2.0600850925949676,
+  "per_gpu_samples_per_s": 982.3251212096061,
+  "per_rank": [
+   {
+    "bytes": 301989888,
+    "first_batch_s": 0.2680101910000019,
+    "gb_per_s": 2.380179996814547,
+    "per_worker_gb_per_s": 1.1900899984072735,
+    "per_worker_samples_per_s": 567.4791328464859,
+    "samples": 144,
+    "samples_per_s": 1134.9582656929717,
+    "steps": 20,
+    "timed_steps": 18,
+    "wall_s": 0.12687691200000017
+   },
+   {
+    "bytes": 301989888,
+    "first_batch_s": 0.07059827300000165,
+    "gb_per_s": 2.0584709156508936,
+    "per_worker_gb_per_s": 1.0292354578254468,
+    "per_worker_samples_per_s": 490.7777108313784,
+    "samples": 144,
+    "samples_per_s": 981.5554216627568,
+    "steps": 20,
+    "timed_steps": 18,
+    "wall_s": 0.14670592899997814
+   },
+   {
+    "bytes": 301989888,
+    "first_batch_s": 0.07602367199999094,
+    "gb_per_s": 1.9161825684909777,
+    "per_worker_gb_per_s": 0.9580912842454888,
+    "per_worker_samples_per_s": 456.8535252788014,
+    "samples": 144,
+    "samples_per_s": 913.7070505576028,
+    "steps": 20,
+    "timed_steps": 18,
+    "wall_s": 0.15759974700000612
+   },
+   {
+    "bytes": 301989888,
+    "first_batch_s": 0.07591343900000425,
+    "gb_per_s": 1.8855068894234523,
+    "per_worker_gb_per_s": 0.9427534447117262,
+    "per_worker_samples_per_s": 449.53987346254644,
+    "samples": 144,
+    "samples_per_s": 899.0797469250929,
+    "steps": 20,
+    "timed_steps": 18,
+    "wall_s": 0.16016376799998966
+   }
+  ],
+  "per_worker_gb_per_s": 1.0300425462974838,
+  "per_worker_samples_per_s": 491.16256060480305,
+  "rank_digests": [
+   "01d9bd832384061a1f020a3ac94d1bbb4f9268808f17d7395f516c4b23ad95d9",
+   "2c5f6d6dd63cab5a14e3287e9a2d8bf8916d7c9d911b52295b286e5a87941c2b",
+   "e031a9566d98e8742af781c7af30c8f2a78f688ba81cf8dd129c6a0a003207a6",
+   "3bd8ef46b56453d814684f2790bdd80cc17e6e05ec6d022d771d44213a268eb9"
+  ],
+  "samples_per_s": 3596.3189877003715,
+  "wall_s": 0.16016376799998966,
+  "worker_capacity_gb_per_s": 3.299038302664609,
+  "worker_capacity_samples_per_s": 1573.104049045853
+ },
+ "pin_memory_effective": true,
+ "schema": "scrollperf.loader_bench/1",
+ "settings": {
+  "augment": false,
+  "baseline": false,
+  "baseline_loader": null,
+  "batch": 8,
+  "control_steps": 8,
+  "dtype": "uint8",
+  "gpus": 4,
+  "inject_fault": "dup",
+  "loader": "ShardedTorchLoader",
+  "mp_context": "fork",
+  "n_samples": 3375,
+  "patch": [
+   128,
+   128,
+   128
+  ],
+  "patch_bytes": 2097152,
+  "pin_memory": true,
+  "prefetch": 2,
+  "resume_at": 4,
+  "seed": 0,
+  "shape": [
+   1024,
+   1024,
+   1024
+  ],
+  "source": "memmap",
+  "steps": 20,
+  "stride": [
+   64,
+   64,
+   64
+  ],
+  "use_torch": true,
+  "warmup": 2,
+  "workers": 2
+ },
+ "speedup_samples_per_s": null,
+ "time_utc": "2026-12-20T19:36:44+00:00",
+ "total_wall_s": 6.003093004226685,
+ "versions": {
+  "cuda": "12.4",
+  "gpus": [
+   "NVIDIA L4",
+   "NVIDIA L4",
+   "NVIDIA L4",
+   "NVIDIA L4"
+  ],
+  "numpy": "2.1.2",
+  "scrollperf": "0.1.0",
+  "torch": "2.5.1+cu124",
+  "zarr": "3.1.6"
+ }
+}

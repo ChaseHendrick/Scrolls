@@ -1608,6 +1608,23 @@
       ],
       "details": "[Tool page](docs/tools/torchscript-infer.md), [source](scripts/vc3d/torchscript_infer.py). An earlier copy without --resume ships in the AutoPipeline release branches. Not measured: speed and memory with a real ink checkpoint.",
       "where": "main"
+    },
+    {
+      "id": "scrollperf",
+      "title": "scrollperf",
+      "line": "Fused GPU kernels for 3D CT inference, a CT reader measured at 12.9 GB/s over 1.5 TB, and an exactly repeatable sharded loader.",
+      "area": "Pipeline and agents",
+      "page": "docs/tools/scrollperf.md",
+      "released": "2026-12-20",
+      "summary": "Fused Triton kernels for sliding-window 3D nnU-Net inference (1.9 to 7.2 times PyTorch eager per step on a T4; end to end 1.098 times nnU-Net's predictor and 0.913 times torch.compile, a loss), a streaming OME-Zarr reader with exact shard plans and S3 presence listing (16 workers read 1.505 TB of public CT at 12.94 GB/s with zero errors; tensorstore is faster per worker), and a sharded loader whose order is a pure function of seed, epoch and step (1.09 times DataLoader with DistributedSampler on 4 GPUs). Every benchmark was preregistered; losses and void attempts are reported. Timings are measurements of the software, not readings.",
+      "commands": [
+        "cd Scrolls/scrollperf",
+        "python -m pip install -e \".[gpu,stream]\"",
+        "python -m pytest -q tests",
+        "python bench/stream_bench.py run URL --shard 0/8 --workers 64 --out shard0.json"
+      ],
+      "details": "Results and the JSON record behind each number: [`scrollperf/README.md`](scrollperf/README.md#results) and [`scrollperf/results/`](scrollperf/results/). Data: Vesuvius Challenge open data (CC BY-NC 4.0); model: scrollprize/surface_m7_nnunet (Apache-2.0).",
+      "where": "main"
     }
   ]
 }
