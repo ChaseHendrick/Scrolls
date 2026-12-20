@@ -73,7 +73,7 @@ APPROVALS = "docs/compute/modal-approvals.json"
 LEDGER = "docs/compute/modal-ledger.csv"
 PENDING = "docs/tools/pending.json"
 DEFAULT_BRANCHES = ("origin/grok/laneJ-title", "grok/laneJ-title", "origin/main", "main")
-LIVE_PAGES = ("README.md", "AGENTS.md", "CLAUDE.md", "GLOSSARY.md", "docs/README.md", "docs/MAP.md", HANDOFF,
+LIVE_PAGES = ("README.md", "AGENTS.md", "CLAUDE.md", "GLOSSARY.md", "docs/README.md", "docs/MAP.md", "docs/releases.md", HANDOFF,
               "docs/AI-AGENTS.md", "docs/DECISIONS.md", "docs/TOOLBOX.md", "docs/VISION.md", "docs/tools/*.md")
 DAYS = {"handoff-rows": 7, "routines": 7, "handoff-paths": 2, "freezes": 14, "approvals": 14}
 
