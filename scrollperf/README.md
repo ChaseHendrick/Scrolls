@@ -62,9 +62,10 @@ Whole volumes, every chunk slot planned and present chunks fetched and checksumm
 | --- | --- | --- | --- | --- | --- | --- |
 | PHercMAN5, 2.399 um, synchronized start, presence listed first | 16 | 4,654,712 | 717,823 | 1.505 TB | 116 s | 12.94 |
 | PHerc0343, 8.64 um, starts spread over 5 minutes, no listing | 16 | 651,984 | 177,051 | 0.371 TB | 337 s | 1.10 (starts not synchronized) |
-| PHercMANB, 2.399 um, 64 workers, presence listed first | 64 | 24,810,808 | 7,447,591 fetched, 556 failed | 15.619 TB | 730 s | 21.40 (556 chunks, 0.007%, failed after 11 tries on S3 503 SlowDown) |
+| PHercMANB, 2.399 um, 32 workers at 2,048 requests in flight, presence listed first | 32 | 24,810,808 | 7,448,147 | 15.620 TB | 764 s | 20.43 |
+| PHercMANB, same volume, first run: 64 workers at 8,192 requests in flight | 64 | 24,810,808 | 7,447,591 fetched, 556 failed | 15.619 TB | 730 s | 21.40 (556 chunks, 0.007%, failed after 11 tries on S3 503 SlowDown) |
 
-Scaling (preregistered bar: 16 workers at least 0.8 x 16 x one worker alone): one worker alone read the same 1/16 of PHercMAN5 at 0.948 GB/s, so the bar was 12.14 GB/s; 16 synchronized workers reached 12.94 GB/s, 0.85 of linear (PASS, attempt 2). Attempt 1, without the presence listing, was VOID: 85% of its 4.65 million requests asked for chunks that do not exist, S3 answered 503 SlowDown to 1.15 million of them, and 5,857 chunks failed after 6 tries.
+Scaling (preregistered bar: 16 workers at least 0.8 x 16 x one worker alone): one worker alone read the same 1/16 of PHercMAN5 at 0.948 GB/s, so the bar was 12.14 GB/s; 16 synchronized workers reached 12.94 GB/s, 0.85 of linear (PASS, attempt 2). The rerun of PHercMANB at the request rate that gave MAN5 zero retries read all 15.62 TB with zero errored chunks (922,696 retries absorbed); its zarr-python cross-check ran in 22 of 32 workers and matched in all 22, and could not run in 10 because zarr-python's own reads, which it does not retry, met the same 503s. Attempt 1 of the scaling test, without the presence listing, was VOID: 85% of its 4.65 million requests asked for chunks that do not exist, S3 answered 503 SlowDown to 1.15 million of them, and 5,857 chunks failed after 6 tries.
 
 ### Sharded loader: HF Jobs `l4x4` (4 x NVIDIA L4), torch 2.5.1, one process per GPU, 4 workers each
 
