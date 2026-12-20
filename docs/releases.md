@@ -194,7 +194,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 
 | Tool | What it does |
 | --- | --- |
-| [3D ink reserved-region checker](tools/ink3dreserve.md) | Says whether a training crop touches the 3D Ink Detection Prize's reserved regions, placing it by open-data volume ids, never by a typed scroll name. |
+| [3D ink scoring-region checker](tools/ink3dreserve.md) | Says whether a training crop touches the regions the 3D Ink Detection Prize keeps for scoring, placing it by open-data volume ids, never by a typed scroll name. |
 | [Local setup checker](tools/doctor.md) | Checks the machine and installed tools before a pipeline run. |
 | [Pipeline planning and cost estimates](tools/plan.md) | Prints the official pipeline commands for a scroll without running them. |
 | [Public prize snapshot](tools/prizes.md) | Lists public prize requirements from a dated local snapshot. |
