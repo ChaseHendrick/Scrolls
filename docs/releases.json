@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2026-12-09",
+      "released": "2026-12-21",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -816,6 +816,17 @@
           "evidence": "[tests, controls and weaknesses](docs/tools/autocrop.md#checks-and-controls)",
           "line": "Keeps the regions of a villa spiral fit most likely on the right winding and writes them as relative windings, with controls.",
           "area": "Surfaces and tracing"
+        },
+        {
+          "id": "winddir",
+          "name": "Winding direction in one command",
+          "line": "Finds a scroll's winding direction for the spiral fit from its public surface prediction and center line, with a table of 27 volumes.",
+          "area": "Surfaces and tracing",
+          "released": "2026-12-21",
+          "version": "1.1",
+          "summary": "Runs the slicechains rule with the sheet pitch and z range worked out for you, checks its own answer against mirrored and shuffled planes, and writes the required part of villa's spiral-inputs.json. The table holds 27 scroll volumes: 20 called, 7 abstained. On the 15 with a catalog direction that were not used to develop the rule, 12 were called and agree, none disagree and 3 abstained; 11 of those 12 had been scored in earlier tests, so this is not held out. Three scrolls with no catalog direction have a call: PHerc0490A, PHerc0846A and PHerc1203 (model output). CPU only, public data.",
+          "command": "python3 scripts/spiralsense/winddir.py --scroll PHerc0343 --out OUT.json --spec spiral-inputs.json",
+          "page": "docs/tools/winddir.md"
         },
         {
           "id": "slicechains",

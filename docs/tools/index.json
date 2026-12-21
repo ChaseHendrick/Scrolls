@@ -13322,67 +13322,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 366,
+     "end_line": 375,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 367,
-     "end_line": 370,
+     "start_line": 376,
+     "end_line": 379,
      "applicable": false
     },
     {
      "name": "Inputs",
-     "start_line": 371,
-     "end_line": 377,
+     "start_line": 380,
+     "end_line": 386,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 378,
-     "end_line": 414,
+     "start_line": 387,
+     "end_line": 423,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 415,
-     "end_line": 479,
+     "start_line": 424,
+     "end_line": 489,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 480,
-     "end_line": 502,
+     "start_line": 490,
+     "end_line": 512,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 503,
-     "end_line": 518,
-     "applicable": true
-    },
-    {
-     "name": "For agents",
-     "start_line": 519,
+     "start_line": 513,
      "end_line": 528,
      "applicable": true
     },
     {
-     "name": "Tests",
+     "name": "For agents",
      "start_line": 529,
-     "end_line": 532,
+     "end_line": 538,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 539,
+     "end_line": 542,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 533,
-     "end_line": 544,
+     "start_line": 543,
+     "end_line": 555,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 545,
-     "end_line": 550,
+     "start_line": 556,
+     "end_line": 561,
      "applicable": true
     }
    ]
@@ -21401,13 +21401,13 @@
     {
      "name": "History",
      "start_line": 189,
-     "end_line": 192,
+     "end_line": 193,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 193,
-     "end_line": 197,
+     "start_line": 194,
+     "end_line": 199,
      "applicable": true
     }
    ]
@@ -27671,6 +27671,159 @@
      "name": "Related",
      "start_line": 187,
      "end_line": 190,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "winddir",
+   "name": "winddir",
+   "tagline": "find a scroll's winding direction with one command",
+   "summary": "winddir reads a scroll's public m7 surface prediction and center line and says whether the scroll is wound CW or ACW, the `spiral_outward_sense` villa's spiral fit asks for, or abstains. It can write the required part of the fit's input manifest.",
+   "status": "Experimental",
+   "kind": [
+    "script"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python3 scripts/spiralsense/winddir.py"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "scripts/spiralsense/winddir.py",
+     "symbols": []
+    },
+    {
+     "path": "scripts/spiralsense/winding-directions.csv",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_winddir.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed: CPU only, public data, local files"
+   },
+   "checked": {
+    "date": "2026-12-21",
+    "commit": "6cf5899"
+   },
+   "license": "Apache License 2.0 ([`scripts/spiralsense/LICENSE`](../../scripts/spiralsense/LICENSE))",
+   "fields": {
+    "Id": "`winddir`",
+    "Status": "Experimental",
+    "Kind": "script",
+    "Area": "Surfaces and tracing",
+    "Run": "`python3 scripts/spiralsense/winddir.py`",
+    "Code": "`scripts/spiralsense/winddir.py`, `scripts/spiralsense/winding-directions.csv`",
+    "Tests": "`tests/test_winddir.py` (synthetic spirals and the shipped table; skipped without its packages)",
+    "Needs": "Python 3.10 or newer (run on 3.13); numpy, scipy, scikit-image, numcodecs. Data: an m7 surface prediction zarr and a center line, both read over HTTPS or from disk",
+    "Runs on": "Any CPU; no GPU. 400 planes of PHerc0343 with both checks: about 10 minutes (583 s) on a 4-core cloud container, with other jobs running (measured 2026-12-21).",
+    "Network": "The hosts of the two inputs: for the table's rows, `vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` and `huggingface.co`",
+    "Writes": "The `--out` JSON; with `--spec`, that file and an `umbilicus.json` beside it. It never writes over an existing spec or umbilicus",
+    "Go-ahead": "Not needed: CPU only, public data, local files",
+    "Released": "Public `main` from the merge of its pull request, v1.1 of the slicechains method",
+    "License": "Apache License 2.0 ([`scripts/spiralsense/LICENSE`](../../scripts/spiralsense/LICENSE))",
+    "Checked": "2026-12-21 against commit `6cf5899` plus this change"
+   },
+   "page": "docs/tools/winddir.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 23,
+     "end_line": 30,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 31,
+     "end_line": 40,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 41,
+     "end_line": 63,
+     "applicable": true
+    },
+    {
+     "name": "The directions so far",
+     "start_line": 64,
+     "end_line": 79,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 80,
+     "end_line": 109,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 110,
+     "end_line": 131,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 132,
+     "end_line": 141,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 142,
+     "end_line": 146,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 147,
+     "end_line": 158,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 159,
+     "end_line": 175,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 176,
+     "end_line": 182,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 183,
+     "end_line": 186,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 187,
+     "end_line": 196,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 197,
+     "end_line": 200,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 201,
+     "end_line": 204,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 205,
+     "end_line": 209,
      "applicable": true
     }
    ]
