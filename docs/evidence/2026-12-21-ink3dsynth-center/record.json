@@ -1,0 +1,9 @@
+{
+ "what": "Height lean of synthetic ink before and after ink3dsynth version 3 (center_page): rank AUC of inked against uninked voxels by z inside ink_reach. Synthetic data only.",
+ "date": "2026-12-21",
+ "scrolls": 20,
+ "seeds": "0 to 19",
+ "method": "The writer and the reach mask rendered over the full height of a 48 by 48 voxel column per scroll, scored in 5 windows of 256 voxels from top to bottom; the same scrolls with center off and on. Blank pages give no window.",
+ "version_2": {"windows": 74, "z_auc": 0.4515},
+ "version_3": {"windows": 75, "z_auc": 0.508}
+}
