@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 890" width="960" height="890" role="img" aria-label="Winding direction called from the surface prediction, 27 scroll volumes">
+<title>Winding direction called from the surface prediction, 27 scroll volumes</title>
+<style>svg{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e4e3df}.axis{stroke:#9c9a94}.s0{fill:#2a78d6}.s1{fill:#eb6834}.s3{fill:#eda100}.s9{fill:#a8a69f}.ci{stroke:#0b0b0b;stroke-width:1.5}.lab{fill:#fcfcfb}@media (prefers-color-scheme:dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.grid{stroke:#383835}.axis{stroke:#6b6a64}.s0{fill:#3987e5}.s1{fill:#d95926}.s3{fill:#c98500}.s9{fill:#6b6a64}.ci{stroke:#f0efec}.lab{fill:#1a1a19}}</style>
+<rect class="bg" width="960" height="890" rx="12"/>
+<text class="t1" x="32" y="44" font-size="20" font-weight="650">Winding direction called from the surface prediction, 27 scroll volumes</text>
+<text class="t2" x="32" y="68" font-size="13">Share of sheet-chain votes. A call needs 5 votes and a share of 0.8; otherwise the tool abstains. Model output.</text>
+<rect class="s1" x="176" y="84" width="12" height="12" rx="3"/>
+<text class="t2" x="194" y="95" font-size="12.5">votes for ACW</text>
+<rect class="s0" x="300" y="84" width="12" height="12" rx="3"/>
+<text class="t2" x="318" y="95" font-size="12.5">votes for CW</text>
+<rect class="s9" x="412" y="84" width="12" height="12" rx="3"/>
+<text class="t2" x="430" y="95" font-size="12.5">abstained</text>
+<text class="t2" x="670" y="95" font-size="12.5">ACW : CW</text>
+<text class="t2" x="772" y="95" font-size="12.5">call</text>
+<text class="t2" x="862" y="95" font-size="12.5">catalog</text>
+<text class="t1" x="32" y="130" font-size="13" font-weight="650">Catalog direction known, not used to develop the rule</text>
+<text class="t1" x="32" y="154" font-size="13">PHerc0175B</text>
+<rect class="s1" x="235.9" y="142" width="183.1" height="16" rx="3"><title>PHerc0175B: 54 ACW, 5 CW, ACW</title></rect>
+<rect class="s0" x="421" y="142" width="16.9" height="16" rx="3"><title>PHerc0175B: 54 ACW, 5 CW, ACW</title></rect>
+<text class="t1" x="670" y="154" font-size="13">54 : 5</text>
+<text class="t1" x="772" y="154" font-size="13">ACW</text>
+<text class="t1" x="862" y="154" font-size="13">ACW</text>
+<text class="t1" x="32" y="178" font-size="13">PHerc0257</text>
+<rect class="s1" x="385.7" y="166" width="33.3" height="16" rx="3"><title>PHerc0257: 2 ACW, 10 CW, CW</title></rect>
+<rect class="s0" x="421" y="166" width="166.7" height="16" rx="3"><title>PHerc0257: 2 ACW, 10 CW, CW</title></rect>
+<text class="t1" x="670" y="178" font-size="13">2 : 10</text>
+<text class="t1" x="772" y="178" font-size="13">CW</text>
+<text class="t1" x="862" y="178" font-size="13">CW</text>
+<text class="t1" x="32" y="202" font-size="13">PHerc0268</text>
+<text class="t2" x="670" y="202" font-size="13">0 : 0</text>
+<text class="t2" x="772" y="202" font-size="13">abstain</text>
+<text class="t2" x="862" y="202" font-size="13">CW</text>
+<text class="t1" x="32" y="226" font-size="13">PHerc0306B</text>
+<rect class="s1" x="223.5" y="214" width="195.5" height="16" rx="3"><title>PHerc0306B: 521 ACW, 12 CW, ACW</title></rect>
+<rect class="s0" x="421" y="214" width="4.5" height="16" rx="3"><title>PHerc0306B: 521 ACW, 12 CW, ACW</title></rect>
+<text class="t1" x="670" y="226" font-size="13">521 : 12</text>
+<text class="t1" x="772" y="226" font-size="13">ACW</text>
+<text class="t1" x="862" y="226" font-size="13">ACW</text>
+<text class="t1" x="32" y="250" font-size="13">PHerc0343</text>
+<rect class="s1" x="413.9" y="238" width="5.1" height="16" rx="3"><title>PHerc0343: 11 ACW, 421 CW, CW</title></rect>
+<rect class="s0" x="421" y="238" width="194.9" height="16" rx="3"><title>PHerc0343: 11 ACW, 421 CW, CW</title></rect>
+<text class="t1" x="670" y="250" font-size="13">11 : 421</text>
+<text class="t1" x="772" y="250" font-size="13">CW</text>
+<text class="t1" x="862" y="250" font-size="13">CW</text>
+<text class="t1" x="32" y="274" font-size="13">PHerc0358</text>
+<rect class="s1" x="219.0" y="262" width="200.0" height="16" rx="3"><title>PHerc0358: 5 ACW, 0 CW, ACW</title></rect>
+<text class="t1" x="670" y="274" font-size="13">5 : 0</text>
+<text class="t1" x="772" y="274" font-size="13">ACW</text>
+<text class="t1" x="862" y="274" font-size="13">ACW</text>
+<text class="t1" x="32" y="298" font-size="13">PHerc0483A</text>
+<rect class="s9" x="219.0" y="286" width="200.0" height="16" rx="3"><title>PHerc0483A: 3 ACW, 0 CW, abstain</title></rect>
+<text class="t2" x="670" y="298" font-size="13">3 : 0</text>
+<text class="t2" x="772" y="298" font-size="13">abstain</text>
+<text class="t2" x="862" y="298" font-size="13">ACW</text>
+<text class="t1" x="32" y="322" font-size="13">PHerc0483B</text>
+<rect class="s1" x="392.7" y="310" width="26.3" height="16" rx="3"><title>PHerc0483B: 5 ACW, 33 CW, CW</title></rect>
+<rect class="s0" x="421" y="310" width="173.7" height="16" rx="3"><title>PHerc0483B: 5 ACW, 33 CW, CW</title></rect>
+<text class="t1" x="670" y="322" font-size="13">5 : 33</text>
+<text class="t1" x="772" y="322" font-size="13">CW</text>
+<text class="t1" x="862" y="322" font-size="13">CW</text>
+<text class="t1" x="32" y="346" font-size="13">PHerc0800</text>
+<rect class="s0" x="421" y="334" width="200.0" height="16" rx="3"><title>PHerc0800: 0 ACW, 36 CW, CW</title></rect>
+<text class="t1" x="670" y="346" font-size="13">0 : 36</text>
+<text class="t1" x="772" y="346" font-size="13">CW</text>
+<text class="t1" x="862" y="346" font-size="13">CW</text>
+<text class="t1" x="32" y="370" font-size="13">PHerc0814</text>
+<rect class="s1" x="236.2" y="358" width="182.8" height="16" rx="3"><title>PHerc0814: 53 ACW, 5 CW, ACW</title></rect>
+<rect class="s0" x="421" y="358" width="17.2" height="16" rx="3"><title>PHerc0814: 53 ACW, 5 CW, ACW</title></rect>
+<text class="t1" x="670" y="370" font-size="13">53 : 5</text>
+<text class="t1" x="772" y="370" font-size="13">ACW</text>
+<text class="t1" x="862" y="370" font-size="13">ACW</text>
+<text class="t1" x="32" y="394" font-size="13">PHerc0826</text>
+<rect class="s1" x="222.8" y="382" width="196.2" height="16" rx="3"><title>PHerc0826: 103 ACW, 2 CW, ACW</title></rect>
+<rect class="s0" x="421" y="382" width="3.8" height="16" rx="3"><title>PHerc0826: 103 ACW, 2 CW, ACW</title></rect>
+<text class="t1" x="670" y="394" font-size="13">103 : 2</text>
+<text class="t1" x="772" y="394" font-size="13">ACW</text>
+<text class="t1" x="862" y="394" font-size="13">ACW</text>
+<text class="t1" x="32" y="418" font-size="13">PHerc0841</text>
+<rect class="s1" x="226.3" y="406" width="192.7" height="16" rx="3"><title>PHerc0841: 451 ACW, 17 CW, ACW</title></rect>
+<rect class="s0" x="421" y="406" width="7.3" height="16" rx="3"><title>PHerc0841: 451 ACW, 17 CW, ACW</title></rect>
+<text class="t1" x="670" y="418" font-size="13">451 : 17</text>
+<text class="t1" x="772" y="418" font-size="13">ACW</text>
+<text class="t1" x="862" y="418" font-size="13">ACW</text>
+<text class="t1" x="32" y="442" font-size="13">PHerc0846B</text>
+<rect class="s9" x="269.0" y="430" width="150.0" height="16" rx="3"><title>PHerc0846B: 3 ACW, 1 CW, abstain</title></rect>
+<rect class="s9" x="421" y="430" width="50.0" height="16" rx="3"><title>PHerc0846B: 3 ACW, 1 CW, abstain</title></rect>
+<text class="t2" x="670" y="442" font-size="13">3 : 1</text>
+<text class="t2" x="772" y="442" font-size="13">abstain</text>
+<text class="t2" x="862" y="442" font-size="13">CW</text>
+<text class="t1" x="32" y="466" font-size="13">PHerc1447</text>
+<rect class="s1" x="232.0" y="454" width="187.0" height="16" rx="3"><title>PHerc1447: 331 ACW, 23 CW, ACW</title></rect>
+<rect class="s0" x="421" y="454" width="13.0" height="16" rx="3"><title>PHerc1447: 331 ACW, 23 CW, ACW</title></rect>
+<text class="t1" x="670" y="466" font-size="13">331 : 23</text>
+<text class="t1" x="772" y="466" font-size="13">ACW</text>
+<text class="t1" x="862" y="466" font-size="13">ACW</text>
+<text class="t1" x="32" y="490" font-size="13">PHercMANB</text>
+<rect class="s1" x="394.0" y="478" width="25.0" height="16" rx="3"><title>PHercMANB: 1 ACW, 7 CW, CW</title></rect>
+<rect class="s0" x="421" y="478" width="175.0" height="16" rx="3"><title>PHercMANB: 1 ACW, 7 CW, CW</title></rect>
+<text class="t1" x="670" y="490" font-size="13">1 : 7</text>
+<text class="t1" x="772" y="490" font-size="13">CW</text>
+<text class="t1" x="862" y="490" font-size="13">CW</text>
+<line class="axis" x1="420" x2="420" y1="138" y2="498"/>
+<text class="t1" x="32" y="520" font-size="13" font-weight="650">No direction in the catalog</text>
+<text class="t1" x="32" y="544" font-size="13">PHerc0125</text>
+<text class="t2" x="670" y="544" font-size="13">0 : 0</text>
+<text class="t2" x="772" y="544" font-size="13">abstain</text>
+<text class="t2" x="862" y="544" font-size="13">none</text>
+<text class="t1" x="32" y="568" font-size="13">PHerc0490A</text>
+<rect class="s1" x="395.5" y="556" width="23.5" height="16" rx="3"><title>PHerc0490A: 2 ACW, 15 CW, CW</title></rect>
+<rect class="s0" x="421" y="556" width="176.5" height="16" rx="3"><title>PHerc0490A: 2 ACW, 15 CW, CW</title></rect>
+<text class="t1" x="670" y="568" font-size="13">2 : 15</text>
+<text class="t1" x="772" y="568" font-size="13">CW</text>
+<text class="t2" x="862" y="568" font-size="13">none</text>
+<text class="t1" x="32" y="592" font-size="13">PHerc0490B</text>
+<text class="t2" x="670" y="592" font-size="13">0 : 0</text>
+<text class="t2" x="772" y="592" font-size="13">abstain</text>
+<text class="t2" x="862" y="592" font-size="13">none</text>
+<text class="t1" x="32" y="616" font-size="13">PHerc0846A</text>
+<rect class="s0" x="421" y="604" width="200.0" height="16" rx="3"><title>PHerc0846A: 0 ACW, 229 CW, CW</title></rect>
+<text class="t1" x="670" y="616" font-size="13">0 : 229</text>
+<text class="t1" x="772" y="616" font-size="13">CW</text>
+<text class="t2" x="862" y="616" font-size="13">none</text>
+<text class="t1" x="32" y="640" font-size="13">PHerc1203</text>
+<rect class="s1" x="412.5" y="628" width="6.5" height="16" rx="3"><title>PHerc1203: 6 ACW, 179 CW, CW</title></rect>
+<rect class="s0" x="421" y="628" width="193.5" height="16" rx="3"><title>PHerc1203: 6 ACW, 179 CW, CW</title></rect>
+<text class="t1" x="670" y="640" font-size="13">6 : 179</text>
+<text class="t1" x="772" y="640" font-size="13">CW</text>
+<text class="t2" x="862" y="640" font-size="13">none</text>
+<text class="t1" x="32" y="664" font-size="13">PHercMAN5</text>
+<rect class="s9" x="352.3" y="652" width="66.7" height="16" rx="3"><title>PHercMAN5: 2 ACW, 4 CW, abstain</title></rect>
+<rect class="s9" x="421" y="652" width="133.3" height="16" rx="3"><title>PHercMAN5: 2 ACW, 4 CW, abstain</title></rect>
+<text class="t2" x="670" y="664" font-size="13">2 : 4</text>
+<text class="t2" x="772" y="664" font-size="13">abstain</text>
+<text class="t2" x="862" y="664" font-size="13">none</text>
+<line class="axis" x1="420" x2="420" y1="528" y2="672"/>
+<text class="t1" x="32" y="694" font-size="13" font-weight="650">Used to develop the rule</text>
+<text class="t1" x="32" y="718" font-size="13">PHerc0175A</text>
+<rect class="s1" x="220.5" y="706" width="198.5" height="16" rx="3"><title>PHerc0175A: 2282 ACW, 17 CW, ACW</title></rect>
+<rect class="s0" x="421" y="706" width="1.5" height="16" rx="3"><title>PHerc0175A: 2282 ACW, 17 CW, ACW</title></rect>
+<text class="t1" x="670" y="718" font-size="13">2282 : 17</text>
+<text class="t1" x="772" y="718" font-size="13">ACW</text>
+<text class="t1" x="862" y="718" font-size="13">ACW</text>
+<text class="t1" x="32" y="742" font-size="13">PHerc0191</text>
+<rect class="s0" x="421" y="730" width="200.0" height="16" rx="3"><title>PHerc0191: 0 ACW, 14 CW, CW</title></rect>
+<text class="t1" x="670" y="742" font-size="13">0 : 14</text>
+<text class="t1" x="772" y="742" font-size="13">CW</text>
+<text class="t1" x="862" y="742" font-size="13">CW</text>
+<text class="t1" x="32" y="766" font-size="13">PHerc0211</text>
+<rect class="s1" x="233.3" y="754" width="185.7" height="16" rx="3"><title>PHerc0211: 26 ACW, 2 CW, ACW</title></rect>
+<rect class="s0" x="421" y="754" width="14.3" height="16" rx="3"><title>PHerc0211: 26 ACW, 2 CW, ACW</title></rect>
+<text class="t1" x="670" y="766" font-size="13">26 : 2</text>
+<text class="t1" x="772" y="766" font-size="13">ACW</text>
+<text class="t1" x="862" y="766" font-size="13">ACW</text>
+<text class="t1" x="32" y="790" font-size="13">PHerc0813</text>
+<rect class="s0" x="421" y="778" width="200.0" height="16" rx="3"><title>PHerc0813: 0 ACW, 14 CW, CW</title></rect>
+<text class="t1" x="670" y="790" font-size="13">0 : 14</text>
+<text class="t1" x="772" y="790" font-size="13">CW</text>
+<text class="t1" x="862" y="790" font-size="13">CW</text>
+<text class="t1" x="32" y="814" font-size="13">PHerc1218</text>
+<rect class="s9" x="333.3" y="802" width="85.7" height="16" rx="3"><title>PHerc1218: 3 ACW, 4 CW, abstain</title></rect>
+<rect class="s9" x="421" y="802" width="114.3" height="16" rx="3"><title>PHerc1218: 3 ACW, 4 CW, abstain</title></rect>
+<text class="t2" x="670" y="814" font-size="13">3 : 4</text>
+<text class="t2" x="772" y="814" font-size="13">abstain</text>
+<text class="t2" x="862" y="814" font-size="13">CW</text>
+<text class="t1" x="32" y="838" font-size="13">PHerc1545</text>
+<rect class="s1" x="242.4" y="826" width="176.6" height="16" rx="3"><title>PHerc1545: 68 ACW, 9 CW, ACW</title></rect>
+<rect class="s0" x="421" y="826" width="23.4" height="16" rx="3"><title>PHerc1545: 68 ACW, 9 CW, ACW</title></rect>
+<text class="t1" x="670" y="838" font-size="13">68 : 9</text>
+<text class="t1" x="772" y="838" font-size="13">ACW</text>
+<text class="t1" x="862" y="838" font-size="13">ACW</text>
+<line class="axis" x1="420" x2="420" y1="702" y2="846"/>
+<text class="t2" x="32" y="874" font-size="11.5">Numbers: scripts/spiralsense/winding-directions.csv, runs of 20 and 21 December 2026. The bar shows the share, not the number of votes.</text></svg>

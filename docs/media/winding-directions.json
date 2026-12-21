@@ -1,0 +1,37 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "winding-directions",
+  "label": "Chart",
+  "claim_label": "Model output: winding direction called from the m7 surface prediction, against the open-data catalog where it gives one",
+  "alt": "One row per scroll volume: 20 of 27 called CW or ACW from sheet-chain votes, the rest abstained; every call that has a catalog direction agrees with it.",
+  "caption": "Share of sheet-chain votes for each winding direction, 27 scroll volumes. Model output; geometry, not a reading.",
+  "license": "Apache-2.0",
+  "release_id": null,
+  "data": {
+    "source": "scripts/spiralsense/winding-directions.csv",
+    "source_sha256": "180efeea0d3883b82a2d9b1a53ed3d157d2c4e900c8d875766339adb6f94d43f",
+    "credit": "Vesuvius Challenge open data, CC BY-NC 4.0 (the predictions read)"
+  },
+  "outputs": [
+    {
+      "file": "winding-directions.svg",
+      "bytes": 14026,
+      "sha256": "18b483eb7cd02cd1fbb7a88abf2a28f4f4923c2bde82cd4b973ff443348381ed",
+      "width": 960,
+      "height": 890,
+      "kind": "svg"
+    }
+  ],
+  "made": "2026-12-21",
+  "command": "python scripts/media/winddir_chart.py scripts/spiralsense/winding-directions.csv docs/media",
+  "tool": {
+    "scripts": [
+      "scripts/media/common.py",
+      "scripts/media/labelsnap_chart.py",
+      "scripts/media/winddir_chart.py"
+    ],
+    "scripts_sha256": "8c85c2c070289c57bb0dc236d6cd3b06326d40b4661938c9ff875a5d3b532426",
+    "base_commit": "9c8933eba86f22eb3762254593edf8f556efef19"
+  },
+  "colors": "categorical slots 1 and 2 of the palette of greek-restoration-by-gap-length.svg (blue, orange), neutral gray for abstentions; dark mode through prefers-color-scheme"
+}

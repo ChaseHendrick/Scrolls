@@ -75,7 +75,7 @@ It worked when `call` is CW or ACW. PHerc0343 is CW in the catalog. The blind te
 | Abstained | 3 |
 | Truth among the 12 | 5 CW, 7 ACW |
 
-One-sided binomial p = 0.5^9 = 0.0020 (bar p < 0.01). Since the truth was mixed, always answering one way could not pass. 7 of the 12 scrolls had been scored by earlier direction tests that failed or did not resolve, so they are reused truth; the result is never called held out. The four scored scrolls that are not prize-eligible, with the planes that voted out of 400: PHerc0306B ACW (113), PHerc0343 CW (83), PHerc0814 ACW (50), PHerc0841 ACW (153), all right. The other eight are prize-eligible and not named here.
+One-sided binomial p = 0.5^9 = 0.0020 (bar p < 0.01). Since the truth was mixed, always answering one way could not pass. 7 of the 12 scrolls had been scored by earlier direction tests that failed or did not resolve, so they are reused truth; the result is never called held out. The four scored scrolls that are not prize-eligible, with the planes that voted out of 400: PHerc0306B ACW (113), PHerc0343 CW (83), PHerc0814 ACW (50), PHerc0841 ACW (153), all right. The other eight are in [winddir's table](winddir.md#the-directions-so-far), which was run later with an automatic pitch, so its vote counts differ.
 
 **The controls.** `--mirror` flips each plane and the center line, so the call must flip; `--symmetric` makes the mirrored call the exact opposite by construction. The self-test runs a squashed, rotated, broken Archimedean spiral of each sense (each must vote its own way only) and a set of closed rings (which must not vote).
 
@@ -188,10 +188,12 @@ Measured: 72 s for 24 planes of PHerc0343 on a 4-core cloud container (2026-11-1
 
 ## History
 
+- 2026-12-21: a plane with no sheet pieces gives no chains instead of stopping the run; every recorded vote is unchanged (on top of `6cf5899`).
 - 2026-11-17: released v1.0, the rule of the blind test (16 Nov 2026) ([#358](https://github.com/ChaseHendrick/Scrolls/pull/358), `5760897`).
 
 ## Related
 
+- [winddir.md](winddir.md): the same rule as one command, with the pitch and z range worked out for you and a table of directions for 27 volumes.
 - [ringleader.md](ringleader.md): labels every sheet in a slice with its winding; uses the same m7 input.
 - [Center Finder](https://huggingface.co/datasets/SharpMeow/vesuvius-center-lines): center lines it needs.
 - `slicechains_1116` in [results.json](../results.json): the blind test's counts.
