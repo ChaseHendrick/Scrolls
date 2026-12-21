@@ -44,7 +44,8 @@ import time
 
 from . import scrollsim2 as s2
 
-VERSION = 2                    # 2 (Dec 2026): ink_reach, the ink-eligible mask, on every crop
+VERSION = 3                    # 3 (21 Dec 2026): the text block sits in the middle of the page (center_page)
+                               # 2 (Dec 2026): ink_reach, the ink-eligible mask, on every crop
 CROP = 256                     # the prize's largest crop edge, voxels
 MIN_SHEET = 0.12               # least share of sheet voxels a crop holds (coarse check before rendering)
 COARSE = 16                    # grid step of the coarse pre-render check, voxels
@@ -138,10 +139,24 @@ def ink_draws(rng):
     }
 
 
-def sample_scroll(seed, real=None):
+def center_page(over):
+    """The ink_margin that puts OVER's text block in the middle of the page height: the same whole lines, with the
+    blank left over split evenly above and below. The writer fills a page from its top margin, so until version 3 the
+    whole remainder lay at high z and height in a crop hinted at ink."""
+    Z, L, line, m = float(over["shape"][0]), float(over["ink_letter"]), float(over["ink_line"]), float(over["ink_margin"])
+    room = Z - 2 * m
+    if room < L:                                       # no line fits: a blank page stays as drawn
+        return m
+    block = ((room - L) // line) * line + L
+    return 0.5 * (Z - block) - 1e-6                    # a hair under, so rounding never drops the last line
+
+
+def sample_scroll(seed, real=None, center=True):
     """The scrollsim2 parameters (an OVER dict) of synthetic scroll SEED. REAL, when given, is a dict with
     `library` (a texture library .npz path) and `nps` (a measured noise spectrum as `--set nps`); a share REAL_SHARE
-    of seeds take them. Every draw comes from SEED alone, so the same seed gives the same scroll on any machine."""
+    of seeds take them. Every draw comes from SEED alone, so the same seed gives the same scroll on any machine.
+    CENTER (version 3) sets the margin with center_page; False gives the version 1 and 2 page, to rebuild an older
+    shard."""
     np = _np()
     rng = np.random.default_rng([int(seed), 3101])
     squash = _u(rng, 0.3, 0.85)                       # crushing: 1 round, 0.3 flat
@@ -178,6 +193,8 @@ def sample_scroll(seed, real=None):
         g = _u(rng, 0.3, 0.7)
         over.update({"library": str(real["library"]), "lib_gain": _u(rng, 0.5, 1.0),
                      "nps": [round(x * g, 4) for x in real["nps"]]})
+    if center:
+        over["ink_margin"] = center_page(over)
     s2.params(over)                                    # scrollsim2's own refusals
     return over
 

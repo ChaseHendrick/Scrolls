@@ -232,7 +232,7 @@ class TestDefaultsUnchanged(unittest.TestCase):
         sc.prepare()
         ct, lab, _, ink = sc.scan_block(16, 32, 40, 104, 40, 104, with_ink=True)
         got = {"s2": _h(ct, lab, ink),
-               "i3": hashlib.sha256(json.dumps([i3.sample_scroll(s) for s in range(5)],
+               "i3": hashlib.sha256(json.dumps([i3.sample_scroll(s, center=False) for s in range(5)],
                                                sort_keys=True).encode()).hexdigest()[:16]}
         for kind in ("hairpin", "crack", "mush"):
             _, r, ct = hc.volume(kind, 4, shape=(16, 48, 48))
