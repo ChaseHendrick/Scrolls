@@ -140,5 +140,176 @@ class TestAgainstAServer(unittest.TestCase):
             self.assertEqual((out / "k").read_bytes(), b"0123456789")
 
 
+class Flaky:
+    """Fails with each exception in turn, raised when opened ("open", exc) or while the body is read
+    ("read", exc), then answers body."""
+
+    def __init__(self, failures, body=b"0123456789"):
+        self.failures, self.body, self.calls = list(failures), body, 0
+
+    def __call__(self, req, timeout=None):
+        self.calls += 1
+        if self.failures:
+            when, exc = self.failures.pop(0)
+            if when == "open":
+                raise exc
+            return _BadBody(self.body[:3], exc)
+        return _Body(self.body)
+
+
+class _Body(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        self.close()
+
+
+class _BadBody(_Body):
+    def __init__(self, head, exc):
+        super().__init__(head)
+        self.exc = exc
+
+    def read(self, *a):
+        raise self.exc
+
+
+def reset():
+    return ConnectionResetError(54, "Connection reset by peer")
+
+
+class TestTransient(unittest.TestCase):
+    """A reset, aborted or refused connection, a timeout or a cut body is asked again; an HTTP answer never is, beyond a false 404."""
+
+    def test_which_failures_are_transient(self):
+        import errno
+        import http.client
+        import socket
+        yes = [reset(), ConnectionAbortedError(), ConnectionRefusedError(), TimeoutError(), socket.timeout("t"),
+               http.client.IncompleteRead(b"abc", 7), http.client.RemoteDisconnected("closed"),
+               OSError(errno.ECONNRESET, "reset"), OSError(errno.ETIMEDOUT, "timed out"),
+               urllib.error.URLError(reset()), urllib.error.URLError(socket.timeout("timed out")),
+               urllib.error.URLError(ConnectionRefusedError(61, "refused"))]
+        no = [http_error(500, b"oops"), http_error(503, b"slow down"), http_error(404, NOKEY),
+              urllib.error.URLError("unknown url type"), urllib.error.URLError(socket.gaierror(8, "no host")),
+              OSError(errno.ENOENT, "no file"), ValueError("x"), http.client.InvalidURL("x")]
+        for exc in yes:
+            self.assertTrue(s3retry.transient(exc), repr(exc))
+        for exc in no:
+            self.assertFalse(s3retry.transient(exc), repr(exc))
+
+    def test_open_url_asks_again_after_a_reset(self):
+        op, count = Flaky([("open", urllib.error.URLError(reset())), ("open", TimeoutError())]), {}
+        resp = s3retry.open_url("u", op, sleep=lambda s: None, counter=count)
+        self.assertEqual((resp.read(), op.calls, count["transient"]), (b"0123456789", 3, 2))
+
+    def test_the_same_backoff_and_four_tries(self):
+        waits = []
+        op = Flaky([("open", urllib.error.URLError(reset()))] * 20)
+        with self.assertRaises(urllib.error.URLError) as cm:
+            s3retry.open_url("u", op, sleep=waits.append)
+        self.assertIsInstance(cm.exception.reason, ConnectionResetError)
+        self.assertEqual(op.calls, s3retry.NETWORK_TRIES)          # a host that never answers costs four timeouts, not ten
+        self.assertEqual(waits, [s3retry._backoff(a) for a in range(s3retry.NETWORK_TRIES - 1)])
+        op = Flaky([("open", reset())] * 3)
+        with self.assertRaises(ConnectionResetError):
+            s3retry.open_url("u", op, tries=3, sleep=lambda s: None)
+        self.assertEqual(op.calls, 3)
+
+    def test_http_answers_are_not_retried(self):
+        for code, body in ((500, b"oops"), (503, b"slow"), (403, b"denied"), (404, NOKEY)):
+            for call in (s3retry.open_url, s3retry.read_url):
+                op = Opener([(code, body), b"data"])
+                with self.assertRaises(urllib.error.HTTPError) as cm:
+                    call("u", op, sleep=lambda s: None)
+                self.assertEqual((cm.exception.code, op.calls), (code, 1))
+
+    def test_other_failures_are_not_retried(self):
+        import socket
+        for exc in (urllib.error.URLError(socket.gaierror(8, "no host")), ValueError("bad url")):
+            op = Flaky([("open", exc)])
+            with self.assertRaises(type(exc)):
+                s3retry.read_url("u", op, sleep=lambda s: None)
+            self.assertEqual(op.calls, 1)
+
+    def test_read_url_asks_again_when_the_body_is_cut(self):
+        import http.client
+        op, count = Flaky([("read", http.client.IncompleteRead(b"012", 7)), ("read", reset()),
+                           ("open", urllib.error.URLError(reset()))]), {}
+        self.assertEqual(s3retry.read_url("u", op, sleep=lambda s: None, counter=count), b"0123456789")
+        self.assertEqual((op.calls, count["transient"]), (4, 3))
+        op = Flaky([("read", reset())] * 4)
+        with self.assertRaises(ConnectionResetError):
+            s3retry.read_url("u", op, tries=4, sleep=lambda s: None)
+        self.assertEqual(op.calls, 4)
+
+    def test_read_url_mixes_false_404s_and_resets_in_one_budget(self):
+        calls = []
+
+        def op(req, timeout=None):
+            calls.append(1)
+            if len(calls) == 1:
+                raise http_error(404, BUCKET)
+            if len(calls) == 2:
+                raise urllib.error.URLError(reset())
+            return _Body(b"ok")
+        count = {}
+        self.assertEqual(s3retry.read_url("u", op, sleep=lambda s: None, counter=count), b"ok")
+        self.assertEqual(count, {"false_404": 1, "transient": 1})
+
+    def test_a_cut_body_from_a_real_server_is_asked_again(self):
+        import http.server
+        import threading
+        hits = []
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                hits.append(self.path)
+                self.send_response(200)
+                self.send_header("Content-Length", "10")
+                self.end_headers()
+                self.wfile.write(b"012" if len(hits) == 1 else b"0123456789")
+                self.wfile.flush()
+                self.close_connection = True
+
+            def log_message(self, *a):
+                pass
+
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            url = f"http://127.0.0.1:{srv.server_address[1]}/k"
+            count = {}
+            got = s3retry.read_url(url, fakes.no_proxy_opener(), timeout=10, sleep=lambda s: None, counter=count)
+            self.assertEqual((got, len(hits), count), (b"0123456789", 2, {"transient": 1}))
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+
+class TestCallers(unittest.TestCase):
+    """The bucket listing of kit fetch survives a dropped connection; downloads keep their own four tries."""
+    LIST = b"<L><Contents><Key>p/a/k</Key><Size>10</Size></Contents></L>"
+
+    def setUp(self):
+        from unittest import mock
+        p = mock.patch.object(s3retry, "_backoff", return_value=0)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_the_listing_survives_a_reset_and_a_cut_body(self):
+        op = Flaky([("open", urllib.error.URLError(reset())), ("read", reset())], self.LIST)
+        self.assertEqual(fetch.list_prefix("p/a", op, "https://bucket.example"), ("p/a/", [("p/a/k", 10)]))
+        self.assertEqual(op.calls, 3)
+
+    def test_a_dead_object_is_tried_four_times_not_forty(self):
+        op = Flaky([("open", reset())] * 100)
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaises(fetch.FetchError):
+            fetch.fetch_prefix("p/a", tmp, workers=1, opener=op, base="https://bucket.example",
+                               entries=[("p/a/k", 10)])
+        self.assertEqual(op.calls, 4)
+
+
 if __name__ == "__main__":
     unittest.main()

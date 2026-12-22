@@ -136,6 +136,14 @@ def _check_ids(row):
             raise BatchError(f"{k} id {str(row.get(k))[:80]!r} is not a safe name")
 
 
+def _read_cache(path):
+    """A cached JSON file's content, or None when it is missing or damaged (a write cut short), to be read again."""
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+
+
 def fetch_levels(row, cache_dir, get=scancatalog.http_get):
     """The volume's zarr levels, read once from its .zattrs and cached under cache_dir.
 
@@ -145,8 +153,9 @@ def fetch_levels(row, cache_dir, get=scancatalog.http_get):
         return None
     _check_ids(row)
     cache = _inside(cache_dir, Path(cache_dir) / "zattrs" / f"{row['sample']}_{row['volume']}.json")
-    if cache.is_file():
-        return json.loads(cache.read_text())
+    cached = _read_cache(cache)
+    if cached is not None:
+        return cached
     try:
         doc = json.loads(get(row["zarr_url"] + ".zattrs"))
     except (OSError, ValueError) as exc:
@@ -164,8 +173,9 @@ def fetch_shape(row, cache_dir, get=scancatalog.http_get):
         return None
     _check_ids(row)
     cache = _inside(cache_dir, Path(cache_dir) / "zattrs" / f"{row['sample']}_{row['volume']}.shape.json")
-    if cache.is_file():
-        return json.loads(cache.read_text())
+    cached = _read_cache(cache)
+    if cached is not None:
+        return cached
     try:
         shape = json.loads(get(row["zarr_url"] + "0/.zarray"))["shape"]
     except (OSError, ValueError, KeyError):

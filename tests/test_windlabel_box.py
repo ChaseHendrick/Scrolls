@@ -221,6 +221,14 @@ class TestWindlabelBox(unittest.TestCase):
                     self.assertEqual(rc, 2)
                     self.assertIn(why, err)
                     self.assertFalse((out / "chains.json").exists())
+            for k, text in enumerate(("not json", "[[1, 0, 0, 0], [0, 1]]", '{"matrix": [["a"]]}')):
+                bad = d / f"base-{k}.json"
+                bad.write_text(text)
+                with self.subTest(base_affine=text):
+                    rc, _, err = run(["--prediction", pred, "--grad-mag", gm, "--umbilicus", umb, "--point",
+                                      "120,120,24", "--base-affine", str(bad), "--out", str(d / "bad-affine")])
+                    self.assertEqual(rc, 2)
+                    self.assertIn(f"base-{k}.json", err)
             for point, box, seeds in (("1,2", "512", "200"), ("1,2,3", "0", "200"), ("1,2,3", "512", "x")):
                 rc, _, _ = run(["--prediction", pred, "--grad-mag", gm, "--umbilicus", umb, "--point", point,
                                 "--box", box, "--seeds", seeds, "--out", str(d / "bad")])

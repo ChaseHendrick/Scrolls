@@ -55,8 +55,8 @@ def load_jobs(path=None):
 def modal_gpu(count=1, fallback=True, cuda13=True):
     """The `gpu=` value for a new Modal Function: B300 first, then the fallbacks, `count` per container.
 
-    B300 runs only images built for CUDA 13.1 or newer (torch cu130 or later). For an image built
-    for CUDA 12 (cu128 and older) pass cuda13=False: the list then starts at B200 and leaves B300 out.
+    B300 runs only images built for CUDA 13.1 or newer (torch cu132 or later; a cu130 wheel is CUDA 13.0
+    and does not qualify). For any older image pass cuda13=False: the list then starts at B200 and leaves B300 out.
     """
     if not 1 <= count <= 8:
         raise ValueError("Modal allows 1 to 8 of these GPUs per container")

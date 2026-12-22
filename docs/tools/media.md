@@ -476,6 +476,7 @@ The sidecar (`common.write_sidecar`, schema `scrolls-media/1`):
 | `NAME is not on PATH; install it (macOS: brew install NAME)` | ffmpeg or gifsicle is missing | Install it |
 | `no PNG frames in` | The frames folder has no PNG | Capture first |
 | `frame names must end in a number, such as frame-00000.png, not` | A frame name without a trailing number | Rename the frames |
+| `NAME is missing in FRAMES; number the frames without gaps` | `encode.py`: a number is missing in the frame sequence, where ffmpeg would end the clip early | Restore or renumber the frames |
 | `give --mp4, --gif or both` | Neither output was asked for | Add one |
 | `unknown recipe keys` | A recipe key outside `RECIPE_KEYS` | Remove it |
 | `name is lowercase letters, digits and hyphens, such as umbilicus-hero` | A bad recipe name | Rename it |
@@ -485,6 +486,7 @@ The sidecar (`common.write_sidecar`, schema `scrolls-media/1`):
 | `the recipe needs` | A recipe without `name` or `scene` | Add it |
 | `--out-dir is required unless --check` | No output folder | Give `--out-dir` |
 | `need at least 2 frames of at least 64 x 64 pixels` | `sweep.py` asked for too few or too small frames | Raise `--frames`, `--width` or `--height` |
+| `the frame must be at least as wide as it is tall: the cross-section fills a square on the left` | `sweep.py` with `--width` under `--height` | Raise `--width` |
 | `no scene 'NAME'; scenes: ...` (as `hero: no scene ...`, exit 2) | A recipe names a scene that `scenes.py` lacks | Use a name from `scenes.SCENES` |
 
 ## How it works

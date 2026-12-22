@@ -85,10 +85,6 @@ class LoaderTest(unittest.TestCase):
                     whole.sampler(bad)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 @unittest.skipUnless(HAVE, "needs numpy and scipy")
 class EarlierManifestTest(unittest.TestCase):
     def test_a_dataset_planned_before_the_new_fields_still_works(self):
@@ -109,3 +105,7 @@ class EarlierManifestTest(unittest.TestCase):
             self.assertGreater(len(sf.Patches(out)), 0)
             with self.assertRaises(sf.FarmError):                                # a real change is still refused
                 sf.plan(dict(plain, seed=plain["seed"] + 1), out)
+
+
+if __name__ == "__main__":
+    unittest.main()

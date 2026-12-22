@@ -178,5 +178,24 @@ class RankFastPathTest(unittest.TestCase):
                 self.assertSameBits(got[1], want[1])
 
 
+@unittest.skipIf(tifffile is None, "numpy and tifffile are needed for kit ensemble")
+class NonFiniteTest(unittest.TestCase):
+    def test_a_nan_neither_sets_the_scale_nor_counts_as_a_prediction(self):
+        for bad in (np.nan, np.inf):
+            a = np.array([[0.9, 0.4], [bad, 0.2]], np.float32) * 255     # a float map on 0 to 255
+            b = np.array([[0.9, 0.4], [0.5, 0.2]], np.float32)
+            for method in ensemble.METHODS:
+                out, valid = ensemble.combine([a, b], method)
+                self.assertEqual(valid.tolist(), [[True, True], [False, True]])
+                self.assertEqual(out[1, 0], 0.0)
+            out, _ = ensemble.combine([a, b])
+            np.testing.assert_allclose(out, [[0.9, 0.4], [0.0, 0.2]], atol=1e-6)
+
+    def test_a_slight_overshoot_of_1_is_still_a_0_to_1_map(self):
+        a = np.array([[1.0004, 0.5]], np.float32)
+        out, _ = ensemble.combine([a, a])
+        np.testing.assert_allclose(out, [[1.0, 0.5]], atol=1e-6)
+
+
 if __name__ == "__main__":
     unittest.main()

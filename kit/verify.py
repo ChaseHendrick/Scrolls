@@ -17,6 +17,8 @@ import math
 
 DEFAULT_TOLERANCE = 2
 DEFAULT_MAX_FRACTION = 1e-4
+UNIT_SLACK = 1e-3          # a float map within -0.001 to 1.001 still reads as 0 to 1
+NEAR_UNIT = 1.5     # a float map with 99 % of its nonzero pixels this close to 0 is a 0 to 1 map with strays
 ROWS_PER_BLOCK = 1024
 
 PASS = "pass"
@@ -71,8 +73,9 @@ def load_map(path):
     return array
 
 
-def compare(reference, candidate, tolerance=DEFAULT_TOLERANCE):
-    """Statistics of candidate minus reference, computed in row blocks to bound memory."""
+def compare(reference, candidate, tolerance=DEFAULT_TOLERANCE, factor=1.0):
+    """Statistics of candidate minus reference, computed in row blocks to bound memory. Both maps are multiplied by
+    factor first (255 puts two 0 to 1 maps on the gray levels the tolerance counts)."""
     np = _numpy()
     if reference.shape != candidate.shape:
         return {"shape_match": False, "reference_shape": list(reference.shape),
@@ -83,8 +86,8 @@ def compare(reference, candidate, tolerance=DEFAULT_TOLERANCE):
     over = 0
     sx = sy = sxx = syy = sxy = 0.0
     for start in range(0, reference.shape[0], ROWS_PER_BLOCK):
-        a = reference[start:start + ROWS_PER_BLOCK].astype(np.float64)
-        b = candidate[start:start + ROWS_PER_BLOCK].astype(np.float64)
+        a = reference[start:start + ROWS_PER_BLOCK].astype(np.float64) * factor
+        b = candidate[start:start + ROWS_PER_BLOCK].astype(np.float64) * factor
         d = np.abs(b - a)
         # NaN or inf in one map and not the other is a disagreement: d is then NaN or inf, and
         # max() and "d > tolerance" would both pass a NaN by. Equal values (inf and inf) or NaN in
@@ -133,6 +136,39 @@ def verdict(candidate_agrees, control_agrees=None):
     return PASS
 
 
+def _gray_factor(np, reference, candidate, control=None):
+    """255 when the reference is a float map in 0 to 1 (or 99 % of its nonzero pixels are within 1.5 of 0) and no map
+    is uint8 or uint16, so the tolerance counts gray levels as it does on villa's uint8
+    maps (on 0 to 1 a tolerance of 2 lets any candidate agree); else 1. A 0 to 1 map beside a
+    uint8 or uint16 map, or a uint8 beside a uint16 map, is refused: they differ by up to 255 everywhere. A float
+    map holding gray levels (0 to 255) may still be compared with a uint8 one, and a blank map with any."""
+    maps = [reference, candidate] + ([control] if control is not None else [])
+
+    def scale(m):
+        d = np.asarray(m).dtype
+        if d.kind == "u" and d.itemsize in (1, 2):
+            if not np.any(m):
+                return None                  # all zero: fits any scale
+            return "u8" if d.itemsize == 1 else "u16"
+        if d.kind != "f":
+            return None
+        v = np.asarray(m)
+        lo, hi = (float(np.fmin.reduce(v, axis=None)), float(np.fmax.reduce(v, axis=None))) if v.size else (0.0, 0.0)
+        if lo != lo or hi == 0:
+            return None                      # all NaN or all zero: fits any scale
+        if lo >= -UNIT_SLACK and hi <= 1 + UNIT_SLACK:
+            return "unit"
+        on = v[np.isfinite(v) & (v != 0)]    # an overshoot, a -1 for no data or a few stray pixels: still 0 to 1
+        return "near" if on.size and np.mean(np.abs(on) <= NEAR_UNIT) >= 0.99 else "float"
+    scales = [scale(m) for m in maps]
+    found = set(scales) - {None}
+    if ("unit" in found and found & {"u8", "u16"}) or {"u8", "u16"} <= found:
+        raise VerifyError(f"the maps are on different scales ({', '.join(sorted(found - {'near'}))}); compare maps of one scale "
+                          "(multiply a 0 to 1 map by 255 to put it on villa's uint8 grid)")
+    first = next((s for s in scales if s), None)           # the reference decides, or the next map when it is blank
+    return 255.0 if first in ("unit", "near") and not found & {"u8", "u16"} else 1.0
+
+
 def verify_arrays(reference, candidate, control=None, tolerance=DEFAULT_TOLERANCE,
                   max_fraction=DEFAULT_MAX_FRACTION):
     np = _numpy()
@@ -140,7 +176,10 @@ def verify_arrays(reference, candidate, control=None, tolerance=DEFAULT_TOLERANC
         # NaN at the same pixel counts as agreement, so an all-NaN candidate (both devices overflowing,
         # say) would agree with an all-NaN reference and any finite control would look caught
         raise VerifyError("the reference map has no finite values; a broken reference cannot show agreement")
-    result = {"candidate": compare(reference, candidate, tolerance), "max_fraction": max_fraction}
+    factor = _gray_factor(np, reference, candidate, control)
+    result = {"candidate": compare(reference, candidate, tolerance, factor), "max_fraction": max_fraction}
+    if factor != 1.0:
+        result["scaled_from_0_1"] = True
     result["candidate_agrees"] = agrees(result["candidate"], max_fraction)
     control_agrees = None
     if control is not None:
@@ -149,7 +188,7 @@ def verify_arrays(reference, candidate, control=None, tolerance=DEFAULT_TOLERANC
             # into a pass; it shows nothing about whether the comparison can fail.
             raise VerifyError(f"control shape {tuple(control.shape)} differs from the reference's "
                               f"{tuple(reference.shape)}; the control must be the same map made wrongly")
-        result["control"] = compare(reference, control, tolerance)
+        result["control"] = compare(reference, control, tolerance, factor)
         control_agrees = agrees(result["control"], max_fraction)
         result["control_agrees"] = control_agrees
     result["verdict"] = verdict(result["candidate_agrees"], control_agrees)

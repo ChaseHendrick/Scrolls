@@ -298,12 +298,18 @@ def check_ink(claim, results, where="claim", root=ROOT):
                                f"{beats.get('window')!r}: crop scores run higher than whole-map ones"))
         ci = beats.get("ci95")
         if ci:
-            if float(ci[0]) <= 0:
+            if not isinstance(ci, (list, tuple)) or len(ci) != 2:
+                raise IntegrityError(f"{where}: beats.ci95 must be two numbers [low, high], not {ci!r}")
+            low = _number(ci[0], "beats.ci95[0]")
+            high = _number(ci[1], "beats.ci95[1]")
+            if low is None or high is None or not low <= high:
+                raise IntegrityError(f"{where}: beats.ci95 must be two numbers [low, high], not {ci!r}")
+            if low <= 0:
                 out.append(_finding("ink-compare", FAIL, where, f"the difference's 95 % interval [{ci[0]}, {ci[1]}] "
                                    "reaches 0: not distinguishable from sampling noise"))
         else:
             out.append(_finding("ink-compare", WARN, where, "no interval for the difference: noise not measured"))
-        if other is not None and auc - other < MIN_MARGIN and not (ci and float(ci[0]) > 0):
+        if other is not None and auc - other < MIN_MARGIN and not (ci and low > 0):
             out.append(_finding("ink-compare", WARN, where, f"margin {auc - other:+.4f} is under {MIN_MARGIN}"))
     return out
 
@@ -845,8 +851,8 @@ def run(args):
             out = []
             for f in args.files:
                 try:
-                    out += check_text(Path(f).read_text(), results, f)
-                except OSError as e:
+                    out += check_text(Path(f).read_text(encoding="utf-8"), results, f)
+                except (OSError, UnicodeDecodeError) as e:
                     raise IntegrityError(f"{f}: {e}")
             return _report(args, out, {"files": len(args.files)}, st)
         if args.action == "prereg":
@@ -856,7 +862,10 @@ def run(args):
         if args.action == "cite":
             ids, recorded = [], {}
             for f in args.files:
-                text = Path(f).read_text()
+                try:
+                    text = Path(f).read_text(encoding="utf-8")
+                except (OSError, UnicodeDecodeError) as e:
+                    raise IntegrityError(f"{f}: {e}")
                 if f.endswith(".json"):
                     try:
                         recorded.update(papers_titles(json.loads(text)))

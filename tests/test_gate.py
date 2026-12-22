@@ -92,5 +92,29 @@ class GateTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("run it from a clone", err.getvalue())
 
+
+class NonFiniteTest(unittest.TestCase):
+    def test_a_numpy_number_is_a_score(self):
+        try:
+            import numpy as np
+        except ImportError as e:
+            self.skipTest(str(e))
+        self.assertEqual(gate._fin(np.float32(0.5)), 0.5)
+        self.assertIsNone(gate._fin(np.float32("nan")))
+
+    def test_a_nan_auc_is_no_score_and_cannot_break_the_ranking(self):
+        nan = float("nan")
+        s0, s1, s2 = gate.SEGMENTS
+        good = lambda f: {s0: (f, 0.5, ""), s1: (f, 0.5, ""), s2: (f, 0.5, "")}
+        table = {"A": good(0.85), "B": {**good(0.95), s1: (nan, 0.5, "")}, "C": good(0.90)}
+        r = gate.decide(table)
+        self.assertEqual([x["reader"] for x in r["ranked"]], ["C", "A"])
+        self.assertIn("B", r["incomplete"])
+        self.assertEqual(r["verdict"]["winner"], "C")
+        self.assertAlmostEqual(r["verdict"]["lead"], 0.05)
+        top = gate.decide({"A": good(0.85), "C": {**good(0.90), s2: (0.90, nan, "")}})["ranked"][0]
+        self.assertFalse(top["control_ok"])
+
+
 if __name__ == "__main__":
     unittest.main()

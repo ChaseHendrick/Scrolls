@@ -122,7 +122,7 @@ The wide context did **not** help: the lowest wide seed did not beat the highest
 | `pick_device(device='auto')` | "cuda", "mps" or "cpu", or the name given | Nothing | auto picks cuda, then mps, then cpu |
 | `train(paths, arm, seed=1, steps=3000, batch=4, lr=0.002, device='auto', width=16, progress=print, log_every=50)` | (net on CPU, meta dict) | HugError on a non-finite loss | Train one arm on bank PATHS; the last step is kept (nothing selects on held-out blocks). Loss: BCE on the |
 | `save_net(net, meta, path)` | None; writes PATH atomically | OSError | torch.save of state and meta |
-| `load_net(path, device='cpu')` | (net in eval mode on DEVICE, meta) | OSError | weights_only=False: load only files this tool wrote |
+| `load_net(path, device='cpu')` | (net in eval mode on DEVICE, meta) | OSError; pickle.UnpicklingError for a file holding more than tensors and plain values | Reads files `save_net` wrote, with weights_only=True |
 | `predict(net, ct, arm, device='cpu', stride=48, batch=4)` | (3, Z, Y, X) float32 probabilities | HugError for a stride off the context grid | Probabilities (3, Z, Y, X) float32 over a whole volume CT (uint8 or float 0 to 1), by LOCAL^3 tiles at |
 | `contact_zone(owner, r=CONTACT_R)` | bool array | Nothing | Labelled papyrus pixels within R pixels (8-connected steps) of a pixel of another sheet, in a 2D slice. |
 | `truth_lines(owner)` | bool array | Nothing | True centre lines: skeleton of the labelled papyrus with boundaries between sheets removed (Synthetic-Slices' benchmark rule) |

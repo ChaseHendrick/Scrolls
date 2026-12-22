@@ -429,8 +429,8 @@ class ZArray:
         for c in self.chunks:
             n *= c
         if not f.is_file():
-            fill = _typed(struct.pack("<" + KINDS[self.kind][0], self.fill), self.kind, True)
-            return bytes(fill if isinstance(fill, (bytes, bytearray)) else fill.tobytes()) * n
+            # in the array's own byte order, as a stored chunk's bytes are: read() converts both
+            return struct.pack(("<" if self.little else ">") + KINDS[self.kind][0], self.fill) * n
         data = self._decode(f.read_bytes())
         if len(data) != n * self.size:
             raise IOFormatError(f"{f}: chunk holds {len(data)} bytes, expected {n * self.size}")

@@ -96,6 +96,27 @@ class FibercheckTest(unittest.TestCase):
         ps[3]["evidence"] = 0.85
         self.assertEqual(FC.jump_hints(ps, 28), [{"r": 0, "c": 28}])
 
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "the report needs Pillow")
+    def test_report_ranks_only_the_patches_that_were_scored(self):
+        """--judge claude leaves a patch without evidence (NaN) once --max-usd is spent."""
+        ev = [0.6, float("nan"), 0.9, float("nan"), 0.1, 0.95, 0.2, 0.7, float("nan"), 0.3, 0.8, 0.4, 0.5, 0.05]
+        patches = [{"r": i, "c": 0, "evidence": e, "unsure": False} for i, e in enumerate(ev)]
+        pts = [{"stack": np.zeros((len(FC.DEPTHS), 4, 4)), "t0": FC.DEPTHS[0]} for _ in ev]
+        rec = {"patches": patches, "segment": "s", "judge": "claude", "level": 2,
+               "summary": {"share_fibers_visible": 0.5, "median_evidence": 0.5, "patches": len(ev),
+                           "self_check": {"passed": False, "against": {"noise": 0, "blur": 0, "scramble": 0}}}}
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "fiber_map.png").write_bytes(b"")
+            FC.write_report(rec, pts, Path(d))
+            tiles = [p.stem.split("-", 1)[1] for p in sorted((Path(d) / "tiles").iterdir())]
+        want = [("clearest", i) for i in (5, 2, 10, 7, 0, 12)] + [("weakest", i) for i in (13, 4, 6, 9, 11)]
+        self.assertEqual(tiles, [f"{k}-r{i}-c0-{ev[i]:.2f}" for k, i in want])
+
+    def test_an_unscored_neighbor_does_not_hide_a_jump(self):
+        ps = [{"r": 0, "c": 0, "evidence": 0.9}, {"r": 0, "c": 28, "evidence": 0.3},
+              {"r": 0, "c": 56, "evidence": 0.95}, {"r": 28, "c": 28, "evidence": float("nan")}]
+        self.assertEqual(FC.jump_hints(ps, 28), [{"r": 0, "c": 28}])
+
     @unittest.skipUnless(importlib.util.find_spec("scipy"), "fiber_direction needs scipy")
     def test_fiber_direction(self):
         stripes = np.tile(np.sin(np.arange(64) / 2.0)[:, None], (1, 64))   # each row constant: horizontal strands

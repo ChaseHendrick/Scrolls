@@ -34,8 +34,7 @@ def http_get(url, timeout=60, opener=None):
     url = https(url)
     req = urllib.request.Request(url, headers={"User-Agent": "kit-lasagna"})
     try:
-        with s3retry.open_url(req, opener or service_opener(url).open, timeout=timeout) as resp:
-            return resp.read()
+        return s3retry.read_url(req, opener or service_opener(url).open, timeout=timeout)
     except http.client.HTTPException as exc:   # a transfer cut off part way (IncompleteRead) is a failed download
         raise OSError(f"{type(exc).__name__}: {exc}") from exc
 

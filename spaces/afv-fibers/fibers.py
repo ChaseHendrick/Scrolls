@@ -7,6 +7,7 @@ small files, never the whole scan. The CT comes live from the Vesuvius Challenge
 is rehosted. All coordinates in and out are native level-0 voxels (x, y, z in the files, z, y, x in the arguments),
 the frame VC3D and villa's import_afv.py use.
 """
+import http.client
 import json
 import os
 import sqlite3
@@ -61,7 +62,7 @@ def http_get(url, timeout=120, tries=5):
             if exc.code in (403, 404):
                 return None
             err = exc
-        except (urllib.error.URLError, OSError) as exc:
+        except (urllib.error.URLError, OSError, http.client.HTTPException) as exc:   # a cut-off read too
             err = exc
         time.sleep(1.5 * (i + 1))
     raise FiberError(f"could not read {url}: {err}")
@@ -92,7 +93,7 @@ def _download(scan, path):
     if data is None:
         raise FiberError(f"{scan_info(scan)['repo']} has no {path} (yet)")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dest.with_suffix(dest.suffix + ".part")
+    tmp = dest.with_name(f"{dest.name}.{threading.get_ident()}.part")   # two visitors may fetch the same tile
     tmp.write_bytes(data)
     tmp.replace(dest)
     _trim()
@@ -100,11 +101,18 @@ def _download(scan, path):
 
 
 def _trim():
-    files = sorted((p for p in CACHE.rglob("*.afv") if p.is_file()), key=lambda p: p.stat().st_mtime)
-    total = sum(p.stat().st_size for p in files)
-    while files and total > CACHE_BYTES:
-        p = files.pop(0)
-        total -= p.stat().st_size
+    files = []
+    for p in CACHE.rglob("*.afv"):
+        try:
+            st = p.stat()
+        except FileNotFoundError:       # trimmed by another request since the listing
+            continue
+        files.append((st.st_mtime, st.st_size, p))
+    total = sum(size for _, size, _ in files)
+    for _, size, p in sorted(files):
+        if total <= CACHE_BYTES:
+            break
+        total -= size
         p.unlink(missing_ok=True)
 
 

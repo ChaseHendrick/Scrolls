@@ -230,6 +230,17 @@ class DriversTests(unittest.TestCase):
         self.assertEqual((spec["mode"], spec["max_attempts"], spec["command"][-1]), ("restartable", 2, "--restartable"))
         self.wait_state("c", {D.FINISHED})
 
+    def test_log_n_counts_lines_from_the_end(self):
+        self.start("lg", [PY, "-c", "print('one'); print('two')"])
+        self.wait_state("lg", {D.FINISHED})
+        def log(n):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(D.main(["--dir", str(self.dir), "log", "lg", "-n", str(n)]), 0)
+            return out.getvalue().splitlines()
+        self.assertEqual(len(log(2)), 2)
+        self.assertEqual(log(0), [])
+
 
 if __name__ == "__main__":
     unittest.main()

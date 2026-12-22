@@ -334,7 +334,7 @@ def jump_hints(patches, grid_step):
     for p in patches:
         nb = [at.get((p["r"] + dr, p["c"] + dc)) for dr, dc in
               ((grid_step, 0), (-grid_step, 0), (0, grid_step), (0, -grid_step))]
-        nb = [v for v in nb if v is not None]
+        nb = [v for v in nb if v is not None and np.isfinite(v)]
         if len(nb) >= 2 and p["evidence"] < 0.5 and min(nb) > 0.8:
             out.append({"r": p["r"], "c": p["c"]})
     return out
@@ -461,7 +461,9 @@ def _img_b64(a, save=None):
 def write_report(rec, pts, out):
     """One page: the map, the self-check, the clearest and weakest patches, and the method, in the prize's words."""
     s = rec["summary"]
-    order = sorted(range(len(pts)), key=lambda i: rec["patches"][i]["evidence"])
+    # a patch the judge never scored (--max-usd spent) has NaN evidence, which has no place in an order
+    order = sorted((i for i in range(len(pts)) if np.isfinite(rec["patches"][i]["evidence"])),
+                   key=lambda i: rec["patches"][i]["evidence"])
     top = order[-6:][::-1]
     pick = top + [i for i in order[:6] if i not in top]
     tiles = []

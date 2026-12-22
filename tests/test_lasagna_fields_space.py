@@ -4,9 +4,13 @@ Runs without network or the model: the scan's metadata is faked, and villa is ne
 
 import importlib.util
 import multiprocessing as mp
+import os
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SPACE = ROOT / "spaces" / "lasagna-fields"
@@ -112,6 +116,25 @@ class TestBox(unittest.TestCase):
             self.assertIn(s, card)
         for vid, (_, run) in self.L.OWN_FIELDS.items():
             self.assertTrue(run.startswith(vid + "-lasagna-de45f011"), run)
+
+
+@unittest.skipUnless(HAVE_NUMPY, "needs numpy")
+class TestVillaCheckout(unittest.TestCase):
+    def test_the_lasagna_package_follows_the_checkout_named_now(self):
+        L = _load()
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ), mock.patch.object(sys, "path", list(sys.path)):
+            d = Path(d)
+            link = d / "cache" / "villa-shim" / "lasagna"
+            for name in ("one", "two"):
+                (d / name / "lasagna").mkdir(parents=True)
+            for name in ("one", "two"):
+                os.environ["LASFIELD_VILLA"] = str(d / name)
+                L.ensure_villa(cache=d / "cache")
+                self.assertEqual(link.resolve(), (d / name / "lasagna").resolve())
+            shutil.rmtree(d / "two")                       # the old checkout is gone, so its link dangles
+            os.environ["LASFIELD_VILLA"] = str(d / "one")
+            L.ensure_villa(cache=d / "cache")
+            self.assertEqual(link.resolve(), (d / "one" / "lasagna").resolve())
 
 
 @unittest.skipUnless(HAVE_NUMPY, "needs numpy")

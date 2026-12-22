@@ -106,7 +106,7 @@ CONTROLS = {"sham", "sham_trim"}     # displaced control copies of a surface: ne
 def mesh_name(folder):
     """A mesh's name: its folder's name, or the nearest ancestor's when the folder has a generic name (seat/NAME/snap
     is NAME); None for a displaced control copy (sham, sham_trim)."""
-    parts = Path(folder).parts
+    parts = Path(folder).parts or Path(os.path.abspath(folder)).parts     # "." has no parts of its own
     if any(q in CONTROLS for q in parts):
         return None
     for q in reversed(parts):
@@ -117,10 +117,11 @@ def mesh_name(folder):
 
 def _walk(root):
     out = []
+    top = Path(os.path.basename(os.path.abspath(root)))     # the root's own name, also when it is given as "."
     for r, dirs, files in os.walk(root):
         dirs.sort()
         if {"x.tif", "y.tif", "z.tif"} <= set(files):
-            n = mesh_name(Path(r).relative_to(root.parent) if Path(r) != root else Path(r))
+            n = mesh_name(top / Path(r).relative_to(root) if Path(r) != root else Path(r))
             if n:
                 out.append((n, Path(r)))
     return out

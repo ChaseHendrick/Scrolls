@@ -155,10 +155,6 @@ class ResolveTest(unittest.TestCase):
                 R.resolve(xs, ys, zs, valid, s, res, axis=AXIS, opts={"mode": "guess"})
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 @unittest.skipIf(np is None, "needs numpy")
 class FineSnapCommandLineTest(unittest.TestCase):
     @classmethod
@@ -220,3 +216,7 @@ class FineSnapCommandLineTest(unittest.TestCase):
                                    "--out", str(self.root / "o2"), "--recto-sign", "1"])
         self.assertEqual(code, 2)
         self.assertIn("not a usable matrix", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

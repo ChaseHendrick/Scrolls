@@ -1,6 +1,6 @@
 # leaderboard: write and check the ink reader leaderboard from results.json
 
-`python -m kit leaderboard render` writes `docs/leaderboard.md`, every released ink reader's AUC on PHerc0841 and PHerc0139 w045 beside its controls and held-out status, from `docs/results.json`; `check` fails when the page and the data disagree.
+`python -m kit leaderboard render` writes `docs/leaderboard.md`, the AUC of the released ink readers scored here in October 2026 on PHerc0841 and PHerc0139 w045 beside its controls and held-out status, from `docs/results.json`; `check` fails when the page and the data disagree.
 
 | Field | Value |
 | --- | --- |

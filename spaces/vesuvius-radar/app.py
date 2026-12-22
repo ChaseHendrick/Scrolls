@@ -62,6 +62,7 @@ SCORER = scanner.Scorer(CFG)
 SEM = scanner.Semantic(CFG)
 HEAD = scanner.Head()
 LOCK = threading.RLock()
+SAVE_LOCK = threading.Lock()
 STORE: dict = {"saved": None, "items": {}, "sources": {}, "runs": [], "state": {}}
 CHECK = {"last": 0.0, "requested": None}
 BOOT = scanner.iso(scanner.utcnow())
@@ -160,12 +161,13 @@ def load_store():
 
 
 def save_store():
-    with LOCK:
-        STORE["saved"] = scanner.iso(scanner.utcnow())
-        text = json.dumps(STORE, ensure_ascii=False, separators=(",", ":"))
-    tmp = STORE_FILE.with_suffix(".tmp")
-    tmp.write_text(text)
-    tmp.replace(STORE_FILE)
+    with SAVE_LOCK:  # sources finish in their own threads and share the .tmp file
+        with LOCK:
+            STORE["saved"] = scanner.iso(scanner.utcnow())
+            text = json.dumps(STORE, ensure_ascii=False, separators=(",", ":"))
+        tmp = STORE_FILE.with_suffix(".tmp")
+        tmp.write_text(text)
+        tmp.replace(STORE_FILE)
 
 
 def prune():

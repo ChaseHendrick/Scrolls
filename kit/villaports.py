@@ -944,10 +944,13 @@ def _find(args, data, skipped=None):
                      not getattr(args, "no_default_excludes", False), skipped)
 
 
-def _group_key(ref, status, detail):
+def _group_keys(ref, status, detail):
+    """What a broken reference lost: the module, or `module.name` for every name that is gone."""
     if status == MISSING_MODULE:
-        return detail[len("no module "):].split()[0].rstrip(";") if detail.startswith("no module ") else ref.module
-    return "%s.%s" % (ref.module, detail.split()[2].rstrip(",")) if detail.startswith("no name ") else ref.module
+        return [detail[len("no module "):].split()[0].rstrip(";") if detail.startswith("no module ") else ref.module]
+    if not detail.startswith("no name "):
+        return [ref.module]
+    return ["%s.%s" % (ref.module, n) for n in detail[len("no name "):].split(" in ", 1)[0].split(", ")]
 
 
 def scan(refs, snap, entries, shims=None):
@@ -960,7 +963,8 @@ def scan(refs, snap, entries, shims=None):
         row.update(status=status, detail=detail)
         if status in BREAKS:
             row["suggestion"] = suggestion(snap, entries, ref, detail)
-            row["group"] = _group_key(ref, status, detail)
+            row["groups"] = _group_keys(ref, status, detail)
+            row["group"] = row["groups"][0]
         rows.append(row)
     return rows
 
@@ -971,7 +975,7 @@ def summarize(rows):
     return {"references": len(rows), "files": len({r["path"] for r in rows}),
             "statuses": {s: counts.get(s, 0) for s in STATUSES},
             "breaking_files": len({r["path"] for r in broken}),
-            "groups": OrderedDict(sorted(Counter(r["group"] for r in broken).items(),
+            "groups": OrderedDict(sorted(Counter(g for r in broken for g in r["groups"]).items(),
                                          key=lambda kv: (-kv[1], kv[0])))}
 
 
@@ -1018,7 +1022,7 @@ def _cmd_scan(args, data):
     if summary["groups"]:
         print("\nbreaks by removed module or name:")
         for group, n in summary["groups"].items():
-            files = sorted({r["path"] for r in rows if r.get("group") == group})
+            files = sorted({r["path"] for r in rows if group in r.get("groups", ())})
             print("  %4d  %s  (%d files)" % (n, group, len(files)))
     return code
 
@@ -1030,21 +1034,23 @@ def _cmd_diff(args, data):
     shims = Shims(_roots(args))
     before, after = old.resolve_all(refs, shims), new.resolve_all(refs, shims)
     renames = module_renames(villa, old, new)
-    changes = OrderedDict()
+    changes, total, unshimmed = OrderedDict(), 0, 0      # a reference that lost two names is under both, counted once
     for ref, (s0, d0), (s1, d1) in zip(refs, before, after):
         if s0 in BREAKS + (SHIM,) or s1 not in BREAKS + (SHIM,):  # SHIM at OLD: villa lacked it already
             continue
         raw1, rawd1 = (s1, d1) if s1 != SHIM else new.resolve(ref)
-        key = _group_key(ref, raw1, rawd1)
-        item = changes.setdefault(key, {"what": "module" if raw1 == MISSING_MODULE else "name", "removed": key,
-                                        "renamed_to": None, "suggestion": "", "references": []})
-        item["references"].append({"path": ref.path, "line": ref.line, "module": ref.module,
-                                   "names": list(ref.names), "shim": d1[len("via shim "):] if s1 == SHIM else None})
-        if item["what"] == "module" and key in renames:
-            item["renamed_to"] = renames[key]
-        if not item["suggestion"]:
-            item["suggestion"] = suggestion(new, data["entries"], ref, rawd1)
-    unshimmed = sum(1 for c in changes.values() for r in c["references"] if not r["shim"])
+        use = {"path": ref.path, "line": ref.line, "module": ref.module, "names": list(ref.names),
+               "shim": d1[len("via shim "):] if s1 == SHIM else None}
+        total += 1
+        unshimmed += not use["shim"]
+        for key in _group_keys(ref, raw1, rawd1):
+            item = changes.setdefault(key, {"what": "module" if raw1 == MISSING_MODULE else "name", "removed": key,
+                                            "renamed_to": None, "suggestion": "", "references": []})
+            item["references"].append(use)
+            if item["what"] == "module" and key in renames:
+                item["renamed_to"] = renames[key]
+            if not item["suggestion"]:
+                item["suggestion"] = suggestion(new, data["entries"], ref, rawd1)
     code = EXIT_ATTENTION if unshimmed else EXIT_OK
     if args.json:
         print(json.dumps({"from": old.commit, "to": new.commit, "note": note, "changes": list(changes.values()),
@@ -1053,7 +1059,6 @@ def _cmd_diff(args, data):
     print("kit villaports diff: villa %s -> %s; %s" % (villa.describe(old.commit)[:60], villa.describe(new.commit)[:60],
                                                         note))
     nmod = sum(1 for c in changes.values() if c["what"] == "module")
-    total = sum(len(c["references"]) for c in changes.values())
     print("%d modules and %d names your code uses (%d references) were removed or moved; %d references still "
           "break, %d resolve through a shim" % (nmod, len(changes) - nmod, total, unshimmed, total - unshimmed))
     for c in changes.values():

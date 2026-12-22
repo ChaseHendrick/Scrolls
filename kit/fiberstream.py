@@ -29,6 +29,7 @@ numpy is needed for everything but `scans`; pyarrow for `stream` and `build`. St
 """
 import argparse
 import hashlib
+import http.client
 import json
 import math
 import os
@@ -392,7 +393,7 @@ class Source:
                 if exc.code in (401, 403):
                     raise FiberStreamError(f"refused ({exc.code}): {url}") from exc
                 err = exc
-            except (urllib.error.URLError, OSError) as exc:
+            except (urllib.error.URLError, OSError, http.client.HTTPException) as exc:   # a cut-off read too
                 err = exc
             time.sleep(1.0 * (i + 1))
         raise FiberStreamError(f"could not read {url}: {err}")

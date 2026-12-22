@@ -111,6 +111,21 @@ class VizTest(unittest.TestCase):
         with self.assertRaises(sf.FarmError):
             viz.hist(self.out, group="nope", path=self.d / "x.json")
 
+    def test_overlay_colors_a_border_alike_on_every_side(self):
+        """A labelled square on background: the pixels on all four of its borders take the square's color."""
+        from kit import simfarm_viz
+        lab = np.zeros((8, 8), int)
+        lab[2:5, 2:5] = 1
+        rgb = simfarm_viz._overlay(np.zeros((8, 8)), lab)
+        want = list(simfarm_viz.COLORS[1])
+        for where, at in (("top", (2, 3)), ("left", (3, 2)), ("bottom", (5, 3)), ("right", (3, 5))):
+            with self.subTest(border=where):
+                self.assertEqual(rgb[at].tolist(), want)
+        lab = np.zeros((4, 4), int)
+        lab[3, 2:] = 2                                    # the last row is not a neighbor of the first
+        lab[0, 2:] = 1
+        self.assertEqual(simfarm_viz._overlay(np.zeros((4, 4)), lab)[0, 2].tolist(), list(simfarm_viz.COLORS[1]))
+
     def test_preview_draws_each_group_and_plans_nothing(self):
         from kit import simfarm_viz as viz
         out = self.d / "prev"

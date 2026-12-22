@@ -57,13 +57,13 @@ Every command is in [`docs/tools/cli.md`](docs/tools/cli.md). Install AutoPipeli
 
 ## Open prizes
 
-Checked December 3, 2026. Deadlines are at 11:59 pm Pacific. [Official rules and submission forms](https://scrollprize.org/prizes)
+Checked December 22, 2026. Deadlines are at 11:59 pm Pacific. [Official rules and submission forms](https://scrollprize.org/prizes)
 
 | Prize | Deadline | In short |
 | --- | --- | --- |
 | 2027 Grand Prize | June 25, 2027 | Make at least 70% of the preserved characters legible in each counted column of an eligible scroll. |
 | [3D Ink Detection Prize ($150,000)](https://scrollprize.org/prizes#3d-ink-detection-prize) | January 10, 2027 | Detect ink directly in CT cubes up to 2.5 mm per side. |
-| First Letters | June 25, 2027 | Show ten legible letters within one 4 cm² area. The organizers list 17 eligible scrolls and will give awards for up to five more scrolls. |
+| First Letters | June 25, 2027 | Show ten letters, all legible, within one 4 cm² area. The organizers list 16 eligible scrolls and will give awards for up to four more scrolls. |
 | Scroll 1 Title | June 25, 2027 | Submit the flattened title-region mesh and a render where papyrologists can read the title. |
 | Progress Prizes | December 31, 2026 (next cutoff) | Monthly awards for open contributions that help read the scrolls. |
 

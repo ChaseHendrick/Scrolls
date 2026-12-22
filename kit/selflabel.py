@@ -30,7 +30,7 @@ LM_ALPHABET = "ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡϹΤΥΦΧΨΩ"
 
 
 def canon(ch):
-    return "Σ" if ch in "ϹΣ" else ch
+    return "Σ" if ch and ch in "ϹΣ" else ch      # "" (no answer) is not a sigma
 
 
 def lines(boxes):

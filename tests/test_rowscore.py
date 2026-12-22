@@ -116,5 +116,30 @@ class RowScoreFormatTest(unittest.TestCase):
         self.assertIn("PHerc0139", last)
 
 
+@unittest.skipIf(np is None, "numpy and tifffile are needed for kit rowscore")
+class FlatScaleAndNanTest(unittest.TestCase):
+    def test_a_flat_map_has_no_score(self):
+        for value, dtype in ((128, np.uint8), (255, np.uint8), (200, np.uint8), (0.5, np.float32), (1.0, np.float32)):
+            r = rowscore.score_array(np.full((1200, 1200), value, dtype), 9.0)
+            self.assertIsNone(r["score"], (value, dtype))
+            self.assertIn("flat", r["reason"])
+
+    def test_the_dtype_names_the_scale_of_an_integer_map(self):
+        dim = np.full((4, 4), 199, np.uint16)                 # 0.003 of the range, not 0.78
+        self.assertAlmostEqual(float(rowscore._normalize(np, dim)[0, 0]), 199 / 65535, places=6)
+        one = np.full((4, 4), 1, np.uint8)
+        self.assertAlmostEqual(float(rowscore._normalize(np, one)[0, 0]), 1 / 255, places=6)
+
+    def test_nan_is_off_the_surface_like_0(self):
+        a = rows_map(5.0).astype(np.float32) / 255
+        nan, zero = a.copy(), a.copy()
+        nan[:60], zero[:60] = np.nan, 0
+        got, want = rowscore.score_array(nan, VOXEL_UM), rowscore.score_array(zero, VOXEL_UM)
+        self.assertGreater(got["score"], 50)
+        self.assertEqual(got, want)
+        gray = nan * 255                                       # the maximum must be read past the NaN
+        self.assertAlmostEqual(rowscore.score_array(gray, VOXEL_UM)["score"], want["score"], delta=0.2)
+
+
 if __name__ == "__main__":
     unittest.main()

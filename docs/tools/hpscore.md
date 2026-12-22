@@ -175,6 +175,8 @@ The JSON has no `files` or `level` field, unlike `kit auc`. A NaN score is print
 
 | What you see | Why | What to do |
 | --- | --- | --- |
+| `ink SHAPE and supervision SHAPE must be one 2D shape` | From Python, `score_array` was given label arrays of two shapes | Put both on the map's grid (`auc.labels_on_map`) |
+| `map SHAPE and labels SHAPE differ in shape` | From Python, the map and the labels are on different grids | Same |
 | `usage: ...` then `error: ...` on stderr, exit code 2 | A missing or wrong argument, such as no `--voxel-um` | Check the command against Commands and options |
 | `scipy is required for kit hpscore` | scipy is not installed | `python -m pip install scipy`, or run inside villa's environment |
 | `numpy is required. Run inside villa's environment: uv run --project "$VILLA/vesuvius" --extra models python -m kit verify ...` | numpy is not installed (the message names `kit verify`, whose loader this command shares) | `python -m pip install numpy tifffile zarr scipy` |
@@ -219,7 +221,7 @@ The high pass is a normalized convolution: `img - gf(img * m) / max(gf(m), 1e-3)
 | Synthetic 600 x 800 map with a control | 1.2 s wall | Not measured | This page, 2026-10-16, 4-core Intel Xeon cloud container (lscpu: 2.80 GHz) shared with other jobs |
 | Synthetic 2,560 x 2,560 map with a control | 31 s wall | 606 MB peak | Same machine and date, load average about 14 on 4 cores, so slower than the log's figure |
 
-Time and memory grow with the map's pixel count: it runs seven Gaussian filters of the full map size with a control (ten before 2026-10-07's reuse change). A full 9 um segment (about 20 to 50 million pixels) has not been measured; the HP report says the 2,560 px crop "does not establish full 305-million-pixel canvas throughput or memory viability". The crops here run in seconds on any machine; nothing needs Modal or a GPU.
+Time and memory grow with the size of the labeled area, not of the map: it runs seven Gaussian filters with a control, since 22 December 2026 only on the labeled window and the margin the filters reach (ten before 2026-10-07's reuse change). A full 9 um segment (about 20 to 50 million pixels) has not been measured; the HP report says the 2,560 px crop "does not establish full 305-million-pixel canvas throughput or memory viability". The crops here run in seconds on any machine; nothing needs Modal or a GPU.
 
 ## For agents
 

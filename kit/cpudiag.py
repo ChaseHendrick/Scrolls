@@ -159,7 +159,7 @@ def k_blas(scale=1.0):
     import numpy as np
     m = np.random.default_rng(0).random((512, 512))
     t = time.perf_counter()
-    for _ in range(int(500 * scale)):
+    for _ in range(max(1, int(500 * scale))):
         m2 = m @ m
         m = m2 / (m2.max() + 1.0)
     return time.perf_counter() - t

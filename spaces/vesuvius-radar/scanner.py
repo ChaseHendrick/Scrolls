@@ -210,6 +210,7 @@ class Semantic:
         self.ready, self.error, self.model = False, None, None
         self.cache: dict[str, list[float]] = {}
         self.lock = threading.Lock()
+        self.save_lock = threading.Lock()
         self.anchor_vecs, self.anchor_topic = None, []
 
     def load(self) -> bool:
@@ -236,14 +237,15 @@ class Semantic:
     def save_cache(self, path: Path) -> None:
         """Keep the vectors on disk (float16, about 0.8 KB each), so a restart does not embed everything again."""
         import numpy as np
-        with self.lock:
-            if not self.cache:
-                return
-            keys = list(self.cache)
-            vecs = np.array([self.cache[k] for k in keys], dtype="float16")
-        tmp = path.with_name(path.stem + ".tmp.npz")
-        np.savez(tmp, keys=np.array(keys), vecs=vecs, model=np.array(self.cfg["model"]))
-        tmp.replace(path)
+        with self.save_lock:  # sources finish in their own threads and share the .tmp file
+            with self.lock:
+                if not self.cache:
+                    return
+                keys = list(self.cache)
+                vecs = np.array([self.cache[k] for k in keys], dtype="float16")
+            tmp = path.with_name(path.stem + ".tmp.npz")
+            np.savez(tmp, keys=np.array(keys), vecs=vecs, model=np.array(self.cfg["model"]))
+            tmp.replace(path)
 
     def load_cache(self, path: Path) -> int:
         import numpy as np
@@ -274,10 +276,11 @@ class Semantic:
                 vecs = self._embed_raw([t for _, t in todo])
                 for (k, _), v in zip(todo, vecs):
                     self.cache[k] = v
+            out = np.array([self.cache[k] for k in keys], dtype="float32") if keys else np.zeros((0, 384), "float32")
             if len(self.cache) > 60000:  # keep memory bounded; the store re-embeds what it still needs
                 for k in list(self.cache)[:20000]:
                     self.cache.pop(k, None)
-            return np.array([self.cache[k] for k in keys], dtype="float32") if keys else np.zeros((0, 384), "float32")
+            return out
 
     def embed_query(self, text: str):
         """A search phrase as a unit vector, embedded as a query (bge models expect the prefix on queries only)."""
@@ -1304,7 +1307,7 @@ def main(argv=None) -> int:
     if a.out == "-":
         print(text)
     else:
-        Path(a.out).write_text(text)
+        Path(a.out).write_text(text, encoding="utf-8")
     return 0
 
 

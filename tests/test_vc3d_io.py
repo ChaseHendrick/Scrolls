@@ -309,6 +309,20 @@ class TestZarr(unittest.TestCase):
                     else:
                         self.assertEqual(list(buf[2:]), [want, want])
 
+    def test_missing_chunks_of_a_big_endian_array_read_as_fill(self):
+        """The fill value of a missing chunk goes through the same byte order as the stored chunks."""
+        for dtype, fill, stored, want in ((">u2", 258, struct.pack(">2H", 7, 8), [7, 8, 258, 258]),
+                                          (">f4", 1.5, struct.pack(">2f", 7, 8), [7, 8, 1.5, 1.5])):
+            with self.subTest(dtype=dtype):
+                path = self.d / f"be{dtype[1:]}.zarr"
+                (path / "0").mkdir(parents=True)
+                (path / ".zarray").write_text(json.dumps({
+                    "zarr_format": 2, "shape": [1, 4], "chunks": [1, 2], "dtype": dtype, "compressor": None,
+                    "fill_value": fill, "filters": None, "order": "C", "dimension_separator": "/"}))
+                (path / "0" / "0").write_bytes(stored)
+                buf, _ = vc3d_io.ZArray(path).read([(0, 1), (0, 4)])
+                self.assertEqual(list(buf), want)
+
     def test_v3_and_ome_groups(self):
         value = lambda z, y, x: (z * 40 + y * 7 + x) % 256  # noqa: E731
         group = vc3d_fakes.write_group(self.d / "v3.zarr", [3, 20, 24], value, chunk=(2, 8, 8), compressor="gzip",

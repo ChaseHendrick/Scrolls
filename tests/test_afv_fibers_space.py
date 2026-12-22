@@ -9,8 +9,11 @@ import os
 import sqlite3
 import sys
 import tempfile
+import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SPACE = ROOT / "spaces" / "afv-fibers"
@@ -127,6 +130,35 @@ class AfvFibersSpace(unittest.TestCase):
         meta = {k: json.loads(v) for k, v in db.execute("SELECT key, value FROM metadata")}
         self.assertEqual(meta["fiber_count"], 3)
         self.assertNotIn("tile_box_zyx", meta)
+
+    def test_two_visitors_can_fetch_the_same_tile_at_once(self):
+        F = self.F
+        both = threading.Barrier(2)
+        F.http_get = lambda url, timeout=0: b"tile"
+        replace = Path.replace
+
+        def replace_after_both_wrote(p, dest):
+            both.wait(10)
+            return replace(p, dest)
+        with mock.patch.object(Path, "replace", replace_after_both_wrote), ThreadPoolExecutor(2) as pool:
+            paths = list(pool.map(lambda _: F._download("PHerc0139", "tiles/new.afv"), range(2)))
+        self.assertEqual([p.read_bytes() for p in paths], [b"tile", b"tile"])
+        self.assertEqual([p.name for p in paths[0].parent.glob("*.part")], [])
+
+    def test_trimming_the_cache_survives_a_tile_another_request_just_removed(self):
+        F = self.F
+        cache = F.CACHE
+
+        class Listing:
+            """The cache folder, with one listed tile trimmed by another request before it can be measured."""
+            def rglob(self, pattern):
+                found = sorted(cache.rglob(pattern))
+                yield from found
+                found[0].unlink()
+        F.CACHE = Listing()
+        F.CACHE_BYTES = 0
+        F._trim()
+        self.assertEqual(list(cache.rglob("*.afv")), [])
 
     def test_space_files_are_consistent(self):
         cat = json.loads((SPACE / "catalog.json").read_text())

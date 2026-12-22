@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from kit import cpudiag as c
 
@@ -65,6 +66,27 @@ class RunTest(unittest.TestCase):
         self.assertGreater(res["scaling"]["stream"]["1"]["gb_s_per_proc"], 0)
         self.assertEqual(res["io"]["mount"]["files_landed"], res["io"]["mount"]["files_expected"])
         self.assertEqual(res["blas"]["one_thread"]["n"], 2)
+
+    def test_blas_does_work_at_a_small_scale(self):
+        # `run --scale 0.01` gives this kernel 0.001, which rounded down to no matrix product and a time of nothing
+        class Matrix:
+            products = 0
+
+            def __matmul__(self, other):
+                Matrix.products += 1
+                return self
+
+            def __truediv__(self, x):
+                return self
+
+            def max(self):
+                return 1.0
+        with mock.patch("numpy.random.default_rng") as rng:
+            rng.return_value.random.return_value = Matrix()
+            c.k_blas(0.001)
+            self.assertEqual(Matrix.products, 1)
+            c.k_blas(0.01)
+            self.assertEqual(Matrix.products, 6)
 
     def test_blas_timeout_kills_the_group(self):
         import subprocess

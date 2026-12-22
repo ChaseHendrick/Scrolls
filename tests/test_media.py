@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 MEDIA = ROOT / "scripts" / "media"
@@ -316,6 +317,16 @@ class RenderTest(unittest.TestCase):
             self.assertEqual(sweep.main(["--out-dir", tmp, "--frames", "2", "--width", "96", "--height", "64"]), 0)
             self.assertEqual(sorted(p.name for p in Path(tmp).iterdir()), ["frame-00000.png", "frame-00001.png"])
 
+    def test_sweep_refuses_a_frame_taller_than_wide(self):
+        import sweep
+        with tempfile.TemporaryDirectory() as tmp:
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as cm:
+                sweep.main(["--out-dir", tmp, "--frames", "2", "--width", "64", "--height", "96"])
+            self.assertEqual(cm.exception.code, 2)
+            self.assertIn("as wide as it is tall", err.getvalue())
+            self.assertEqual(sweep.main(["--out-dir", tmp, "--frames", "2", "--width", "64", "--height", "64"]), 0)
+
 
 @unittest.skipUnless(HAVE_NUMPY and HAVE_FFMPEG, "needs numpy, Pillow, ffmpeg and gifsicle")
 class EncodeTest(unittest.TestCase):
@@ -356,6 +367,71 @@ class EncodeTest(unittest.TestCase):
             (Path(tmp) / "first.png").write_bytes(b"x")
             with self.assertRaises(common.MediaError):
                 encode.frames_input(tmp, 12)
+
+
+class EncodeStepsTest(unittest.TestCase):
+    def test_a_gap_in_the_frame_numbers_is_refused(self):
+        """ffmpeg stops reading at the first missing number, so the clip would end there without a word."""
+        import encode
+        with tempfile.TemporaryDirectory() as tmp:
+            for i in (3, 4, 5, 7):
+                (Path(tmp) / f"frame-{i:05d}.png").write_bytes(b"x")
+            (Path(tmp) / "page.png").write_bytes(b"x")          # a named shot beside the frames, as capture_web writes
+            with self.assertRaisesRegex(common.MediaError, "frame-00006.png is missing"):
+                encode.frames_input(tmp, 12)
+            (Path(tmp) / "frame-00006.png").write_bytes(b"x")
+            args, _ = encode.frames_input(tmp, 12)
+            self.assertEqual(args[args.index("-start_number") + 1], "3")
+
+    def test_numbers_without_leading_zeros_start_at_the_lowest(self):
+        import encode
+        with tempfile.TemporaryDirectory() as tmp:
+            for i in range(8, 12):
+                (Path(tmp) / f"f{i}.png").write_bytes(b"x")
+            args, n = encode.frames_input(tmp, 12)
+            self.assertEqual((args[args.index("-start_number") + 1], n), ("8", 4))
+            self.assertTrue(args[-1].endswith("f%01d.png"))
+
+    def test_retries_never_raise_the_gif_frame_rate(self):
+        import encode
+        rates = []
+
+        def run(cmd):
+            if "-vf" in cmd:
+                rates.append(int(cmd[cmd.index("-vf") + 1].split(",")[0][4:]))
+            Path(cmd[-2] if cmd[0] == "gifsicle" else cmd[-1]).write_bytes(b"x" * 100)
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(encode, "run", run), \
+                mock.patch.object(encode, "tool", lambda name: name):
+            (Path(tmp) / "frame-0.png").write_bytes(b"x")
+            for fps, want in ((5, [5, 5, 5, 5]), (12, [12, 9, 9, 8])):
+                rates.clear()
+                with self.assertRaises(common.MediaError):
+                    encode.encode_gif(tmp, Path(tmp) / "o.gif", 12, fps, 100, 40, 1e-9, log=lambda m: None)
+                self.assertEqual(rates, want)
+
+
+@unittest.skipUnless(HAVE_NUMPY, "needs numpy")
+class ReplaySliceTest(unittest.TestCase):
+    def slice_with(self, code):
+        import urllib.error
+
+        import scroll2ink_replay
+
+        def get(url, timeout=None):
+            if url.endswith(".zarray"):
+                return io.BytesIO(json.dumps({"chunks": [8, 8, 8], "dtype": "|u1", "compressor": None}).encode())
+            if url.endswith("/0.1.0"):
+                raise urllib.error.HTTPError(url, code, "x", None, None)
+            return io.BytesIO(bytes([9]) * 512)
+        with mock.patch("urllib.request.urlopen", get):
+            return scroll2ink_replay.ct_slice("http://127.0.0.1/v", 8, 8, 0, 8)[0]
+
+    def test_a_server_error_is_not_drawn_as_empty_ct(self):
+        import urllib.error
+        self.assertEqual(int(self.slice_with(404)[12, 2]), 0)      # a chunk the volume leaves out reads as zero
+        with self.assertRaises(urllib.error.HTTPError):
+            self.slice_with(503)
 
 
 class CaptureTest(unittest.TestCase):

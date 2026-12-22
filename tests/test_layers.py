@@ -153,5 +153,13 @@ class LayersTest(unittest.TestCase):
         self.assertEqual(layers.open_volume(src).shape, (6, 20, 30))
 
 
+class RemoteRefusalTest(unittest.TestCase):
+    def test_a_remote_zarr_is_refused_before_it_is_opened(self):
+        # over the network a chunk that answers 404 would read as empty with no error
+        for url in ("https://bucket.example/v.zarr", "s3://bucket/v.zarr"):
+            with self.assertRaisesRegex(verify.VerifyError, "local zarr only"):
+                layers.open_volume(url)
+
+
 if __name__ == "__main__":
     unittest.main()

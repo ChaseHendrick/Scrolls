@@ -129,6 +129,7 @@ Reconstructions in attenuation per native pixel (`simulate`) or gray (`render`, 
 | --- | --- | --- |
 | `usage: ...` then `error: ...` on stderr, exit code 2 | A missing or wrong argument | Check the command against Commands and options |
 | `pool_z must not exceed nz` | more pooled rows than simulated detector rows | raise `nz` or lower `pool_z` |
+| `n_angles must be a whole number, not 100.5` | a count (`n_angles`, `nz`, `pool_z` and the like) was given a fraction, which was cut down without a word before | pass a whole number |
 | `bright must differ from air` | the gray map would divide by zero | set two different grays |
 | `the record has N different phase entries; pick one by hand` | the scan record holds two retrieval recipes | read the record and pass the one you want with `--set` |
 | `mu must be square` | `simulate` takes an N x N slice | pad or crop the slice |

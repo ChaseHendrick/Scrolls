@@ -118,7 +118,7 @@ usage: gen_dataset.py [-h] [--n N] [--shard SHARD] [--seed SEED]
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `out` | required | Folder for the shards, made if missing |
-| `--n N` | `20000` | Lines to write; `n // shard` shards are written |
+| `--n N` | `20000` | Lines to write; when `--shard` does not divide it, the last shard holds the rest |
 | `--shard SHARD` | `1000` | Lines per shard file |
 | `--seed SEED` | `0` | Seed; shard i uses seed x 100003 + i, and the file name carries the seed |
 | `--domain DOMAIN` | `None` | `map` (ink-map look) or `mask` (drawn-label look) for every line; `None`, or leaving the option out, draws each line's look at random |

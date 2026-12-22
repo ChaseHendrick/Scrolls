@@ -84,7 +84,7 @@
     "docs/tools/umbilicus.md": "ec56978a4cb54719e15a922eaec04e3af2267154e5a89a9b57e7d3932abda313",
     "docs/tools/contact-barrier.md": "cb9393debc48af884f6b4c9bb12f00d9ff773f9ddbba42c8d2ca0e0d5967e08b",
     "docs/tools/snapped-labels.md": "32643a2aa916dee0b23927d0dc0f14eb945f22528c108ff5fa7524f53a0cf538",
-    "docs/tools/windlabel-box.md": "33a0b04a5781d069518f5f158573a4e0117abd05f9da8afd54f773a2554c284f",
+    "docs/tools/windlabel-box.md": "7bfb4a784684714975985041260747ae325022280c8904833892e59581402354",
     "docs/tools/labelsuggest.md": "4d93cd8dbe31106498a16ed7b8efdab8c38e5f7fb26c0715aec8e9a5bb56709d",
     "docs/logs/2026-10-29-parting-fragment-contact.md": "43f809fbb25dcb0bf3defa37e9df8fe7ccf127b01d87653892a2d96580746443"
    },
@@ -286,7 +286,7 @@
   "pressed-sheets-can-fool-a-tracer": {
    "line": 277,
    "sources": {
-    "docs/tools/sheethug.md": "36de1d3a4b653d14914bf64972991847f3cc43e172cadbd0cb5fb47a6b9d884f"
+    "docs/tools/sheethug.md": "bac8f92f23bb542c1be9af0fc83cb9297563154f5ee2c1fb9cee27f3bccb95fc"
    }
   },
   "pretraining-a-3d-ink-crop-model-for-10": {
@@ -489,14 +489,14 @@
   "windlabel-box-needs-a-published-surface-prediction-lasagna": {
    "line": 176,
    "sources": {
-    "docs/tools/windlabel-box.md": "33a0b04a5781d069518f5f158573a4e0117abd05f9da8afd54f773a2554c284f"
+    "docs/tools/windlabel-box.md": "7bfb4a784684714975985041260747ae325022280c8904833892e59581402354"
    },
    "doc": "docs/pipeline-october-2026.md"
   },
   "windlabel-box-s-automatic-relative-windings-passed-a": {
    "line": 15,
    "sources": {
-    "docs/tools/windlabel-box.md": "33a0b04a5781d069518f5f158573a4e0117abd05f9da8afd54f773a2554c284f"
+    "docs/tools/windlabel-box.md": "7bfb4a784684714975985041260747ae325022280c8904833892e59581402354"
    },
    "doc": "docs/FINDINGS.md",
    "reasons": {
@@ -506,7 +506,7 @@
   "windlabel-box-s-split-rule-v1-failed-its": {
    "line": 164,
    "sources": {
-    "docs/tools/windlabel-box.md": "33a0b04a5781d069518f5f158573a4e0117abd05f9da8afd54f773a2554c284f"
+    "docs/tools/windlabel-box.md": "7bfb4a784684714975985041260747ae325022280c8904833892e59581402354"
    },
    "doc": "docs/pipeline-october-2026.md"
   }

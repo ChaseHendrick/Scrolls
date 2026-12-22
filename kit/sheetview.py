@@ -367,6 +367,9 @@ def build(segment, volume, out, level=0, crop=None, stride=1, factor=1, depth=0.
         raise VerifyError(f"--name must be a plain identifier for the shader (got {name!r})")
     out = Path(out)
     seg = tifxyz.load(segment, seg_cache, voxel_um)
+    um = seg.voxel_um
+    if not um:
+        raise VerifyError("the voxel size is unknown: give --voxel-um (the segment's folder name has no -NNum)")
     xyz, valid = crop_grid(seg, crop, stride)
     xyz, valid = upsample(xyz, valid, factor)
     if int(valid.sum()) > max_vertices:
@@ -391,9 +394,6 @@ def build(segment, volume, out, level=0, crop=None, stride=1, factor=1, depth=0.
                   else (min(lo, float(vals.min())), max(hi, float(vals.max()))))
     out.mkdir(parents=True, exist_ok=True)
     vtk = write_vtk(out / "sheet.vtk", pts, tris, vals, name)
-    um = seg.voxel_um
-    if not um:
-        raise VerifyError("the voxel size is unknown: give --voxel-um (the segment's folder name has no -NNum)")
     mesh_url = (base_url.rstrip("/") + "/sheet.vtk") if base_url else f"http://127.0.0.1:{DEFAULT_PORT}/sheet.vtk"
     state = build_state(mesh_url, um, pts, orientation, name, lo, hi, vmin, vmax, palette,
                         (("zarr2://" if vol.arr["format"] == 2 else "zarr3://") + vol.src.base) if vol.src.remote

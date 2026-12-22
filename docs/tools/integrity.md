@@ -246,6 +246,7 @@ Lines: `selftest: N of N planted faults caught, 5 clean controls passed`, one li
 | --- | --- | --- |
 | `usage: ...` then `error: ...` on stderr, exit code 2 | A missing or wrong argument | Check the command against Commands and options |
 | `a claim is a JSON object` | The claim file holds a list or a number | Write one JSON object per file, as in `templates/ink-claim.json` |
+| `...: beats.ci95 must be two numbers [low, high], not ...` | The claim's interval is missing an end, or is not a list of two | Write `"ci95": [low, high]` |
 | `this clone is shallow: fetch its history first (git fetch --unshallow, or a bounded git fetch --depth=1000)` | `prereg` reads commit order, which a shallow clone does not have; exit 2 | Fetch the history and rerun |
 | `...has no commit in this clone` | The preregistration or a result file is not committed; exit 2 | Commit it, or name the committed path |
 | `the clean claim was flagged:...` | A code change made the checker flag a correct record; exit 1 | Fix the change; never edit the clean control to pass |

@@ -36,6 +36,13 @@ class Params(unittest.TestCase):
         with self.assertRaises(sp.ProjError):
             sp.params(preset="nope")
 
+    def test_a_count_is_not_cut_to_a_whole_number(self):
+        """--set hands every value over as a float; a fraction for a whole-number parameter is refused."""
+        self.assertEqual(sp.params({"pool_z": 2.0})["pool_z"], 2)
+        for key, bad in (("pool_z", 2.7), ("angles", 0.5), ("n_flats", float("inf"))):
+            with self.subTest(key=key), self.assertRaisesRegex(sp.ProjError, key + " must be a whole number"):
+                sp.params({key: bad})
+
     def test_from_frame(self):
         rec = {"catalogue": {"voxel_um": 2.215, "energy_keV": 111.0, "detector_distance_mm": 400.0},
                "volume": {"phase": [{"method": "Paganin", "delta_beta": 1000.0, "unsharp_coeff": 4.0,

@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import vc3d_fakes as fakes  # noqa: E402
 
-from kit import cli, vc3d_cache, vc3dfix  # noqa: E402
+from kit import cli, s3relay, vc3d_cache, vc3dfix  # noqa: E402
 
 # A stand-in for a VC3D tool: it records its argv, reads one chunk through the URL it was given (a false 404 there
 # would have been cached as empty), and writes the two markers VC3D could have left: one for a chunk the bucket
@@ -145,6 +145,32 @@ class TestCacheCheck(Base):
             self.assertEqual(cli.main(["vc3dcache", "--all"]), 2)
             self.assertEqual(cli.main(["s3relay", "http://127.0.0.1:9/v.zarr", "--", sys.executable, "-c", "0"]), 2)
         self.assertIn("needs version 1 and an absolute root", err.getvalue())
+
+    def test_every_shared_folder_of_one_volume_is_checked_and_listed(self):
+        """The direct and the relayed folder of villa's shared layout end in the same name."""
+        url = "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHercX/volumes/v.zarr"
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            relayed = vc3d_cache.decoded_dir(s3relay.candidate_urls(url)[0], d)
+            dirs = [vc3d_cache.decoded_dir(url, d), relayed]
+            for i, x in enumerate(dirs):
+                (x / "0/0/0").mkdir(parents=True)
+                (x / f"0/0/0/{i}.missing").touch()
+            names = [x.relative_to(d).as_posix() for x in dirs]
+            self.assertEqual({v["folder"]: v["markers"] for v in vc3dfix.list_cache(root=d, ledger=None)["volumes"]},
+                             dict.fromkeys(names, 1))
+            with unittest.mock.patch.object(vc3d_cache, "classify", lambda store, todo, *a: {r: ("missing", "x") for r in todo}):
+                rep = vc3dfix.check_cache(url, root=d, ledger=None, opener=lambda *a, **k: None)
+            self.assertEqual({v["folder"]: v["markers"] for v in rep["volumes"]}, dict.fromkeys(names, 1))
+            (d / "s3/b/plain/0/0").mkdir(parents=True)                  # a volume not named *.zarr is not lost
+            (d / "s3/b/plain/0/0/0.missing").touch()
+            self.assertIn(("s3", 1), [(v["folder"], v["markers"])
+                                      for v in vc3dfix.list_cache(root=d, ledger=None)["volumes"]])
+            for x in dirs:
+                for f in x.rglob("*.missing"):
+                    f.unlink()
+            rep = vc3dfix.check_cache(url, root=d, ledger=None, opener=lambda *a, **k: None)
+            self.assertNotIn("no cache folder", vc3dfix.format_check(rep))
 
     def test_list_counts_markers(self):
         self.plant("http://127.0.0.1:9/elsewhere.zarr")

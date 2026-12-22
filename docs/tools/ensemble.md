@@ -26,7 +26,7 @@ An ink map is one score per pixel of a flattened surface, made by one ink model 
 
 `kit ensemble` does that averaging. It has two methods. `mean` scales each map to 0..1 and takes the weighted mean: right for maps of one model, such as seeds, checkpoints or z windows, whose scores are on the same scale. `rank` replaces each map by its pixel ranks (0..1 over the valid pixels) before the mean, so a model whose scores sit in a narrow band counts as much as one that uses the whole range: right for maps of different models.
 
-A pixel is valid only where every input is non-zero, because villa's inference and v8in write 0 where they made no prediction. Elsewhere the output is 0, and every valid pixel is written above 0, so [`auc`](auc.md) leaves out exactly the pixels it would leave out for the inputs.
+A pixel is valid only where every input is finite and non-zero, because villa's inference and v8in write 0 where they made no prediction and other tools write NaN. Elsewhere the output is 0, and every valid pixel is written above 0, so [`auc`](auc.md) leaves out exactly the pixels it would leave out for the inputs.
 
 It averages maps, never model weights. Averaging the weights of two seeds broke `ink_9um` (AUC 0.49, Nieuwlaar's [ink9um-dense-native](https://github.com/Nieuwlaar/ink9um-dense-native), Community report, in [tricks.md](../tricks.md)); weight averaging within one training run is the separate checkpoint soup script, `scripts/soup.py`. It does not check that the inputs show the same surface: any maps of equal shape are combined. The combined map is model output, not a reading, and a higher AUC from an ensemble does not mean letters were found.
 
@@ -108,7 +108,7 @@ combined, valid = ensemble.combine([array_a, array_b], method="mean", weights=[2
 
 | Function | Returns | Raises | Notes |
 | --- | --- | --- | --- |
-| `combine(arrays, method='mean', weights=None)` | `(combined, valid)`: a float64 array of the inputs' shape, 0 outside `valid`, and the boolean mask of pixels non-zero in every input | `VerifyError` for an unknown method, fewer than two arrays, arrays of different shapes, or weights that are not one non-negative number per array with a positive sum; `VerifyError` when numpy is missing | The combining step, on arrays in memory. Values on valid pixels are in 0..1 for well-formed inputs, but are not clipped here (see Inputs) |
+| `combine(arrays, method='mean', weights=None)` | `(combined, valid)`: a float64 array of the inputs' shape, 0 outside `valid`, and the boolean mask of pixels finite and non-zero in every input | `VerifyError` for an unknown method, fewer than two arrays, arrays of different shapes, or weights that are not one non-negative number per array with a positive sum; `VerifyError` when numpy is missing | The combining step, on arrays in memory. Values on valid pixels are in 0..1 for well-formed inputs, but are not clipped here (see Inputs) |
 | `write(path, combined, valid)` | The path, as str | `VerifyError` when tifffile is missing for a TIFF; `FileNotFoundError` or another `OSError` when the folder does not exist | `.npy`: float32, `(1 + clip(v, 0, 1) * 65534) / 65535` on valid pixels and 0 elsewhere. Anything else: uint16 TIFF, `1 + round(clip(v, 0, 1) * 65534)` on valid pixels (1 to 65535) and 0 elsewhere |
 | `ensemble_files(out, inputs, method='mean', weights=None)` | Dict: `out`, `inputs`, `method`, `weights`, `shape`, `valid_px` (see Outputs) | `VerifyError` from loading (an input that cannot be read or is not a 2D map), `combine` or `write`; `FileNotFoundError` for a missing output folder | What the command runs: loads every input (TIFFs with `load_map`, `.npy` with `numpy.load`), squeezes singleton axes, checks each is 2D, combines, writes |
 
@@ -128,7 +128,7 @@ How scores are scaled to 0..1 before `mean` (and before ranking, which the scali
 | --- | --- |
 | uint8 | Divided by 255 |
 | uint16 | Divided by 65535 |
-| Anything else (float, int32, ...) | Taken as float64. If the map's largest value is above 1: divided by 255 when it is at most 255, else by 65535. A map whose largest value is at most 1 is used as it is |
+| Anything else (float, int32, ...) | Taken as float64. If the map's largest finite value is above 1.001: divided by 255 when it is at most 255, else by 65535. A map whose largest finite value is at most 1.001 is used as it is, with values above 1 read as 1 |
 
 Exactly 0 means "no prediction" in every dtype; a pixel that is 0 in any input is left out of the output. Negative values count as predictions: with `mean`, logits (negative and positive scores) go through the same scaling rule and are averaged as they are, and the negative results are clipped to the bottom of the output range when written, so apply a sigmoid first or use `rank`. Values above 1 after scaling (such as an int32 map above 65535) are clipped to the top. NaN is not handled: with `mean` it makes that output pixel NaN in a `.npy` (and an undefined value in a TIFF), and with `rank` it ranks above every real score. Replace NaN with 0 before ensembling.
 
@@ -181,7 +181,7 @@ Text output, one line: `METHOD of N maps -> OUT (VALID valid px of H x W)`. With
 
 1. Load every input: `.npy` with `numpy.load`, anything else with `load_map` (tifffile); squeeze singleton axes and refuse any input that is not then 2D.
 2. Check the method, the count (at least two), equal shapes, and the weights (one per map, none negative, positive sum; equal when not given).
-3. Valid mask: pixels that are non-zero in every input.
+3. Valid mask: pixels that are finite and non-zero in every input.
 4. Scale each map to 0..1 by dtype (`_unit`; Inputs has the rule).
 5. With `rank`, replace each scaled map's valid pixels by their ranks (`_ranks`): a stable sort, ties given their mean rank, divided by the number of valid pixels minus 1, so the lowest valid score gets 0 and the highest gets 1 (a little more or less when they are tied).
 6. Weighted sum, divided by the sum of the weights; 0 outside the valid mask.

@@ -372,6 +372,32 @@ class Commands(Fixture):
         self.assertIn(PKG + ".tifxyz", summary["groups"])
         self.assertEqual(report["scanned"], [str(self.ours.resolve())])
 
+    def two_lost_names(self):
+        ours = Path(self.tmp.name) / "two"
+        write(ours, "a.py", "from PKG.twonames import first, second\n")
+        write(ours, "b.py", "from PKG.twonames import second\n")
+        write(self.villa_dir, "vesuvius/src/PKG/twonames.py", "def first():\n    pass\n\ndef second():\n    pass\n")
+        sh(self.villa_dir, "add", "-A")
+        sh(self.villa_dir, "commit", "-q", "-m", "three")
+        before = sh(self.villa_dir, "rev-parse", "HEAD")
+        write(self.villa_dir, "vesuvius/src/PKG/twonames.py", "")
+        sh(self.villa_dir, "commit", "-q", "-a", "-m", "four")
+        after = sh(self.villa_dir, "rev-parse", "HEAD")
+        sh(self.villa_dir, "reset", "-q", "--hard", self.new)
+        return ours, before, after
+
+    def test_every_lost_name_of_one_import_is_grouped(self):
+        """`from m import a, b` with both gone counts under m.a and under m.b."""
+        ours, before, after = self.two_lost_names()
+        want = {PKG + ".twonames.first": 1, PKG + ".twonames.second": 2}
+        _, report = self.run_cli("scan", "--villa", after, "--root", str(ours))
+        self.assertEqual(report["summary"]["groups"], want)
+        self.assertEqual(report["summary"]["references"], 2)
+        code, report = self.run_cli("diff", "--from", before, "--to", after, "--root", str(ours))
+        self.assertEqual(code, vp.EXIT_ATTENTION)
+        self.assertEqual({c["removed"]: len(c["references"]) for c in report["changes"]}, want)
+        self.assertEqual(report["unshimmed"], 2)                  # two references, though one counts under both names
+
     def test_scan_text(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):

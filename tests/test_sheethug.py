@@ -161,6 +161,16 @@ class TestScore(unittest.TestCase):
             H.nms_lines(m, np.ones((32, 32), bool))
 
 
+class MakesFolder:
+    """Unpickling one of these makes a folder, a harmless stand-in for code hidden in a weights file."""
+
+    def __init__(self, path):
+        self.path = path
+
+    def __reduce__(self):
+        return os.mkdir, (self.path,)
+
+
 @unittest.skipUnless(HAVE_SCIPY and HAVE_TORCH, "needs scipy and torch")
 class TestNet(unittest.TestCase):
     def test_forward_shapes_and_local_arm_ignores_context(self):
@@ -176,6 +186,20 @@ class TestNet(unittest.TestCase):
         self.assertEqual(tuple(y0.shape), (1, len(H.OUTS), H.LOCAL, H.LOCAL, H.LOCAL))
         self.assertTrue(torch.isfinite(y0).all())
         self.assertGreater(float((y0 - y1).abs().max()), 0.0)
+
+    def test_a_weights_file_cannot_run_code(self):
+        """A weights file is only read as tensors and plain values: one that carries a call is refused, not run."""
+        import torch
+        from kit import sheethug as H
+        with tempfile.TemporaryDirectory() as d:
+            marker, path = os.path.join(d, "ran"), os.path.join(d, "w.pt")
+            meta = {"arm": "wide", "seed": 1, "width": 8, "lr": 1e-3, "device": "cpu"}
+            H.save_net(H.make_net(8), meta, path)
+            self.assertEqual(H.load_net(path)[1], meta)
+            torch.save({"state": {}, "meta": MakesFolder(marker)}, path)
+            with self.assertRaises(Exception):
+                H.load_net(path)
+            self.assertFalse(os.path.exists(marker))
 
     def test_sampler_arms(self):
         from kit import sheethug as H

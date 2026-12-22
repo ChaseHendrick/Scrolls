@@ -636,7 +636,7 @@ def save_net(net, meta, path):
 
 def load_net(path, device="cpu"):
     import torch
-    d = torch.load(path, map_location=device, weights_only=False)
+    d = torch.load(path, map_location=device, weights_only=True)
     net = make_net(d["meta"].get("width", 16))
     net.load_state_dict(d["state"])
     net.eval()

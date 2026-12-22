@@ -1,7 +1,9 @@
 import io
 import json
 import sys
+import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -13,6 +15,7 @@ try:
     import greek_lm as G
     import icdar_h2h as H
     import icdar_read as R
+    import icdar_train  # noqa: F401  (reader_api imports it when it reads a line)
     import reader_api as A
 except ImportError:  # these scripts need numpy; the core kit does not
     np = G = H = R = A = None
@@ -144,6 +147,64 @@ class ReaderMcpTest(unittest.TestCase):
     def test_unknown_version_falls_back(self):
         r = self.rpc([{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "1999"}}])
         self.assertEqual(r[0]["result"]["protocolVersion"], A.SUPPORTED[0])
+
+    def test_a_message_that_is_not_an_object_does_not_stop_the_server(self):
+        r = self.rpc([[1], 5, "x", {"jsonrpc": "2.0", "id": 2, "method": "ping"}])
+        self.assertEqual([m.get("error", {}).get("code") for m in r], [-32600, -32600, -32600, None, -32700])
+        self.assertEqual((r[0]["id"], r[3]["result"]), (None, {}))
+
+    def test_a_valid_line_returns_its_text(self):
+        """The whole of line(), with the networks and the language model stubbed."""
+        try:
+            from PIL import Image
+        except ImportError as e:
+            self.skipTest(str(e))
+        import greek_lm
+        import icdar_train
+
+        class R(A.Reader):
+            def __init__(self):
+                self.runs = "r"
+
+            def posteriors(self, greys):
+                return np.zeros((len(greys), 24))
+
+            def lm(self):
+                return None
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(icdar_train, "train_logprior", lambda runs: np.zeros(24)), \
+                mock.patch.object(greek_lm, "decode_boxes",
+                                  lambda lp, lm, w, share, top=3: ("AB", [0.5, 0.5], [[("A", 0.5)], [("B", 0.5)]])):
+            p = str(Path(d) / "a.png")
+            Image.fromarray(np.full((20, 50), 200, np.uint8)).save(p)
+            self.assertEqual(R().line(p, [[0, 0, 10, 20], [10, 0, 20, 20]])["text"], "AB")
+
+    def test_a_box_off_the_image_is_refused_by_name(self):
+        """A box wholly left of the image must not wrap round to the image's other side."""
+        try:
+            from PIL import Image
+        except ImportError as e:
+            self.skipTest(str(e))
+        seen = []
+
+        class R(A.Reader):
+            def __init__(self):
+                self.runs = "r"
+
+            def posteriors(self, greys):
+                seen.append([g.shape for g in greys])
+                raise RuntimeError("posteriors reached")
+
+        with tempfile.TemporaryDirectory() as d:
+            p = str(Path(d) / "a.png")
+            Image.fromarray(np.full((20, 50), 200, np.uint8)).save(p)
+            for box in ([-30, 0, -10, 20], [60, 0, 80, 20], [0, -9, 10, -2]):
+                with self.assertRaisesRegex(ValueError, "box 2 .*empty"):
+                    R().line(p, [[0, 0, 10, 20], box])
+            self.assertEqual(seen, [])
+            with self.assertRaisesRegex(RuntimeError, "reached"):
+                R().line(p, [[-3, -3, 10.9, 25]])
+            self.assertEqual(seen, [[(20, 10)]])
 
 
 @unittest.skipIf(np is None, "needs numpy")

@@ -1,4 +1,4 @@
-# State of play (checked 2026-10-06; awards and prizes updated 2026-12-06)
+# State of play (checked 2026-10-06; awards and prizes updated 2026-12-22)
 
 The tables of attempts and tools below were assembled in October 2026 and are not kept current; the award rows are. For today's prizes, money and eligible scrolls, read [prizes.md](prizes.md).
 
@@ -19,14 +19,15 @@ What has been read, what has been tried, and who has been paid. Read this before
 | 8 Oct 2026 | First $50k First Letters prize awarded, for PHerc. 343, to Erwin Nieuwlaar: the first submission to meet the organizers' strict technical and papyrological criteria (10 readable letters in 4 cm²). Other submissions were acknowledged; one did not reach the 10-character target. villa's eligible list still named PHerc0343 on 2026-10-09 and had dropped it by 2026-10-11 ([villa #2037](https://github.com/ScrollPrize/villa/pull/2037)) | [Substack](https://scrollprize.substack.com/p/50k-first-letters-prize-awarded-for), [@scrollprize](https://x.com/scrollprize/status/2108285044133663084), [prizes](prizes.md) |
 | 2 Nov 2026 | $50k First Letters prize for PHerc. 306B to Liam Warner and Nicola Bodill | [Substack](https://scrollprize.substack.com/p/writing-seen-in-pherc-306b-for-the), [winners](https://scrollprize.org/winners) |
 | 17 Nov 2026 | $50k First Letters prize for PHerc. 211 to Priyank Aranke | [Substack](https://scrollprize.substack.com/p/first-letters-emerge-from-pherc-211), [villa #2596](https://github.com/ScrollPrize/villa/pull/2596) |
-| 24 Nov 2026 | $50k First Letters prizes for both halves of PHerc. 846: 846A to Jeff Chen and David Chen, 846B to Brian Koenders. First Letters now offers at most 5 more scrolls | [Substack](https://scrollprize.substack.com/p/both-halves-of-pherc-846-give-up), [villa #2675](https://github.com/ScrollPrize/villa/pull/2675) |
+| 24 Nov 2026 | $50k First Letters prizes for both halves of PHerc. 846: 846A to Jeff Chen and David Chen, 846B to Brian Koenders. First Letters then offered at most 5 more scrolls | [Substack](https://scrollprize.substack.com/p/both-halves-of-pherc-846-give-up), [villa #2675](https://github.com/ScrollPrize/villa/pull/2675) |
 | 1 Dec 2026 | New $150k 3D Ink Detection Prize, due 10 Jan 2027: ink found directly in CT crops of at most 2.5 mm, no segmentation | [prizes](https://scrollprize.org/prizes#3d-ink-detection-prize), [villa #2830](https://github.com/ScrollPrize/villa/pull/2830) |
+| 17 Dec 2026 | $50k First Letters prize for PHerc. 358 to the Greek Library Team (Jules Deret, Thibault Wagret and Luc Pommeret). First Letters now offers at most 4 more scrolls | [Substack](https://scrollprize.substack.com/p/first-letters-discovered-in-pherc) |
 
 An organizer note on AI: an autonomous agent swarm adapted from karpathy/autoresearch "nearly doubled the validation Dice score (computed on pseudo-labels) on PHerc. 1667 while training only on PHerc. 139 data" ([open problems, section 5](https://scrollprize.org/2026_open_problems)).
 
 ## Published First Letters attempts on eligible scrolls (nulls collected in October 2026)
 
-Every published attempt below reported no letters. Since then First Letters prizes have been awarded for PHerc. 343, 306B, 211, 846A and 846B (rows above), so some scrolls listed here as null have since been read by others.
+Every published attempt below reported no letters. Since then First Letters prizes have been awarded for PHerc. 343, 306B, 211, 846A, 846B and 358 (rows above), so some scrolls listed here as null have since been read by others.
 
 | Who | Scroll(s) | Result | Notes |
 | --- | --- | --- | --- |
@@ -50,9 +51,9 @@ What these nulls say: the public 9 µm model, on automatically traced or spiral-
 
 On 2026-09-30 the open-problems page stopped citing community sheet-switch detectors and now asks for tracing that avoids sheet switches ([#1937](https://github.com/ScrollPrize/villa/pull/1937)). Details: [`logs/2026-10-07-community-scan.md`](logs/2026-10-07-community-scan.md).
 
-## Apple Silicon support (open PRs, 2026-10-07)
+## Apple Silicon support (updated 2026-12-22)
 
-Ink inference on MPS: [#1865](https://github.com/ScrollPrize/villa/pull/1865) (the tutorial's `vesuvius.ink_detection` path) and [#1812](https://github.com/ScrollPrize/villa/pull/1812) (the separate `ink-detection/optimized_inference` path) open, [#1770](https://github.com/ScrollPrize/villa/pull/1770) closed for inactivity. Training, `vesuvius.predict` and spiral fitting on MPS: [#1927](https://github.com/ScrollPrize/villa/pull/1927), [#1988](https://github.com/ScrollPrize/villa/pull/1988), [#1925](https://github.com/ScrollPrize/villa/pull/1925). Lasagna on MPS merged ([#1639](https://github.com/ScrollPrize/villa/pull/1639)). Details: [`mac.md`](mac.md).
+Ink inference on MPS: [#1865](https://github.com/ScrollPrize/villa/pull/1865) (the tutorial's `vesuvius.ink_detection` path) and [#1812](https://github.com/ScrollPrize/villa/pull/1812) (the separate `ink-detection/optimized_inference` path) both merged on 8 October 2026, [#1770](https://github.com/ScrollPrize/villa/pull/1770) closed for inactivity. Training, `vesuvius.predict` and spiral fitting on MPS: [#1927](https://github.com/ScrollPrize/villa/pull/1927), [#1988](https://github.com/ScrollPrize/villa/pull/1988), [#1925](https://github.com/ScrollPrize/villa/pull/1925). Lasagna on MPS merged ([#1639](https://github.com/ScrollPrize/villa/pull/1639)). Details: [`mac.md`](mac.md).
 
 ## Recent Progress Prize winners (what gets paid)
 

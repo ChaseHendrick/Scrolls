@@ -117,10 +117,6 @@ class AblateRunTest(unittest.TestCase):
             self.assertIn("unknown stage nope", err.getvalue())
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 @unittest.skipUnless(HAVE, "needs numpy and scipy")
 class CtOnlyStagesTest(unittest.TestCase):
     def test_each_ct_stage_changes_only_the_ct(self):
@@ -145,3 +141,7 @@ class CtOnlyStagesTest(unittest.TestCase):
             for k, v in tr0.items():
                 np.testing.assert_array_equal(tr[k], v, err_msg=f"{st}: {k}")
             self.assertFalse(np.array_equal(ct, ct0), st)
+
+
+if __name__ == "__main__":
+    unittest.main()

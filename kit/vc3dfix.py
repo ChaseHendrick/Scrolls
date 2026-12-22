@@ -135,20 +135,23 @@ def check_cache(url, delete=True, recheck=False, relay=True, root=None, ledger=D
     seen, out = set(), {"cache_root": str(root), "volumes": []}
     for i, g in enumerate(dict.fromkeys(given)):
         folder = vc3d_cache.volume_dir(g, root=root)
-        if folder.name in seen or (i and not folder.is_dir()):
+        if folder in seen or (i and not folder.is_dir()):
             continue
-        seen.add(folder.name)
+        seen.add(folder)
         store = None
         if opener is not None:
             from . import vc3d_audit
             store = vc3d_audit.HttpStore(str(url), opener=opener, rate=0)
         rep = vc3d_cache.check(url, env, ledger, store=store, delete=delete, recheck=recheck, progress=progress,
                                root=root, cache_url=g)
-        out["volumes"].append({"folder": folder.name, "given": g, **rep})
+        out["volumes"].append({"folder": folder.relative_to(root).as_posix(), "given": g, **rep})
     out["false_found"] = sum(len(v.get("false", [])) for v in out["volumes"])
     out["false_deleted"] = sum(v.get("deleted", 0) for v in out["volumes"])
     out["unknown"] = sum(len(v.get("unknown", [])) for v in out["volumes"])
     return out
+
+
+SCHEMES = ("s3", "http", "https")     # the first folder of villa's shared layout, s3 also as s3+REGION
 
 
 def list_cache(root=None, ledger=DEFAULT_LEDGER, env=None):
@@ -159,10 +162,17 @@ def list_cache(root=None, ledger=DEFAULT_LEDGER, env=None):
         data = vc3d_cache.Ledger(led).read()
         if data.get("url"):
             known[led.stem] = data["url"]
-    folders = sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
+    folders = []
+    for p in sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []:
+        # the shared layout keeps its volumes under <scheme>/<bucket or host>/, one folder per volume
+        inside = sorted(z for z in p.rglob("*.zarr") if z.is_dir()) if p.name.split("+")[0] in SCHEMES else []
+        folders += [(z, len(vc3d_cache.markers(z))) for z in inside]
+        rest = len(vc3d_cache.markers(p)) - sum(n for _, n in folders[len(folders) - len(inside):]) if inside else 0
+        if not inside or rest:                         # a volume whose name does not end in .zarr
+            folders.append((p, rest if inside else len(vc3d_cache.markers(p))))
     return {"cache_root": str(root),
-            "volumes": [{"folder": f.name, "markers": len(vc3d_cache.markers(f)), "url": known.get(f.name)}
-                        for f in folders]}
+            "volumes": [{"folder": f.relative_to(root).as_posix(), "markers": n, "url": known.get(f.name)}
+                        for f, n in folders]}
 
 
 def format_check(r):

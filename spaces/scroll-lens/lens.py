@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import hashlib
+import http.client
 import io
 import json
 import math
@@ -273,7 +274,7 @@ def _get(url, timeout=60, tries=3):
                 raise LensError(f"the open-data bucket refused {url.rsplit('/volumes/', 1)[-1]} (HTTP {exc.code})") \
                     from None
             last = exc
-        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as exc:
+        except (urllib.error.URLError, OSError, http.client.HTTPException) as exc:   # a cut-off read too
             last = exc
         time.sleep(1.5 * (attempt + 1))
     raise LensError(f"could not read the open-data bucket ({last}); try again in a minute")

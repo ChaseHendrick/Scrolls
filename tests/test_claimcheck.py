@@ -66,6 +66,12 @@ class ExtractTest(unittest.TestCase):
         self.assertTrue(cc.matches(n[2], [13.0]))
         self.assertFalse(cc.matches(n[2], [12.6]))   # an integer matches only an equal integer
 
+    def test_whole_percent_matches_despite_float_error(self):
+        pct = cc.numbers("29 %")[0]
+        self.assertNotEqual(0.29 * 100, 29)          # 28.999999999999996
+        self.assertTrue(cc.matches(pct, [0.29]))
+        self.assertFalse(cc.matches(pct, [0.294]))   # a whole percent still matches only an equal one
+
 
 class LedgerTest(unittest.TestCase):
     def setUp(self):
@@ -90,6 +96,17 @@ class LedgerTest(unittest.TestCase):
         self.assertEqual(out["exit"], 0, out["findings"])
         self.assertEqual(out["counts"]["numbers"], 6)
         self.assertEqual(out["counts"]["reasoned"], 2)
+
+    def test_hidden_folder_source_and_paths_outside_the_repository(self):
+        (self.root / ".github").mkdir(exist_ok=True)
+        (self.root / ".github" / "ci.md").write_text("Runs 17 jobs.\n")
+        src = cc.Sources(self.root)
+        self.assertEqual(src.resolve(".github/ci.md")[1], src.resolve("./.github/ci.md")[1])
+        self.assertIn(17.0, src.resolve(".github/ci.md")[1])
+        for ref in ("/docs/logs/a.md", "../docs/logs/a.md", ".//docs/logs/a.md"):
+            with self.subTest(ref=ref), self.assertRaises(cc.ClaimError) as cm:
+                src.resolve(ref)
+            self.assertIn("inside the repository", str(cm.exception))
 
     def test_unsourced_number_fails(self):
         text = README.replace("0.914 on", "0.914 and 0.123 on")

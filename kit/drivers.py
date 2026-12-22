@@ -568,7 +568,7 @@ def run(args):
             if not p.is_file():
                 print(f"kit drivers: no log {p}", file=sys.stderr)
                 return EXIT_ARGS
-            for line in p.read_text(encoding="utf-8", errors="replace").splitlines()[-args.n:]:
+            for line in p.read_text(encoding="utf-8", errors="replace").splitlines()[-args.n or sys.maxsize:]:
                 print(line)
             return EXIT_OK
         if args.what == "whereami":
