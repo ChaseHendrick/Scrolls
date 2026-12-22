@@ -60,6 +60,7 @@ python -m kit.ink3dsynth check OUT
 - `check` re-hashes every crop against the manifest and checks shapes, dtypes, that every ink label is a winding present in the crop, and that the twin and `w4` arrays are where the manifest says; a changed byte fails it (test).
 - The twin's labels must equal the scroll's, else the render stops (`SynthError`).
 - Scored zone (version 2, December 2026): every crop carries `ink_reach`, 1 on every voxel the ink layer could reach, inked or not (the same scroll rendered with its page fully inked, `reach_scroll`; ink outside it stops the render). Score ink inside `ink_reach`. The old zone `labels > 0 | ink > 0` admits gap voxels only where ink is (ScrollSim's deposit sits partly in the gap on the recto face), so a map that knows the sheets but not the ink beats chance there without seeing any ink (test: on a toy crop a sheet-only map scores above 0.65 in the old zone and 0.5 inside `ink_reach`).
+- Page height (version 3, December 2026): `center_page` splits the blank left over by whole lines evenly above and below the text block. Before, the page filled from its top margin and all of it lay at high z, so ink leaned to low z in a crop: on 20 scrolls rendered both ways, z scores ink at AUC 0.4515 in version 2 and 0.508 in version 3 ([record](../evidence/2026-12-21-ink3dsynth-center/record.json)). To cure crops already made with version 2, turn a random half of them upside down (reverse z and y together, on every array). `sample_scroll(seed, center=False)` rebuilds a version 1 or 2 page.
 - `leakcheck` (the standing control): label-free maps that know the sheets but not the ink (outside the sheet, nearness to a face, z, y, x) must score ink at chance inside `ink_reach`: mean AUC within 0.45 to 0.55, or within 2.5 standard errors of 0.5 when that is wider (position maps swing with where each crop's letters fall). Exit 1 on a map outside its allowance, or on a shard without `ink_reach` (tests).
 - Defaults: scrollsim2's and Hard Cases' default outputs hash to the values recorded before kit.hardink (test); the ink strength range `INK_SCALE` is a plain log-uniform decade, 0.1 to 1, not fitted to any scan (test).
 
@@ -172,7 +173,8 @@ Hard-case CT is the Hard Cases physics render at 9.362 um voxels, not ScrollSim'
 
 | Function | Returns | Raises | Notes |
 | --- | --- | --- | --- |
-| `sample_scroll(seed, real=None)` | dict (scrollsim2 OVER) | `SimError` | Every draw from SEED alone |
+| `sample_scroll(seed, real=None, center=True)` | dict (scrollsim2 OVER) | `SimError` | Every draw from SEED alone; `center=False` gives the version 1 and 2 page |
+| `center_page(over)` | float | | The `ink_margin` that puts the text block in the middle of the page height, with the same lines |
 | `box_y(X, squash, margin, warp)` | int | | Smallest box height for a crushed roll of width X (alpha 0) |
 | `pick_boxes(sc, n, crop, rng, min_sheet=0.12, tries=400, hard=None, pool=6)` | list of (z0, y0, x0) | `SynthError` | Coarse exact-label check before rendering; `hard` ranks POOL times N boxes by `hard_score` |
 | `hard_features(sc, box, crop, step=16)` | dict | | `contact`, `crush`, `bend` (radians), `end` |
@@ -281,6 +283,7 @@ Measured 2026-12-04 on one core of a 4-core cloud container: a one-scroll shard 
 
 ## History
 
+- 2026-12-21: version 3 ([#471](https://github.com/ChaseHendrick/Scrolls/pull/471)): the text block is centered on the page (`center_page`), so height in a crop no longer hints at ink. The same seed gives a different page than version 2; do not mix the two in one shard set.
 - 2026-12-18: version 2 (`2800b52` plus this change): `ink_reach` (the ink-eligible mask) on every crop, `reach_scroll`, `leakcheck` and `leak_report`; `check` validates the mask. kit/scrollsim2.py untouched.
 - 2026-12-04: released publicly with ScrollSim 4 (`99fe291` plus this change): crops, twins, `w4`, the opt-in `--hard` box choice and `kit.hardink` hard-case crops; the ink strength range is a plain decade (0.1 to 1).
 

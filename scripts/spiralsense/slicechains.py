@@ -114,6 +114,7 @@ def pieces(b):
     return out
 
 def link(ps, gap, lat_max):
+    if not ps: return []  # a plane with no sheet pieces has no chains
     ends = []
     for i, p in enumerate(ps):
         k = min(6, len(p) - 1)

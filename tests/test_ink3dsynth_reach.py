@@ -102,7 +102,7 @@ class RenderTest(unittest.TestCase):
     def test_shard_writes_reach_and_check_and_leakcheck_read_it(self):
         with tempfile.TemporaryDirectory() as d:
             man = I.shard(d, first=3, scrolls=1, crops=1, crop=32, twin_share=0.0, workers=1, progress=lambda *_: 0)
-            self.assertEqual(man["version"], 2)
+            self.assertEqual(man["version"], I.VERSION)
             self.assertTrue(man["reach"])
             row = man["scroll_rows"][0]["crops"][0]
             z = np.load(os.path.join(d, row["file"]))
@@ -155,6 +155,57 @@ class RenderTest(unittest.TestCase):
             self.assertEqual(I.main(["leakcheck", d]), 0)
             np.savez_compressed(os.path.join(d, "c0.npz"), labels=c["labels"], ink=c["ink"])   # no ink_reach
             self.assertEqual(I.main(["leakcheck", d]), 1)
+
+
+class CenteredPage(unittest.TestCase):
+    """Version 3: the blank left over by whole lines is split evenly, so height in a crop does not hint at ink."""
+
+    @staticmethod
+    def page(over):
+        """The scroll's page writer alone: building the sheets takes seconds and the layout does not use them."""
+        sc = object.__new__(I.s2.Scroll2)
+        sc.p2, sc.Z, sc.s_end, sc._inkc = I.s2.params(over), over["shape"][0], 4000.0, None
+        return sc
+
+    def ink_rows(self, over):
+        """The page's own ink share at each height, from the writer itself (no sheet is built)."""
+        sc = self.page(over)
+        z = np.arange(over["shape"][0]) + 0.5
+        s = np.linspace(0, 3999, 400)
+        return sc.ink_cover(s[None, :], z[:, None]).mean(1)
+
+    def test_same_lines_and_even_blanks(self):
+        for seed in range(12):
+            old, new = I.sample_scroll(seed, center=False), I.sample_scroll(seed)
+            n = self.page(new)._ink()["nlines"]
+            if n == 0:                                     # letters too tall for one line: a blank page, as before
+                self.assertEqual(old, new)
+                continue
+            self.assertEqual({k for k in old if old[k] != new[k]}, {"ink_margin"})
+            self.assertEqual(n, self.page(old)._ink()["nlines"])
+            below = new["shape"][0] - new["ink_margin"] - (n - 1) * new["ink_line"] - new["ink_letter"]
+            self.assertAlmostEqual(below, new["ink_margin"], places=3)
+            self.assertGreaterEqual(new["ink_margin"], old["ink_margin"] - 1e-3)
+
+    def test_height_is_at_chance_only_when_centered(self):
+        got = {}
+        for center in (False, True):
+            aucs = []
+            for seed in range(40):
+                over = I.sample_scroll(seed, center=center)
+                rows = self.ink_rows(over)
+                for z0 in np.linspace(0, len(rows) - 256, 5).astype(int):
+                    w = rows[z0:z0 + 256]
+                    if w.sum() > 0:
+                        n = 1 - w
+                        aucs.append((w * (np.cumsum(n) - n / 2)).sum() / (w.sum() * n.sum()))
+            got[center] = float(np.mean(aucs))
+        self.assertLess(got[False], 0.47, got)             # the version 2 page leans, so this check can fail
+        self.assertAlmostEqual(got[True], 0.5, delta=0.02, msg=str(got))
+
+    def test_a_page_with_no_room_stays_blank(self):
+        over = {"shape": [100, 1, 1], "ink_letter": 90.0, "ink_line": 120.0, "ink_margin": 20.0}
+        self.assertEqual(I.center_page(over), 20.0)
 
 
 if __name__ == "__main__":
