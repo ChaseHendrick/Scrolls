@@ -346,6 +346,21 @@ class BatchTest(unittest.TestCase):
         self.assertEqual({s["key"]: s["levels"] for s in cfg["scans"]}["S1/20250101000001"],
                          ["0", "1", "2", "3", "4", "5"])
 
+    def test_damaged_cache_file_is_read_again(self):
+        """A cache write cut short leaves an empty file: the scan must not stay rejected on every later run."""
+        row = {"sample": "S1", "volume": "20250101000001", "zarr_url": "https://x.example/v.zarr/"}
+        docs = {".zattrs": {"multiscales": [{"datasets": [{"path": "0"}, {"path": "1"}]}]}, "0/.zarray": {"shape": [4, 5, 6]}}
+        get = lambda url: json.dumps(docs[url.split("v.zarr/")[1]])
+        for fn, name in ((autobatch.fetch_levels, "S1_20250101000001.json"),
+                         (autobatch.fetch_shape, "S1_20250101000001.shape.json")):
+            with self.subTest(name=name):
+                want = fn(row, self.state, get)
+                cache = Path(self.state) / "zattrs" / name
+                cache.write_text("")
+                self.assertEqual(fn(row, self.state, get), want)
+                self.assertEqual(json.loads(cache.read_text()), want)
+                self.assertEqual(fn(row, self.state, no_net), want)      # and the rewritten cache is used
+
     def test_et_times_are_eastern_on_a_utc_machine(self):
         from datetime import datetime, timezone
         from unittest import mock

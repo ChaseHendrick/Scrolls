@@ -437,6 +437,16 @@ class VC3DFiles(unittest.TestCase):
         m3, merged = vc3dout.merge_mosaic(p, np.zeros((5, 5), np.uint8))
         self.assertFalse(merged)
 
+    def test_a_damaged_mosaic_is_replaced(self):
+        p = self.dir / "m.png"
+        a = np.arange(120, dtype=np.uint8).reshape(10, 12)
+        whole = vc3dout.png_bytes(a)
+        for keep in (12, 20, len(whole) // 2, len(whole) - 20):       # cut in the header, IHDR and the pixel data
+            p.write_bytes(whole[:keep])
+            m, merged = vc3dout.merge_mosaic(p, a)
+            self.assertFalse(merged, keep)
+            self.assertTrue((m == a).all())
+
     def test_points(self):
         doc = vc3dout.points_doc("Ink Lens r1", [[1.0, 2.0, 3.0], [4, 5, 6]])
         self.assertEqual(vc3dout.check_points_doc(doc), [])

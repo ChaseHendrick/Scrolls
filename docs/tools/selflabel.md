@@ -406,6 +406,7 @@ usage: maplook_train.py smoke [-h] --out OUT
 | --- | --- | --- |
 | `usage: ...` then `error: ...` on stderr, exit code 2 | A missing or wrong argument | Check the command against Commands and options |
 | `VOID: a box lies on SEGMENT` | A box sits on a segment named with `--exclude-segment` | Fix the boxes or the exclusion; the run is void |
+| `N letters are too few for a batch of B: lower --batch or give more` | `maplook_train.py train` with fewer items than `--batch` | Lower `--batch`, or give more letters |
 | `on real boxes only the oracle ceiling arm, and it runs last` | `--ceiling` with a shuffle arm, or the oracle arm not last | Put `oracle:1` last in `--arms` |
 | `shuffle runs on the synthetic rehearsal only; oracle on real boxes only as --ceiling` | A truth arm on real boxes without `--ceiling`, or shuffle on real boxes | Use `--ceiling`, or the synthetic rehearsal |
 | `VOID: round-0 read agrees AGREE with the reference read, under 0.98` | The loop's round 0 does not reproduce `--ref-read` | Check the weights, crops and torch versions |

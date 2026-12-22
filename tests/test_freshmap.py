@@ -3,6 +3,7 @@ synthetic m7 volume (no network)."""
 
 import json
 import math
+import os
 import tarfile
 import tempfile
 import unittest
@@ -195,6 +196,17 @@ class FreshMapTest(unittest.TestCase):
         ms = F.find_meshes([tar], self.d / "cache")
         self.assertEqual([n for n, _ in ms], ["unitA"])
         self.assertFalse(list((self.d / "cache").rglob("maps.npz")))
+
+    def test_the_current_folder_as_a_mesh(self):
+        write_mesh(self.d / "unitA" / "snap", 3)
+        here = os.getcwd()
+        try:
+            for folder in ("unitA", "unitA/snap"):
+                os.chdir(self.d / folder)
+                with self.subTest(folder=folder):
+                    self.assertEqual([n for n, _ in F.find_meshes(["."], self.d / "cache")], ["unitA"])
+        finally:
+            os.chdir(here)
 
 
 if __name__ == "__main__":

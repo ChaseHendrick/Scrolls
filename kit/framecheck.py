@@ -23,6 +23,7 @@ tests run with no network.
 """
 
 import gzip
+import http.client
 import json
 import math
 import threading
@@ -85,7 +86,7 @@ def http_getter(base, timeout=120, tries=6, sleep=time.sleep):
                 if e.code in (403, 404):
                     return None
                 last = e
-            except (urllib.error.URLError, OSError) as e:
+            except (urllib.error.URLError, OSError, http.client.HTTPException) as e:   # a cut-off read too
                 last = e
             sleep(min(30, 2 * (i + 1)))
         raise FrameError(f"{url}: failed after {tries} tries ({last})")

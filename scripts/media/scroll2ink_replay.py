@@ -29,6 +29,7 @@ import re
 import shutil
 import struct
 import sys
+import urllib.error
 import urllib.request
 import zlib
 from pathlib import Path
@@ -95,7 +96,9 @@ def ct_slice(volume_url, x, y, z, half):
             key = sep.join(str(k) for k in (z // cz, ky, kx))
             try:
                 data = urllib.request.urlopen(base + key, timeout=60).read()
-            except urllib.error.HTTPError:
+            except urllib.error.HTTPError as exc:
+                if exc.code not in (403, 404):      # a chunk the volume leaves out; anything else is a failed read
+                    raise
                 continue
             block = np.frombuffer(data, np.uint8).reshape(cz, cy, cx)[z % cz]
             ya, yb = max(y0, ky * cy), min(y1, (ky + 1) * cy)

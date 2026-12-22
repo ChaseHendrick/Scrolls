@@ -1,7 +1,7 @@
 """Letter-scale score: correlation of an ink map with the labels after a 48 um high-pass.
 
 Ported from Chris Scheirer's `hp_score.py` and `score_crop.py` (ShribyrLabs/vesuvius-reports,
-report 02, MIT). His point: pixel AUC and plain correlation cannot tell letters from ink
+report 02; MIT License, reproduced at the end of this docstring). His point: pixel AUC and plain correlation cannot tell letters from ink
 blobs, because a blob over a line of text scores well on both, and blurring a map raises
 them. Removing a 48 um Gaussian blur from map and key first, then correlating what is left
 (edges and strokes at letter scale), separates them: on his scale noise reads 0.01, blobs
@@ -16,6 +16,28 @@ a misaligned key still scores. A blur raises this score too (his 2026-09-25 cave
 compare maps at the same blur.
 
 Needs numpy and scipy.
+
+    MIT License
+
+    Copyright (c) 2026 Chris Scheirer / Shribyr Labs
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
 """
 
 from .auc import _load, labels_on_map, DEFAULT_LEVEL
@@ -45,33 +67,60 @@ def _r(np, a, b):
     return float(np.corrcoef(a, b)[0, 1])
 
 
+def _window(np, valid, sigma):
+    """Rows y0:y1 and columns x0:x1 of the supervision mask's bounding box grown by the widest filter radius.
+
+    Only mask pixels are scored, and each reads the map and the key no further than the radius of the 2 sigma core
+    filter (scipy's default truncate of 4 sd), so every filter run on this window gives the scored pixels the same
+    values as on the whole map. An empty mask gives the whole map."""
+    H, W = valid.shape
+    rows, cols = np.flatnonzero(valid.any(1)), np.flatnonzero(valid.any(0))
+    if not rows.size:
+        return 0, H, 0, W
+    pad = max(int(4.0 * (2 * sigma) + 0.5), 0) + 1      # scipy's radius for sd 2 sigma, and a spare pixel
+    return (max(0, int(rows[0]) - pad), min(H, int(rows[-1]) + 1 + pad),
+            max(0, int(cols[0]) - pad), min(W, int(cols[-1]) + 1 + pad))
+
+
 def _label_fields(np, gf, ink, supervised, sigma):
-    """Prepare label-only filters for one call, without caching map coverage."""
+    """Prepare label-only filters for one call, on the window the labels need, without caching map coverage."""
     valid = supervised.astype(bool)
+    if valid.ndim != 2 or ink.shape != valid.shape:
+        raise VerifyError(f"ink {ink.shape} and supervision {valid.shape} must be one 2D shape")
+    box = _window(np, valid, sigma)
+    y0, y1, x0, x1 = box
+    shape, valid, ink = valid.shape, valid[y0:y1, x0:x1], ink[y0:y1, x0:x1]
     key = np.where(valid, ink.astype(np.float64), 0.0)
     kh = high_pass(np, gf, key, valid, sigma)
     core = valid & (gf(valid.astype(np.float64), 2 * sigma) > 0.999)
-    return key, kh, core
+    return key, kh, core, box, shape
 
 
 def _score_prepared(np, gf, prediction, label_fields, voxel_um, sigma, inner):
-    pred = prediction.astype(np.float64)
-    key, kh, core = label_fields
+    key, kh, core, (y0, y1, x0, x1), shape = label_fields
+    if prediction.shape != shape:
+        raise VerifyError(f"map {prediction.shape} and labels {shape} differ in shape")
+    H, W = shape
+    pred = prediction[y0:y1, x0:x1].astype(np.float64)
     covered = pred > 0
     m = core & covered
     if inner:
-        if 2 * inner >= min(pred.shape):
-            raise VerifyError(f"inner {inner} leaves nothing of a {pred.shape} map")
-        edge = np.zeros_like(m)
-        edge[inner:-inner, inner:-inner] = True
-        m &= edge
+        if 2 * inner >= min(shape):
+            raise VerifyError(f"inner {inner} leaves nothing of a {shape} map")
+        ys, xs = np.arange(y0, y1), np.arange(x0, x1)
+        m &= ((ys >= inner) & (ys < H - inner))[:, None] & ((xs >= inner) & (xs < W - inner))[None, :]
     ph = high_pass(np, gf, pred, covered, sigma)
     r = _r(np, ph[m], kh[m])
     nulls = []
     for s in NULL_SHIFTS_PX_AT_9362:
         s = int(round(s * 9.362 / voxel_um))
-        both = m & np.roll(m, s, 0)
-        v = _r(np, ph[both], np.roll(kh, s, 0)[both])
+        # np.roll(a, s, 0) on the whole map puts row (y - s) mod H at row y; a source row outside the window holds
+        # no labeled pixel
+        src = (np.arange(y0, y1) - s) % H - y0
+        inside = (src >= 0) & (src < y1 - y0)
+        src = np.where(inside, src, 0)
+        both = m & m[src] & inside[:, None]
+        v = _r(np, ph[both], kh[src][both])
         if v is not None:
             nulls.append(abs(v))
     rnd = lambda v: None if v is None else round(v, 4)

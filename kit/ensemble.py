@@ -17,8 +17,8 @@ Two ways to combine:
   mean, so a model whose scores sit in a narrow band counts as much as one that uses the
   full range. Right for maps of different models.
 
-A pixel counts as valid only where every input is non-zero (villa and v8in write 0 where
-they made no prediction); elsewhere the output is 0, and valid pixels are kept above 0, so
+A pixel counts as valid only where every input is finite and non-zero (villa and v8in write 0
+where they made no prediction, other tools NaN); elsewhere the output is 0, and valid pixels are kept above 0, so
 `kit auc` leaves out the same pixels it would for each input. A `.tif` output is uint16
 (1..65535 on valid pixels); `.npy` is float32, the same scale divided by 65535.
 """
@@ -28,6 +28,7 @@ import math
 from .verify import VerifyError, _numpy
 
 METHODS = ("mean", "rank")
+UNIT_SLACK = 1e-3    # a float map up to 1.001 (as after cubic resampling) still reads as 0 to 1
 
 
 def _unit(np, a):
@@ -36,8 +37,11 @@ def _unit(np, a):
     if a.dtype == np.uint16:
         return a.astype(np.float64) / 65535.0
     v = a.astype(np.float64)
-    top = float(v.max()) if v.size else 1.0
-    return v / (255.0 if 1.0 < top <= 255 else 65535.0) if top > 1.0 else v
+    finite = v[np.isfinite(v)]   # a NaN or infinity is never valid and must not decide the scale
+    top = float(finite.max()) if finite.size else 1.0
+    if top <= 1.0 + UNIT_SLACK:  # 0 to 1, or a slight overshoot of it
+        return np.minimum(v, 1.0) if top > 1.0 else v
+    return v / (255.0 if top <= 255 else 65535.0)
 
 
 # The histogram path below gives the sort's bits only while every rank sum the sort path adds up stays an
@@ -91,7 +95,7 @@ def combine(arrays, method="mean", weights=None):
         raise VerifyError("give one finite, non-negative weight per map, not all zero")
     valid = np.ones(arrays[0].shape, bool)
     for a in arrays:
-        valid &= a != 0
+        valid &= (a != 0) & np.isfinite(a)
     total = np.zeros(arrays[0].shape, np.float64)
     for a, w in zip(arrays, weights):
         v = _unit(np, a)

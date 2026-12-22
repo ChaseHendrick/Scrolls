@@ -96,6 +96,17 @@ class LetterDataTest(unittest.TestCase):
                                   capture_output=True, text=True, timeout=120)
             self.assertEqual(done.returncode, 2)
 
+    def test_gen_dataset_writes_every_line_asked_for(self):
+        import subprocess
+        script = str(ROOT / "scripts" / "letters" / "gen_dataset.py")
+        with tempfile.TemporaryDirectory() as d:
+            for n, shard, want in ((3, 1000, [3]), (5, 2, [2, 2, 1])):
+                out = Path(d) / str(n)
+                done = subprocess.run([sys.executable, script, str(out), "--n", str(n), "--shard", str(shard),
+                                       "--procs", "1"], capture_output=True, text=True, timeout=120)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                got = [len(gen_dataset.load_shard(p)[1]) for p in sorted(out.glob("shard-*.npz"))]
+                self.assertEqual(got, want)
 
 if __name__ == "__main__":
     unittest.main()

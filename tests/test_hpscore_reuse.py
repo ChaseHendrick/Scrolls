@@ -132,5 +132,45 @@ class HpReuseTest(unittest.TestCase):
             self.files()
 
 
-if __name__ == '__main__':
+@unittest.skipIf(np is None, 'numpy and scipy are required')
+class HpWindowTest(unittest.TestCase):
+    """Only the labeled window is filtered, and the score is the whole map's."""
+
+    def setUp(self):
+        rng = np.random.default_rng(3)
+        self.shape = (700, 640)
+        self.pred = rng.integers(0, 256, self.shape, dtype=np.uint8)
+        self.ink = rng.random(self.shape) > .7
+
+    def test_window_matches_the_whole_map(self):
+        for box in ((250, 420, 200, 330), (0, 160, 0, 150), (520, 700, 480, 640), (0, 700, 300, 420)):
+            mask = np.zeros(self.shape, bool)
+            mask[box[0]:box[1], box[2]:box[3]] = True
+            for voxel, inner in ((9.362, 0), (9.362, 40), (20.0, 0)):
+                got = hpscore.score_array(self.pred, self.ink, mask, voxel, inner)
+                want = original_score(self.pred, self.ink, mask, voxel, inner)
+                self.assertGreater(got['px'], 0)
+                self.assertEqual(got, want, (box, voxel, inner))
+
+    def test_two_far_masks_keep_their_rolled_null(self):
+        mask = np.zeros(self.shape, bool)
+        mask[100:260, 200:330] = mask[400:560, 200:330] = True
+        got = hpscore.score_array(self.pred, self.ink, mask, 9.362)
+        self.assertIsNotNone(got['null_max_abs'])
+        self.assertEqual(got, original_score(self.pred, self.ink, mask, 9.362))
+
+    def test_filters_see_only_the_window(self):
+        mask = np.zeros(self.shape, bool)
+        mask[300:400, 300:400] = True
+        seen = []
+
+        def spy(a, sigma):
+            seen.append(a.shape)
+            return gaussian_filter(a, sigma)
+        with patch.object(hpscore, '_gaussian', return_value=spy):
+            hpscore.score_array(self.pred, self.ink, mask, 9.362)
+        self.assertTrue(seen and all(max(s) <= 100 + 2 * 43 for s in seen), seen)
+
+
+if __name__ == "__main__":
     unittest.main()

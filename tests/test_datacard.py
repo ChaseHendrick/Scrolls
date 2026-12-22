@@ -273,10 +273,6 @@ class Hub(unittest.TestCase):
                           Path(d, "SHA256SUMS").read_text())
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 # ------------------------------------------------------------------ standard 0.2: tables, schema, QA flags
 
 TABLE_CARD = """---
@@ -471,3 +467,7 @@ class Standard02(unittest.TestCase):
         self.assertEqual(dc.configs(card), [("a", ["a.csv"]), ("b", ["b1.parquet", "b2.parquet"]),
                                             ("c", ["c1.csv", "c2.csv"])])
         self.assertEqual(dc.size_bucket(14_678), "10K<n<100K")
+
+
+if __name__ == "__main__":
+    unittest.main()

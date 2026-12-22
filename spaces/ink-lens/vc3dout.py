@@ -236,13 +236,14 @@ def canvas(seg, box, map_u8, pool, max_side=MAX_CANVAS_SIDE):
 
 
 def merge_mosaic(path, new):
-    """The running maximum of the mosaic at path and a new canvas; a mosaic of another size is replaced."""
+    """The running maximum of the mosaic at path and a new canvas; a mosaic of another size, or a
+    damaged one, is replaced."""
     import numpy as np
     path = Path(path)
     if path.is_file():
         try:
             old = read_png_gray(path.read_bytes())
-        except VC3DError:
+        except (VC3DError, ValueError, struct.error, zlib.error):       # not one of ours, or damaged
             old = None
         if old is not None and old.shape == new.shape:
             return np.maximum(old, new), True

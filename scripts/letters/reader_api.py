@@ -145,7 +145,10 @@ class Reader:
         if not boxes:
             raise ValueError("line needs at least one box")
         full = load_gray(image)
-        greys = [full[max(0, int(y0)):int(y1), max(0, int(x0)):int(x1)] for x0, y0, x1, y1 in boxes]
+        greys = [full[max(0, int(y0)):max(0, int(y1)), max(0, int(x0)):max(0, int(x1))] for x0, y0, x1, y1 in boxes]
+        for k, crop in enumerate(greys, 1):
+            if crop.size == 0:
+                raise ValueError(f"box {k} {list(boxes[k - 1])} is empty on this {full.shape[1]} x {full.shape[0]} image")
         lp = self.posteriors(greys)
         share = it.train_logprior(self.runs)
         text, conf, alts = g.decode_boxes(lp, self.lm(), lm_weight, share if lm_weight else None, top=top)
@@ -254,7 +257,10 @@ def serve(reader, inp=sys.stdin, out=sys.stdout):
             out.write(json.dumps({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "parse error"}}) + "\n")
             out.flush()
             continue
-        r = handle(reader, msg, state)
+        if isinstance(msg, dict):
+            r = handle(reader, msg, state)
+        else:
+            r = {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "a message must be a JSON object"}}
         if r is not None:
             out.write(json.dumps(r, ensure_ascii=False) + "\n")
             out.flush()

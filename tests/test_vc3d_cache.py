@@ -129,5 +129,53 @@ class TestCheck(unittest.TestCase):
         self.assertTrue((self.vdir / "level_0/0/0/0.empty").exists())
 
 
+class TestAfterVilla2440(unittest.TestCase):
+    """villa #2440 (baf5e60): a volume without its own <name>-<hash> folder is
+    cached under <root>/<scheme>/<bucket>/<path>."""
+
+    def test_marker_of_the_decoded_layout(self):
+        # vc_reader marks a missing chunk <key>.missing in its decoded cache (villa baf5e60, layers.cpp)
+        self.assertEqual(vc3d_cache.parse_marker("0/1/2/3.missing"), ("key", None, "0/1/2/3"))
+
+    def test_decoded_folder_keys_public_https_by_s3(self):
+        name = "20250728140407-9.362um-1.2m-113keV-masked.zarr"
+        want = Path("/c/s3/vesuvius-challenge-open-data/PHerc0139/volumes") / name
+        for url in (OPEN + name, OPEN + name + "/", OPEN.replace(".s3.us-east-1.", ".s3.") + name, "s3://vesuvius-challenge-open-data/PHerc0139/volumes/" + name):
+            self.assertEqual(vc3d_cache.decoded_dir(url, "/c"), want)
+        self.assertEqual(vc3d_cache.decoded_dir("https://data.aws.ash2txt.org/samples/PHerc0009B/v.zarr", "/c"),
+                         Path("/c/s3/vesuvius-challenge/PHerc0009B/v.zarr"))
+        self.assertEqual(vc3d_cache.decoded_dir("http://127.0.0.1:9/vol.zarr?x=1", "/c"),
+                         Path("/c/http/127.0.0.1:9/vol.zarr"))
+        with self.assertRaises(vc3d_cache.CacheError):
+            vc3d_cache.decoded_dir("vol.zarr", "/c")
+
+    def test_folder_vc3d_reads(self):
+        url = OPEN + "v.zarr"
+        with tempfile.TemporaryDirectory() as tmp:
+            own, shared = Path(tmp) / vc3d_cache.volume_id(url), vc3d_cache.decoded_dir(url, tmp)
+            self.assertEqual(vc3d_cache.volume_dir(url, root=tmp), own)           # nothing cached yet: as before
+            shared.mkdir(parents=True)
+            self.assertEqual(vc3d_cache.volume_dir(url, root=tmp), shared)
+            own.mkdir()
+            self.assertEqual(vc3d_cache.volume_dir(url, root=tmp), own)           # an earlier VC3D's folder wins
+
+    def test_check_repairs_the_decoded_layout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            fakes.write_group(d / "vol.zarr", [64, 64, 64], fakes.ramp)
+            (d / "vol.zarr" / "0" / "1" / "1" / "1").unlink()
+            with fakes.S3LikeServer(d, false=1) as srv:
+                url = srv.url + "/vol.zarr"
+                shared = vc3d_cache.decoded_dir(url, d / "cache")
+                for rel in ("0/0/0/1.missing", "0/1/1/1.missing"):
+                    (shared / rel).parent.mkdir(parents=True, exist_ok=True)
+                    (shared / rel).write_bytes(b"")
+                rep = vc3d_cache.check(url, ledger_dir=d / "ledgers", root=d / "cache")
+                self.assertEqual(rep["cache"], str(shared))
+                self.assertEqual((rep["false"], rep["true"], rep["deleted"]), (["0/0/0/1.missing"], 1, 1))
+                self.assertEqual(vc3d_cache.markers(shared), ["0/1/1/1.missing"])
+                self.assertTrue((d / "ledgers" / f"{vc3d_cache.volume_id(url)}.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

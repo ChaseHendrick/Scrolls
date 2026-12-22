@@ -330,8 +330,7 @@ def _list(prefix, opener=None):
     while True:
         url = (f"{BUCKET}/?list-type=2&max-keys=1000&delimiter=%2F&prefix={urllib.parse.quote(prefix)}"
                + (f"&continuation-token={urllib.parse.quote(token, safe='')}" if token else ""))
-        with s3retry.open_url(url, opener, 60) as resp:
-            xml = resp.read().decode("utf-8", "replace")
+        xml = s3retry.read_url(url, opener, 60).decode("utf-8", "replace")
         dirs += [html.unescape(p) for p in re.findall(r"<CommonPrefixes><Prefix>([^<]+)</Prefix>", xml)]
         keys += [html.unescape(k) for k in re.findall(r"<Key>([^<]+)</Key>", xml)]
         m = re.search(r"<NextContinuationToken>([^<]+)</NextContinuationToken>", xml)
@@ -1024,7 +1023,7 @@ def _download(url, dest, opener=None, optional=False, tries=4, sleep=time.sleep)
     for attempt in range(max(1, tries)):
         req = urllib.request.Request(url, headers={"User-Agent": "kit-hopbench"})
         try:
-            with s3retry.open_url(req, opener, timeout=120) as resp:
+            with s3retry.open_url(req, opener, timeout=120, network=False) as resp:
                 data = resp.read()
             break
         except urllib.error.HTTPError as exc:

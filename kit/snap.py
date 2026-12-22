@@ -412,6 +412,9 @@ def normconv(d, sigma):
 
 # ---------------------------------------------------------------- sampling
 
+TRILINEAR_BLOCK = 1 << 18      # points per trilinear read: about 0.35 GB of working arrays, whatever the mesh size
+
+
 class Sampler:
     """Reads one level of a zarr volume at level-0 (x, y, z) points. `shift` adds a constant level-0 vector to every
     point (the shifted control); `empty` reads 0 everywhere inside (the no-sheet control)."""
@@ -458,9 +461,18 @@ class Sampler:
         return out
 
     def trilinear(self, xyz):
-        """Trilinear values (float64) over the corners inside the array, renormalized; nan with no corner inside."""
+        """Trilinear values (float64) over the corners inside the array, renormalized; nan with no corner inside.
+        Reads TRILINEAR_BLOCK points at a time: each value depends on its own point alone, so the result is the same
+        and peak memory does not grow with the mesh."""
         np = _numpy()
         pts = np.asarray(xyz, dtype=np.float64).reshape(-1, 3)
+        if len(pts) > TRILINEAR_BLOCK:
+            return np.concatenate([self._trilinear(pts[i:i + TRILINEAR_BLOCK])
+                                   for i in range(0, len(pts), TRILINEAR_BLOCK)])
+        return self._trilinear(pts)
+
+    def _trilinear(self, pts):
+        np = _numpy()
         fin = np.isfinite(pts).all(axis=1)
         if self.empty:
             return np.where(fin, 0.0, np.nan)

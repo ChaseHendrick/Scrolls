@@ -19,7 +19,7 @@ class PrizeSnapshotTest(unittest.TestCase):
         self.snap = prizes.load()
 
     def test_snapshot_matches_prize_page_totals(self):
-        self.assertEqual(self.snap["checked"], "2026-12-06")
+        self.assertEqual(self.snap["checked"], "2026-12-22")
         grand = prizes.find(self.snap, "grand-prize-2027")
         self.assertEqual(grand["total_usd"], 1_000_000)
         self.assertEqual(grand["tiers_usd"], {"1st": 800_000, "2nd": 100_000, "3rd": 50_000, "4th": 50_000})
@@ -27,9 +27,9 @@ class PrizeSnapshotTest(unittest.TestCase):
         self.assertTrue(grand["deadline"].startswith("2027-06-25T23:59:00"))
         letters = prizes.find(self.snap, "first-letters-2027")
         self.assertEqual(letters["per_scroll_usd"], 50_000)
-        self.assertEqual(letters["max_scrolls"], 5)
-        self.assertEqual(letters["total_usd"], 250_000)
-        self.assertEqual(letters["awarded_count"], 5)
+        self.assertEqual(letters["max_scrolls"], 4)
+        self.assertEqual(letters["total_usd"], 200_000)
+        self.assertEqual(letters["awarded_count"], 6)
         self.assertEqual(len(letters["awarded"]), letters["awarded_count"])
         self.assertEqual(letters["per_scroll_usd"] * letters["max_scrolls"], letters["total_usd"])
         self.assertEqual(letters["awarded"][0]["scroll"], "PHerc0343")
@@ -41,7 +41,8 @@ class PrizeSnapshotTest(unittest.TestCase):
         self.assertEqual(letters["awarded"][1]["date"], "2026-11-02")
         self.assertEqual(letters["awarded"][1]["usd"], 50_000)
         self.assertEqual([(a["scroll"], a["date"]) for a in letters["awarded"][2:]],
-                         [("PHerc0211", "2026-11-17"), ("PHerc0846A", "2026-11-24"), ("PHerc0846B", "2026-11-24")])
+                         [("PHerc0211", "2026-11-17"), ("PHerc0846A", "2026-11-24"), ("PHerc0846B", "2026-11-24"),
+                          ("PHerc0358", "2026-12-17")])
         self.assertEqual(letters["awarded"][2]["winner"], "Priyank Aranke")
         ink = prizes.find(self.snap, "ink-3d-2027")
         self.assertEqual(ink["total_usd"], 150_000)
@@ -69,10 +70,20 @@ class PrizeSnapshotTest(unittest.TestCase):
     def test_eligible_counts(self):
         self.assertEqual(len(prizes.find(self.snap, "grand-prize-2027")["eligible"]), 13)
         letters = prizes.find(self.snap, "first-letters-2027")["eligible"]
-        self.assertEqual(len(letters), 17)
-        for scroll in ("PHerc0343", "PHerc0306B", "PHerc0211", "PHerc0846A", "PHerc0846B"):
+        self.assertEqual(len(letters), 16)
+        for scroll in ("PHerc0343", "PHerc0306B", "PHerc0211", "PHerc0846A", "PHerc0846B", "PHerc0358"):
             self.assertNotIn(scroll, [entry["scroll"] for entry in letters])
             self.assertIsNone(prizes.eligible_volume(self.snap, scroll))
+
+    def test_december_6_snapshot_is_kept_and_only_first_letters_loses_pherc0358(self):
+        old = prizes.load(prizes.DATA_DIR / "prizes-2026-12-06.json")
+        self.assertEqual(old["checked"], "2026-12-06")
+        before, after = ([e["scroll"] for e in prizes.find(s, "first-letters-2027")["eligible"]] for s in (old, self.snap))
+        self.assertEqual([s for s in before if s != "PHerc0358"], after)
+        for prize_id in ("grand-prize-2027", "first-title"):
+            self.assertEqual(prizes.find(old, prize_id), prizes.find(self.snap, prize_id), prize_id)
+        self.assertIn("PHerc0358", [e["scroll"] for e in prizes.find(self.snap, "grand-prize-2027")["eligible"]])
+        self.assertIn("ATLAS-15k", prizes.find(self.snap, "ink-3d-2027")["reserved_note"])
 
     def test_november_11_snapshot_is_kept_and_december_adds_awards_and_the_3d_prize(self):
         old = prizes.load(prizes.DATA_DIR / "prizes-2026-11-11.json")
@@ -303,7 +314,8 @@ class SpiralChainTest(unittest.TestCase):
         # The 24 Oct inputs file follows the 11 Oct snapshot; scrolls awarded since then stay in it and are refused.
         awarded = {a["scroll"] for a in letters["awarded"]}
         self.assertEqual(set(inputs["scans"]) - awarded, {e["scroll"] for e in letters["eligible"]})
-        self.assertEqual(set(inputs["scans"]) & awarded, {"PHerc0306B", "PHerc0211", "PHerc0846A", "PHerc0846B"})
+        self.assertEqual(set(inputs["scans"]) & awarded,
+                         {"PHerc0306B", "PHerc0211", "PHerc0846A", "PHerc0846B", "PHerc0358"})
         for e in letters["eligible"]:
             row = inputs["scans"][e["scroll"]]
             self.assertEqual(row["volume"], e["volume"])
@@ -334,7 +346,7 @@ class SpiralChainTest(unittest.TestCase):
     def test_hf_scan_reads_the_public_dataset(self):
         # PHerc0846B left First Letters on 24 Nov 2026; the 11 Nov snapshot still lists it, so its chain can be checked.
         text = plan.spiral_chain("PHerc0846B", snapshot=prizes.load(prizes.DATA_DIR / "prizes-2026-11-11.json"))
-        with self.assertRaisesRegex(ValueError, "not First Letters eligible in the 2026-12-06 snapshot"):
+        with self.assertRaisesRegex(ValueError, "not First Letters eligible in the 2026-12-22 snapshot"):
             plan.spiral_chain("PHerc0846B")
         self.assertIn("hf download SharpMeow/pherc0846b-lasagna --repo-type dataset", text)
         self.assertIn("tar -xf PHerc0846B-lasagna-pyramid-fix.tar", text)
@@ -524,10 +536,6 @@ class CliTest(unittest.TestCase):
             self.assertEqual(done.returncode, 1, argv)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class FetchTest(unittest.TestCase):
     PAGE1 = ("<ListBucketResult><Contents><Key>p/a.zarr/.zarray</Key><LastModified>x</LastModified>"
              "<Size>3</Size></Contents><Contents><Key>p/a.zarr/0/0</Key><Size>5</Size></Contents>"
@@ -562,3 +570,7 @@ class FetchTest(unittest.TestCase):
     def test_unsafe_keys_refused(self):
         with self.assertRaises(fetch.FetchError):
             fetch.local_path("/tmp/x", "p/", "p/../../etc/passwd")
+
+
+if __name__ == "__main__":
+    unittest.main()

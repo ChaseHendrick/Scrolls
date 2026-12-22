@@ -109,6 +109,8 @@ def main(argv=None):
     args = p.parse_args(argv)
     if args.frames < 2 or args.width < 64 or args.height < 64:
         p.error("need at least 2 frames of at least 64 x 64 pixels")
+    if args.width < args.height:
+        p.error("the frame must be at least as wide as it is tall: the cross-section fills a square on the left")
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     history = []

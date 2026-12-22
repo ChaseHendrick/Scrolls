@@ -204,6 +204,7 @@ Gray images of any size (Pillow reads them; huge photographs are allowed). Boxes
 | `no classifier: run reader_api.py fetch, or set READER_RUNS or --runs` | no run folders given and no released weights in `READER_HOME` | run `fetch`, or set `READER_RUNS` |
 | `FILE: sha256 differs from letterclass-weights.json` | a download is not the released file | run `fetch` again; if it repeats, the release changed and the manifest is the reference |
 | `line needs at least one box` | an empty box list | pass the boxes |
+| `box N [X0, Y0, X1, Y1] is empty on this W x H image` | a `line` box has no pixels on the image | pass boxes in the image's own pixels, x0 < x1 and y0 < y1 |
 | `no line reader weights: set READER_O2 or --o2` | `line-free` without letters-v2-ccby weights | set `READER_O2` |
 | `: no Perseus Greek edition found` | a text is in none of the three Perseus editions at the pinned commit, or the network refused | fill `--cache` from a clone (`git show`) |
 | `ZIP: sha256 HASH, not the pinned HASH` | the zip is not the pinned ICDAR file | fetch Zenodo 13825619 again |

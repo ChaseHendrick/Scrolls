@@ -150,5 +150,13 @@ class AucFilesTest(unittest.TestCase):
         self.assertGreater(json.loads(out.getvalue())["forward"]["auc"], 0.95)
 
 
+class RemoteRefusalTest(unittest.TestCase):
+    def test_a_remote_zarr_is_refused_before_it_is_opened(self):
+        # over the network a chunk that answers 404 would read as empty with no error
+        for url in ("https://bucket.example/v.zarr", "s3://bucket/v.zarr"):
+            with self.assertRaisesRegex(verify.VerifyError, "local zarr only"):
+                auc._levels(url, "0")
+
+
 if __name__ == "__main__":
     unittest.main()

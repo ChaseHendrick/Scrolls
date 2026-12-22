@@ -239,9 +239,9 @@ def main():
 
             whole = cached("l2", lambda: L2.plane(z // 4))
             h1 = int(round(a.zoom_mm * 1000 / um / 2)); y1c, x1c = int(round(ca[0] / 2)), int(round(ca[1] / 2))
-            zoom = cached(f"l1_{h1}", lambda: L1.plane(z // 2, y1c - h1, y1c + h1, x1c - h1, x1c + h1))
+            zoom = cached(f"l1_{h1}_{y1c}_{x1c}", lambda: L1.plane(z // 2, y1c - h1, y1c + h1, x1c - h1, x1c + h1))
             h0 = int(round(a.close_mm * 1000 / um)); y0c, x0c = int(round(ca[0])), int(round(ca[1]))
-            close = cached(f"l0_{h0}", lambda: L0.plane(z, y0c - h0, y0c + h0, x0c - h0, x0c + h0))
+            close = cached(f"l0_{h0}_{y0c}_{x0c}", lambda: L0.plane(z, y0c - h0, y0c + h0, x0c - h0, x0c + h0))
             rows.append(dict(z=z, why=why, ca=ca, cb=cb, whole=whole, zoom=zoom, close=close, h1=h1, h0=h0,
                              org1=(y1c - h1, x1c - h1), org0=(y0c - h0, x0c - h0),
                              gap_mm=float(np.hypot(*(ca - cb)) * um / 1000)))

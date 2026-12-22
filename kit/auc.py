@@ -32,6 +32,7 @@ so a ranking by a smaller margin on one segment is noise (docs/logs/2026-10-07-o
 """
 
 from .layers import _zarr
+from . import s3retry
 from .verify import VerifyError, _numpy, load_map
 
 DEFAULT_LEVEL = "2"
@@ -56,6 +57,10 @@ def _same_file(a, b):
 
 
 def _levels(path, level):
+    try:
+        s3retry.refuse_remote(path, "kit auc")
+    except ValueError as exc:
+        raise VerifyError(str(exc)) from None
     zarr = _zarr()
     try:
         node = zarr.open(str(path), mode="r")

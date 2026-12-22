@@ -344,10 +344,6 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(plan, ma.plan_depth(cat, per_combo=5))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class BombAndFetchErrorTests(unittest.TestCase):
     """Decompression bombs are refused before they are inflated or decoded, and only a genuinely absent chunk
     reads as the fill value."""
@@ -476,3 +472,7 @@ class CliInputTests(unittest.TestCase):
             code, err = self.run_cli("depth", "--sample", "PHerc0841", "--segment", "w99", "--catalogue", path)
             self.assertEqual(code, 2)
             self.assertIn("w99", err)
+
+
+if __name__ == "__main__":
+    unittest.main()

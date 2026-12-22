@@ -82,6 +82,8 @@ def real_items(dev_path, hold_out, repeat):
 
 
 def train(items, init, out, cfg, seed, device, max_steps=None, workers=None):
+    if len(items) < cfg["batch"]:     # drop_last leaves no batch, so the loop below would never take a step
+        raise SystemExit(f"{len(items)} letters are too few for a batch of {cfg['batch']}: lower --batch or give more")
     import torch
     import torch.nn.functional as F
     torch.manual_seed(seed)

@@ -8,14 +8,20 @@ holes and VC3D reported nothing. The kit therefore checks the markers around eve
 ones earlier runs left (each true one is remembered, so it is asked once); after it, the new ones. A false
 marker is deleted, so the next read fetches the chunk, and a render that read one is run again.
 
-Where (villa e0bbb8b: core/src/Volume.cpp, core/src/render/ChunkCache.cpp; villa main, read 24 Oct 2026:
-core/src/RemoteCacheSettings.cpp, core/include/vc/core/util/GlobalCacheRoot.hpp): the root is "root" in cache.json
-(version 1, an absolute path) in $VC3D_CONFIG_DIR, else ~/.VC3D, when that file exists; else remote_cache_dir in the
-[viewer] section of VC3D.ini there; else /volpkgs/remote_cache or /ephemeral/remote_cache when /volpkgs or
-/ephemeral exists; else ~/.VC3D/remote_cache.
+Where (villa e0bbb8b: core/src/RemoteCacheSettings.cpp, core/src/Volume.cpp, core/src/render/ChunkCache.cpp):
+the root is remote_cache_dir in the [viewer] section of VC3D.ini (in $VC3D_CONFIG_DIR, else ~/.VC3D), else
+/volpkgs/remote_cache or /ephemeral/remote_cache when /volpkgs or /ephemeral exists, else ~/.VC3D/remote_cache.
 A volume's folder is <last part of the URL>-<FNV-1a 64 of the URL without trailing slashes, 16 hex digits>.
 Markers are level_<L>/<iz>/<iy>/<ix>.empty (chunk indices of pyramid level L), <zarr key>.empty (the mirror
 layout) and .vc_cache_empty/<zarr key>.empty (the delta3d layout). Standard library.
+
+Since villa #2440 (baf5e60, 4 Nov 2026; vc_reader/include/vc_reader/zarr.hpp, vc_reader/src/cpp/zarr/layers.cpp,
+core/src/Volume.cpp): VC3D finds the root through vc_reader, which first reads cache.json in the configuration
+folder ({"version": 1, "root": ABSOLUTE PATH}), then the order above. A volume cached by an earlier VC3D keeps its
+<name>-<hash> folder; a new one goes to the shared decoded layout <root>/<scheme>/<bucket or host>/<path>, with the
+public open-data https URLs keyed by their s3:// form, where vc_reader marks a missing chunk <zarr key>.missing.
+volume_dir() picks the folder VC3D would read, in that order, and the ledger keeps the <name>-<hash> name either
+way. A folder named by an upstream metadata UUID instead of the URL is not found.
 """
 
 import contextlib
@@ -30,6 +36,12 @@ from . import s3retry, vc3d_audit
 LEDGER_KEEP = 2000           # deletions remembered per volume
 DEFAULT_BUDGET = 4000        # requests per check
 _LEGACY = re.compile(r"^level_(\d+)/(\d+)/(\d+)/(\d+)\.empty$")
+MARKER_SUFFIXES = (".empty", ".missing")
+# vc_reader's public channels (vc_reader/src/cpp/catalog.cpp kPublicChannels, read 22 Dec 2026): https root, s3 root
+PUBLIC_CHANNELS = (
+    ("https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/", "s3://vesuvius-challenge-open-data/"),
+    ("https://vesuvius-challenge-open-data.s3.amazonaws.com/", "s3://vesuvius-challenge-open-data/"),
+    ("https://data.aws.ash2txt.org/samples/", "s3://vesuvius-challenge/"))
 
 
 class CacheError(ValueError):
@@ -90,11 +102,45 @@ def cache_root(env=None, is_dir=os.path.isdir):
     return home / ".VC3D" / "remote_cache"
 
 
-def volume_dir(url, env=None, root=None):
-    """The cache folder VC3D uses for a remote volume URL (as given to VC3D: s3:// and https:// differ)."""
+def volume_id(url):
+    """VC3D's own folder name for a remote volume URL: <last part>-<FNV-1a 64 hex> (s3:// and https:// differ)."""
     norm = str(url).rstrip("/")
     name = norm.rsplit("/", 1)[-1] if "/" in norm else (norm or "remote")
-    return Path(root or cache_root(env)) / f"{name}-{fnv1a64(norm):016x}"
+    return f"{name}-{fnv1a64(norm):016x}"
+
+
+def decoded_dir(url, root):
+    """vc_reader's shared cache folder for URL (villa past baf5e60): <root>/<scheme>/<bucket or host>/<path>, a
+    public open-data https URL keyed by its s3:// form."""
+    url = str(url)
+    for https, s3 in PUBLIC_CHANNELS:
+        if url.startswith(https):
+            url = s3 + url[len(https):]
+        elif url == https[:-1]:
+            url = s3[:-1]
+    url = url.rstrip("/")
+    scheme, sep, rest = url.partition("://")
+    if not sep:
+        raise CacheError(f"not a URL: {url!r}")
+    for c in "?#":
+        rest = rest.split(c, 1)[0]
+    host, _, path = rest.partition("/")
+    out = Path(root) / scheme / host
+    return out / path if path else out
+
+
+def volume_dir(url, env=None, root=None):
+    """The cache folder VC3D reads for a remote volume URL (as given to VC3D): its own <name>-<hash> folder when one
+    exists, else the shared decoded folder when that exists (villa past baf5e60), else the <name>-<hash> one."""
+    root = Path(root or cache_root(env))
+    own = root / volume_id(url)
+    if own.is_dir():
+        return own
+    with contextlib.suppress(CacheError):
+        shared = decoded_dir(url, root)
+        if shared.is_dir():
+            return shared
+    return own
 
 
 def markers(vdir):
@@ -105,18 +151,19 @@ def markers(vdir):
         return out
     for dirpath, _dirs, files in os.walk(vdir):
         for f in files:
-            if f.endswith(".empty"):
+            if f.endswith(MARKER_SUFFIXES):
                 out.append(Path(dirpath, f).relative_to(vdir).as_posix())
     return sorted(out)
 
 
 def parse_marker(rel):
-    """("chunk", level, (iz, iy, ix)) for a legacy marker, ("key", None, zarr key) for a mirror or delta3d one."""
+    """("chunk", level, (iz, iy, ix)) for a legacy marker, ("key", None, zarr key) for a mirror, delta3d or
+    vc_reader decoded one."""
     m = _LEGACY.match(rel)
     if m:
         return "chunk", int(m.group(1)), tuple(int(v) for v in m.groups()[1:])
     key = rel[len(".vc_cache_empty/"):] if rel.startswith(".vc_cache_empty/") else rel
-    return "key", None, key[:-len(".empty")]
+    return "key", None, key[:-len(".missing")] if key.endswith(".missing") else key[:-len(".empty")]
 
 
 def classify(store, rels, budget=DEFAULT_BUDGET, progress=None):
@@ -191,7 +238,7 @@ def check(url, env=None, ledger_dir=None, store=None, delete=True, recheck=False
     the URL VC3D was given, which names the cache folder (the relay's URL, kit/s3relay.py), default url.
     Returns a JSON-ready report."""
     vdir = volume_dir(cache_url or url, env, root)
-    ledger = Ledger(Path(ledger_dir) / f"{vdir.name}.json") if ledger_dir else None
+    ledger = Ledger(Path(ledger_dir) / f"{volume_id(cache_url or url)}.json") if ledger_dir else None
     rels = markers(vdir)
     known = (ledger.read()["genuine"] if ledger else {}) if not recheck else {}
     todo = [r for r in rels if r not in known]
@@ -271,8 +318,7 @@ class Guard:
         since = self.started or 0.0
         affected = set(rep["false"])
         if self.ledger_dir:
-            vdir = volume_dir(self.cache_url, self.env, self.root)
-            data = Ledger(Path(self.ledger_dir) / f"{vdir.name}.json").read()
+            data = Ledger(Path(self.ledger_dir) / f"{volume_id(self.cache_url)}.json").read()
             affected |= {d["marker"] for d in data["deleted"] if d.get("at", 0) >= since}
         rep["affected"] = sorted(affected)
         self.started = time.time()

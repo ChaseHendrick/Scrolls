@@ -1,7 +1,7 @@
 """Text-row periodicity score for an ink map: a triage aid, not a verdict.
 
 Port of Bullo27's `analysis/rowscore.py` (https://github.com/Bullo27/first-letters-survey,
-MIT, commit a5f9c51, read 2026-10-07). Greek text sits in rows a few millimeters apart, so
+commit a5f9c51, read 2026-10-07; MIT License, reproduced at the end of this docstring). Greek text sits in rows a few millimeters apart, so
 an ink map that shows text carries a spectral peak at a 2.5 to 8 mm period in one
 direction. The score is the peak power in that band over the band's median power,
 computed on the largest connected piece of the mapped surface.
@@ -17,6 +17,28 @@ erosion replaces cv2.erode, and scipy.ndimage (in villa's environment) finds the
 piece; without scipy that step is skipped and the result says so. Several maps (e.g. two
 checkpoints) are averaged before scoring, as Bullo27 found averaging raises the score on
 real text (w045: 84 and 111 alone, 125 averaged).
+
+    MIT License
+
+    Copyright (c) 2026 Matteo Bulloni
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
 """
 
 from .verify import VerifyError, _numpy, load_map
@@ -26,11 +48,15 @@ ERODE_PX = 31
 MIN_VALID_PX = 5000
 MIN_BAND_BINS = 20
 PERIOD_MM = (2.5, 8.0)
+FLAT_SPREAD = 1e-6   # scaled values this close together are one value
 
 
 def _normalize(np, array):
+    if array.dtype.kind == "u" and array.dtype.itemsize in (1, 2):   # the dtype names the scale, not the maximum
+        return array.astype(np.float32) / (255.0 if array.dtype.itemsize == 1 else 65535.0)
     a = array.astype(np.float32)
-    top = float(a.max()) if a.size else 0.0
+    finite = a[np.isfinite(a)]
+    top = float(finite.max()) if finite.size else 0.0
     if top > 1.5:
         a = a / (255.0 if top <= 255 else 65535.0)
     return a
@@ -127,9 +153,13 @@ def score_array(array, voxel_um, valid=None, *, fast_resize=False):
     v = np.clip((a - 0.25) / 0.5, 0, 1)
     if valid is None:
         valid = a > 0.01
+    nan = np.isnan(v)
+    if nan.any():        # no prediction there: off the surface, as a 0 is
+        v = np.where(nan, np.float32(0), v)
+        valid = np.asarray(valid, bool) & ~nan
     k = DOWNSAMPLE
     resize_mode = "dense"
-    if fast_resize and np.isfinite(v).all():
+    if fast_resize and not nan.any():
         ds = _sparse_area_resize(np, v, k)
         resize_mode = "sparse_area_float32"
     else:
@@ -149,6 +179,10 @@ def score_array(array, voxel_um, valid=None, *, fast_resize=False):
     if vm.sum() < MIN_VALID_PX:
         result.update(score=None, reason="too small: the surface needs to be over about 1 cm across")
         return result
+    on = ds[vm]
+    if float(on.max()) - float(on.min()) <= FLAT_SPREAD:   # only rounding is left, and its spectrum is noise
+        result.update(score=None, reason="the map is flat")
+        return result
     x = ds.copy()
     x[~vm] = ds[vm].mean()
     x = x - x.mean()
@@ -165,10 +199,14 @@ def score_array(array, voxel_um, valid=None, *, fast_resize=False):
         result.update(score=None, reason="band empty: the map is too small for a 2.5 to 8 mm period")
         return result
     in_band = power[band]
+    med = float(np.median(in_band))
+    if not med > 0:      # a perfectly periodic map leaves no power between its peaks
+        result.update(score=None, reason="no band power to compare the peak with")
+        return result
     iy, ix = np.unravel_index(int(np.argmax(np.where(band, power, 0))), power.shape)
     vv = v[valid]
     result.update(
-        score=round(float(in_band.max() / np.median(in_band)), 1),
+        score=round(float(in_band.max() / med), 1),
         period_mm=round(float(px_mm / radius[iy, ix]), 2),
         angle_deg=round(float(np.degrees(np.arctan2(FY[iy, ix], FX[iy, ix]))), 1),
         mean_ink=round(float(vv.mean()), 4),

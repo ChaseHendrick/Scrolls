@@ -20,6 +20,8 @@ Standard library only.
 """
 
 import json
+import math
+import numbers
 from pathlib import Path
 
 SEGMENTS = ("0841-w00", "0841-ag896", "0841-ag405")
@@ -66,8 +68,18 @@ def from_mac(work, crops):
     return table, skipped
 
 
+def _fin(x):
+    """X as a float when it is a finite number, else None (a NaN, Inf, string or bool AUC is no score)."""
+    if isinstance(x, bool) or not isinstance(x, numbers.Real) or not math.isfinite(x):
+        return None
+    return float(x)
+
+
 def decide(table, min_lead=MIN_LEAD, min_gap=MIN_GAP):
     ranked, incomplete = [], []
+    # a NaN mean breaks the sort, so a non-finite number counts as missing
+    table = {reader: {seg: (_fin(c[0]), _fin(c[1]), *c[2:]) for seg, c in cells.items()}
+             for reader, cells in table.items()}
     for reader, cells in table.items():
         if not all(seg in cells and cells[seg][0] is not None for seg in SEGMENTS):
             incomplete.append(reader)

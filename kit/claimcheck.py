@@ -276,7 +276,9 @@ class Sources:
             _walk_numbers(self.units[ref], acc)
             got = (unit_sha256(self.units[ref]), acc)
         else:
-            rel = ref.split("#", 1)[0].lstrip("./")
+            rel = ref.split("#", 1)[0]
+            while rel.startswith("./"):      # only a leading ./ goes: .github/x keeps its dot, /x and ../x are refused
+                rel = rel[2:]
             if rel.startswith(("/", "~")) or ".." in Path(rel).parts or "://" in ref:
                 raise ClaimError(f"{ref}: a source is a results unit or a path inside the repository")
             p = self.root / rel
@@ -301,7 +303,7 @@ def matches(num, values):
     for s in values:
         cands = [s, abs(s)]
         if num["percent"]:
-            cands += [s * 100, abs(s) * 100]
+            cands += [round(s * 100, 9), round(abs(s) * 100, 9)]    # 0.29 * 100 is 28.999999999999996
         for c in cands:
             if d == 0:
                 if c == int(c) and any(c == t for t in targets):

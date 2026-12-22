@@ -130,5 +130,21 @@ class MapLookLooksTest(unittest.TestCase):
         np.testing.assert_array_equal(a, b)
 
 
+
+@unittest.skipIf(np is None, "needs numpy")
+class TooFewItemsTest(unittest.TestCase):
+    def test_fewer_letters_than_a_batch_are_refused(self):
+        """The loader drops a short last batch, so training would wait forever for a first step."""
+        sys.path.insert(0, LETTERS)
+        try:
+            import maplook_train
+        finally:
+            while LETTERS in sys.path:
+                sys.path.remove(LETTERS)
+        items = [(np.zeros((4, 4), np.uint8), 0, "hc")] * 3
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaisesRegex(SystemExit, "3 letters.*batch of 4"):
+                maplook_train.train(items, Path(d) / "init", Path(d) / "out", {"batch": 4}, 0, "cpu")
+
 if __name__ == "__main__":
     unittest.main()

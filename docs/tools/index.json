@@ -1663,7 +1663,7 @@
     "Run": "`python -m kit run all`, `python -m kit run watch`, `python -m kit run catalog`, `from kit import autobatch, scancatalog`",
     "Code": "`kit/autobatch.py`, `kit/scancatalog.py`, `kit/cli.py` (`cmd_batch`)",
     "Tests": "`tests/test_autobatch.py`",
-    "Needs": "Python 3.10 or newer, standard library only. Reads `kit/data/modal-rates.json` (through [cloudcost](cloudcost.md)) and the prizes snapshot `kit/data/prizes-2026-12-06.json`. Launching an approved scan needs the released AutoPipeline package (`scrolls-kit`), which this tool does not call",
+    "Needs": "Python 3.10 or newer, standard library only. Reads `kit/data/modal-rates.json` (through [cloudcost](cloudcost.md)) and the prizes snapshot `kit/data/prizes-2026-12-22.json`. Launching an approved scan needs the released AutoPipeline package (`scrolls-kit`), which this tool does not call",
     "Runs on": "Any CPU. A dry run of a 5-volume synthetic catalog took 0.19 s (measured 2026-10-16, cloud container). A catalog of the real bucket: Not measured; it is a few hundred small HTTPS requests",
     "Network": "`run catalog`, `run watch`, and `run all` with `--refresh` or with no saved catalog: anonymous HTTPS GETs of `https://vesuvius-challenge-open-data.s3.amazonaws.com/metadata.json`, the bucket's S3 listing (root and each `SAMPLE/volumes/`) and `https://scrollprize.org/prizes` (skipped by `run catalog --no-live-prizes`). `run all` and `run watch` also GET each in-bucket volume's `.zattrs`, and `0/.zarray` when the shape is missing, once (cached). `dl.ash2txt.org` is refused. Nothing is posted",
     "Writes": "`run catalog`: `--out` only (default `work/autobatch/catalog.json`). `run all` and `run watch`: under `--state` (default `work/autobatch/`, git-ignored): `catalog.json`, `plan.json`, `plan.md`, `batch-ledger.csv`, `approval.json`, `scans/SAMPLE/VOLUME/status.json` and `settings.json`, `zattrs/` caches. `run all --status` writes nothing",
@@ -8589,43 +8589,43 @@
     {
      "name": "Failure modes",
      "start_line": 174,
-     "end_line": 200,
+     "end_line": 202,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 201,
-     "end_line": 212,
+     "start_line": 203,
+     "end_line": 214,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 213,
-     "end_line": 223,
+     "start_line": 215,
+     "end_line": 225,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 224,
-     "end_line": 233,
+     "start_line": 226,
+     "end_line": 235,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 234,
-     "end_line": 241,
+     "start_line": 236,
+     "end_line": 243,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 242,
-     "end_line": 246,
+     "start_line": 244,
+     "end_line": 248,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 247,
-     "end_line": 256,
+     "start_line": 249,
+     "end_line": 258,
      "applicable": true
     }
    ]
@@ -10497,43 +10497,43 @@
     {
      "name": "Failure modes",
      "start_line": 243,
-     "end_line": 269,
+     "end_line": 270,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 270,
-     "end_line": 277,
+     "start_line": 271,
+     "end_line": 278,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 278,
-     "end_line": 281,
+     "start_line": 279,
+     "end_line": 282,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 282,
-     "end_line": 291,
+     "start_line": 283,
+     "end_line": 292,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 292,
-     "end_line": 295,
+     "start_line": 293,
+     "end_line": 296,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 296,
-     "end_line": 299,
+     "start_line": 297,
+     "end_line": 300,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 300,
-     "end_line": 307,
+     "start_line": 301,
+     "end_line": 308,
      "applicable": true
     }
    ]
@@ -11800,7 +11800,7 @@
    "id": "leaderboard",
    "name": "leaderboard",
    "tagline": "write and check the ink reader leaderboard from results.json",
-   "summary": "`python -m kit leaderboard render` writes `docs/leaderboard.md`, every released ink reader's AUC on PHerc0841 and PHerc0139 w045 beside its controls and held-out status, from `docs/results.json`; `check` fails when the page and the data disagree.",
+   "summary": "`python -m kit leaderboard render` writes `docs/leaderboard.md`, the AUC of the released ink readers scored here in October 2026 on PHerc0841 and PHerc0139 w045 beside its controls and held-out status, from `docs/results.json`; `check` fails when the page and the data disagree.",
    "status": "Current",
    "kind": [
     "kit command",
@@ -12097,43 +12097,43 @@
     {
      "name": "Failure modes",
      "start_line": 198,
-     "end_line": 219,
+     "end_line": 220,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 220,
-     "end_line": 223,
+     "start_line": 221,
+     "end_line": 224,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 224,
-     "end_line": 227,
+     "start_line": 225,
+     "end_line": 228,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 228,
-     "end_line": 237,
+     "start_line": 229,
+     "end_line": 238,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 238,
-     "end_line": 241,
+     "start_line": 239,
+     "end_line": 242,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 242,
-     "end_line": 246,
+     "start_line": 243,
+     "end_line": 247,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 247,
-     "end_line": 252,
+     "start_line": 248,
+     "end_line": 253,
      "applicable": true
     }
    ]
@@ -13346,43 +13346,43 @@
     {
      "name": "Failure modes",
      "start_line": 424,
-     "end_line": 489,
+     "end_line": 491,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 490,
-     "end_line": 512,
+     "start_line": 492,
+     "end_line": 514,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 513,
-     "end_line": 528,
+     "start_line": 515,
+     "end_line": 530,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 529,
-     "end_line": 538,
+     "start_line": 531,
+     "end_line": 540,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 539,
-     "end_line": 542,
+     "start_line": 541,
+     "end_line": 544,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 543,
-     "end_line": 555,
+     "start_line": 545,
+     "end_line": 557,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 556,
-     "end_line": 561,
+     "start_line": 558,
+     "end_line": 563,
      "applicable": true
     }
    ]
@@ -14956,6 +14956,10 @@
      "symbols": []
     },
     {
+     "path": "kit/data/prizes-2026-12-22.json",
+     "symbols": []
+    },
+    {
      "path": "kit/data/prizes-2026-12-06.json",
      "symbols": []
     },
@@ -15002,7 +15006,7 @@
     "Kind": "kit command, kit module",
     "Area": "Planning and prizes",
     "Run": "`python -m kit prizes`, `from kit import prizes`",
-    "Code": "`kit/prizes.py`, `kit/data/prizes-2026-12-06.json`, `kit/data/prizes-2026-11-11.json`, `kit/data/prizes-2026-11-03.json`, `kit/data/prizes-2026-10-11.json`, `kit/data/prizes-2026-10-06.json`, `kit/cli.py` (`cmd_prizes`)",
+    "Code": "`kit/prizes.py`, `kit/data/prizes-2026-12-22.json`, `kit/data/prizes-2026-12-06.json`, `kit/data/prizes-2026-11-11.json`, `kit/data/prizes-2026-11-03.json`, `kit/data/prizes-2026-10-11.json`, `kit/data/prizes-2026-10-06.json`, `kit/cli.py` (`cmd_prizes`)",
     "Tests": "`tests/test_kit.py`, `tests/test_packaging.py`, `tests/test_cli_parser_cache.py`",
     "Needs": "Python 3.10 or newer, standard library only (json, datetime, pathlib)",
     "Runs on": "Any machine. 0.31 to 0.56 s per call for the table and 0.45 to 0.60 s for `--json`, almost all of it Python start-up and importing `kit.cli` (5 runs each, measured 2026-10-16, 4-core Xeon cloud container)",
@@ -15096,13 +15100,13 @@
     {
      "name": "History",
      "start_line": 203,
-     "end_line": 211,
+     "end_line": 212,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 212,
-     "end_line": 219,
+     "start_line": 213,
+     "end_line": 220,
      "applicable": true
     }
    ]
@@ -15151,7 +15155,7 @@
     "Run": "`python -m kit.prizewatch`, `from kit import prizewatch`",
     "Code": "`kit/prizewatch.py`",
     "Tests": "`tests/test_prizewatch.py`, `tests/test_routines.py`",
-    "Needs": "Python 3.10 or newer (`requires-python` in `pyproject.toml`), standard library only (urllib, html, re, json, hashlib). The prize snapshot, `kit/data/prizes-2026-12-06.json`, read through `kit.prizes`. HTTPS access to scrollprize.org; urllib uses the proxy in `HTTPS_PROXY` when one is set",
+    "Needs": "Python 3.10 or newer (`requires-python` in `pyproject.toml`), standard library only (urllib, html, re, json, hashlib). The prize snapshot, `kit/data/prizes-2026-12-22.json`, read through `kit.prizes`. HTTPS access to scrollprize.org; urllib uses the proxy in `HTTPS_PROXY` when one is set",
     "Runs on": "Any machine with network. 0.36 to 0.59 s per call with `--state` and 0.27 to 0.36 s with `--json` (5 runs each), peak resident memory about 23 MB (measured 2026-10-17, 4-core Intel Xeon @ 2.80GHz cloud container, Python 3.13.16, through the container's HTTPS proxy; the page was 55,590 bytes of HTML that day)",
     "Network": "One HTTPS GET of `https://scrollprize.org/prizes` (`URL`), or of `--url`, with the User-Agent `scrolls-kit-prizewatch` and a 20 s timeout. No other host; it sends nothing but the request",
     "Writes": "Nothing, unless `--state FILE`: then it rewrites FILE, creating its folders, after every successful fetch, whatever the result. The `prize-page` routine passes `work/routines/prize-page.json`, which is git-ignored",
@@ -16549,7 +16553,7 @@
     "Run": "`python -m kit run init`, `python -m kit run status`, `python -m kit run cost`, `python -m kit run record`, `python -m kit run check`, `python -m kit run list`, `from kit import ledger`",
     "Code": "`kit/ledger.py`, `templates/experiment.json`, `experiments/README.md`, `kit/cli.py` (`cmd_run`)",
     "Tests": "`tests/test_kit.py`, `tests/test_verify.py`",
-    "Needs": "Python 3.10 or newer, standard library only. `run init` reads the dated prize snapshot `kit/data/prizes-2026-12-06.json` through `kit/prizes.py`",
+    "Needs": "Python 3.10 or newer, standard library only. `run init` reads the dated prize snapshot `kit/data/prizes-2026-12-22.json` through `kit/prizes.py`",
     "Runs on": "Any CPU. Each action took about 0.13 s wall on a one-record ledger, almost all of it Python start-up (measured 2026-10-16, 4-core cloud container, synthetic record). `run record` hashes every `--file` in full, so it grows with file size; not measured on large files",
     "Network": "None",
     "Writes": "`experiments/SLUG/run.json` (or `ROOT/SLUG/run.json` with `--root`): `init` creates it and its folder; `status`, `cost` and `record` rewrite it in place. `check` and `list` write nothing",
@@ -17101,7 +17105,7 @@
    "id": "s3retry",
    "name": "s3retry",
    "tagline": "tell S3's false 404s from missing keys, and retry them",
-   "summary": "`kit/s3retry.py` counts an S3 HTTP 404 as a missing key only when its error body says `NoSuchKey` (or names no S3 code), asks again after any other 404, and refuses remote zarr paths in tools that would read them with silent holes.",
+   "summary": "`kit/s3retry.py` counts an S3 HTTP 404 as a missing key only when its error body says `NoSuchKey` (or names no S3 code), asks again after any other 404 and after a dropped connection, and refuses remote zarr paths in tools that would read them with silent holes.",
    "status": "Current",
    "kind": [
     "kit module"
@@ -17176,61 +17180,61 @@
     {
      "name": "Python API",
      "start_line": 87,
-     "end_line": 98,
+     "end_line": 100,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 99,
-     "end_line": 108,
+     "start_line": 101,
+     "end_line": 110,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 109,
-     "end_line": 120,
+     "start_line": 111,
+     "end_line": 122,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 121,
-     "end_line": 132,
+     "start_line": 123,
+     "end_line": 134,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 133,
-     "end_line": 141,
+     "start_line": 135,
+     "end_line": 143,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 142,
-     "end_line": 145,
+     "start_line": 144,
+     "end_line": 147,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 146,
-     "end_line": 155,
+     "start_line": 148,
+     "end_line": 157,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 156,
-     "end_line": 163,
+     "start_line": 158,
+     "end_line": 165,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 164,
-     "end_line": 168,
+     "start_line": 166,
+     "end_line": 171,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 169,
-     "end_line": 177,
+     "start_line": 172,
+     "end_line": 180,
      "applicable": true
     }
    ]
@@ -18394,43 +18398,43 @@
     {
      "name": "Failure modes",
      "start_line": 126,
-     "end_line": 142,
+     "end_line": 143,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 143,
-     "end_line": 146,
+     "start_line": 144,
+     "end_line": 147,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 147,
-     "end_line": 150,
+     "start_line": 148,
+     "end_line": 151,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 151,
-     "end_line": 160,
+     "start_line": 152,
+     "end_line": 161,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 161,
-     "end_line": 164,
+     "start_line": 162,
+     "end_line": 165,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 165,
-     "end_line": 169,
+     "start_line": 166,
+     "end_line": 170,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 170,
-     "end_line": 173,
+     "start_line": 171,
+     "end_line": 174,
      "applicable": true
     }
    ]
@@ -19235,43 +19239,43 @@
     {
      "name": "Failure modes",
      "start_line": 403,
-     "end_line": 414,
+     "end_line": 415,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 415,
-     "end_line": 426,
+     "start_line": 416,
+     "end_line": 427,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 427,
-     "end_line": 430,
+     "start_line": 428,
+     "end_line": 431,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 431,
-     "end_line": 440,
+     "start_line": 432,
+     "end_line": 441,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 441,
-     "end_line": 444,
+     "start_line": 442,
+     "end_line": 445,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 445,
-     "end_line": 448,
+     "start_line": 446,
+     "end_line": 449,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 449,
-     "end_line": 453,
+     "start_line": 450,
+     "end_line": 454,
      "applicable": true
     }
    ]
@@ -25377,7 +25381,7 @@
     "Needs": "Python 3.10 or newer; standard library only (it uses the stores of `kit/vc3d_audit.py` and the states of `kit/s3retry.py`). `fcntl` for the ledger lock where the system has it (Linux, macOS); without it the ledger is written unlocked. VC3D itself is not needed to check a cache",
     "Runs on": "Any CPU. A synthetic cache of 6 markers against a local S3-like server: 16 requests in 1.1 s (measured 2026-10-16, 4-core Intel Xeon cloud container). Real caches: Not measured for time; on 2026-10-08 a crop render's 8 false markers were found and deleted ([log](../logs/2026-10-12-upstream-reports.md))",
     "Network": "The remote volume's own host only (for the open-data bucket `vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` or `vesuvius-challenge-open-data.s3.amazonaws.com`): the volume's headers, then a HEAD per marked chunk (a 404 confirmed with a one-byte GET) or one shard-index read per shard, anonymous, at most 4,000 per check, paced at 20 per second. Nothing when no marker needs checking",
-    "Writes": "Deletes false `.empty` marker files in VC3D's cache folder for the volume (not with `delete` false). Writes the ledger `LEDGER_DIR/FOLDER.json` and its lock file `LEDGER_DIR/FOLDER.lock` (`kit vc3dcache` and `kit s3relay` use `work/vc3d-empty/`)",
+    "Writes": "Deletes false `.empty` and `.missing` marker files in VC3D's cache folder for the volume (not with `delete` false). Writes the ledger `LEDGER_DIR/FOLDER.json` and its lock file `LEDGER_DIR/FOLDER.lock` (`kit vc3dcache` and `kit s3relay` use `work/vc3d-empty/`)",
     "Go-ahead": "Not needed: it reads a public bucket and changes only VC3D's cache on this machine",
     "Released": "Public `main` from the change that adds it (24 Oct 2026). An earlier copy ships inside the AutoPipeline release branches (`submission/progress-2026-10` from 2026-10-14, `submission/progress-2026-10-fix4`), without the 17 October deletion-timestamp correction below",
     "Guide": "[VC3D and S3's false 404s](../vc3d-false-404.md)",
@@ -25418,61 +25422,61 @@
     {
      "name": "Python API",
      "start_line": 100,
-     "end_line": 117,
+     "end_line": 119,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 118,
-     "end_line": 126,
+     "start_line": 120,
+     "end_line": 128,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 127,
-     "end_line": 149,
+     "start_line": 129,
+     "end_line": 151,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 150,
-     "end_line": 164,
+     "start_line": 152,
+     "end_line": 167,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 165,
-     "end_line": 173,
+     "start_line": 168,
+     "end_line": 176,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 174,
-     "end_line": 182,
+     "start_line": 177,
+     "end_line": 185,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 183,
-     "end_line": 192,
+     "start_line": 186,
+     "end_line": 195,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 193,
-     "end_line": 200,
+     "start_line": 196,
+     "end_line": 203,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 201,
-     "end_line": 205,
+     "start_line": 204,
+     "end_line": 209,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 206,
-     "end_line": 213,
+     "start_line": 210,
+     "end_line": 217,
      "applicable": true
     }
    ]
@@ -26205,43 +26209,43 @@
     {
      "name": "Failure modes",
      "start_line": 161,
-     "end_line": 179,
+     "end_line": 180,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 180,
-     "end_line": 191,
+     "start_line": 181,
+     "end_line": 192,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 192,
-     "end_line": 201,
+     "start_line": 193,
+     "end_line": 202,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 202,
-     "end_line": 211,
+     "start_line": 203,
+     "end_line": 212,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 212,
-     "end_line": 219,
+     "start_line": 213,
+     "end_line": 220,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 220,
-     "end_line": 226,
+     "start_line": 221,
+     "end_line": 227,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 227,
-     "end_line": 235,
+     "start_line": 228,
+     "end_line": 236,
      "applicable": true
     }
    ]
@@ -28091,43 +28095,43 @@
     {
      "name": "Failure modes",
      "start_line": 164,
-     "end_line": 221,
+     "end_line": 222,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 222,
-     "end_line": 232,
+     "start_line": 223,
+     "end_line": 233,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 233,
-     "end_line": 236,
+     "start_line": 234,
+     "end_line": 237,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 237,
-     "end_line": 246,
+     "start_line": 238,
+     "end_line": 247,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 247,
-     "end_line": 254,
+     "start_line": 248,
+     "end_line": 255,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 255,
-     "end_line": 260,
+     "start_line": 256,
+     "end_line": 261,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 261,
-     "end_line": 267,
+     "start_line": 262,
+     "end_line": 268,
      "applicable": true
     }
    ]

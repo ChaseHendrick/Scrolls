@@ -175,10 +175,6 @@ class CliTest(unittest.TestCase):
             self.assertIn(needle, err.getvalue())
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class ModalDefaultsTest(unittest.TestCase):
     def test_b300_first_then_fastest_fallbacks(self):
         self.assertEqual(cc.MODAL_GPU, "B300")
@@ -213,3 +209,7 @@ class ModalDefaultsTest(unittest.TestCase):
         out = json.loads(buf.getvalue())
         self.assertEqual(out["gpu"][0], "B300")
         self.assertEqual(out["cpu"], [16.0, 16.0])
+
+
+if __name__ == "__main__":
+    unittest.main()

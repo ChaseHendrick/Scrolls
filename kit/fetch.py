@@ -47,7 +47,7 @@ def list_prefix(prefix, opener=urllib.request.urlopen, base=BUCKET_URL):
         url = f"{base}/?list-type=2&max-keys=1000&prefix={urllib.parse.quote(prefix)}"
         if token:
             url += "&continuation-token=" + urllib.parse.quote(token, safe="")
-        page, token = parse_listing(s3retry.open_url(url, opener, 60).read().decode())
+        page, token = parse_listing(s3retry.read_url(url, opener, 60).decode())
         entries += page
         if not token:
             return prefix, entries
@@ -110,7 +110,7 @@ def fetch_prefix(prefix, dest, workers=16, opener=urllib.request.urlopen, base=B
         for _ in range(4):
             try:
                 # a false 404 (S3's NoSuchBucket for a key it just listed) is asked again on a new connection
-                data = s3retry.open_url(f"{base}/{urllib.parse.quote(key)}", opener, 120).read()
+                data = s3retry.open_url(f"{base}/{urllib.parse.quote(key)}", opener, 120, network=False).read()
                 if len(data) != size:
                     raise FetchError(f"{key}: got {len(data)} bytes, expected {size}")
                 tmp = out.with_name(out.name + ".part")

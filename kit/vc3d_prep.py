@@ -341,6 +341,9 @@ def _as_u8(a):
     return np.clip(a, 0, 255).astype(np.uint8)
 
 
+NEAREST_GROUP = 64       # chunks sample_nearest holds at once (64 chunks of 128^3 uint8 is 128 MB)
+
+
 def sample_nearest(vol, level, xyz):
     """Nearest-voxel values at points (N, 3) given as (x, y, z) in a level's voxels, read chunk by chunk (so
     points spread over a large surface do not pull in their whole bounding box). Outside the array reads 0."""
@@ -356,15 +359,22 @@ def sample_nearest(vol, level, xyz):
     cidx = zyx[ids] // ch
     keys, order, bounds = chunk_groups(cidx)
     import concurrent.futures
-    with concurrent.futures.ThreadPoolExecutor(max(1, min(getattr(vol, "workers", 8), len(keys)))) as pool:
-        chunks = list(pool.map(lambda key: vol._chunk(level, tuple(int(v) for v in key)), keys))
-    for k, key in enumerate(keys):
-        arr = chunks[k]
-        if arr is None:
-            continue
-        sel = ids[order[bounds[k]:bounds[k + 1]]]
-        local = zyx[sel] - key * ch
-        out[sel] = arr[local[:, 0], local[:, 1], local[:, 2]]
+    workers = max(1, min(getattr(vol, "workers", 8), len(keys)))
+    # NEAREST_GROUP chunks at a time, not every chunk the points touch at once, so memory stays bounded on a
+    # whole mesh; the values are the same.
+    group = max(workers, NEAREST_GROUP)
+    with concurrent.futures.ThreadPoolExecutor(workers) as pool:
+        for g0 in range(0, len(keys), group):
+            part = keys[g0:g0 + group]
+            chunks = list(pool.map(lambda key: vol._chunk(level, tuple(int(v) for v in key)), part))
+            for j, key in enumerate(part):
+                arr, k = chunks[j], g0 + j
+                if arr is None:
+                    continue
+                sel = ids[order[bounds[k]:bounds[k + 1]]]
+                local = zyx[sel] - key * ch
+                out[sel] = arr[local[:, 0], local[:, 1], local[:, 2]]
+            del chunks
     return out
 
 

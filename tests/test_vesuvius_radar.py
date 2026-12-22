@@ -13,10 +13,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 import urllib.error
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent.parent / "spaces" / "vesuvius-radar"
 NAMES = ("digest", "scanner", "app", "radar_mcp")
@@ -50,6 +53,21 @@ CFG = json.loads((HERE / "radar.json").read_text())
 
 def iso(t):
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def save_together(save):
+    """Run save in two threads; the first to swap its file in waits a moment for the other to have written too."""
+    second, count, replace = threading.Event(), [], Path.replace
+
+    def slow_replace(p, dest):
+        count.append(1)
+        if len(count) == 2:
+            second.set()
+        second.wait(0.5)
+        return replace(p, dest)
+    with mock.patch.object(Path, "replace", slow_replace), ThreadPoolExecutor(2) as pool:
+        for job in [pool.submit(save) for _ in range(2)]:
+            job.result()
 
 
 class ScorerTest(unittest.TestCase):
@@ -216,11 +234,49 @@ class ScorerTest(unittest.TestCase):
         self.assertEqual(scanner.Semantic(other).load_cache(path), 0)  # vectors of another model are not reused
 
 
+    @unittest.skipIf(importlib.util.find_spec("numpy") is None, "numpy is not installed")
+    def test_trimming_the_vector_cache_keeps_the_vectors_asked_for(self):
+        import numpy as np
+        sem = scanner.Semantic(CFG)
+        sem._embed_raw = lambda texts: np.ones((len(texts), 384), "float32")
+        old = np.full(384, 2, "float32")
+        sem.cache = {sem.key("oldest"): old, **{f"k{i}": old for i in range(59_999)}}
+        got = sem.embed(["oldest", "new"])           # the new text fills the cache, and "oldest" is the first to go
+        self.assertEqual(got[:, 0].tolist(), [2.0, 1.0])
+        self.assertLess(len(sem.cache), 60_000)
+
+    @unittest.skipIf(importlib.util.find_spec("numpy") is None, "numpy is not installed")
+    def test_two_sources_finishing_together_both_save_the_vectors(self):
+        import numpy as np
+        sem = scanner.Semantic(CFG)
+        sem.cache = {"k1": np.ones(384, "float32")}
+        path = Path(tempfile.mkdtemp()) / "vectors.npz"
+        save_together(lambda: sem.save_cache(path))
+        self.assertEqual(scanner.Semantic(CFG).load_cache(path), 1)
+
+    @unittest.skipIf(app is None, "fastapi not installed")
+    def test_two_sources_finishing_together_both_save_the_store(self):
+        save_together(app.save_store)
+        self.assertIsNotNone(app._load(app.STORE_FILE))
+
+
 class TextTest(unittest.TestCase):
     def test_clean_and_links(self):
         self.assertEqual(scanner.clean("<p>Caf\\'e &amp; <b>ink</b></p>"), "Cafe & ink")
         links = scanner.code_links("Code at https://github.com/org/repo. Paper at https://example.org/x")
         self.assertEqual(links, ["https://github.com/org/repo"])
+
+    def test_a_scan_is_saved_as_utf8_whatever_the_system_encoding(self):
+        out = Path(tempfile.mkdtemp()) / "scan.json"
+        code = ("import sys, scanner\n"
+                "row = {'state': 'ok', 'read': 1, 'kept': 1, 'ms': 1, 'notes': []}\n"
+                "scanner.collect = lambda *a, **k: ([{'title': '\\u03c0\\u03ac\\u03c0\\u03c5\\u03c1\\u03bf\\u03c2', 'score': 1, 'date': ''}], row)\n"
+                "sys.exit(scanner.main(['--sources', 'arxiv', '--out', sys.argv[1]]))")
+        env = dict(os.environ, LC_ALL="C", PYTHONUTF8="0", PYTHONCOERCECLOCALE="0")   # an ASCII system encoding
+        run = subprocess.run([sys.executable, "-c", code, str(out)], cwd=HERE, env=env, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(out.read_text(encoding="utf-8"))[0]["title"],
+                         "\u03c0\u03ac\u03c0\u03c5\u03c1\u03bf\u03c2")
 
     def test_unsafe_urls_dropped(self):
         it = scanner.make_item(scanner.Scorer(CFG), source="blog", kind="post", id="x", title="t",
@@ -997,10 +1053,6 @@ class NewSourcesTest(unittest.TestCase):
         self.assertGreaterEqual(out[0]["keyword"], 50)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class VillaWeightTest(unittest.TestCase):
     """Villa pull requests and issues rank lower (radar.json villa_weight) but stay listed; releases, new repositories
     and merged villa changes in the core areas keep their score."""
@@ -1073,3 +1125,7 @@ class VillaWeightTest(unittest.TestCase):
         b = dict(self.it("github:someone/ink-tool@v2", "release", 64, "ink-tool v2"), date=now)
         app.merge([a, b])
         self.assertGreater(app.STORE["items"][b["id"]]["score"], app.STORE["items"][a["id"]]["score"])
+
+
+if __name__ == "__main__":
+    unittest.main()

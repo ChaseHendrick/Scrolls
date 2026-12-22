@@ -1252,6 +1252,45 @@ class CtcheckFilesTest(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "both"):
                 ctcheck.umb_files(d)
 
+    def test_a_moved_center_gets_its_own_crop(self):
+        """A second run in the same folder, with other centers at the same heights, must not reuse the first crops."""
+        try:
+            import ctcheck
+            import matplotlib  # noqa: F401
+        except ImportError as e:
+            self.skipTest(str(e))
+
+        class Plane:                                  # each pixel holds its own column, so a crop tells where it was cut
+            missing = 0
+
+            def __init__(self, vol, level):
+                self.n = 400 >> level
+
+            def plane(self, z, y0=0, y1=None, x0=0, x1=None):
+                y1, x1 = (self.n if v is None else v for v in (y1, x1))
+                return np.broadcast_to(np.arange(x0, x1), (y1 - y0, x1 - x0)).copy()
+
+        def umb(folder, x):
+            os.makedirs(folder, exist_ok=True)
+            with open(os.path.join(folder, "S_umbilicus.json"), "w") as fh:
+                json.dump({"control_points": [{"z": z, "y": 200, "x": x} for z in (32, 96)],
+                           "metadata": {"source_volume": "S/v", "volume": "v", "voxelsize_um": 100.0}}, fh)
+
+        with tempfile.TemporaryDirectory() as d:
+            a, b, out = (os.path.join(d, n) for n in ("a", "b", "out"))
+            umb(b, 200)
+            for x in (200, 240):
+                umb(a, x)
+                rows = []
+                with mock.patch.object(ctcheck, "Level", Plane), mock.patch.object(ctcheck, "stack"), \
+                        mock.patch.object(ctcheck, "draw_row", lambda ax, r, *_: rows.append(r)), \
+                        mock.patch.object(sys, "argv", ["ctcheck.py", "--a", a, "--b", b, "--out", out]), \
+                        mock.patch("builtins.print"):
+                    ctcheck.main()
+                self.assertTrue(rows)
+                for r in rows:
+                    self.assertEqual(int(r["zoom"][0, 0]), r["org1"][1])
+                    self.assertEqual(int(r["close"][0, 0]), r["org0"][1])
 
 if __name__ == "__main__":
     unittest.main()

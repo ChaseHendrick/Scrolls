@@ -152,6 +152,14 @@ class InkTest(unittest.TestCase):
         with self.assertRaises(integrity.IntegrityError):
             integrity.check_ink(self.claim(control_auc="high"), RESULTS)
 
+    def test_malformed_interval_is_an_error_not_a_traceback(self):
+        for ci in ([-0.01], [0.03], "abc", ["low", "high"], [1, None], [0.5, 0.1],
+                   [float("nan"), 1], {"low": 0.01, "high": 0.02}):
+            with self.subTest(ci=ci), self.assertRaises(integrity.IntegrityError):
+                integrity.check_ink(self.claim(beats={"auc": 0.7, "ci95": ci}), RESULTS)
+        good = self.rules(self.claim(beats={"auc": 0.7, "ci95": [0.01, 0.03]}))
+        self.assertFalse([r for r in good if r[0] == "ink-compare" and r[1] == "FAIL"])
+
     def test_committed_results(self):
         rows = list(integrity.result_rows(RESULTS))
         self.assertGreaterEqual(len(rows), 31)
@@ -292,6 +300,17 @@ class CliTest(unittest.TestCase):
         code, out, _ = self.run_cli("cite", str(ROOT / "docs/papers.json"), "--offline", "--json")
         self.assertEqual(code, 0)
         self.assertGreater(json.loads(out)["arxiv_ids"], 0)
+
+    def test_unreadable_file_is_an_error_not_a_traceback(self):
+        with tempfile.TemporaryDirectory() as d:
+            latin = Path(d) / "latin.md"
+            latin.write_bytes("caf\u00e9 arXiv:2401.00001\n".encode("latin-1"))
+            for argv in (("cite", str(Path(d) / "missing.md"), "--offline"), ("cite", str(latin), "--offline"),
+                         ("text", str(latin))):
+                with self.subTest(argv=argv):
+                    code, _, err = self.run_cli(*argv)
+                    self.assertEqual(code, integrity.EXIT_BAD)
+                    self.assertIn("error:", err)
 
 
 if __name__ == "__main__":

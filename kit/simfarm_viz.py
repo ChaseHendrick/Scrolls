@@ -380,8 +380,11 @@ def _overlay(gray, lab):
     edge = np.zeros(lab.shape, bool)
     edge[1:, :] |= lab[1:, :] != lab[:-1, :]
     edge[:, 1:] |= lab[:, 1:] != lab[:, :-1]
+    top = lab.copy()                                  # the highest label a border pixel touches, above or to the left
+    top[1:, :] = np.maximum(top[1:, :], lab[:-1, :])
+    top[:, 1:] = np.maximum(top[:, 1:], lab[:, :-1])
     pal = np.array(COLORS, np.uint8)
-    idx = np.maximum(lab, np.roll(lab, 1, 0)) % len(COLORS)
+    idx = top % len(COLORS)
     rgb[edge] = pal[idx[edge]]
     return rgb
 

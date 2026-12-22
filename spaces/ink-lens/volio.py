@@ -12,6 +12,7 @@ layer and mean over k layers (k = 4 for 2.4 um to 9.6 um). A render already near
 
 from __future__ import annotations
 
+import http.client
 import json
 import urllib.error
 import urllib.request
@@ -83,7 +84,7 @@ def _get(url, timeout=60, tries=3):
             if exc.code == 404:
                 return None
             last = exc
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        except (urllib.error.URLError, OSError, http.client.HTTPException) as exc:   # a cut-off read too
             last = exc
     raise VolumeError(f"cannot read {url}: {last}")
 

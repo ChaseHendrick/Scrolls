@@ -15,6 +15,7 @@ names its runner, and a model is offered only when its entry says it is released
 import concurrent.futures
 import gzip
 import hashlib
+import http.client
 import io
 import json
 import math
@@ -83,7 +84,7 @@ def http_get(url, timeout=60, tries=4):
             if exc.code in (403, 404):
                 return None
             err = exc
-        except (urllib.error.URLError, OSError) as exc:
+        except (urllib.error.URLError, OSError, http.client.HTTPException) as exc:   # a cut-off read too
             err = exc
         time.sleep(1.5 * (i + 1))
     raise FieldError(f"could not read {url}: {err}")
@@ -451,7 +452,8 @@ def ensure_villa(cache=CACHE):
     shim = Path(cache) / "villa-shim"
     shim.mkdir(parents=True, exist_ok=True)
     link = shim / "lasagna"
-    if not link.exists():
+    if link.resolve() != (root / "lasagna").resolve():       # none yet, or one left by another checkout
+        link.unlink(missing_ok=True)
         link.symlink_to(root / "lasagna", target_is_directory=True)
     for path in (root / "vesuvius" / "src", shim, root / "lasagna"):
         if str(path) not in sys.path:

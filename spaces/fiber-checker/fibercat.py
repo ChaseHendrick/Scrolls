@@ -5,6 +5,7 @@ each scan ("tifxyz-transformed", one per target volume) and each scan's voxel si
 the Space reads x.tif, y.tif, z.tif and the CT chunks it needs straight from the bucket.
 """
 import gzip
+import http.client
 import json
 import math
 import os
@@ -47,7 +48,7 @@ def http_get(url, timeout=60, tries=4):
             if exc.code in (403, 404):
                 return None
             err = exc
-        except (urllib.error.URLError, OSError) as exc:
+        except (urllib.error.URLError, OSError, http.client.HTTPException) as exc:   # a cut-off read too
             err = exc
         time.sleep(1.5 * (i + 1))
     raise CatalogError(f"could not read {url}: {err}")

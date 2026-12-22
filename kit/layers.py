@@ -14,14 +14,16 @@ directions. Needs numpy, tifffile and zarr (all in villa's environment).
 
 The depth-shuffle control (after aviad12g's vesuvius-depth-order-control) is the exception:
 `shuffle` writes the layers in a fixed random order, never the stored or the reversed one. A
-model that reads ink loses it there; on PHerc0841 every released reader we tried fell to
-about 0.5 AUC on shuffled layers, a cleaner null than the reversed volume, which keeps a
-depth structure. `kit shuffle` writes a zarr (villa's input); `kit layers --shuffle` writes
+model that reads ink loses it there: on PHerc0841 the released readers we tried mostly fell
+to near 0.5 AUC. Shuffled often reads lower than reversed, which keeps a depth structure, but
+not always (docs/results.json has 0.617 shuffled against 0.599 reversed), and one shuffle is
+one random draw, so report the seed. `kit shuffle` writes a zarr (villa's input); `kit layers --shuffle` writes
 v8in's layer folder in the same order.
 """
 
 from pathlib import Path
 
+from . import s3retry
 from .verify import VerifyError, _numpy, missing
 
 
@@ -35,6 +37,10 @@ def _zarr():
 
 def open_volume(path, level="0"):
     """Return the (layers, height, width) array of a surface-volume zarr."""
+    try:
+        s3retry.refuse_remote(path, "kit layers")
+    except ValueError as exc:
+        raise VerifyError(str(exc)) from None
     zarr = _zarr()
     try:
         node = zarr.open(str(path), mode="r")

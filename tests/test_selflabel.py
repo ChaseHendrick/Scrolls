@@ -73,6 +73,13 @@ class SelfLabelTests(unittest.TestCase):
         self.assertLessEqual(r["ci95"][0], r["diff"])
         self.assertEqual(S.accuracy({"x": "Α"}, truth, ["x", "y"]), 0.5)
 
+    def test_a_missing_answer_is_never_right(self):
+        """A box with no answer counts as wrong whatever its true letter, sigma included."""
+        truth = {"x": "Σ", "y": "Ϲ"}
+        self.assertEqual(S.accuracy({}, truth, ["x", "y"]), 0.0)
+        r = S.paired({"x": "Σ", "y": "Σ"}, {}, truth, [{"ids": ["x"]}, {"ids": ["y"]}], n_boot=50)
+        self.assertEqual(r["diff"], 1.0)
+
     def test_decode_uses_prior_and_skips_unread(self):
         lines_ = [{"unit": "u", "segment": "s", "ids": ["a", "b"], "index": [0, 1]}]
         dec = S.decode({"a": onehot(0).tolist()}, np.full(24, -np.log(24)), lines_, ToyLM())

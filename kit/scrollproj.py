@@ -98,6 +98,8 @@ def params(over=None, preset=None):
     for k, v in (over or {}).items():
         if k not in DEFAULTS:
             raise ProjError(f"unknown parameter {k!r}")
+        if isinstance(DEFAULTS[k], int) and not float(v).is_integer():
+            raise ProjError(f"{k} must be a whole number, not {v}")
         p[k] = type(DEFAULTS[k])(v)
     for k in ("voxel_um", "energy_kev", "mu_mm", "photons", "n_flats", "pool_z", "nz", "batch"):
         if not p[k] > 0:

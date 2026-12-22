@@ -1,6 +1,6 @@
 """The ink-reader leaderboard, docs/leaderboard.md, written from docs/results.json.
 
-Every released ink reader scored on the held-out PHerc0841 segments (w00, ag896, ag405) and on PHerc0139 w045, with
+Released ink readers scored in October 2026 on the held-out PHerc0841 segments (w00, ag896, ag405) and on PHerc0139 w045, with
 its controls beside it: forward AUC, the reverse-depth control, the shuffled-depth control where one was run, whether
 the reader's training data left that segment out, crop or whole map, source and date.
 
@@ -43,7 +43,8 @@ HEADER = """# Ink reader leaderboard
 
 <!-- generated from docs/results.json by python -m kit leaderboard render; edit results.json, not this file -->
 
-Every released ink reader on the labeled test segments, with its controls beside it. Model output, not readings.
+Released ink readers scored here in October 2026 on the labeled test segments, each with its controls beside it. Model
+output, not readings. Later readers, such as Reader V3 and Reader V4, are not scored here yet.
 Numbers come only from [`results.json`](results.json); this page is written from it, and
 `python -m kit leaderboard check` (run by the tests) fails when the two disagree.
 

@@ -82,10 +82,12 @@ def base_affine(text):
     p = Path(t)
     if not p.is_file():
         raise Refused(f"--base-affine {t!r} is neither 'identity' nor a JSON matrix file")
-    m = json.loads(p.read_text())
-    m = m.get("matrix") if isinstance(m, dict) else m
     import numpy as np
-    A = np.asarray(m, dtype=float)
+    try:
+        m = json.loads(p.read_text())
+        A = np.asarray(m.get("matrix") if isinstance(m, dict) else m, dtype=float)
+    except (OSError, ValueError, TypeError) as exc:
+        raise Refused(f"--base-affine {t}: not a JSON matrix of numbers ({exc})") from exc
     if A.shape not in ((3, 4), (4, 4)):
         raise Refused(f"--base-affine {t}: a 3 x 4 or 4 x 4 matrix on (x, y, z, 1), not {list(A.shape)}")
     return A.tolist()

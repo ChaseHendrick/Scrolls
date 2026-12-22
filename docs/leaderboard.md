@@ -2,7 +2,8 @@
 
 <!-- generated from docs/results.json by python -m kit leaderboard render; edit results.json, not this file -->
 
-Every released ink reader on the labeled test segments, with its controls beside it. Model output, not readings.
+Released ink readers scored here in October 2026 on the labeled test segments, each with its controls beside it. Model
+output, not readings. Later readers, such as Reader V3 and Reader V4, are not scored here yet.
 Numbers come only from [`results.json`](results.json); this page is written from it, and
 `python -m kit leaderboard check` (run by the tests) fails when the two disagree.
 

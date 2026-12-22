@@ -12,6 +12,7 @@ import math
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 try:
     import numpy as np
@@ -182,6 +183,17 @@ class SheetviewTests(unittest.TestCase):
                                        "--out", str(out)]), 2)
         with self.assertRaises(VerifyError):
             sv.serve(self.root / "empty")
+
+    def test_unknown_voxel_size_is_refused_before_the_volume_is_read(self):
+        """A segment folder with no -NNum and no --voxel-um stops before any chunk is read or file written."""
+        vol = write_volume(self.root / "ramp.zarr", x_ramp())
+        seg = write_seg(self.root / "renamed.tifxyz", flat())
+        with mock.patch.object(sv, "sample_sheet", side_effect=AssertionError("the volume was sampled")):
+            with self.assertRaisesRegex(VerifyError, "voxel size is unknown"):
+                sv.build(seg, vol, self.root / "o", cache=self.root / "c", seg_cache=self.root / "s")
+        self.assertFalse((self.root / "o").exists())
+        rec = sv.build(seg, vol, self.root / "o", cache=self.root / "c", seg_cache=self.root / "s", voxel_um=2.0)
+        self.assertEqual(rec["voxel_um"], 2.0)
 
     def test_cli_prints_a_summary(self):
         vol = write_volume(self.root / "ramp.zarr", x_ramp())

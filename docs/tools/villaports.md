@@ -189,8 +189,8 @@ usage: python -m kit villaports diff [-h] --from FROM_REF [--to TO_REF]
 | `roots` | dict | {package: villa folder, or null when absent at that commit} |
 | `scanned` | list of str | The folders scanned, as absolute paths |
 | `note` | str | How villa was reached (cloned, fetched, cached, existing clone) |
-| `summary` | dict | `references`, `files`, `statuses` (ok, ok-via-shim, missing-module, missing-name, unknown), `breaking_files`, `groups` ({removed module or module.name: count}), `skipped_vendored_files` |
-| `references[]` | list | `path`, `line`, `module`, `names`, `kind`, `fallbacks` (when in a try with an ImportError fallback), `status`, `detail`, and for a break `suggestion` and `group` |
+| `summary` | dict | `references`, `files`, `statuses` (ok, ok-via-shim, missing-module, missing-name, unknown), `breaking_files`, `groups` ({removed module or module.name: count}; a reference that lost two names counts under both), `skipped_vendored_files` |
+| `references[]` | list | `path`, `line`, `module`, `names`, `kind`, `fallbacks` (when in a try with an ImportError fallback), `status`, `detail`, and for a break `suggestion`, `groups` (every module or module.name it lost) and `group` (the first of them) |
 | `exit` | int | The exit code |
 
 `diff --json`: `from`, `to`, `note`, `changes[]` (`what` module or name, `removed`, `renamed_to`, `suggestion`, `references[]` with `path`, `line`, `module`, `names`, `shim`), `unshimmed` (references that still break), `exit`.

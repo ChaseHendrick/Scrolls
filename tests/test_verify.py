@@ -184,5 +184,67 @@ class InstallHintTest(unittest.TestCase):
         self.assertIsNone(verify.RUNNING)
 
 
+@unittest.skipIf(np is None, "numpy and tifffile are needed for kit verify")
+class ZeroToOneMapsTest(unittest.TestCase):
+    """On a 0 to 1 map a tolerance of 2 gray levels, taken as is, lets any candidate agree."""
+
+    def setUp(self):
+        rng = np.random.default_rng(0)
+        self.a, self.b = (rng.random((60, 80)).astype(np.float32) for _ in range(2))
+
+    def test_unrelated_maps_fail_and_a_true_match_passes(self):
+        r = verify.verify_arrays(self.a, self.b)
+        self.assertEqual(r["verdict"], verify.FAIL)
+        self.assertTrue(r["scaled_from_0_1"])
+        near = np.clip(self.a + 1 / 255, 0, 1)                           # one gray level
+        self.assertEqual(verify.verify_arrays(self.a, near, self.b)["verdict"], verify.PASS)
+
+    def test_a_slight_undershoot_or_overshoot_is_still_a_0_to_1_map(self):
+        a, b = self.a.copy(), self.b.copy()
+        a[0, 0], b[0, 0], b[0, 1] = -0.0005, -0.0004, 1.0005              # as after cubic resampling
+        self.assertEqual(verify.verify_arrays(a, b)["verdict"], verify.FAIL)
+
+    def test_stray_pixels_do_not_turn_the_scaling_off(self):
+        for v in (1.01, 1.5, np.inf, -0.5, 200.0):
+            a, b = self.a.copy(), self.b.copy()
+            b[0, 0] = v
+            self.assertEqual(verify.verify_arrays(a, b)["verdict"], verify.FAIL, v)
+            a[0, 0] = v
+            self.assertEqual(verify.verify_arrays(a, b)["verdict"], verify.FAIL, v)
+        self.assertEqual(verify.verify_arrays(self.a, self.b * 3 - 1)["verdict"], verify.FAIL)     # raw scores beside 0 to 1
+
+    def test_an_overshoot_or_a_no_data_value_is_still_0_to_1(self):
+        for v in (1.05, -1.0):
+            a, b = self.a.copy(), self.b.copy()
+            a[:2], b[:2] = v, v                                          # 3 % of the pixels
+            self.assertEqual(verify.verify_arrays(a, b)["verdict"], verify.FAIL, v)
+
+    def test_gray_level_floats_keep_their_scale_beside_a_dead_control(self):
+        gray = self.a * 255
+        dead = np.full_like(gray, 0.3)
+        r = verify.verify_arrays(gray, gray + 0.5, dead)
+        self.assertEqual(r["verdict"], verify.PASS)
+        self.assertNotIn("scaled_from_0_1", r)
+
+    def test_a_blank_integer_map_fits_any_scale(self):
+        blank = np.zeros(self.a.shape, np.uint8)
+        self.assertEqual(verify.verify_arrays(self.a, self.a, blank)["verdict"], verify.PASS)
+        self.assertEqual(verify.verify_arrays(blank, blank.astype(np.uint16))["verdict"], verify.PASS_UNCONTROLLED)
+
+    def test_mixed_scales_are_refused(self):
+        u8 = np.round(self.a * 255).astype(np.uint8)
+        u16 = np.round(self.a * 65535).astype(np.uint16)
+        for pair in ((self.a, u8), (u16, self.a), (u8, u16)):
+            with self.assertRaisesRegex(verify.VerifyError, "different scales"):
+                verify.verify_arrays(*pair)
+
+    def test_gray_level_floats_and_blank_maps_compare_as_before(self):
+        u8 = np.round(self.a * 255).astype(np.uint8)
+        r = verify.verify_arrays(u8, u8.astype(np.float32))
+        self.assertEqual(r["verdict"], verify.PASS_UNCONTROLLED)
+        self.assertNotIn("scaled_from_0_1", r)
+        self.assertEqual(verify.verify_arrays(u8, np.zeros_like(self.a))["verdict"], verify.FAIL)
+
+
 if __name__ == "__main__":
     unittest.main()

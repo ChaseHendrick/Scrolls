@@ -49,10 +49,18 @@ def frames_input(src, fps):
         frames = sorted(src.glob("*.png"))
         if not frames:
             raise MediaError(f"no PNG frames in {src}")
+        def order(f):                                       # f8 before f10, and a name without a number last
+            m = re.fullmatch(r"(.*?)(\d+)\.png", f.name)
+            return (0, m.group(1), int(m.group(2)), f.name) if m else (1, f.name, 0, f.name)
+        frames.sort(key=order)
         m = re.fullmatch(r"(.*?)(\d+)\.png", frames[0].name)
         if not m:
             raise MediaError(f"frame names must end in a number, such as frame-00000.png, not {frames[0].name}")
         pattern = f"{m.group(1)}%0{len(m.group(2))}d.png"
+        first, numbered = int(m.group(2)), re.compile(re.escape(m.group(1)) + r"\d+\.png")
+        for i in range(first, first + sum(bool(numbered.fullmatch(f.name)) for f in frames)):
+            if not (src / (pattern % i)).is_file():         # ffmpeg would end the clip here without a word
+                raise MediaError(f"{pattern % i} is missing in {src}; number the frames without gaps")
         return ["-framerate", str(fps), "-start_number", str(int(m.group(2))), "-i", str(src / pattern)], len(frames)
     if src.is_file():
         return ["-i", str(src)], None
@@ -102,8 +110,9 @@ DITHERS = {"sierra2_4a": "dither=sierra2_4a", "bayer": "dither=bayer:bayer_scale
 def encode_gif(src, out, fps, gif_fps, width, lossy, max_mb, log=print, dither="sierra2_4a"):
     ffmpeg, gifsicle = tool("ffmpeg"), tool("gifsicle")
     inp, _ = frames_input(src, fps)
-    steps = [(width, gif_fps, lossy), (width, max(8, gif_fps - 3), lossy + 30), (int(width * 0.85), max(8, gif_fps - 3),
-             lossy + 50), (int(width * 0.7), 8, lossy + 80)]
+    slower, slowest = min(gif_fps, max(8, gif_fps - 3)), min(gif_fps, 8)
+    steps = [(width, gif_fps, lossy), (width, slower, lossy + 30), (int(width * 0.85), slower, lossy + 50),
+             (int(width * 0.7), slowest, lossy + 80)]
     with tempfile.TemporaryDirectory() as tmp:
         palette, raw = Path(tmp) / "palette.png", Path(tmp) / "raw.gif"
         for w, f, lz in steps:

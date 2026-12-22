@@ -68,8 +68,8 @@ if __name__ == "__main__":
     ap.add_argument("--prefix", default="shard", help="shard file name prefix")
     a = ap.parse_args()
     Path(a.out).mkdir(parents=True, exist_ok=True)
-    jobs = [(str(Path(a.out) / f"{a.prefix}-{a.seed:04d}-{i:04d}.npz"), a.seed * 100003 + i, a.shard, a.domain)
-            for i in range(a.n // a.shard)]
+    jobs = [(str(Path(a.out) / f"{a.prefix}-{a.seed:04d}-{i:04d}.npz"), a.seed * 100003 + i,
+             min(a.shard, a.n - i * a.shard), a.domain) for i in range(-(-a.n // a.shard))]
     t = time.time()
     with Pool(a.procs, initializer=_use_bank, initargs=(a.bank, a.bank_split, a.p_bank)) as p:
         for k, o in enumerate(p.imap_unordered(shard, jobs), 1):

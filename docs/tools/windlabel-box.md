@@ -169,6 +169,7 @@ It prints (one JSON object with `--json`):
 | `the point...is not x,y,z in level-0 voxels; set the focus point in VC3D` | `--point` is not three numbers | Set the focus point in VC3D, or give x,y,z |
 | `...must be above 0, not...` | `--box` or `--seeds` is 0 or negative | Give a positive number |
 | `--base-affine...is neither 'identity' nor a JSON matrix file` | `--base-affine` names no file | Give `identity` or a matrix file |
+| `--base-affine...: not a JSON matrix of numbers (...)` | The matrix file is not JSON, or holds something other than numbers | Write the matrix as nested JSON lists of numbers |
 | `--base-affine...: a 3 x 4 or 4 x 4 matrix on (x, y, z, 1), not...` | The matrix file holds another shape | Write a 3 x 4 or 4 x 4 matrix |
 | `no surface prediction given: open or name the volume's published surface prediction (for example its m7 zarr). This tool does not compute one` | `--prediction` is empty | Name the published prediction |
 | `no grad_mag source given: name the scroll's published lasagna grad_mag (its manifest or its grad_mag zarr). This tool does not compute one` | `--grad-mag` is empty | Name the published grad_mag |
