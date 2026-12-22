@@ -54,7 +54,7 @@ One worker, the same 2,048 chunks (4.29 GB, uint8 128^3, uncompressed) of PHerc0
 | zarr-python 3, one slice of the box | 0.209 |
 | zarr-python 3, chunk by chunk | 0.028 |
 
-tensorstore is faster than scrollperf per worker (1.25 x); scrollperf is 33 x zarr-python's chunk-by-chunk read (preregistered bar: 2 x; PASS).
+tensorstore is faster than scrollperf per worker (1.25 x); scrollperf with 8 processes is 33 x zarr-python's chunk-by-chunk read, and 8.9 x with one process (preregistered bar: 2 x; PASS).
 
 Whole volumes, every chunk slot planned and present chunks fetched and checksummed (zero errors except where the row says otherwise):
 
@@ -78,7 +78,7 @@ Scaling (preregistered bar: 16 workers at least 0.8 x 16 x one worker alone): on
 
 scrollperf is 1.09 x the standard loader (preregistered bar: at least 1.0 x; PASS). Every order control passed on the 4-GPU run: each step's global batch is exactly the union of the ranks' batches, the same seed gives the same order digest, another seed a different one, and a resume mid-epoch reproduces the rest. A run with a deliberate duplicate fails two of them, as it must.
 
-The JSON records behind every number are in [`results/`](results/).
+The JSON records behind the tables are in [`results/`](results/); each merged streaming record also carries its retry total, requests in flight, per-worker settings and a sample of error messages by kind.
 
 ## Install
 

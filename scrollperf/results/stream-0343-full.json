@@ -1,9 +1,6 @@
 {
  "schema": "scrollperf.stream.merge/1",
  "n_records": 128,
- "urls": [
-  "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0343/volumes/20250521140437-8.640um-1.2m-116keV-masked.zarr/0"
- ],
  "plans_consistent": true,
  "shard_n": 128,
  "shards": [
@@ -539,5 +536,12 @@
  "cpu_s_total": 4472.27,
  "checksum": "86dcaa89c03f0bd6",
  "checksum_count": 651984,
- "controls_pass": true
+ "controls_pass": null,
+ "retries_total": 0,
+ "requests_in_flight": 2048,
+ "settings": [
+  "{\"backend\": \"threads\", \"pool_size\": 16, \"retries\": 5, \"timeout_s\": 60.0, \"warmup_frac\": 0.05, \"warmup_s\": 2.0, \"workers\": 16}"
+ ],
+ "url": "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0343/volumes/20250521140437-8.640um-1.2m-116keV-masked.zarr/0",
+ "errors_kept_by_kind": {}
 }

@@ -1,9 +1,6 @@
 {
  "schema": "scrollperf.stream.merge/1",
  "n_records": 128,
- "urls": [
-  "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHercMANB/volumes/20260323091048-2.399um-0.2m-78keV-masked.zarr/0"
- ],
  "plans_consistent": true,
  "shard_n": 128,
  "shards": [
@@ -539,11 +536,18 @@
  "cpu_s_total": 110032.34,
  "checksum": "78be46f6e974675d",
  "checksum_count": 24810808,
- "controls_pass": false,
+ "controls_pass": null,
+ "retries_total": 922696,
+ "requests_in_flight": 2048,
+ "settings": [
+  "{\"backend\": \"threads\", \"pool_size\": 16, \"retries\": 20, \"timeout_s\": 60.0, \"warmup_frac\": 0.05, \"warmup_s\": 2.0, \"workers\": 16}"
+ ],
  "zarr_cross_check": {
   "ran": 22,
   "of": 32,
   "matched": 22,
   "not_run_reason": "zarr-python baseline (no retries) received S3 HTTP 503 on its subset in 10 workers"
- }
+ },
+ "url": "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHercMANB/volumes/20260323091048-2.399um-0.2m-78keV-masked.zarr/0",
+ "errors_kept_by_kind": {}
 }

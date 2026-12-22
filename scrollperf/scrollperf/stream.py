@@ -1035,7 +1035,6 @@ def host_info() -> dict:
     except AttributeError:
         affinity = None
     return {
-        "hostname": platform.node(),
         "platform": platform.platform(),
         "machine": platform.machine(),
         "cpu_count": os.cpu_count(),
@@ -1272,5 +1271,21 @@ def merge(records: Sequence[dict]) -> dict:
         "checksum": ck.hex,
         "checksum_count": ck.count,
         "controls_pass": (all(bool(c) for c in controls) if controls else None),
+        # what a reader needs to trace the run without the per-worker records: retries, request concurrency, settings
+        "retries_total": sum(max(0, int(r.get("retries_total") or 0)) for r in rs),
+        "requests_in_flight": sum(int((r.get("settings") or {}).get("workers") or 0) for r in rs),
+        "settings": sorted({json.dumps(r.get("settings") or {}, sort_keys=True) for r in rs}),
+        "errors_kept_by_kind": _error_kinds(rs),   # a sample: each worker keeps at most max_errors_kept messages
     }
     return out
+
+
+def _error_kinds(rs) -> dict:
+    """Count the kept error messages by kind (the text before any URL or index), over every record."""
+    kinds: dict = {}
+    for r in rs:
+        for e in r.get("errors") or []:
+            msg = str(e.get("error") if isinstance(e, dict) else e)
+            key = re.split(r"[,(]|url=", msg)[0].strip()[:80]
+            kinds[key] = kinds.get(key, 0) + 1
+    return dict(sorted(kinds.items(), key=lambda kv: -kv[1]))

@@ -1,9 +1,6 @@
 {
  "schema": "scrollperf.stream.merge/1",
  "n_records": 128,
- "urls": [
-  "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHercMAN5/volumes/20260311104824-2.399um-0.2m-78keV-masked.zarr/0"
- ],
  "plans_consistent": true,
  "shard_n": 128,
  "shards": [
@@ -539,5 +536,13 @@
  "cpu_s_total": 13118.65,
  "checksum": "3a2456241564e8b0",
  "checksum_count": 4654712,
- "controls_pass": true
+ "controls_pass": null,
+ "retries_total": 0,
+ "requests_in_flight": 2048,
+ "settings": [
+  "{\"backend\": \"threads\", \"pool_size\": 16, \"retries\": 10, \"timeout_s\": 60.0, \"warmup_frac\": 0.05, \"warmup_s\": 2.0, \"workers\": 16}"
+ ],
+ "retries_note": "retries_total corrected for a counting bug fixed after this run: the recorded per-worker value plus the chunks answered from the presence listing (each had subtracted one)",
+ "url": "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHercMAN5/volumes/20260311104824-2.399um-0.2m-78keV-masked.zarr/0",
+ "errors_kept_by_kind": {}
 }

@@ -211,3 +211,12 @@ def test_fuse_real_resenc_l():
     assert left == 0 and I.count_fused(fused) == n_norms
     assert torch.isfinite(got).all()
     assert torch.allclose(got, ref, atol=2e-3, rtol=2e-3), float((got - ref).abs().max())
+
+
+def test_blend_and_finalize_offsets_are_64_bit():
+    """The kernels step 64-bit pointers by one channel per class instead of forming class index times volume size,
+    which wraps in 32-bit arithmetic past 2**31 voxels times classes."""
+    import inspect
+    src = inspect.getsource(K._blend_kernel.fn) + inspect.getsource(K._finalize_kernel.fn)
+    assert "c * DHW" not in src and "c * S" not in src
+    assert "a_ptr += DHW" in src and src.count("c_ptr += S") == 2

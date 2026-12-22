@@ -307,3 +307,15 @@ def test_known_present_skips_requests_and_keeps_checksum(served):
     assert s3_location("https://my-bucket.s3.us-east-1.amazonaws.com/A/v.zarr/0") == (
         "https://my-bucket.s3.us-east-1.amazonaws.com", "my-bucket", "A/v.zarr/0/")
     assert s3_location(served["base"] + "/v2.zarr") is None
+
+
+def test_merge_keeps_retries_concurrency_and_error_kinds():
+    base = {"url": "u", "plan": {"shard": [0, 2]}, "shard": [0, 2], "n_chunks": 2, "chunks_present": 1, "chunks_missing": 1,
+            "chunks_errored": 1, "bytes_fetched": 10, "bytes_voxels": 20, "t_start_unix": 0.0, "t_end_unix": 1.0,
+            "checksum": "0" * 16, "checksum_count": 1, "retries_total": 3, "settings": {"workers": 16},
+            "errors": [{"index": [0, 0, 0], "error": "gave up after 11 tries: HTTP 503"}]}
+    other = dict(base, plan={"shard": [1, 2]}, shard=[1, 2], retries_total=-2, errors=[])
+    m = merge([base, other])
+    assert m["retries_total"] == 3 and m["requests_in_flight"] == 32
+    assert m["errors_kept_by_kind"] == {"gave up after 11 tries: HTTP 503": 1}
+    assert "hostname" not in __import__("scrollperf.stream", fromlist=["host_info"]).host_info()

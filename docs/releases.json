@@ -1627,7 +1627,7 @@
       "area": "Pipeline and agents",
       "page": "docs/tools/scrollperf.md",
       "released": "2026-12-20",
-      "summary": "Fused Triton kernels for sliding-window 3D nnU-Net inference (1.9 to 7.2 times PyTorch eager per step on a T4; end to end 1.098 times nnU-Net's predictor and 0.913 times torch.compile, a loss), a streaming OME-Zarr reader with exact shard plans and S3 presence listing (16 workers read 1.505 TB of public CT at 12.94 GB/s, and 32 workers 15.62 TB at 20.43 GB/s, both with zero errored chunks; tensorstore is faster per worker), and a sharded loader whose order is a pure function of seed, epoch and step (1.09 times DataLoader with DistributedSampler on 4 GPUs). Every benchmark was preregistered; losses and void attempts are reported. Timings are measurements of the software, not readings.",
+      "summary": "Fused Triton kernels for sliding-window 3D nnU-Net inference (1.9 to 7.2 times PyTorch eager per step on a T4; end to end 1.098 times nnU-Net's predictor and 0.913 times torch.compile, a loss), a streaming OME-Zarr reader with exact shard plans and S3 presence listing (16 workers read 1.505 TB of public CT at 12.94 GB/s, and 32 workers 15.62 TB at 20.43 GB/s, both with zero errored chunks, after a first 64-worker run lost 556 chunks to S3 throttling; tensorstore is faster per worker), and a sharded loader whose order is a pure function of seed, epoch and step (1.09 times DataLoader with DistributedSampler on 4 GPUs). Every benchmark was preregistered; losses and void attempts are reported. Timings are measurements of the software, not readings.",
       "commands": [
         "cd Scrolls/scrollperf",
         "python -m pip install -e \".[gpu,stream]\"",

@@ -232,7 +232,8 @@ def instnorm_act(x, weight=None, bias=None, eps=1e-5, residual=None, negative_sl
     """y = act(instance_norm(x) * weight + bias + residual) for x of shape (N, C, *spatial).
 
     negative_slope 0.01 is LeakyReLU's default, 0.0 gives ReLU and 1.0 gives no activation. Statistics are computed in
-    float32 whatever the input dtype; the output has the input's dtype. `out` may be `x` itself (in place)."""
+    float32 whatever the input dtype; the output has the input's dtype. Pass a separate `out`: the
+    two-pass path reads each plane's first value in every program, so writing in place over `x` is not safe."""
     if x.ndim < 3:
         raise ValueError("x must be (N, C, *spatial)")
     x = x.contiguous()
@@ -298,13 +299,17 @@ def _blend_kernel(pred_ptr, g_ptr, org_ptr, acc_ptr, wsum_ptr, n0, C, H, W, P0, 
     g = tl.load(g_ptr + z * PP + offs, mask=m, other=0.0)
     dst = (oz + z) * H * W + (oy + y) * W + (ox + x)
     src = (n.to(tl.int64) * C * P0 + z) * PP + offs
+    a_ptr = acc_ptr + dst          # 64-bit pointers stepped by one channel per class: no class index times
+    p_ptr = pred_ptr + src         # volume size is ever formed in 32-bit arithmetic
     for c in range(C):
-        p = tl.load(pred_ptr + src + c * P0 * PP, mask=m, other=0.0).to(tl.float32) * g
+        p = tl.load(p_ptr, mask=m, other=0.0).to(tl.float32) * g
         if ATOMIC:
-            tl.atomic_add(acc_ptr + c * DHW + dst, p, mask=m)
+            tl.atomic_add(a_ptr, p, mask=m)
         else:
-            a = tl.load(acc_ptr + c * DHW + dst, mask=m, other=0.0)
-            tl.store(acc_ptr + c * DHW + dst, a + p, mask=m)
+            a = tl.load(a_ptr, mask=m, other=0.0)
+            tl.store(a_ptr, a + p, mask=m)
+        a_ptr += DHW
+        p_ptr += P0 * PP
     if WITH_W:
         if ATOMIC:
             tl.atomic_add(wsum_ptr + dst, g, mask=m)
@@ -365,17 +370,21 @@ def _finalize_kernel(acc_ptr, wsum_ptr, prob_ptr, lab_ptr, C, S, FG, BLOCK: tl.c
     inv = 1.0 / tl.load(wsum_ptr + offs, mask=m, other=1.0)
     best = tl.full((BLOCK,), -float("inf"), tl.float32)
     arg = tl.zeros((BLOCK,), dtype=tl.int32)
+    c_ptr = acc_ptr + offs         # 64-bit pointer stepped by one channel per class (see _blend_kernel)
     for c in range(C):
-        v = tl.load(acc_ptr + c * S + offs, mask=m, other=0.0) * inv
+        v = tl.load(c_ptr, mask=m, other=0.0) * inv
         upd = v > best
         arg = tl.where(upd, c, arg)
         best = tl.where(upd, v, best)
+        c_ptr += S
     tot = tl.zeros((BLOCK,), dtype=tl.float32)
     fg = tl.zeros((BLOCK,), dtype=tl.float32)
+    c_ptr = acc_ptr + offs
     for c in range(C):
-        e = tl.exp(tl.load(acc_ptr + c * S + offs, mask=m, other=0.0) * inv - best)
+        e = tl.exp(tl.load(c_ptr, mask=m, other=0.0) * inv - best)
         tot += e
         fg = tl.where(c == FG, e, fg)
+        c_ptr += S
     p = fg / tot
     tl.store(prob_ptr + offs, (p * 255.0 + 0.5).to(tl.uint8), mask=m)
     tl.store(lab_ptr + offs, arg.to(tl.uint8), mask=m)

@@ -110,6 +110,8 @@ tensorstore is faster than scrollperf per worker (1.25 x); scrollperf is 33 x za
 | Volume | Workers | Chunk slots | Present chunks | Bytes fetched | Wall | Aggregate GB/s |
 | --- | --- | --- | --- | --- | --- | --- |
 | PHercMAN5, 2.399 um, synchronized start, presence listing run beforehand | 16 | 4,654,712 | 717,823 | 1.505 TB | 116 s | 12.94 |
+| PHercMANB, 2.399 um, 32 workers at 2,048 requests in flight, presence listing run beforehand | 32 | 24,810,808 | 7,448,147 | 15.620 TB | 764 s | 20.43 |
+| PHercMANB, first run: 64 workers at 8,192 requests in flight | 64 | 24,810,808 | 7,447,591 fetched, 556 failed | 15.619 TB | 730 s | 21.40 (556 chunks, 0.007%, failed after 11 tries on S3 503 SlowDown) |
 | PHerc0343, 8.64 um, starts spread over 5 minutes, no listing | 16 | 651,984 | 177,051 | 0.371 TB | 337 s | 1.10 (starts not synchronized) |
 
 Scaling bar: 16 workers at least 0.8 x 16 x one worker alone. One worker read the same 1/16 of PHercMAN5 at 0.948 GB/s, so the bar was 12.14 GB/s; 16 synchronized workers reached 12.94 GB/s, 0.85 of linear (PASS, attempt 2). Attempt 1, without the presence listing, was VOID: 85% of its 4.65 million requests asked for chunks that do not exist, S3 answered 503 SlowDown to 1.15 million of them, and 5,857 chunks failed after 6 tries.
