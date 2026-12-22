@@ -1,8 +1,10 @@
 """Streaming reader for chunked Zarr v2, Zarr v3 and OME-Zarr volumes, with a throughput benchmark.
 
 The reader fetches whole chunks over HTTPS (or from a local path or a file:// URL), keeps a bounded
-number of requests in flight, retries transient failures, and treats HTTP 404 and 403 as absent
-chunks that read as the fill value. It is built for very large reads that are split across many
+number of requests in flight, retries transient failures, and treats an HTTP 404 as an
+absent chunk that reads as the fill value, but only when the server means it: S3 sometimes answers 404
+with another error code (NoSuchBucket) for a chunk that exists, so such a 404 is retried and then reported
+as an error, and so are a 403 and any 404 for a chunk that `list_present` listed. It is built for very large reads that are split across many
 independent machines: `plan_chunks` gives each of N workers an exact share of the chunk list with no
 coordination, `bench` writes one JSON record per worker, and `merge` combines those records.
 
@@ -70,7 +72,8 @@ CHECKSUM_SCHEME = (
     "sum mod 2**64 over chunks of a 64-bit term built from zlib.crc32 of the chunk index (int64 little endian) "
     "and zlib.crc32 of the in-bounds voxels in C order, little endian; absent chunks count as fill"
 )
-MISSING_STATUS = (403, 404)
+_S3_CODE = re.compile(rb"<Code>\s*([A-Za-z0-9_.-]+)\s*</Code>")
+_META_TRIES = 6
 RETRY_STATUS = (408, 429, 500, 502, 503, 504)
 
 
@@ -98,30 +101,50 @@ def _join(base: str, key: str) -> str:
     return os.path.join(_local_path(base), *key.split("/"))
 
 
+def _absent(code: int, body: bytes) -> bool:
+    """True when a 404 means the object does not exist: its body names S3's NoSuchKey, or no S3 error code at all (a
+    server that is not S3). A 404 with another code is S3's false 404, which it also sends for objects that exist."""
+    if code != 404:
+        return False
+    m = _S3_CODE.search(body or b"")
+    return m is None or m.group(1) == b"NoSuchKey"
+
+
+def _status_text(code: int, body: bytes) -> str:
+    m = _S3_CODE.search(body or b"")
+    return f"HTTP {code}" + (f" {m.group(1).decode()}" if m else "")
+
+
 def _read_small(url: str, timeout: float = 30.0) -> bytes | None:
-    """Read a small metadata object. Returns None when it does not exist (404, 403, no file)."""
+    """Read a small metadata object. Returns None when it does not exist (_absent, or no file); a false 404 is asked
+    again and raises OSError when it stays, and so does any other failure."""
     if not _is_http(url):
         try:
             with open(_local_path(url), "rb") as f:
                 return f.read()
         except FileNotFoundError:
             return None
-    try:
-        import requests  # noqa: PLC0415
-
-        r = requests.get(url, timeout=timeout)
-        if r.status_code in MISSING_STATUS:
-            return None
-        r.raise_for_status()
-        return r.content
-    except ImportError:
+    for attempt in range(_META_TRIES):
+        if attempt:
+            time.sleep(min(2.0, 0.1 * 2**attempt))
         try:
-            with urllib.request.urlopen(url, timeout=timeout) as r:  # noqa: S310
-                return r.read()
-        except urllib.error.HTTPError as e:
-            if e.code in MISSING_STATUS:
-                return None
-            raise
+            import requests  # noqa: PLC0415
+
+            r = requests.get(url, timeout=timeout)
+            code, body = r.status_code, r.content
+        except ImportError:
+            try:
+                with urllib.request.urlopen(url, timeout=timeout) as r:  # noqa: S310
+                    code, body = r.status, r.read()
+            except urllib.error.HTTPError as e:
+                code, body = e.code, e.read()
+        if code == 200:
+            return body
+        if _absent(code, body):
+            return None
+        if code != 404:
+            break
+    raise OSError(f"{url}: {_status_text(code, body)}")
 
 
 # ----------------------------------------------------------------------------------------------
@@ -616,7 +639,9 @@ class ChunkFetcher:
     background event loop with `workers` concurrent requests. Local paths always use threads.
     At most about 2 x workers chunks are held in memory at once (in flight plus finished and not yet
     consumed). 5xx, 408, 429, timeouts and connection errors are retried `retries` times with
-    exponential backoff and jitter; 404 and 403 mean the chunk is absent.
+    exponential backoff and jitter, and so is a 404 that does not mean absent (_absent: S3's false 404)
+    or that answers for a chunk in known_present. A chunk still failing after that, or refused with a
+    403, has status "error", never "missing".
     """
 
     def __init__(
@@ -685,7 +710,7 @@ class ChunkFetcher:
 
     # Raw fetch (sync) ------------------------------------------------------------------------
 
-    def _get_once(self, url: str):
+    def _get_once(self, url: str, listed: bool = False):
         """Return ("present", payload) or ("missing", None); raise _Retry or another exception."""
         if not self._http:
             try:
@@ -732,20 +757,22 @@ class ChunkFetcher:
                 with urllib.request.urlopen(url, timeout=self.timeout) as r:  # noqa: S310
                     body, code = r.read(), r.status
             except urllib.error.HTTPError as e:
-                body, code = b"", e.code
+                body, code = e.read(), e.code
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
                 raise _Retry(f"{type(e).__name__}: {e}") from e
-        return self._classify(code, body)
+        return self._classify(code, body, listed)
 
     @staticmethod
-    def _classify(code: int, body: bytes):
+    def _classify(code: int, body: bytes, listed: bool = False):
         if code == 200:
             return "present", body
-        if code in MISSING_STATUS:
+        if _absent(code, body) and not listed:
             return "missing", None
+        if code == 404:
+            raise _Retry(_status_text(code, body) + (" for a listed chunk" if listed else "") + ", not taken as absent")
         if code in RETRY_STATUS or code >= 500:
             raise _Retry(f"HTTP {code}")
-        raise RuntimeError(f"HTTP {code}")
+        raise RuntimeError(_status_text(code, body))
 
     def _finish(self, idx, status, payload, t0, attempts, err=None) -> ChunkResult:
         data = None
@@ -768,7 +795,7 @@ class ChunkFetcher:
         while True:
             attempt += 1
             try:
-                status, payload = self._get_once(url)
+                status, payload = self._get_once(url, self.known_present is not None)
                 return self._finish(idx, status, payload, t0, attempt)
             except _Retry as e:
                 if attempt > self.retries:
@@ -863,7 +890,7 @@ class ChunkFetcher:
                                 code = r.status
                         except (aiohttp.ClientConnectionError, aiohttp.ClientPayloadError, asyncio.TimeoutError) as e:
                             raise _Retry(f"{type(e).__name__}: {e}") from e
-                        status, payload = self._classify(code, body)
+                        status, payload = self._classify(code, body, self.known_present is not None)
                         if self.info.decoders:
                             return await asyncio.to_thread(self._finish, idx, status, payload, t0, attempt)
                         return self._finish(idx, status, payload, t0, attempt)

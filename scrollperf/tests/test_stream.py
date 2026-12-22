@@ -319,3 +319,100 @@ def test_merge_keeps_retries_concurrency_and_error_kinds():
     assert m["retries_total"] == 3 and m["requests_in_flight"] == 32
     assert m["errors_kept_by_kind"] == {"gave up after 11 tries: HTTP 503": 1}
     assert "hostname" not in __import__("scrollperf.stream", fromlist=["host_info"]).host_info()
+
+
+class _Scripted(http.server.BaseHTTPRequestHandler):
+    """Two chunks of 7s; chunk 0/0/1 answers the scripted (status, body) pairs first, then its data."""
+
+    def do_GET(self):
+        srv = self.server
+        if self.path.endswith(".zarray"):
+            code, body = srv.meta_script.pop(0) if srv.meta_script else (200, json.dumps(
+                {"zarr_format": 2, "shape": [4, 4, 8], "chunks": [4, 4, 4], "dtype": "|u1", "compressor": None,
+                 "fill_value": 0, "filters": None, "order": "C", "dimension_separator": "/"}).encode())
+        elif self.path.endswith("0/0/1") and srv.script:
+            code, body = srv.script.pop(0)
+        else:
+            code, body = 200, bytes([7]) * 64
+        self.send_response(code)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *a):
+        pass
+
+
+@pytest.fixture()
+def scripted():
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Scripted)
+    srv.script, srv.meta_script = [], []
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    srv.url = f"http://127.0.0.1:{srv.server_address[1]}/v.zarr"
+    yield srv
+    srv.shutdown()
+    srv.server_close()
+
+
+FALSE_404 = (404, b"<Error><Code>NoSuchBucket</Code></Error>")
+NO_KEY = (404, b"<Error><Code>NoSuchKey</Code></Error>")
+BACKENDS = ["threads", "urllib", "async"]
+
+
+def _fetch_second(srv, backend, monkeypatch, **kw):
+    if backend == "async":
+        pytest.importorskip("aiohttp")
+    if backend == "urllib":
+        monkeypatch.setitem(sys.modules, "requests", None)
+    info = ZarrArrayInfo.from_url(srv.url)
+    with ChunkFetcher(info, workers=1, backoff=0.001, backend="async" if backend == "async" else "threads", **kw) as f:
+        return list(f.iter_chunks([(0, 0, 1)]))[0]
+
+
+@pytest.mark.parametrize("backend", BACKENDS)
+def test_a_false_404_is_asked_again_and_never_read_as_empty(scripted, backend, monkeypatch):
+    scripted.script = [FALSE_404] * 2
+    r = _fetch_second(scripted, backend, monkeypatch)
+    assert (r.status, r.attempts, int(r.data.min())) == ("present", 3, 7)
+    scripted.script = [FALSE_404] * 50
+    r = _fetch_second(scripted, backend, monkeypatch, retries=3)
+    assert (r.status, r.attempts) == ("error", 4) and "NoSuchBucket" in r.error
+
+
+@pytest.mark.parametrize("backend", BACKENDS)
+def test_a_true_404_is_absent_and_a_403_is_an_error(scripted, backend, monkeypatch):
+    for answer in (NO_KEY, (404, b""), (404, b"<html>not found</html>")):
+        scripted.script = [answer]
+        r = _fetch_second(scripted, backend, monkeypatch)
+        assert (r.status, r.attempts) == ("missing", 1)
+    scripted.script = [(403, b"<Error><Code>AccessDenied</Code></Error>")]
+    r = _fetch_second(scripted, backend, monkeypatch)
+    assert (r.status, r.attempts) == ("error", 1) and "403 AccessDenied" in r.error
+
+
+@pytest.mark.parametrize("backend", BACKENDS)
+def test_a_listed_chunk_is_never_read_as_empty(scripted, backend, monkeypatch):
+    scripted.script = [NO_KEY]
+    r = _fetch_second(scripted, backend, monkeypatch, known_present=[(0, 0, 1)])
+    assert (r.status, r.attempts) == ("present", 2)
+    scripted.script = [NO_KEY] * 50
+    r = _fetch_second(scripted, backend, monkeypatch, known_present=[(0, 0, 1)], retries=2)
+    assert r.status == "error" and "listed" in r.error
+
+
+def test_read_region_raises_when_a_chunk_stays_unread(scripted):
+    info = ZarrArrayInfo.from_url(scripted.url)
+    scripted.script = [FALSE_404]
+    assert read_region(info, workers=1, backoff=0.001).min() == 7
+    scripted.script = [FALSE_404] * 50
+    with pytest.raises(IOError):
+        read_region(info, workers=1, backoff=0.001, retries=2)
+
+
+def test_metadata_behind_a_false_404_is_asked_again(scripted, monkeypatch):
+    monkeypatch.setattr(stream.time, "sleep", lambda s: None)
+    scripted.meta_script = [FALSE_404] * 2
+    assert ZarrArrayInfo.from_url(scripted.url).shape == (4, 4, 8)
+    scripted.meta_script = [FALSE_404] * 50
+    with pytest.raises(OSError, match="NoSuchBucket"):
+        ZarrArrayInfo.from_url(scripted.url)
