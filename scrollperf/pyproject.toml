@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scrollperf"
+version = "0.1.0"
+description = "Fused Triton kernels for 3D CT segmentation inference, a streaming OME-Zarr reader with a throughput benchmark, and a sharded, exactly repeatable data loader"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Chase Hendrick" }]
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+gpu = ["torch>=2.3", "triton>=3.0"]
+stream = ["fsspec", "aiohttp", "requests"]
+nnunet = ["nnunetv2", "dynamic_network_architectures"]
+
+[tool.setuptools]
+packages = ["scrollperf"]

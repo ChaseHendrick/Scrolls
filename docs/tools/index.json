@@ -18137,6 +18137,158 @@
    ]
   },
   {
+   "id": "scrollperf",
+   "name": "scrollperf",
+   "tagline": "fused inference kernels, a streaming Zarr reader and a repeatable loader for 3D CT",
+   "summary": "A standalone package with fused Triton kernels for sliding-window 3D nnU-Net inference, a streaming OME-Zarr reader with a throughput benchmark, and a sharded loader whose sample order is exactly repeatable, each measured against named baselines.",
+   "status": "Experimental",
+   "kind": [
+    "package"
+   ],
+   "area": "Pipeline and agents",
+   "commands": [
+    "python bench/kernel_bench.py",
+    "python bench/stream_bench.py run",
+    "list",
+    "merge",
+    "python bench/loader_bench.py",
+    "scrollperf/"
+   ],
+   "imports": [
+    "from scrollperf import kernels, infer, stream, loader"
+   ],
+   "code": [
+    {
+     "path": "scrollperf/",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "scrollperf/tests/test_kernels.py",
+    "scrollperf/tests/test_loader.py",
+    "scrollperf/tests/test_stream.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed for local use. Benchmark runs rent HF Jobs or use Kaggle, which needs the user's own account and their yes to spend (the go-ahead rule, hard rule 8)"
+   },
+   "checked": {
+    "date": "2026-12-20",
+    "commit": "6cf5899"
+   },
+   "license": "[Apache-2.0](../../scrollperf/LICENSE)",
+   "fields": {
+    "Id": "`scrollperf`",
+    "Status": "Experimental",
+    "Kind": "package",
+    "Area": "Pipeline and agents",
+    "Run": "`python bench/kernel_bench.py`, `python bench/stream_bench.py run`, `list`, `merge`, `python bench/loader_bench.py` (from `scrollperf/`); `from scrollperf import kernels, infer, stream, loader`",
+    "Code": "`scrollperf/`",
+    "Tests": "`scrollperf/tests/test_kernels.py`, `scrollperf/tests/test_loader.py`, `scrollperf/tests/test_stream.py`",
+    "Needs": "Python 3.10 or newer and numpy (`pyproject.toml`). Extras: `gpu` (torch 2.3 or newer, Triton 3.0 or newer, a CUDA GPU for real runs), `stream` (requests, aiohttp, fsspec), `nnunet` (nnunetv2, dynamic_network_architectures). `kernel_bench.py` also needs huggingface_hub; the stream baselines need zarr-python 3 and, optionally, tensorstore; numcodecs only for compressed arrays. Benchmarked with torch 2.11.0+cu130 and Triton 3.6.0 (kernels), torch 2.5.1 (loader)",
+    "Runs on": "Kernels: a CUDA GPU (measured on an NVIDIA T4). Streaming: any CPU with network (measured on HF Jobs `cpu-upgrade`). Loader: CPU workers feeding GPUs (measured on HF Jobs `l4x4`). Tests: CPU, 91 tests in 139.36 s (measured 2026-12-20, 4-core container, Triton 3.9.0 interpreter)",
+    "Network": "`kernel_bench.py`: `huggingface.co` (the model `scrollprize/surface_m7_nnunet`) and `vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` (one CT block). `stream_bench.py run`: the URL given; `list`: that URL's S3 endpoint (ListObjectsV2). `loader_bench.py` and the tests: none (local processes, a localhost HTTP server in the tests)",
+    "Writes": "`kernel_bench.py`: `--out` (default `kernel_bench.json`) and the model snapshot in `--model-dir` (default `m7`). `stream_bench.py`: the `--out` files. `loader_bench.py`: appends to `--out`; a temporary folder `scrollperf_bench_*` it deletes",
+    "Go-ahead": "Not needed for local use. Benchmark runs rent HF Jobs or use Kaggle, which needs the user's own account and their yes to spend (the go-ahead rule, hard rule 8)",
+    "Released": "Public from the merge of branch scrollperf, December 2026",
+    "License": "[Apache-2.0](../../scrollperf/LICENSE)",
+    "Checked": "2026-12-20 against commit `6cf5899`"
+   },
+   "page": "docs/tools/scrollperf.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 23,
+     "end_line": 32,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 33,
+     "end_line": 45,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 46,
+     "end_line": 66,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 67,
+     "end_line": 131,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 132,
+     "end_line": 259,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 260,
+     "end_line": 298,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 299,
+     "end_line": 306,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 307,
+     "end_line": 330,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 331,
+     "end_line": 393,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 394,
+     "end_line": 402,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 403,
+     "end_line": 406,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 407,
+     "end_line": 416,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 417,
+     "end_line": 424,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 425,
+     "end_line": 428,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 429,
+     "end_line": 433,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "scrollproj",
    "name": "scrollproj",
    "tagline": "projection-domain CT for ScrollSim",

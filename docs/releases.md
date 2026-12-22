@@ -11,6 +11,7 @@ Every released tool, one line each; each name opens its guide. Generated from [`
 | --- | --- |
 | [AutoPipeline](tools/autopipeline.md) | Runs villa's VC3D tools and ink detection on a released scan, from surface checks to ink maps scored with controls (package, 0.1.12). |
 | [Unroll (interactive 3D scroll viewer)](tools/unroll.md) | Virtually unrolls scroll scans in 3D in your browser, with ink layers, CT tools and an Ink Bench for comparing ink models (Space). |
+| [scrollperf](tools/scrollperf.md) | Fused GPU kernels for 3D CT inference, a CT reader measured at 12.9 GB/s over 1.5 TB, and an exactly repeatable sharded loader. |
 | [TorchScript ink runner (flat ink inference on CPU, CUDA or Apple MPS, resumable)](tools/torchscript-infer.md) | Flat ink inference with a TorchScript ink model on CPU, CUDA or Apple MPS; --resume continues a stopped run with the same bytes. |
 | [Lasagnetta Lite (the lasagna preview on small GPUs, Apple Silicon and CPUs)](tools/lasagnetta.md) | Lasagnetta in small resumable units with bf16 or fp16 on CUDA, Apple MPS or CPU, about half the CPU time in bf16 and a quarter with one student, same weights. |
 | [inkrender (Reader V3 ink maps much faster on one GPU, identical to villa's)](tools/inkrender.md) | Moves villa's per-tile ink normalization to the GPU and blends whole Reader V3 maps on the GPU in one process, with a parity check against villa's command. |
