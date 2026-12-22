@@ -130,7 +130,7 @@ How scores are scaled to 0..1 before `mean` (and before ranking, which the scali
 | uint16 | Divided by 65535 |
 | Anything else (float, int32, ...) | Taken as float64. If the map's largest finite value is above 1.001: divided by 255 when it is at most 255, else by 65535. A map whose largest finite value is at most 1.001 is used as it is, with values above 1 read as 1 |
 
-Exactly 0 means "no prediction" in every dtype; a pixel that is 0 in any input is left out of the output. Negative values count as predictions: with `mean`, logits (negative and positive scores) go through the same scaling rule and are averaged as they are, and the negative results are clipped to the bottom of the output range when written, so apply a sigmoid first or use `rank`. Values above 1 after scaling (such as an int32 map above 65535) are clipped to the top. NaN is not handled: with `mean` it makes that output pixel NaN in a `.npy` (and an undefined value in a TIFF), and with `rank` it ranks above every real score. Replace NaN with 0 before ensembling.
+Exactly 0 means "no prediction" in every dtype; a pixel that is 0 in any input is left out of the output. Negative values count as predictions: with `mean`, logits (negative and positive scores) go through the same scaling rule and are averaged as they are, and the negative results are clipped to the bottom of the output range when written, so apply a sigmoid first or use `rank`. Values above 1 after scaling (such as an int32 map above 65535) are clipped to the top. A NaN or infinite pixel in any input is left out of the output, as a 0 is, and does not affect the scaling.
 
 ## Outputs
 

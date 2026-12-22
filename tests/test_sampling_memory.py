@@ -5,10 +5,10 @@ import weakref
 
 try:
     import numpy as np
+
+    from kit import snap, vc3d_prep  # vc3d_prep imports numpy itself
 except ImportError:  # the core kit is standard library only
     np = None
-
-from kit import snap, vc3d_prep
 
 
 class FakeVol:
