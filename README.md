@@ -13,12 +13,19 @@ Open tools, benchmarks and notes for the [Vesuvius Challenge](https://scrollpriz
 > [!IMPORTANT]
 > **This repository does not claim that any letters have been found in any scroll.** An ink map is model output, not a reading.
 
+On June 25, 2026, the Vesuvius Challenge [announced](https://scrollprize.org/firstscroll) that what survives of one scroll, PHerc. 1667, had been unwrapped on a computer and read. This project did not do that. It makes tools.
+
 ## Start here
 
-- **New to the challenge?** [Start Here](docs/start-here.md) takes you from a browser tour to one small task with the official tools. You can begin without a GPU or programming experience.
-- **Look first:** [Unroll](https://huggingface.co/spaces/SharpMeow/unroll) shows scroll scans in 3D in your browser.
-- **Practice offline:** [Scrolls Starter](docs/start-here.md#2-try-scrolls-starter-on-your-computer) has a synthetic exercise and a setup check.
-- **Look up a word:** the [glossary](GLOSSARY.md).
+| Door | Where to go |
+| --- | --- |
+| **Just curious** | Open [Unroll](https://huggingface.co/spaces/SharpMeow/unroll) to see scrolls in 3D in your browser, with nothing to install. In its ink layers, the bright marks are a model's guess at where ink is, not words. Then try the [questions and answers](docs/vesuvius-bible/md/30-faq.md): what the scrolls are and why nobody can simply open them. |
+| **Make something tonight** | Let the computer read made-up Greek letters. You need no graphics card and no scan data. First [set up](docs/start-here.md#2-try-scrolls-starter-on-your-computer) on Mac, Linux or Windows, then [run the letter demo](docs/start-here.md#4-optional-suggest-text-from-an-existing-image). |
+| **For experts** | See the [findings](docs/FINDINGS.md), failures and corrections included. Then the [ink reader leaderboard](docs/leaderboard.md), with controls beside the scores, and [how we measure](docs/STANDARDS.md). |
+
+[Start Here](docs/start-here.md) is the long guide for beginners. Look up a word in the [glossary](GLOSSARY.md).
+
+The [Quick start](#quick-start) below is for full scroll work. On a computer with no graphics card, its `kit doctor` check ends with `overall: fail`. The first two doors still work there.
 
 ## Most used
 
@@ -32,6 +39,7 @@ Open tools, benchmarks and notes for the [Vesuvius Challenge](https://scrollpriz
 | [Lasagnetta](docs/tools/lasagnetta.md) | A fast preview of villa's lasagna field, with a self-check against villa. |
 | [Headless VC3D](docs/tools/vc3d-agent.md) | Lets an AI agent run villa's VC3D tools with no display. |
 | [Scrolls Starter](docs/tools/starter.md) | A beginner path with a practice exercise and a setup checker. |
+| [Scroll Text Reader](docs/tools/letterread.md) | Suggests Greek letters in an image, with controls, for a person to check. |
 
 **[See all released tools](docs/releases.md).** Every tool also has a page in [`docs/tools/`](docs/tools/README.md).
 
