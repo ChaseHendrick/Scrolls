@@ -1,4 +1,4 @@
-<!-- The Vesuvius Challenge Bible. Edition of 15 October 2026, updated 7 November 2026. One file per chapter is in md/. -->
+<!-- The Vesuvius Challenge Bible. Edition of 15 October 2026, updated 7 November and 23 December 2026. One file per chapter is in md/. -->
 
 <a id="ch-preface"></a>
 
@@ -38,7 +38,7 @@ The Markdown edition has one file per chapter in `md/`, the whole book in one fi
 
 ## Status
 
-This is an independent compilation. It is not published or endorsed by the Vesuvius Challenge, Scroll Prize, Inc., EduceLab, or any library or facility named in it. Corrections are welcome; the sources cited are authoritative where they differ from this book. Chapter 8 was updated on 7 November 2026 (16-bit reconstructions on the ESRF portal).
+This is an independent compilation. It is not published or endorsed by the Vesuvius Challenge, Scroll Prize, Inc., EduceLab, or any library or facility named in it. Corrections are welcome; the sources cited are authoritative where they differ from this book. Chapter 8 was updated on 7 November 2026 (16-bit reconstructions on the ESRF portal). Chapter 30 was rewritten on 23 December 2026 for new readers. It links its sources directly instead of using citation keys.
 
 
 <a id="ch-eruption"></a>
@@ -1037,7 +1037,7 @@ The plan states that "full scrolls are 10cm-20cm wide and up to 15 meters long",
 
 # The 2023 Season: First Letters and the Grand Prize {#ch-2023}
 
-> **Chapter summary.** In 2023 the community built segmentation tools, won a $100,000 Kaggle ink-detection competition on fragments, discovered the "crackle" texture of ink in the scrolls, read the first word (ΠΟΡΦΥΡΑϹ, "purple") in October, and in December produced more than 15 columns of Epicurean philosophy from Scroll 1. The $700,000 Grand Prize went to Youssef Nader, Luke Farritor and Julian Schilliger.
+> **Chapter summary.** In 2023 the community built segmentation tools, won a $100,000 Kaggle ink-detection competition on fragments, discovered the "crackle" texture of ink in the scrolls, read the first word (ΠΟΡΦΥΡΑϹ, "purple") in October, and in December produced 15 columns of Epicurean philosophy from Scroll 1. The $700,000 Grand Prize went to Youssef Nader, Luke Farritor and Julian Schilliger.
 
 ## Spring: tools and segments
 
@@ -2919,95 +2919,115 @@ The scrolls are held by the Biblioteca Nazionale di Napoli and, for the Paris ro
 
 # Frequently Asked Questions {#ch-faq}
 
-> **Chapter summary.** Short answers to common questions, each pointing to the chapter that gives the evidence. Answers repeat facts sourced elsewhere in the book; follow the chapter link for citations.
+> **Chapter summary.** Almost 2,000 years ago, a volcano turned a library into charcoal. Today people read parts of it without opening the scrolls. Here are short answers for new readers, checked on 23 December 2026. This is not the official FAQ of the Vesuvius Challenge.
 
-## About the scrolls
+## Start here
 
 **What are the Herculaneum scrolls?**
-Carbonized papyrus rolls buried by the eruption of Vesuvius in 79 CE and found in the Villa of the Papyri at Herculaneum between 1752 and 1754. More than 1,800 papyri and fragments are usually counted; more than 800 inventoried items are still rolled ([Chapter 2](#ch-villa)).
+They are books on rolls of papyrus, a kind of paper made from a plant. In the year 79 the volcano Vesuvius buried the town of Herculaneum in Italy. The heat charred the rolls but did not burn them to ash. Then mud sealed them off from the air, so they did not rot. Workers dug them out of a large Roman house, the Villa of the Papyri, between 1752 and 1754. They found about 1,800 pieces, from perhaps 800 books ([Herculaneum Society](https://www.herculaneum.ox.ac.uk/index.php/papyri/), [Chapter 2](#ch-villa)).
 
-**What is in them?**
-Mostly Greek philosophy of the Epicurean school, much of it by Philodemus of Gadara, with some Latin texts ([Chapter 2](#ch-villa), [Chapter 6](#ch-greek)).
+**Why can't we just open them?**
+They break. In the 1750s, people cut rolls in half and scraped them away layer by layer. In 1756 Antonio Piaggio built a machine that pulled rolls open with silk threads. The first roll took about four years. Many texts were read this way, but every method destroyed part of the roll ([Chapter 3](#ch-unrolling)).
 
-**Why can't they simply be opened?**
-They are fragile carbonized lumps. Mechanical unrolling from the 1750s onward (Piaggio's machine, Hayter, chemical attempts) destroyed or damaged many rolls ([Chapter 3](#ch-unrolling)).
+**How can a computer read a roll that stays closed?**
+It takes three steps, and then people do the reading ([Chapter 16](#ch-pipeline)).
 
-**Why is the ink hard to see in X-rays?**
-Herculaneum ink is mainly carbon on a carbonized papyrus, so the two have similar density. Some inks contain lead. Ink is detected by its subtle texture and morphology, "crackle", with machine learning ([Chapter 5](#ch-inks), [Chapter 21](#ch-ink)).
+1. **Scan.** Strong X-rays make a 3D picture of the whole roll, inside and out.
+2. **Unwrap.** A program follows the rolled-up sheet through that picture and lays it flat on a screen. People still have to help it.
+3. **Find the ink.** Another program marks where it thinks there is ink. The result is called an ink map. It is a guess, not a reading.
 
-## About the challenge
+Papyrologists, the experts on ancient papyrus, then decide which letters are really there and what they say.
 
-**What is the Vesuvius Challenge?**
-An open competition launched on 15 March 2023 by Nat Friedman, Daniel Gross and Brent Seales to read the scrolls, run by Scroll Prize, Inc. ([Chapter 9](#ch-founding)).
+**Who is doing this?**
+Mainly the [Vesuvius Challenge](https://scrollprize.org/), a public project that gives prizes to people who help. This page belongs to [Scrolls](https://github.com/ChaseHendrick/Scrolls), a separate project that makes free tools. That project did not make any of the readings below.
 
-**How much prize money has been awarded?**
-This book's ledger counts 233 awards totaling $1,958,500 to 15 October 2026 ([Chapter 14](#ch-ledger)).
+**What has been read so far?**
+All that is left of one scroll, and parts of others. Hundreds are still closed ([Chapter 2](#ch-villa)). These are the main steps, each with the date it was announced. "PHerc." with a number is a scroll's catalog name. A column is a block of text, a bit like a page in a book.
 
-**Who won the 2023 Grand Prize?**
-Youssef Nader, Luke Farritor and Julian Schilliger shared $700,000 for more than 15 columns of Scroll 1 (PHerc. Paris 4) ([Chapter 10](#ch-2023)).
+- **October 2023:** the first word, "purple", in PHerc. Paris 4, also called Scroll 1. Luke Farritor, a 21 year old student, found it. Another contestant, Casey Handmer, had first noticed cracked ink after hours of looking at the scans ([source](https://scrollprize.org/firstletters)).
+- **February 2024:** 15 columns of the same scroll, about 5 percent of it ([source](https://scrollprize.org/grandprize)). In June 2026 the team unwrapped about 140 columns of it on a computer, but unwrapped does not mean read ([source](https://scrollprize.substack.com/p/a-new-1m-grand-prize-for-2027)).
+- **May 2025:** the first title found inside a closed scroll. PHerc. 172 is *On Vices* by the philosopher Philodemus ([source](https://scrollprize.substack.com/p/60000-first-title-prize-awarded)).
+- **June 2026:** all that is left of PHerc. 1667. Its outer layers were lost when people tried to open it by hand. About 1.4 meters remained, with the lower parts of about 22 columns, and gaps. On the same day came the title of PHerc. 139: *On Gods*, Book 8, also by Philodemus ([source](https://scrollprize.org/firstscroll)).
+- **October to December 2026:** the first few letters or words from five more scrolls: PHerc. 343, 306B, 211, 846 and 358. Prize winners found them, and experts checked them. Some letters are still uncertain ([source](https://scrollprize.org/winners)).
 
-**Has a whole scroll been read?**
-Yes. On 25 June 2026 the challenge announced the complete virtual unwrapping and reading of PHerc. 1667 ([Chapter 13](#ch-2026)).
+**What do the scrolls say?**
+Mostly Greek philosophy, and a little Latin. Most known texts are by Philodemus. He followed Epicurus, who taught that the goal of life is calm pleasure ([Chapter 2](#ch-villa)). PHerc. 1667 is different: the evidence points to the Stoics, a rival school. Here are three lines, as the challenge translates them:
 
-**What prizes are open now?**
-A pool of $2,140,000 including the $1 million 2027 Grand Prize, First Letters prizes and monthly progress prizes; milestone deadlines are 25 June 2027 ([Chapter 13](#ch-2026)).
+- About food, from Scroll 1: "we do not right away believe things that are scarce to be absolutely more pleasant than those which are abundant" ([source](https://scrollprize.org/grandprize)).
+- About how to live, from PHerc. 1667: "we will inquire into something, but we will not grasp it, if in some way we depart from ourselves and from our own nature" ([source](https://scrollprize.org/firstscroll)).
+- From PHerc. 306B, a likely reading: "that which is in itself desirable" ([source](https://scrollprize.org/winners)).
 
-**Can I take part without a background in papyrology?**
-Yes. Most contributions are software: segmentation, tracing, spiral fitting, ink detection, tooling and infrastructure. Papyrologists review readings ([Chapter 24](#ch-community), [Chapter 26](#ch-open-problems)).
+To read more, open a scroll's page in the [Data Browser](https://scrollprize.org/data_browser). For scrolls that were opened by hand, the [official FAQ](https://scrollprize.org/faq) lists books in English.
 
-**Do I have to open-source my work?**
-To accept a prize, yes, under a permissive license; training datasets must be public under CC BY-NC 4.0 ([Chapter 28](#ch-ethics)).
+**Can I see one?**
+Yes, in your web browser, with nothing to install. The official [Data Browser](https://scrollprize.org/data_browser) has a page for each scanned scroll, with any text found so far. [Unroll](https://huggingface.co/spaces/SharpMeow/unroll), a free viewer by the makers of this page, shows scrolls in 3D. The bright marks in its ink layers are a program's guess, not words. Most of the real scrolls are in the [National Library in Naples](https://cultura.gov.it/ente/biblioteca-nazionale-di-napoli-vittorio-emanuele-iii), Italy (page in Italian). We do not know if any are on show, so ask the library before you travel.
 
-## About the data
+**Can I help tonight?**
+Yes, and you do not need to know Greek. The challenge's [Get Started page](https://scrollprize.org/get_started) has two small exercises with real scan data. In one you paint the ink you can see, and a small program learns from your marks. In the other you follow one sheet of papyrus through a scan. A computer with a mouse works best. The page also links to a Discord chat where you can ask anything. To try something on your own computer, follow our [beginner's guide](https://github.com/ChaseHendrick/Scrolls/blob/main/docs/start-here.md).
 
-**Where is the data?**
-In the public S3 bucket `s3://vesuvius-challenge-open-data/`, readable anonymously; curated datasets and models are on Hugging Face ([Chapter 23](#ch-formats)).
+## More about the scrolls
 
-**How big is it?**
-The catalog volumes total about 811 TB uncompressed; one 2.4 µm volume of a large scroll is about 40 to 125 TB uncompressed ([Chapter 25](#ch-compute), [Chapter 8](#ch-scans)).
+**Whose library was it, and is there more of it?**
+Nobody knows for certain whose it was. The usual guess is the family of Piso, the father-in-law of Julius Caesar. Piso supported Philodemus. Part of the villa has not been dug out, but nobody has shown that more books are there. Italy decides whether to dig ([Herculaneum Society](https://www.herculaneum.ox.ac.uk/index.php/papyri/), [Chapter 2](#ch-villa)).
 
-**What format is it in?**
-Volumes are OME-Zarr; traced surfaces are tifxyz (three float32 TIFFs plus metadata) or meshes ([Chapter 23](#ch-formats)).
+**Why is the ink so hard to see?**
+The ink is mostly soot, which is carbon. The charred papyrus is carbon too, so in most X-ray scans the two look almost the same. Some ink cracked as it dried. That pattern, called "crackle", led to the first word. Some ink contains a little lead, a metal that may make it easier to see ([Chapter 5](#ch-inks)). In June 2026 the challenge announced that a sharper scan of PHerc. Paris 4 shows the ink directly ([source](https://scrollprize.org/firstscroll)).
 
-**Can I publish what I find?**
-You must cite the dataset, and you may not publish "any revelation of hidden text" without the challenge's written approval ([Chapter 28](#ch-ethics)).
+**How do we know the letters are real?**
+Several checks agree. For the 15 columns of Scroll 1 they were:
 
-**Why are there no CT images of the scrolls in this book?**
-The editors chose not to reproduce scan renders under the data terms. Scans are described with numbers and charts ([Chapter 28](#ch-ethics)).
+- The programs did not work with Greek letters or words. They only marked tiny spots of ink, and writing appeared when the spots were put together.
+- The judges ran the winning code again. Other teams' programs gave very similar pictures of the same place.
+- Each expert read the pictures alone ([source for these three](https://scrollprize.org/grandprize)).
+- The sharper scan announced in June 2026 shows the same text ([source](https://scrollprize.org/firstscroll)).
 
-## About the methods
+Programs can still invent shapes that look like letters. So the [prize rules](https://scrollprize.org/prizes) ask teams to show that their text is not invented. This project claims no letters of its own.
 
-**What does "segmentation" mean here?**
-Finding and tracing the papyrus surface in the CT volume, then flattening it so ink can be detected on it ([Chapter 16](#ch-pipeline), [Chapter 18](#ch-tracing)).
+**When will they all be read?**
+Nobody knows. No program can yet follow the sheet through a whole scroll correctly on its own. An ink program that works on one scroll may fail on the next. And when no ink shows up, nobody can always tell whether there is none or the program missed it ([Open Problems page, 14 October 2026](https://scrollprize.org/2026_open_problems), [Chapter 26](#ch-open-problems)).
 
-**What is VC3D?**
-Volume Cartographer 3D, the main tool for viewing scrolls and growing, editing and rendering surfaces ([Chapter 18](#ch-tracing), [Chapter 22](#ch-tools)).
+## The challenge and its prizes
 
-**What is spiral fitting?**
-A global method that fits one deformed spiral to a whole scroll from many local annotations, then renders the windings ([Chapter 19](#ch-spiral)).
+Everything in this part is as of 23 December 2026.
 
-**What GPU do I need?**
-The tutorials assume an NVIDIA GPU with CUDA. The tutorial ink model trains in about an hour and a half on one H100; smaller GPUs work with smaller patches and batches ([Chapter 25](#ch-compute), [Chapter 27](#ch-howto)).
+**Who runs the Vesuvius Challenge?**
+A non-profit, Scroll Prize, Inc., paid for by donors. Brent Seales, a professor who had long worked on closed scrolls, started the challenge on 15 March 2023 with Nat Friedman and Daniel Gross, two technology entrepreneurs ([Chapter 9](#ch-founding)). The challenge has its own research team, which shares its work and cannot win prizes ([official FAQ](https://scrollprize.org/faq)).
 
-**How do you know the letters are real and not invented by the model?**
-Small receptive windows, conservative labels, held-out validation regions, tests on data with known ground truth, and independent review by papyrologists ([Chapter 28](#ch-ethics), [Chapter 21](#ch-ink)).
+**What can I win?**
+Read the [official rules](https://scrollprize.org/prizes) before you start, because they can change. Each prize closes at 11:59 pm on the West Coast of the United States, when it is already the next day in Europe.
 
-**Why does a higher-resolution scan help?**
-Smaller voxels separate tightly packed layers better, suffer less haze and preserve more ink morphology, at the cost of eight times more data for each halving of voxel size ([Chapter 7](#ch-xray), [Chapter 26](#ch-open-problems)).
+- **Progress Prizes: usually $250 to $20,000 each, every month.** Share something useful that everyone can use for free. The next round closes on 31 December 2026.
+- **3D Ink Detection Prize: $150,000, until 10 January 2027.** Build the best program that finds ink directly in the 3D scan.
+- **First Letters: $50,000 per scroll, until 25 June 2027.** Be the first to show 10 letters that experts can read within 4 square centimeters of a scroll on the official list. At most 4 more scrolls can win.
+- **Title of Scroll 1: $50,000, until 25 June 2027.** Find the title of PHerc. Paris 4.
+- **2027 Grand Prize: $1,000,000 in all, until 25 June 2027.** Unwrap one of 13 listed scrolls on a computer and make it readable, with at most 8 hours of human work. First place gets $800,000.
 
-**What is still unsolved?**
-Automatic, reliable tracing through compressed regions; label quality; generalizing ink models across scrolls; telling "no ink" from "no ink recovered yet"; and handling data at scale ([Chapter 26](#ch-open-problems)).
+**Can anyone enter?**
+Yes, if the challenge can legally pay you. United States sanctions rule out some people. You may have to pay tax on a prize ([official FAQ](https://scrollprize.org/faq)). We found no age limit in the rules or the FAQ. If you are under 18, ask the team before you start.
+
+**How much has been awarded, and what was the biggest prize?**
+$2,287,250 since 2023 ([winners page](https://scrollprize.org/winners)). The biggest was the 2023 Grand Prize of $700,000. Youssef Nader, Luke Farritor and Julian Schilliger shared it for the 15 columns from Scroll 1 ([source](https://scrollprize.org/grandprize)). [Appendix B](#app-ledger) lists every award up to 15 October 2026.
+
+**Do I have to share my work?**
+Only if you want to accept a prize. Then you must make your method open source, so that anyone can use it and check it. For most prizes you can wait until you have won. For the 3D Ink Detection Prize, your code, trained models and training data must be public by the deadline ([official rules](https://scrollprize.org/prizes)).
+
+**May I post what I find?**
+Progress, tools and methods: yes. If you publish, name the data you used. New text from inside a scroll, or the code that revealed it: no, not without the challenge's written approval. If you want a prize for new text, wait until the prize is announced ([official FAQ](https://scrollprize.org/faq), [Chapter 28](#ch-ethics)).
+
+## For builders
+
+**Where are the scans, and may I use them?**
+They are free to download, with no account, and a program can load just the small blocks you look at. Start with the [Data Browser](https://scrollprize.org/data_browser) or the [full list of files](https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/index.html). You may use most of them if you give credit and do not use them commercially (license CC BY-NC 4.0). Some older scans belong to EduceLab at the University of Kentucky and have extra rules ([data page](https://scrollprize.org/data)). All scans together are more than 800 terabytes before compression, enough to fill 1,600 laptops of 500 gigabytes ([Chapter 25](#ch-compute)).
+
+**What tools and files are there?**
+VC3D is the main free program for looking at scans and following sheets ([tutorial](https://scrollprize.org/tutorial_VC3D)). Scans are OME-Zarr files, and traced sheets are tifxyz files or 3D models ([Chapter 23](#ch-formats)). Trained models are on [Hugging Face](https://huggingface.co/scrollprize). To train your own ink program, the [official tutorial](https://scrollprize.org/tutorial5) expects an NVIDIA graphics card. The [glossary](#app-glossary) explains words such as voxel, segmentation and spiral fitting.
 
 ## About this book
 
-**How was this book made?**
-From public sources: scrollprize.org pages, the challenge's Substack, peer-reviewed papers and preprints, Wikipedia and Wikimedia Commons. Every fact carries a citation key resolved in the bibliography; unverified points are in italics.
+**Is this book official?**
+No. It is an independent book made from public sources. The Vesuvius Challenge, EduceLab and the libraries named here have not endorsed it. The longer chapters name a source for each fact. Chapters can have different dates, so where two numbers differ, trust the newer one ([About This Book](#ch-preface)).
 
-**Is it official?**
-No. It is an independent compilation and is not endorsed by the Vesuvius Challenge, EduceLab or any institution named.
-
-**How should an AI agent use it?**
-Read `llms.txt` for the map, `bible.md` for the full text, and `data/` for machine-readable tables. Citation keys in square brackets resolve in Appendix G.
+Next, read [the story of the villa and its library](#ch-villa).
 
 
 <a id="app-glossary"></a>
@@ -4026,18 +4046,18 @@ Terms, people, places and samples, with the chapters and appendices where they a
 - **Diamond**: [Two and a Half Centuries of Unrolling](#ch-unrolling), [Papyrus: from Plant to Roll](#ch-papyrus), [X-ray Tomography for Carbonized Papyrus](#ch-xray), [Synchrotrons and Scan Campaigns](#ch-scans), [Founding the Vesuvius Challenge](#ch-founding), [The 2023 Season: First Letters and the Grand Prize](#ch-2023), [2024: From Five Percent to Autosegmentation](#ch-2024), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [Inventory of Scrolls and Fragments](#ch-inventory), [Data Formats](#ch-formats), [Community and People](#ch-community), [Compute, Storage and Costs](#ch-compute), [Timeline](#ch-timeline), [Appendix A](#app-glossary)
 - **Dice score**: [Two and a Half Centuries of Unrolling](#ch-unrolling), [Inks and Writing](#ch-inks), [2026: A Scroll Read in Full](#ch-2026), [Appendix A](#app-glossary)
 - **DINO**: [2026: A Scroll Read in Full](#ch-2026), [Surface Prediction](#ch-surface), [Meshing and Surface Tracing](#ch-tracing), [Ink Detection](#ch-ink), [Tools and Repositories](#ch-tools), [Open Problems](#ch-open-problems), [Appendix A](#app-glossary), [Appendix B](#app-ledger)
-- **Discord**: [Founding the Vesuvius Challenge](#ch-founding), [The 2023 Season: First Letters and the Grand Prize](#ch-2023), [Tools and Repositories](#ch-tools), [Community and People](#ch-community)
+- **Discord**: [Founding the Vesuvius Challenge](#ch-founding), [The 2023 Season: First Letters and the Grand Prize](#ch-2023), [Tools and Repositories](#ch-tools), [Community and People](#ch-community), [Frequently Asked Questions](#ch-faq)
 - **EduceLab**: [About This Book](#ch-preface), [Two and a Half Centuries of Unrolling](#ch-unrolling), [Inks and Writing](#ch-inks), [Synchrotrons and Scan Campaigns](#ch-scans), [Founding the Vesuvius Challenge](#ch-founding), [The 2023 Season: First Letters and the Grand Prize](#ch-2023), [Meshing and Surface Tracing](#ch-tracing), [Ink Detection](#ch-ink), [Tools and Repositories](#ch-tools), [Community and People](#ch-community), [Data, Licenses and Responsible Practice](#ch-ethics), [Frequently Asked Questions](#ch-faq), [Appendix A](#app-glossary)
 - **EduceLab-Scrolls**: [Two and a Half Centuries of Unrolling](#ch-unrolling), [Data Formats](#ch-formats), [Community and People](#ch-community), [Data, Licenses and Responsible Practice](#ch-ethics), [Appendix A](#app-glossary), [Appendix C](#app-scans)
 - **end title**: [Greek and Papyrology Basics](#ch-greek), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [Appendix A](#app-glossary)
 - **Epicureanism**: [The Villa of the Papyri and its Library](#ch-villa), [Appendix A](#app-glossary)
-- **Epicurus**: [The Villa of the Papyri and its Library](#ch-villa), [Two and a Half Centuries of Unrolling](#ch-unrolling), [Appendix A](#app-glossary), [Appendix F](#app-images)
+- **Epicurus**: [The Villa of the Papyri and its Library](#ch-villa), [Two and a Half Centuries of Unrolling](#ch-unrolling), [Frequently Asked Questions](#ch-faq), [Appendix A](#app-glossary), [Appendix F](#app-images)
 - **ESRF**: [Papyrus: from Plant to Roll](#ch-papyrus), [X-ray Tomography for Carbonized Papyrus](#ch-xray), [Synchrotrons and Scan Campaigns](#ch-scans), [Founding the Vesuvius Challenge](#ch-founding), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [2026: A Scroll Read in Full](#ch-2026), [Inventory of Scrolls and Fragments](#ch-inventory), [Meshing and Surface Tracing](#ch-tracing), [Data Formats](#ch-formats), [Community and People](#ch-community), [Appendix A](#app-glossary), [Appendix C](#app-scans)
 - **Farritor**: [The 2023 Season: First Letters and the Grand Prize](#ch-2023), [The Prize Ledger](#ch-ledger), [Ink Detection](#ch-ink), [Tools and Repositories](#ch-tools), [Community and People](#ch-community), [Frequently Asked Questions](#ch-faq), [Appendix B](#app-ledger)
 - **fiber**: [Papyrus: from Plant to Roll](#ch-papyrus), [Inks and Writing](#ch-inks), [Greek and Papyrology Basics](#ch-greek), [X-ray Tomography for Carbonized Papyrus](#ch-xray), [Appendix A](#app-glossary)
 - **First Letters prize**: [Timeline](#ch-timeline), [Appendix A](#app-glossary)
 - **flatboi**: [The Pipeline at a Glance](#ch-pipeline), [Flattening and Rendering](#ch-flatten), [Tools and Repositories](#ch-tools), [Appendix A](#app-glossary)
-- **flattening**: [Two and a Half Centuries of Unrolling](#ch-unrolling), [2024: From Five Percent to Autosegmentation](#ch-2024), [The Pipeline at a Glance](#ch-pipeline), [Flattening and Rendering](#ch-flatten), [Tools and Repositories](#ch-tools), [Data Formats](#ch-formats), [Frequently Asked Questions](#ch-faq), [Appendix A](#app-glossary), [Appendix B](#app-ledger)
+- **flattening**: [Two and a Half Centuries of Unrolling](#ch-unrolling), [2024: From Five Percent to Autosegmentation](#ch-2024), [The Pipeline at a Glance](#ch-pipeline), [Flattening and Rendering](#ch-flatten), [Tools and Repositories](#ch-tools), [Data Formats](#ch-formats), [Appendix A](#app-glossary), [Appendix B](#app-ledger)
 - **fragment**: [About This Book](#ch-preface), [Two and a Half Centuries of Unrolling](#ch-unrolling), [Inks and Writing](#ch-inks), [Greek and Papyrology Basics](#ch-greek), [X-ray Tomography for Carbonized Papyrus](#ch-xray), [Synchrotrons and Scan Campaigns](#ch-scans), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [Inventory of Scrolls and Fragments](#ch-inventory), [The Pipeline at a Glance](#ch-pipeline), [Ink Detection](#ch-ink), [Tools and Repositories](#ch-tools), [Open Problems](#ch-open-problems), [Appendix A](#app-glossary), [Appendix B](#app-ledger)
 - **Friedman**: [Synchrotrons and Scan Campaigns](#ch-scans), [Founding the Vesuvius Challenge](#ch-founding), [2026: A Scroll Read in Full](#ch-2026), [Community and People](#ch-community), [Frequently Asked Questions](#ch-faq)
 - **Getty**: [The Villa of the Papyri and its Library](#ch-villa), [The 2023 Season: First Letters and the Grand Prize](#ch-2023), [Community and People](#ch-community)
@@ -4046,9 +4066,9 @@ Terms, people, places and samples, with the chapters and appendices where they a
 - **Gross**: [Founding the Vesuvius Challenge](#ch-founding), [Community and People](#ch-community), [Frequently Asked Questions](#ch-faq)
 - **GrowPatch**: [The Pipeline at a Glance](#ch-pipeline), [Meshing and Surface Tracing](#ch-tracing), [The Spiral Fit](#ch-spiral), [Tools and Repositories](#ch-tools), [Open Problems](#ch-open-problems), [How-Tos](#ch-howto), [Appendix A](#app-glossary)
 - **hallucination**: [The 2023 Season: First Letters and the Grand Prize](#ch-2023), [2024: From Five Percent to Autosegmentation](#ch-2024), [Ink Detection](#ch-ink), [Data, Licenses and Responsible Practice](#ch-ethics), [Appendix A](#app-glossary)
-- **Handmer**: [The 2023 Season: First Letters and the Grand Prize](#ch-2023), [Ink Detection](#ch-ink), [Community and People](#ch-community), [Appendix B](#app-ledger)
-- **Hayter**: [Two and a Half Centuries of Unrolling](#ch-unrolling), [Timeline](#ch-timeline), [Frequently Asked Questions](#ch-faq)
-- **haze**: [The Eruption of 79 CE](#ch-eruption), [Papyrus: from Plant to Roll](#ch-papyrus), [X-ray Tomography for Carbonized Papyrus](#ch-xray), [Synchrotrons and Scan Campaigns](#ch-scans), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [Open Problems](#ch-open-problems), [Timeline](#ch-timeline), [Frequently Asked Questions](#ch-faq), [Appendix A](#app-glossary), [Appendix E](#app-substack)
+- **Handmer**: [The 2023 Season: First Letters and the Grand Prize](#ch-2023), [Ink Detection](#ch-ink), [Community and People](#ch-community), [Frequently Asked Questions](#ch-faq), [Appendix B](#app-ledger)
+- **Hayter**: [Two and a Half Centuries of Unrolling](#ch-unrolling), [Timeline](#ch-timeline)
+- **haze**: [The Eruption of 79 CE](#ch-eruption), [Papyrus: from Plant to Roll](#ch-papyrus), [X-ray Tomography for Carbonized Papyrus](#ch-xray), [Synchrotrons and Scan Campaigns](#ch-scans), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [Open Problems](#ch-open-problems), [Timeline](#ch-timeline), [Appendix A](#app-glossary), [Appendix E](#app-substack)
 - **Hecate**: [2026: A Scroll Read in Full](#ch-2026), [The Pipeline at a Glance](#ch-pipeline), [Ink Detection](#ch-ink), [Compute, Storage and Costs](#ch-compute), [Appendix A](#app-glossary), [Appendix B](#app-ledger)
 - **Henderson**: [Inks and Writing](#ch-inks), [2024: From Five Percent to Autosegmentation](#ch-2024), [2026: A Scroll Read in Full](#ch-2026), [The Spiral Fit](#ch-spiral), [Community and People](#ch-community), [Appendix B](#app-ledger)
 - **Herculaneum**: [About This Book](#ch-preface), [The Eruption of 79 CE](#ch-eruption), [The Villa of the Papyri and its Library](#ch-villa), [Two and a Half Centuries of Unrolling](#ch-unrolling), [Papyrus: from Plant to Roll](#ch-papyrus), [Inks and Writing](#ch-inks), [Greek and Papyrology Basics](#ch-greek), [X-ray Tomography for Carbonized Papyrus](#ch-xray), [Synchrotrons and Scan Campaigns](#ch-scans), [Founding the Vesuvius Challenge](#ch-founding), [The 2023 Season: First Letters and the Grand Prize](#ch-2023), [2024: From Five Percent to Autosegmentation](#ch-2024), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [2026: A Scroll Read in Full](#ch-2026)
@@ -4071,7 +4091,7 @@ Terms, people, places and samples, with the chapters and appendices where they a
 - **mesh**: [X-ray Tomography for Carbonized Papyrus](#ch-xray), [2024: From Five Percent to Autosegmentation](#ch-2024), [2026: A Scroll Read in Full](#ch-2026), [The Pipeline at a Glance](#ch-pipeline), [Surface Prediction](#ch-surface), [Meshing and Surface Tracing](#ch-tracing), [The Spiral Fit](#ch-spiral), [Flattening and Rendering](#ch-flatten), [Tools and Repositories](#ch-tools), [Data Formats](#ch-formats), [Open Problems](#ch-open-problems), [How-Tos](#ch-howto), [Appendix A](#app-glossary), [Appendix B](#app-ledger)
 - **milestone prize**: [Appendix A](#app-glossary)
 - **Nader**: [The 2023 Season: First Letters and the Grand Prize](#ch-2023), [2024: From Five Percent to Autosegmentation](#ch-2024), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [2026: A Scroll Read in Full](#ch-2026), [The Prize Ledger](#ch-ledger), [Ink Detection](#ch-ink), [Tools and Repositories](#ch-tools), [Community and People](#ch-community), [Frequently Asked Questions](#ch-faq), [Appendix B](#app-ledger)
-- **Naples**: [The Eruption of 79 CE](#ch-eruption), [The Villa of the Papyri and its Library](#ch-villa), [Two and a Half Centuries of Unrolling](#ch-unrolling), [Synchrotrons and Scan Campaigns](#ch-scans), [2024: From Five Percent to Autosegmentation](#ch-2024), [2026: A Scroll Read in Full](#ch-2026), [Inventory of Scrolls and Fragments](#ch-inventory), [Appendix A](#app-glossary), [Appendix F](#app-images)
+- **Naples**: [The Eruption of 79 CE](#ch-eruption), [The Villa of the Papyri and its Library](#ch-villa), [Two and a Half Centuries of Unrolling](#ch-unrolling), [Synchrotrons and Scan Campaigns](#ch-scans), [2024: From Five Percent to Autosegmentation](#ch-2024), [2026: A Scroll Read in Full](#ch-2026), [Inventory of Scrolls and Fragments](#ch-inventory), [Frequently Asked Questions](#ch-faq), [Appendix A](#app-glossary), [Appendix F](#app-images)
 - **Nicolardi**: [Inks and Writing](#ch-inks), [Greek and Papyrology Basics](#ch-greek), [Founding the Vesuvius Challenge](#ch-founding), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [2026: A Scroll Read in Full](#ch-2026), [Community and People](#ch-community)
 - **Nieuwlaar**: [2026: A Scroll Read in Full](#ch-2026), [The Spiral Fit](#ch-spiral), [Ink Detection](#ch-ink), [Community and People](#ch-community), [Appendix B](#app-ledger)
 - **nnU-Net**: [The Pipeline at a Glance](#ch-pipeline), [Surface Prediction](#ch-surface), [Appendix A](#app-glossary)
@@ -4079,7 +4099,7 @@ Terms, people, places and samples, with the chapters and appendices where they a
 - **Nowak**: [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [Community and People](#ch-community), [Appendix B](#app-ledger)
 - **Officina dei Papiri**: [The Villa of the Papyri and its Library](#ch-villa), [Two and a Half Centuries of Unrolling](#ch-unrolling), [Founding the Vesuvius Challenge](#ch-founding), [Inventory of Scrolls and Fragments](#ch-inventory), [Appendix A](#app-glossary)
 - **OME-Zarr**: [X-ray Tomography for Carbonized Papyrus](#ch-xray), [Synchrotrons and Scan Campaigns](#ch-scans), [The Pipeline at a Glance](#ch-pipeline), [Flattening and Rendering](#ch-flatten), [Data Formats](#ch-formats), [Community and People](#ch-community), [Open Problems](#ch-open-problems), [How-Tos](#ch-howto), [Frequently Asked Questions](#ch-faq), [Appendix A](#app-glossary)
-- **On Vices**: [The Villa of the Papyri and its Library](#ch-villa), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [Inventory of Scrolls and Fragments](#ch-inventory)
+- **On Vices**: [The Villa of the Papyri and its Library](#ch-villa), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [Inventory of Scrolls and Fragments](#ch-inventory), [Frequently Asked Questions](#ch-faq)
 - **Oxford**: [The Villa of the Papyri and its Library](#ch-villa), [Two and a Half Centuries of Unrolling](#ch-unrolling), [Greek and Papyrology Basics](#ch-greek), [Founding the Vesuvius Challenge](#ch-founding), [2024: From Five Percent to Autosegmentation](#ch-2024), [Inventory of Scrolls and Fragments](#ch-inventory), [Data, Licenses and Responsible Practice](#ch-ethics)
 - **Paris**: [The Villa of the Papyri and its Library](#ch-villa), [Two and a Half Centuries of Unrolling](#ch-unrolling), [Papyrus: from Plant to Roll](#ch-papyrus), [Inks and Writing](#ch-inks), [Synchrotrons and Scan Campaigns](#ch-scans), [Founding the Vesuvius Challenge](#ch-founding), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [2026: A Scroll Read in Full](#ch-2026), [Inventory of Scrolls and Fragments](#ch-inventory), [The Pipeline at a Glance](#ch-pipeline), [Surface Prediction](#ch-surface), [The Spiral Fit](#ch-spiral), [Ink Detection](#ch-ink), [Data Formats](#ch-formats)
 - **Parker**: [Two and a Half Centuries of Unrolling](#ch-unrolling), [Inks and Writing](#ch-inks), [Founding the Vesuvius Challenge](#ch-founding), [Meshing and Surface Tracing](#ch-tracing), [Tools and Repositories](#ch-tools), [Community and People](#ch-community), [Timeline](#ch-timeline), [Appendix B](#app-ledger)
@@ -4087,12 +4107,12 @@ Terms, people, places and samples, with the chapters and appendices where they a
 - **phase contrast**: [Papyrus: from Plant to Roll](#ch-papyrus), [X-ray Tomography for Carbonized Papyrus](#ch-xray), [Synchrotrons and Scan Campaigns](#ch-scans), [Appendix A](#app-glossary)
 - **phase retrieval**: [Inks and Writing](#ch-inks), [X-ray Tomography for Carbonized Papyrus](#ch-xray), [The Pipeline at a Glance](#ch-pipeline), [Open Problems](#ch-open-problems), [Appendix A](#app-glossary)
 - **PHerc.**: [The Villa of the Papyri and its Library](#ch-villa), [Two and a Half Centuries of Unrolling](#ch-unrolling), [Papyrus: from Plant to Roll](#ch-papyrus), [Inks and Writing](#ch-inks), [Greek and Papyrology Basics](#ch-greek), [X-ray Tomography for Carbonized Papyrus](#ch-xray), [Synchrotrons and Scan Campaigns](#ch-scans), [Founding the Vesuvius Challenge](#ch-founding), [The 2023 Season: First Letters and the Grand Prize](#ch-2023), [2024: From Five Percent to Autosegmentation](#ch-2024), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [2026: A Scroll Read in Full](#ch-2026), [The Prize Ledger](#ch-ledger), [Inventory of Scrolls and Fragments](#ch-inventory)
-- **PHerc. 139**: [The Villa of the Papyri and its Library](#ch-villa), [Synchrotrons and Scan Campaigns](#ch-scans), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [2026: A Scroll Read in Full](#ch-2026), [Inventory of Scrolls and Fragments](#ch-inventory), [Flattening and Rendering](#ch-flatten), [Ink Detection](#ch-ink), [Compute, Storage and Costs](#ch-compute)
+- **PHerc. 139**: [The Villa of the Papyri and its Library](#ch-villa), [Synchrotrons and Scan Campaigns](#ch-scans), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [2026: A Scroll Read in Full](#ch-2026), [Inventory of Scrolls and Fragments](#ch-inventory), [Flattening and Rendering](#ch-flatten), [Ink Detection](#ch-ink), [Compute, Storage and Costs](#ch-compute), [Frequently Asked Questions](#ch-faq)
 - **PHerc. 1447**: [2026: A Scroll Read in Full](#ch-2026), [Inventory of Scrolls and Fragments](#ch-inventory), [Meshing and Surface Tracing](#ch-tracing), [Data Formats](#ch-formats), [How-Tos](#ch-howto)
 - **PHerc. 1667**: [The Villa of the Papyri and its Library](#ch-villa), [Papyrus: from Plant to Roll](#ch-papyrus), [Synchrotrons and Scan Campaigns](#ch-scans), [The 2023 Season: First Letters and the Grand Prize](#ch-2023), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [2026: A Scroll Read in Full](#ch-2026), [Inventory of Scrolls and Fragments](#ch-inventory), [Surface Prediction](#ch-surface), [Meshing and Surface Tracing](#ch-tracing), [Ink Detection](#ch-ink), [Community and People](#ch-community), [Timeline](#ch-timeline), [Frequently Asked Questions](#ch-faq)
 - **PHerc. 172**: [The Villa of the Papyri and its Library](#ch-villa), [Inks and Writing](#ch-inks), [Greek and Papyrology Basics](#ch-greek), [Synchrotrons and Scan Campaigns](#ch-scans), [2024: From Five Percent to Autosegmentation](#ch-2024), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [2026: A Scroll Read in Full](#ch-2026), [Inventory of Scrolls and Fragments](#ch-inventory), [Meshing and Surface Tracing](#ch-tracing), [Ink Detection](#ch-ink), [Tools and Repositories](#ch-tools), [Community and People](#ch-community), [Timeline](#ch-timeline), [Appendix E](#app-substack)
 - **PHerc. 332**: [Synchrotrons and Scan Campaigns](#ch-scans), [The 2023 Season: First Letters and the Grand Prize](#ch-2023), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [2026: A Scroll Read in Full](#ch-2026), [Inventory of Scrolls and Fragments](#ch-inventory), [Timeline](#ch-timeline)
-- **PHerc. 343**: [Greek and Papyrology Basics](#ch-greek), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [2026: A Scroll Read in Full](#ch-2026), [The Prize Ledger](#ch-ledger), [Inventory of Scrolls and Fragments](#ch-inventory), [The Spiral Fit](#ch-spiral), [Ink Detection](#ch-ink), [Community and People](#ch-community), [How-Tos](#ch-howto), [Timeline](#ch-timeline), [Appendix A](#app-glossary), [Appendix B](#app-ledger), [Appendix E](#app-substack)
+- **PHerc. 343**: [Greek and Papyrology Basics](#ch-greek), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [2026: A Scroll Read in Full](#ch-2026), [The Prize Ledger](#ch-ledger), [Inventory of Scrolls and Fragments](#ch-inventory), [The Spiral Fit](#ch-spiral), [Ink Detection](#ch-ink), [Community and People](#ch-community), [How-Tos](#ch-howto), [Timeline](#ch-timeline), [Frequently Asked Questions](#ch-faq), [Appendix A](#app-glossary), [Appendix B](#app-ledger), [Appendix E](#app-substack)
 - **PHerc. 500P2**: [Synchrotrons and Scan Campaigns](#ch-scans), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [Inventory of Scrolls and Fragments](#ch-inventory), [Ink Detection](#ch-ink)
 - **PHerc. 814**: [Synchrotrons and Scan Campaigns](#ch-scans), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [2026: A Scroll Read in Full](#ch-2026), [Inventory of Scrolls and Fragments](#ch-inventory), [Compute, Storage and Costs](#ch-compute)
 - **PHerc. 9B**: [Synchrotrons and Scan Campaigns](#ch-scans), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [Inventory of Scrolls and Fragments](#ch-inventory), [Data Formats](#ch-formats)
@@ -4107,7 +4127,7 @@ Terms, people, places and samples, with the chapters and appendices where they a
 - **propagation distance**: [X-ray Tomography for Carbonized Papyrus](#ch-xray), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [The Pipeline at a Glance](#ch-pipeline), [Data Formats](#ch-formats), [Open Problems](#ch-open-problems), [Appendix A](#app-glossary)
 - **pseudo-labeling**: [The Pipeline at a Glance](#ch-pipeline), [Ink Detection](#ch-ink), [Data, Licenses and Responsible Practice](#ch-ethics), [Appendix A](#app-glossary)
 - **recto**: [Papyrus: from Plant to Roll](#ch-papyrus), [Inks and Writing](#ch-inks), [Greek and Papyrology Basics](#ch-greek), [2026: A Scroll Read in Full](#ch-2026), [Surface Prediction](#ch-surface), [Open Problems](#ch-open-problems), [How-Tos](#ch-howto), [Appendix A](#app-glossary)
-- **rendering**: [2024: From Five Percent to Autosegmentation](#ch-2024), [The Pipeline at a Glance](#ch-pipeline), [Flattening and Rendering](#ch-flatten), [Tools and Repositories](#ch-tools), [How-Tos](#ch-howto), [Frequently Asked Questions](#ch-faq), [Appendix A](#app-glossary), [Appendix B](#app-ledger), [Appendix E](#app-substack)
+- **rendering**: [2024: From Five Percent to Autosegmentation](#ch-2024), [The Pipeline at a Glance](#ch-pipeline), [Flattening and Rendering](#ch-flatten), [Tools and Repositories](#ch-tools), [How-Tos](#ch-howto), [Appendix A](#app-glossary), [Appendix B](#app-ledger), [Appendix E](#app-substack)
 - **ResNet3D**: [Ink Detection](#ch-ink), [Appendix A](#app-glossary)
 - **Roth**: [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [Tools and Repositories](#ch-tools), [Community and People](#ch-community), [Appendix B](#app-ledger)
 - **Schilliger**: [The 2023 Season: First Letters and the Grand Prize](#ch-2023), [The Prize Ledger](#ch-ledger), [Meshing and Surface Tracing](#ch-tracing), [Tools and Repositories](#ch-tools), [Community and People](#ch-community), [Frequently Asked Questions](#ch-faq), [Appendix B](#app-ledger)
@@ -4136,7 +4156,7 @@ Terms, people, places and samples, with the chapters and appendices where they a
 - **verso**: [Papyrus: from Plant to Roll](#ch-papyrus), [Surface Prediction](#ch-surface), [Appendix A](#app-glossary)
 - **villa**: [The Eruption of 79 CE](#ch-eruption), [The Villa of the Papyri and its Library](#ch-villa), [Two and a Half Centuries of Unrolling](#ch-unrolling), [Papyrus: from Plant to Roll](#ch-papyrus), [Founding the Vesuvius Challenge](#ch-founding), [The 2023 Season: First Letters and the Grand Prize](#ch-2023), [2026: A Scroll Read in Full](#ch-2026), [Meshing and Surface Tracing](#ch-tracing), [The Spiral Fit](#ch-spiral), [Tools and Repositories](#ch-tools), [Community and People](#ch-community), [How-Tos](#ch-howto), [Timeline](#ch-timeline), [Frequently Asked Questions](#ch-faq)
 - **Villa of the Papyri**: [The Eruption of 79 CE](#ch-eruption), [The Villa of the Papyri and its Library](#ch-villa), [Two and a Half Centuries of Unrolling](#ch-unrolling), [Timeline](#ch-timeline), [Frequently Asked Questions](#ch-faq), [Appendix A](#app-glossary), [Appendix F](#app-images)
-- **virtual unwrapping**: [About This Book](#ch-preface), [Founding the Vesuvius Challenge](#ch-founding), [2026: A Scroll Read in Full](#ch-2026), [The Pipeline at a Glance](#ch-pipeline), [Meshing and Surface Tracing](#ch-tracing), [Tools and Repositories](#ch-tools), [Community and People](#ch-community), [Data, Licenses and Responsible Practice](#ch-ethics), [Frequently Asked Questions](#ch-faq), [Appendix A](#app-glossary)
+- **virtual unwrapping**: [About This Book](#ch-preface), [Founding the Vesuvius Challenge](#ch-founding), [2026: A Scroll Read in Full](#ch-2026), [The Pipeline at a Glance](#ch-pipeline), [Meshing and Surface Tracing](#ch-tracing), [Tools and Repositories](#ch-tools), [Community and People](#ch-community), [Data, Licenses and Responsible Practice](#ch-ethics), [Appendix A](#app-glossary)
 - **volume**: [Two and a Half Centuries of Unrolling](#ch-unrolling), [Papyrus: from Plant to Roll](#ch-papyrus), [X-ray Tomography for Carbonized Papyrus](#ch-xray), [Synchrotrons and Scan Campaigns](#ch-scans), [Founding the Vesuvius Challenge](#ch-founding), [The 2023 Season: First Letters and the Grand Prize](#ch-2023), [2024: From Five Percent to Autosegmentation](#ch-2024), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [2026: A Scroll Read in Full](#ch-2026), [The Prize Ledger](#ch-ledger), [Inventory of Scrolls and Fragments](#ch-inventory), [The Pipeline at a Glance](#ch-pipeline), [Surface Prediction](#ch-surface), [Meshing and Surface Tracing](#ch-tracing)
 - **voxel**: [Two and a Half Centuries of Unrolling](#ch-unrolling), [Papyrus: from Plant to Roll](#ch-papyrus), [Inks and Writing](#ch-inks), [X-ray Tomography for Carbonized Papyrus](#ch-xray), [Synchrotrons and Scan Campaigns](#ch-scans), [2025: Titles, Scanning at Scale and Better Scans](#ch-2025), [Inventory of Scrolls and Fragments](#ch-inventory), [The Pipeline at a Glance](#ch-pipeline), [Surface Prediction](#ch-surface), [Meshing and Surface Tracing](#ch-tracing), [Flattening and Rendering](#ch-flatten), [Data Formats](#ch-formats), [Compute, Storage and Costs](#ch-compute), [Open Problems](#ch-open-problems)
 - **winding number**: [The Spiral Fit](#ch-spiral), [Appendix A](#app-glossary)

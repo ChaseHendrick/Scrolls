@@ -41,7 +41,7 @@ Conventions: citations are [Key] links into the bibliography; unverified stateme
 - [How-Tos](md/27-howto.md): Step-by-step recipes adapted from the official tutorials as of October 2026: getting the code, viewing a scroll and growing a segment in VC3D, rendering a segment, training and running an ink model, s
 - [Data, Licenses and Responsible Practice](md/28-ethics.md): Challenge data is released under CC BY-NC 4.0 unless noted, and the legacy EduceLab-Scrolls scans are copyrighted by EduceLab and the University of Kentucky. Users agree to cite the dataset and not to
 - [Timeline](md/29-timeline.md): A single chronology from the eruption to the 2027 prize deadline, compiled from the chapters of this book. Each row cites its source; the machine-readable version is data/timeline.csv. Dates of Substa
-- [Frequently Asked Questions](md/30-faq.md): Short answers to common questions, each pointing to the chapter that gives the evidence. Answers repeat facts sourced elsewhere in the book; follow the chapter link for citations.
+- [Frequently Asked Questions](md/30-faq.md): Almost 2,000 years ago, a volcano turned a library into charcoal. Today people read parts of it without opening the scrolls. Here are short answers for new readers, checked on 23 December 2026.
 - [Appendix A. Glossary](md/31-appendix-a-glossary.md): 
 - [Appendix B. Prize Ledger](md/32-appendix-b-ledger.md): 
 - [Appendix C. Scans and Volumes](md/33-appendix-c-scans.md): 
