@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2026-12-21",
+      "released": "2026-12-24",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -1293,6 +1293,18 @@
           "evidence": "[checks and controls](docs/tools/vc3dtheme.md#checks-and-controls)",
           "line": "Gives stock VC3D a modern dark, light or high-contrast look from outside, with one launch flag.",
           "area": "Viewers and apps"
+        },
+        {
+          "id": "hecateprep",
+          "name": "hecateprep: input for the Hecate ink model",
+          "released": "2026-12-24",
+          "version": "1.0",
+          "summary": "Resamples a surface volume to the 9.6 um, 16-plane stack that the Vesuvius Challenge's Hecate ink model reads, and puts Hecate's map back on the render's grid so that kit auc can score it, with pixels at p = 0 kept. The first step is a numpy port of Erwin Nieuwlaar's MIT-licensed hecate_prep.py. It needs numpy only and does not run Hecate. Tested on made-up data only, not compared with OpenCV or the original script. A converted map is model output, not a reading.",
+          "command": "python -m kit hecateprep prep RENDER STACK.zarr --native-um UM --depth 0 --order team",
+          "page": "docs/tools/hecateprep.md",
+          "evidence": "[checks and controls](docs/tools/hecateprep.md#checks-and-controls)",
+          "line": "Resamples a render to the 9.6 um stack the Hecate ink model reads, and puts its map back on the render's grid.",
+          "area": "Ink maps and models"
         }
       ],
       "where": "main"

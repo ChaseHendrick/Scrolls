@@ -101,11 +101,12 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Ink maps and models</b> (6)</summary>
+<summary><b>Ink maps and models</b> (7)</summary>
 
 | Tool | What it does |
 | --- | --- |
 | [Checkpoint averaging](tools/soup.md) | Averages compatible model checkpoints from one training run and refuses a mixture of different seeds. |
+| [hecateprep: input for the Hecate ink model](tools/hecateprep.md) | Resamples a render to the 9.6 um stack the Hecate ink model reads, and puts its map back on the render's grid. |
 | [Ink map ensemble](tools/ensemble.md) | Combines ink maps of the same surface by weighted score or pixel rank, keeping only pixels predicted by every input. |
 | [Mac ink inference and verification scripts](tools/mac-w045.md) | Runs public ink-model checks on a Mac with reverse-depth controls. |
 | [ScrollSim 3.1 crop loader and dataset card](tools/simink3dload.md) | Training patches from the ScrollSim 3.1 synthetic 3D ink crops (numpy or PyTorch), test split refused, and a checked dataset card. |

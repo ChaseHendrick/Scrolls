@@ -1,4 +1,4 @@
-"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,tifxyz,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,axispolish,windlabel-box,hopbench,meshaudit,snap,labelsnap,finesnap,ensemble,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,stale,integrity,volumeview,segzoo,fibers,fiberdensity,scroll2ink,vxsummary,zarrbox,expatlas,sentinel,volcodec,vc3dtheme,fiberqa,volpreview}.
+"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,tifxyz,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,axispolish,windlabel-box,hopbench,meshaudit,snap,labelsnap,finesnap,ensemble,hecateprep,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,stale,integrity,volumeview,segzoo,fibers,fiberdensity,scroll2ink,vxsummary,zarrbox,expatlas,sentinel,volcodec,vc3dtheme,fiberqa,volpreview}.
 
 An installed package (pyproject.toml) has the same commands as console scripts: scrolls-workbench (every command;
 gate, releases and leaderboard read the repository's docs/ and README.md, so they need a clone), and scrolls-letterread,
@@ -1039,7 +1039,8 @@ GROUPS = (
                                "uvgate", "windconsistency", "axispolish",
                                "windlabel-box", "hopbench", "overlap", "expatlas", "meshaudit", "surfacefix", "layers",
                                "snap", "labelsnap", "finesnap")),
-    ("Ink maps: score, compare, control", ("auc", "verify", "hpscore", "rowscore", "collate", "ensemble", "view",
+    ("Ink maps: score, compare, control", ("auc", "verify", "hpscore", "rowscore", "collate", "ensemble",
+                                           "hecateprep", "view",
                                            "strokenet", "fibertensor", "sheetcheck", "phantom", "shuffle", "gate",
                                            "leaderboard", "labelsuggest", "altrain")),
     ("Letters and text", ("letterread", "letterlines", "letterdemo", "greeklm")),
@@ -1561,6 +1562,12 @@ def build_parser(prog="python -m kit", sub_progs=None):
     p.add_argument("--weights", type=float, nargs="+", help="one weight per map (default equal)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_ensemble)
+
+    from . import hecateprep
+    p = sub.add_parser("hecateprep", help="resample a surface volume to 9.6 um for the Hecate ink model, and its map "
+                                          "back to the render grid (kit/hecateprep.py)")
+    hecateprep.build_parser(p)
+    p.set_defaults(func=hecateprep.cmd_hecateprep)
 
     p = sub.add_parser("gate", help="Gate A: rank readers on PHerc0841's three crops by the rule in kit/gate.py")
     p.add_argument("work", nargs="?", help="Mac work directory with <segment>/results/auc_*.json (default ~/scrolls-work if present)")

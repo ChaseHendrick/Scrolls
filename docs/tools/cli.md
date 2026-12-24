@@ -164,6 +164,7 @@ Each command's `--help` line, its actions, its handler and the page that documen
 | `provenance` | `write`, `check` | `cmd_provenance` | [provenance](provenance.md) | who ran what, when, from which inputs: a record and one digest |
 | `compute` | none | `cmd_compute` | [compute](compute.md) | machine time per run, from provenance records (GENChase-style ledger) |
 | `ensemble` | none | `cmd_ensemble` | [ensemble](ensemble.md) | average several ink maps of one surface (mean, or rank mean across models) |
+| `hecateprep` | `prep`, `back` | `hecateprep.cmd_hecateprep` (in `kit/hecateprep.py`) | [hecateprep](hecateprep.md) | resample a surface volume to 9.6 um for the Hecate ink model, and its map back to the render grid (kit/hecateprep.py) |
 | `gate` | none | `cmd_gate` | [gate](gate.md) | Gate A: rank readers on PHerc0841's three crops by the rule in kit/gate.py |
 | `layers` | none | `cmd_layers` | [layers](layers.md) | export a surface-volume zarr to 00.tif, 01.tif, ... (v8in's input) |
 | `shuffle` | none | `cmd_shuffle` | [layers](layers.md) | depth-shuffle control: copy a surface volume with its layers in a fixed random order |
