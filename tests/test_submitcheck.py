@@ -117,6 +117,16 @@ class TestSubmitcheck(unittest.TestCase):
             if f["rule"]:
                 self.assertEqual(f["quote"], sc.RULES[f["rule"]]["first-letters"])
 
+    def test_a_closed_prize_is_a_note_and_changes_no_verdict(self):
+        mesh(self.root / "column_01.tifxyz")
+        (self.root / "column_01.png").write_bytes(b"png")
+        closed = {}
+        for prize in sc.PRIZES:
+            rep = sc.submitcheck(self.root, prize, grids=False)
+            self.assertTrue(rep["ok"], prize)
+            closed[prize] = [f["level"] for f in rep["flags"] if "Prize is closed" in f["text"]]
+        self.assertEqual(closed, {"first-letters": ["note"], "grand": [], "title": []})
+
     def test_cli_exit_codes(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):

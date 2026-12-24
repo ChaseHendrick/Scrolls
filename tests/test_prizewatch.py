@@ -79,6 +79,13 @@ class CompareTest(unittest.TestCase):
             self.assertEqual(code, 3)
             self.assertEqual(report["changes"], ["new on the page since the last check: amounts 5000"])
 
+    def test_closing_first_letters_changes_nothing_the_page_is_checked_for(self):
+        # The page still showed First Letters as open on 24 Dec 2026, so the snapshot that marks it closed must expect
+        # the same amounts, dates and volumes as the one before it.
+        old = prizes.load(prizes.DATA_DIR / "prizes-2026-12-22.json")
+        new = prizes.load(prizes.DATA_DIR / "prizes-2026-12-24.json")
+        self.assertEqual(prizewatch.snapshot_expectations(old), prizewatch.snapshot_expectations(new))
+
     def test_real_snapshot_expectations_cover_every_prize(self):
         kinds = {(pid, kind) for pid, kind, _ in prizewatch.snapshot_expectations(prizes.load())}
         for p in prizes.load()["prizes"]:

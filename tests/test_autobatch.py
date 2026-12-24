@@ -73,6 +73,14 @@ class CatalogTest(unittest.TestCase):
         for r in self.doc["volumes"]:
             self.assertNotIn("ash2txt", str(r["zarr_url"]))
 
+    def test_a_scan_the_snapshot_lists_stays_eligible_when_the_live_page_drops_it(self):
+        # A closed prize leaves the live page, and the snapshot keeps its last list.
+        for page, wanted in (("<p>none</p>", {"20250101000002"}), (None, {"20250101000002"}),
+                             ("<p>20250101000001</p>", {"20250101000001", "20250101000002"})):
+            with self.subTest(page):
+                doc = scancatalog.build(catalog(), LISTED, SNAP, live_html=page, checked="t")
+                self.assertEqual({r["volume"] for r in doc["volumes"] if r["prize_eligible"]}, wanted)
+
     def test_forbidden_host(self):
         with self.assertRaises(scancatalog.ScanCatalogError):
             scancatalog.check_url("https://dl.ash2txt.org/full-scrolls/")

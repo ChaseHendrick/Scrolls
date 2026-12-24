@@ -11,7 +11,7 @@
 | Run | `python -m kit run init`, `python -m kit run status`, `python -m kit run cost`, `python -m kit run record`, `python -m kit run check`, `python -m kit run list`, `from kit import ledger` |
 | Code | `kit/ledger.py`, `templates/experiment.json`, `experiments/README.md`, `kit/cli.py` (`cmd_run`) |
 | Tests | `tests/test_kit.py`, `tests/test_verify.py` |
-| Needs | Python 3.10 or newer, standard library only. `run init` reads the dated prize snapshot `kit/data/prizes-2026-12-22.json` through `kit/prizes.py` |
+| Needs | Python 3.10 or newer, standard library only. `run init` reads the dated prize snapshot `kit/data/prizes-2026-12-24.json` through `kit/prizes.py` |
 | Runs on | Any CPU. Each action took about 0.13 s wall on a one-record ledger, almost all of it Python start-up (measured 2026-10-16, 4-core cloud container, synthetic record). `run record` hashes every `--file` in full, so it grows with file size; not measured on large files |
 | Network | None |
 | Writes | `experiments/SLUG/run.json` (or `ROOT/SLUG/run.json` with `--root`): `init` creates it and its folder; `status`, `cost` and `record` rewrite it in place. `check` and `list` write nothing |
@@ -22,9 +22,9 @@
 
 ## What it does
 
-A First Letters run is only worth something if its readout rule, what will count as ink, was fixed before anyone looked at the target's ink map (the preregistration rule, hard rule 3), and if a possible finding stays private until the Vesuvius Challenge announces it (the no-findings rule, hard rule 1). The ledger is where both rules are kept for each experiment. An experiment is one question asked of one scroll, named by a slug such as `p0826-a`.
+A run that looks for letters on a scroll is only worth something if its readout rule, what will count as ink, was fixed before anyone looked at the target's ink map (the preregistration rule, hard rule 3), and if anything that looks like letters stays private until the Vesuvius Challenge announces it (the no-findings rule, hard rule 1). The ledger is where both rules are kept for each experiment. An experiment is one question asked of one scroll, named by a slug such as `p0826-a`.
 
-`run init` writes `experiments/SLUG/run.json` with the scroll, the question, the readout rule and its SHA-256, the villa commit, the First Letters volume eligible for that scroll in the prize snapshot, and the status `planned`. `run status` moves the experiment along a fixed set of steps (planned, running, null, candidate, submitted, published) and refuses any other step. A `candidate` (a run whose map may show letters) cannot go straight to `published`, and a `submitted` one goes to `published` only with `--announced`. `run cost` adds a dollar amount, `run record` adds a command line with the SHA-256 of the files it used or wrote, and `run check` reports a readout rule edited after `init` or a history that skips the rules. `run list` prints one line per experiment.
+`run init` writes `experiments/SLUG/run.json` with the scroll, the question, the readout rule and its SHA-256, the villa commit, the First Letters volume listed for that scroll in the prize snapshot, and the status `planned`. The First Letters Prize closed on 24 December 2026, so for a scroll on its last list `run init` also prints a note on stderr saying so; the record keeps its fields. `run status` moves the experiment along a fixed set of steps (planned, running, null, candidate, submitted, published) and refuses any other step. A `candidate` (a run whose map may show letters) cannot go straight to `published`, and a `submitted` one goes to `published` only with `--announced`. `run cost` adds a dollar amount, `run record` adds a command line with the SHA-256 of the files it used or wrote, and `run check` reports a readout rule edited after `init` or a history that skips the rules. `run list` prints one line per experiment.
 
 Other tools write into the same `run.json`: `verify`, `auc`, `rowscore` and `hpscore` append a check with `--slug`, and `run local` and `run backfill` ([run-local](run-local.md)) append local compute costs.
 
@@ -192,7 +192,7 @@ print(ledger.check("demo-a"))  # [] when consistent
 | `path_for(slug, root=DEFAULT_ROOT)` | `Path` of `root/slug/run.json` | `LedgerError` (`bad slug: ...`) for an empty slug, one with `/`, or one starting with `.` | Does not touch the disk |
 | `load(slug, root=DEFAULT_ROOT)` | The record dict | `LedgerError` (`no experiment at ...`) when the file is missing; `LedgerError` (`cannot read ...` or `... is not a run record`) for a file that is not JSON or not a JSON object | |
 | `save(record, root=DEFAULT_ROOT)` | `Path` written | `LedgerError` for a bad `record["slug"]`; `OSError` | Creates the folder; writes indented JSON with a final newline, replacing the file |
-| `init(slug, scroll, question, readout, root=DEFAULT_ROOT, villa_commit=None, snapshot=None)` | `(path, record)` | `LedgerError` when the experiment exists or the readout is blank | `snapshot` is a prize snapshot dict; by default `prizes.load()` reads `kit/data/prizes-2026-12-22.json` |
+| `init(slug, scroll, question, readout, root=DEFAULT_ROOT, villa_commit=None, snapshot=None)` | `(path, record)` | `LedgerError` when the experiment exists or the readout is blank | `snapshot` is a prize snapshot dict; by default `prizes.load()` reads `kit/data/prizes-2026-12-24.json` |
 | `set_status(slug, status, note='', announced=False, root=DEFAULT_ROOT)` | The updated record | `LedgerError` for an unknown status (new, or stored in the file), a step not in `TRANSITIONS`, or `submitted` to `published` without `announced` | Appends to `history` and saves |
 | `add_cost(slug, usd, what, root=DEFAULT_ROOT)` | The updated record | `LedgerError` for a `usd` that is not finite (NaN or infinity) or is negative | Stores `round(usd, 2)` |
 | `add_provenance(slug, command, files=(), root=DEFAULT_ROOT)` | The updated record | `LedgerError` (`not a file: ...`) for a path that is not a file | Record a command line and the SHA-256 of files it used or wrote (checkpoints, maps), in 1 MiB chunks |
@@ -208,7 +208,7 @@ Constants: `DEFAULT_ROOT = Path("experiments")`, `STATUSES` and `TRANSITIONS` (s
 | Input | Format | Notes |
 | --- | --- | --- |
 | Options | Text on the command line | The question, readout rule, notes and command lines are stored as given, in UTF-8 |
-| Prize snapshot | `kit/data/prizes-2026-12-22.json`, read by `run init` | Gives `first_letters_volume` (the First Letters 2027 volume for the scroll) and `prize_snapshot` (the snapshot's `checked` date). Offline; `python -m kit prizes` shows it |
+| Prize snapshot | `kit/data/prizes-2026-12-24.json`, read by `run init` | Gives `first_letters_volume` (the First Letters 2027 volume for the scroll) and `prize_snapshot` (the snapshot's `checked` date). Offline; `python -m kit prizes` shows it |
 | Files for `run record` | Any regular files | Read in full to hash; folders are refused (use [provenance](provenance.md), which fingerprints folders) |
 | An existing `run.json` | JSON, as under Outputs | Every action but `init` and `list` needs it |
 
@@ -216,7 +216,7 @@ Constants: `DEFAULT_ROOT = Path("experiments")`, `STATUSES` and `TRANSITIONS` (s
 
 ## Outputs
 
-Each action prints one line (see Quick start); `check` prints one `problem: ...` line per problem; `list` prints one line per experiment: slug (28 wide), scroll (12 wide), status (10 wide) and the total cost as `$0.00`.
+Each action prints one line (see Quick start), and `init` may add the closed-prize note on stderr; `check` prints one `problem: ...` line per problem; `list` prints one line per experiment: slug (28 wide), scroll (12 wide), status (10 wide) and the total cost as `$0.00`.
 
 `ROOT/SLUG/run.json`, indented JSON:
 
@@ -225,7 +225,7 @@ Each action prints one line (see Quick start); `check` prints one `problem: ...`
 | `slug` | str | The experiment's name |
 | `created` | str | UTC time of `init`, ISO 8601 to the second (`2026-10-16T19:32:12+00:00`) |
 | `scroll` | str | As given |
-| `first_letters_volume` | str or null | The scroll's eligible First Letters 2027 volume in the snapshot; null when not eligible or unknown |
+| `first_letters_volume` | str or null | The scroll's First Letters 2027 volume in the snapshot, from the prize's last list since it closed on 24 December 2026; null when not listed or unknown |
 | `prize_snapshot` | str | Date the prize snapshot was checked |
 | `question` | str | As given |
 | `readout_rule` | str | As given |
@@ -313,10 +313,11 @@ python -m unittest tests.test_kit.LedgerTest tests.test_kit.CliTest.test_run_rou
 python -m unittest tests.test_verify -v
 ```
 
-`LedgerTest` in `tests/test_kit.py` covers the eligible volume and hash written by `init`, a readout edit caught by `check`, a `candidate` refused straight to `published` and `submitted` refused without `announced`, a `null` published, costs and the negative-cost refusal, and the blank-readout and `../escape` refusals. `CliTest.test_run_roundtrip` runs `init`, `check` and `list` on the command line with `--root`. `tests/test_verify.py` covers `add_provenance` and its refusal of a missing file, and a `verify` check stored with `--slug`. `LedgerTest` also covers a history that does not start at `planned`, a cost that is not finite, and a corrupt record or unknown stored status raised as `LedgerError`; `CliTest` checks that `run` reports a corrupt record without a traceback. They do not cover `check`'s other history and status problems.
+`LedgerTest` in `tests/test_kit.py` covers the eligible volume and hash written by `init`, a readout edit caught by `check`, a `candidate` refused straight to `published` and `submitted` refused without `announced`, a `null` published, costs and the negative-cost refusal, and the blank-readout and `../escape` refusals. `CliTest.test_run_roundtrip` runs `init`, `check` and `list` on the command line with `--root`. `tests/test_verify.py` covers `add_provenance` and its refusal of a missing file, and a `verify` check stored with `--slug`. `LedgerTest` also covers a history that does not start at `planned`, a cost that is not finite, and a corrupt record or unknown stored status raised as `LedgerError`; `CliTest` checks that `run` reports a corrupt record without a traceback, and that `init` says First Letters is closed on stderr only, and only for a scroll on its last list. They do not cover `check`'s other history and status problems.
 
 ## History
 
+- 2026-12-24: `run init` says on stderr that the First Letters Prize is closed, for a scroll on its last list ([prizes](prizes.md#history)).
 - 2026-10-17: `run check` reports a history that does not start at `planned`; before, such a history passed (`b4edc21`).
 - 2026-10-17: `run cost` refuses a cost that is not a finite number; before, `--usd nan` was stored and the total printed `$nan` (`bc75474`).
 - 2026-10-17: a `run.json` that is not JSON or not an object, or that holds an unknown status, is reported as a message with exit code 2; before, it ended in a `JSONDecodeError` or `KeyError` traceback with exit code 1 (`4941862`).

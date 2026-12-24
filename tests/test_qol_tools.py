@@ -81,6 +81,11 @@ class TestFind(unittest.TestCase):
         self.assertEqual(len(r["centerlines"]), 1)
         self.assertIn("predictions/lasagna: 1", find.format_find(r))
 
+    def test_a_closed_prize_is_named_as_closed(self):
+        names = find.eligible_volumes()
+        self.assertEqual(names["20250521115057"], ["First Letters (closed 2026-12-24)"])       # PHerc0175A
+        self.assertEqual(names["20250521151220"], ["2027 Grand Prize", "3D Ink Detection"])    # PHerc1447
+
     def test_unknown_and_bad_ids(self):
         with self.assertRaises(VerifyError):
             find.find("PHerc9999", get=fake_get)

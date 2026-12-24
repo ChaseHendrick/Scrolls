@@ -480,9 +480,12 @@ def cmd_run(args):
     root = args.root
     try:
         if args.action == "init":
-            path, _ = ledger.init(args.slug, args.scroll, args.question, args.readout,
-                                  root=root, villa_commit=args.villa_commit)
+            path, record = ledger.init(args.slug, args.scroll, args.question, args.readout,
+                                       root=root, villa_commit=args.villa_commit)
             print(f"created {path} (status planned, readout rule hashed)")
+            shut = prizes.closed_note(prizes.find(prizes.load(), "first-letters-2027"))
+            if shut and record["first_letters_volume"]:
+                print(f"note: {shut} first_letters_volume is from its last eligible list.", file=sys.stderr)
         elif args.action == "status":
             record = ledger.set_status(args.slug, args.status, args.note, args.announced, root=root)
             print(f"{record['slug']}: {record['status']}")
@@ -1150,7 +1153,7 @@ def build_parser(prog="python -m kit", sub_progs=None):
                    "cache streamed chunks, its free space and speed, and on RunPod whether it survives a stop")
     p.set_defaults(func=cmd_doctor)
 
-    p = sub.add_parser("plan", help="print a First Letters run plan for an eligible scroll")
+    p = sub.add_parser("plan", help="print an ink run plan for a scan on the last First Letters list")
     p.add_argument("scroll", help="e.g. PHerc0826")
     p.add_argument("--batch", type=int, help="inference batch size (default 4, or 1 with --mac)")
     p.add_argument("--mac", action="store_true", help="Apple Silicon setup: VC3D.app tools, CPU or MPS inference")

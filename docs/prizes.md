@@ -1,8 +1,12 @@
 # Open prizes
 
-**Snapshot checked 2026-12-22** from the [scrollprize.org/prizes](https://scrollprize.org/prizes) page body (not the homepage card) and its source [`34_prizes.md`](https://github.com/ScrollPrize/villa/blob/adbc99aab32a9b3c960b4da54c25d2ccc8247433/scrollprize.org/docs/34_prizes.md) and [`prizeEligibility.json`](https://github.com/ScrollPrize/villa/blob/adbc99aab32a9b3c960b4da54c25d2ccc8247433/scrollprize.org/src/data/prizeEligibility.json) at villa commit `adbc99aab32a`. Machine-readable copy: [`../kit/data/prizes-2026-12-22.json`](../kit/data/prizes-2026-12-22.json), which `python -m kit.prizewatch` found in agreement with the live page on 22 Dec 2026. Earlier snapshots are kept: [`prizes-2026-12-06.json`](../kit/data/prizes-2026-12-06.json) (17 First Letters volumes including PHerc0358, a maximum of 5 more scrolls, $250,000), [`prizes-2026-11-11.json`](../kit/data/prizes-2026-11-11.json) (20 First Letters volumes, a maximum of 8 more scrolls, $400,000, no 3D prize, Progress deadline 30 Nov 2026), [`prizes-2026-11-03.json`](../kit/data/prizes-2026-11-03.json) (the same, with the Grand Prize by email and a Progress deadline of 31 Oct 2026), [`prizes-2026-10-11.json`](../kit/data/prizes-2026-10-11.json) (a maximum of 9, $450,000, 21 volumes including PHerc0306B) and [`prizes-2026-10-06.json`](../kit/data/prizes-2026-10-06.json) (a maximum of 10, $500,000, 22 volumes including PHerc0343). The live page wins on any disagreement. Eligible lists change: PHerc. 1447 left First Letters on 24 Sep 2026 when the team found text in it ([villa #1887](https://github.com/ScrollPrize/villa/pull/1887)), and each First Letters award takes its scroll off the list.
+**Snapshot checked 2026-12-24** from the [scrollprize.org/prizes](https://scrollprize.org/prizes) page body (not the homepage card) and its source [`34_prizes.md`](https://github.com/ScrollPrize/villa/blob/adbc99aab32a9b3c960b4da54c25d2ccc8247433/scrollprize.org/docs/34_prizes.md) and [`prizeEligibility.json`](https://github.com/ScrollPrize/villa/blob/adbc99aab32a9b3c960b4da54c25d2ccc8247433/scrollprize.org/src/data/prizeEligibility.json) at villa commit `adbc99aab32a` (read 22 Dec 2026). Machine-readable copy: [`../kit/data/prizes-2026-12-24.json`](../kit/data/prizes-2026-12-24.json), whose amounts, deadlines and volumes `python -m kit.prizewatch` found on the live page on 24 Dec 2026. Earlier snapshots are kept: [`prizes-2026-12-22.json`](../kit/data/prizes-2026-12-22.json) (the same amounts, deadlines and volumes, with First Letters open), [`prizes-2026-12-06.json`](../kit/data/prizes-2026-12-06.json) (17 First Letters volumes including PHerc0358, a maximum of 5 more scrolls, $250,000), [`prizes-2026-11-11.json`](../kit/data/prizes-2026-11-11.json) (20 First Letters volumes, a maximum of 8 more scrolls, $400,000, no 3D prize, Progress deadline 30 Nov 2026), [`prizes-2026-11-03.json`](../kit/data/prizes-2026-11-03.json) (the same, with the Grand Prize by email and a Progress deadline of 31 Oct 2026), [`prizes-2026-10-11.json`](../kit/data/prizes-2026-10-11.json) (a maximum of 9, $450,000, 21 volumes including PHerc0306B) and [`prizes-2026-10-06.json`](../kit/data/prizes-2026-10-06.json) (a maximum of 10, $500,000, 22 volumes including PHerc0343). The live page wins on any disagreement, with one exception today: First Letters is marked closed here from the organizers' announcement, which the page did not show yet. Eligible lists change: PHerc. 1447 left First Letters on 24 Sep 2026 when the team found text in it ([villa #1887](https://github.com/ScrollPrize/villa/pull/1887)), and each First Letters award takes its scroll off the list.
 
-Changes since 6 Dec 2026:
+Change on 24 Dec 2026:
+
+- **First Letters is closed.** The organizers announced on 24 December 2026 that the First Letters Prize is over. Six awards are public. The other prizes are unchanged. See [its section](#first-letters).
+
+Changes from 6 Dec to 22 Dec 2026:
 
 - **A sixth First Letters award.** PHerc. 358 to the Greek Library Team, Jules Deret, Thibault Wagret and Luc Pommeret ([post](https://scrollprize.substack.com/p/first-letters-discovered-in-pherc), 17 Dec 2026). First Letters now offers a maximum of 4 more scrolls, up to $200,000, on 16 volumes. PHerc0358 stays a Grand Prize scroll.
 - **3D Ink Detection Prize rules.** The page now allows an umbilicus file as an extra input and the ATLAS-15k dataset outside the evaluation regions, applies the 2.5 mm limit to inference only, and names popular models that are allowed. See [its section](#3d-ink-detection-prize).
@@ -15,7 +19,7 @@ Changes from 11 Nov to 6 Dec 2026:
 
 The Grand Prize and the PHerc. Paris 4 title are unchanged. On 6 Dec 2026 the page's frontmatter, which feeds the homepage card, still said First Letters "Max 10 scrolls"; the body text, which sets the terms, says 5 more.
 
-Label: **Sourced fact** (see [`NOVELTY.md`](NOVELTY.md)).
+Label: **Sourced fact** (see [`NOVELTY.md`](NOVELTY.md)). The closing of First Letters rests on the organizers' announcement of 24 December 2026 and on the prize's [submission form](https://forms.gle/TM5ao8GwC2mDrdLk9), which was closed when read that day; the prize page did not show it yet when last read that day.
 
 ## Summary
 
@@ -23,7 +27,7 @@ Label: **Sourced fact** (see [`NOVELTY.md`](NOVELTY.md)).
 | --- | --- | --- | --- |
 | 2027 Grand Prize | $1,000,000: 1st $800k, 2nd $100k, 3rd $50k, 4th $50k | 25 Jun 2027 | [form](https://forms.gle/wvNK7DkNKuRKjHJdA), with a download link (not email since 10 Nov 2026) |
 | 3D Ink Detection | $150,000 for the best method | 10 Jan 2027 | [form](https://docs.google.com/forms/d/e/1FAIpQLSfrtktdthBIsrDoNmh5yY64Fu0MLX1EgkDoOph2WaaYP9v2hA/viewform) |
-| First Letters | $50,000 per scroll, maximum of 4 more scrolls ($200,000 remaining; six prizes already awarded) | 25 Jun 2027 | [form](https://forms.gle/TM5ao8GwC2mDrdLk9) |
+| First Letters | $50,000 per scroll; six awards are public | closed, announced by the organizers on 24 Dec 2026 | closed |
 | PHerc. Paris 4 title | $50,000 | 25 Jun 2027 | [form](https://forms.gle/4zeVPPBtNdSCAQa88) |
 | Progress Prizes | $20,000 best of month guaranteed; others $20k, $10k, $5k, $2,500, $1,000, $500, $250; about $590k per year | monthly, several entries a month allowed; next 31 Dec 2026 | [December form](https://docs.google.com/forms/d/e/1FAIpQLSf79zOCx905RYLP0LnlKZpOrlQfCu1oI7hApFwiQAPDJSwiew/viewform) |
 
@@ -56,7 +60,9 @@ $150,000 for the best method that detects ink directly in the 3D CT volume, with
 
 ## First Letters
 
-Ten letters, all legible, within one 4 cm² area of an eligible scroll. 16 eligible volumes remain. The page says prizes will be awarded for a maximum of 4 more scrolls, up to $200,000. Six prizes have been awarded.
+**Closed.** The organizers announced on 24 December 2026 that this prize is over. The prize's [submission form](https://forms.gle/TM5ao8GwC2mDrdLk9) was closed when read on 24 December 2026. Six awards are public: PHerc. 343, 306B, 211, 846A, 846B and 358.
+
+The rest of this section is kept as a record. The task was ten letters, all legible, within one 4 cm² area of an eligible scroll. The table below is the last eligible list the page showed, 16 volumes. Those scrolls still count as prize-eligible under [the public media rule](media/README.md#the-prize-eligible-scrolls).
 
 On 8 October 2026 the $50,000 First Letters prize for PHerc 343 was awarded to Erwin Nieuwlaar ([official post](https://scrollprize.substack.com/p/50k-first-letters-prize-awarded-for), [@scrollprize](https://x.com/scrollprize/status/2108285044133663084)). That is why PHerc0343 is no longer eligible. The 6 October snapshot listed 22 volumes and a maximum of 10 scrolls ($500,000), and it included PHerc0343 (volume 20250521140437, 8.64 µm).
 
@@ -87,9 +93,9 @@ On 17 December 2026 the PHerc. 358 prize went to the Greek Library Team ([offici
 
 Voxel sizes come from the volume names in `s3://vesuvius-challenge-open-data/<scroll>/volumes/`, listed on 2026-10-06 and carried forward for volume ids the 11 Oct page still lists.
 
-A submission contains: the tifxyz mesh(es) with flattening; one programmatically generated image with no manual annotation of characters, a 1 cm scale bar and letter sizes in pixels and mm; rows annotated without covering the letters (a baseline or box), ideally over a fiber-visible render; methodology and a way to reproduce it; false-positive mitigation (large model windows can invent letterforms; show it is not hallucinated, for example on a held-out region); held-out validation on public ground truth. No public disclosure before the announcement.
+A submission had to contain: the tifxyz mesh(es) with flattening; one programmatically generated image with no manual annotation of characters, a 1 cm scale bar and letter sizes in pixels and mm; rows annotated without covering the letters (a baseline or box), ideally over a fiber-visible render; methodology and a way to reproduce it; false-positive mitigation (large model windows can invent letterforms; show it is not hallucinated, for example on a region the model was not trained on); held-out validation on public ground truth. No public disclosure before the announcement.
 
-Organizers' notes: existing ink models may or may not work on these scrolls; sometimes ink is visible directly in the render with no model; a little visible ink is a foothold for fine-tuning and iterative labeling. Their step-by-step guide: ["From CT Scan to Ancient Text: A First Letters Prize Workflow"](https://scrollprize.substack.com/p/from-ct-scan-to-ancient-text-a-first).
+Organizers' notes, from while the prize was open: existing ink models may or may not work on these scrolls; sometimes ink is visible directly in the render with no model; a little visible ink is a foothold for fine-tuning and iterative labeling. Their step-by-step guide: ["From CT Scan to Ancient Text: A First Letters Prize Workflow"](https://scrollprize.substack.com/p/from-ct-scan-to-ancient-text-a-first).
 
 ## PHerc. Paris 4 title
 
@@ -111,7 +117,7 @@ Awards are at the sole discretion of Scroll Prize, Inc. You must open-source a w
 
 ## Questions people ask, answered in the page's words
 
-Read **24 October 2026** from [scrollprize.org/prizes](https://scrollprize.org/prizes). Each answer is a short quote from that page, with the section it is under. Where the page does not answer, the row says "Not stated; ask the organizers" (on the [Discord](https://discord.gg/V4fJhvtaQn) or by email). Label: **Sourced fact** for the quotes; the few notes marked *Note* are **Interpretation**. This section does not change the summary snapshot above, which the daily prize routine checks.
+Read **24 October 2026** from [scrollprize.org/prizes](https://scrollprize.org/prizes). Each answer is a short quote from that page, with the section it is under. Where the page does not answer, the row says "Not stated; ask the organizers" (on the [Discord](https://discord.gg/V4fJhvtaQn) or by email). Label: **Sourced fact** for the quotes; the few notes marked *Note* are **Interpretation**. This section does not change the summary snapshot above, which the daily prize routine checks. First Letters closed on 24 December 2026; its rows are kept as quotes of its rules, several of which the Title and Grand Prize sections share.
 
 | Question | The page says | Section |
 | --- | --- | --- |

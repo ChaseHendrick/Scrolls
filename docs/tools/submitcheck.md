@@ -24,7 +24,7 @@
 The prize page ([scrollprize.org/prizes](https://scrollprize.org/prizes), read 24 October 2026) states what a 2027 Grand Prize, First Letters or PHerc. Paris 4 title submission must contain. Some of that is about files: meshes in tifxyz format with a flattening, images named after the mesh they were rendered from, and for the Grand Prize meshes named `column_01.tifxyz`, `column_02.tifxyz` and so on "following the order of the windings". `submitcheck` applies only those file rules, each with the page's own sentence:
 
 - **problem** (exit 1): no `.tifxyz` folder; a mesh missing `x.tif`, `y.tif`, `z.tif` or `meta.json`; a grid that does not load or has no valid node; no image; an image named after no mesh in the folder; for the Grand Prize, a mesh not named `column_NN.tifxyz`, or a column number missing or used twice.
-- **note**: a stated rule the folder may break that a script cannot decide: for First Letters, more than one image (the page asks for "a single static image"); for the Grand Prize, no image besides the per-mesh ones (so no banner image, whose name the page does not set), or a mesh with no image named after it (allowed when one image shows "a sequence of consecutive wraps").
+- **note**: a stated rule the folder may break that a script cannot decide: for First Letters, more than one image (the page asks for "a single static image"); for the Grand Prize, no image besides the per-mesh ones (so no banner image, whose name the page does not set), or a mesh with no image named after it (allowed when one image shows "a sequence of consecutive wraps"). For a prize that kit's [prize snapshot](prizes.md) marks closed, a note says so: First Letters, since 24 December 2026. The note changes no verdict or exit code.
 - **info**: each mesh's area, holes, folds and stretched nodes from `kit tifxyz check`, and its median edge length against the step `meta.json` promises with the share of edges within 10 %. The page asks for "a low-distortion isometric 2D parametrization" and states no number, so these are figures to show the reviewers, never a flag.
 - **you check**: every other requirement the page states for that prize, quoted: the 1 cm scale bar and letter sizes, no manual annotation of characters, which scroll, legibility, no training overlap, the Docker image, false-positive mitigation, held-out validation, the Discord registration.
 
@@ -46,11 +46,11 @@ Do not use it:
 ## Quick start
 
 ```bash
-python -m kit submitcheck MY_SUBMISSION --prize first-letters --voxel-um 7.91
-python -m kit submitcheck MY_SUBMISSION --prize grand --json
+python -m kit submitcheck MY_SUBMISSION --prize grand --voxel-um 7.91
+python -m kit submitcheck MY_SUBMISSION --prize title --json
 ```
 
-`MY_SUBMISSION` is the folder; `--voxel-um` is the voxel size of the volume your meshes are on, so areas print in cm2. On a made-up First Letters folder holding `patch_a.tifxyz` (a 200 x 150 node sheet), `patch_a_ink.png` and `overview.png`, it printed, with exit code 1:
+`MY_SUBMISSION` is the folder; `--voxel-um` is the voxel size of the volume your meshes are on, so areas print in cm2. On 24 October 2026, on a made-up First Letters folder (`--prize first-letters`) holding `patch_a.tifxyz` (a 200 x 150 node sheet), `patch_a_ink.png` and `overview.png`, it printed, with exit code 1:
 
 ```
   info    patch_a.tifxyz: 7.44 cm2, 0 hole, 0 fold and 0 stretched nodes (kit tifxyz check); median edge length 1.003 and 1.0 of the step meta.json promises, 100.0% of edges within 10 %; the page states no numeric limit
@@ -98,7 +98,7 @@ usage: python -m kit submitcheck [-h] [--prize {first-letters,grand,title}]
 | `build_parser(p)` | the parser | Nothing | |
 | `cmd_submitcheck(args)` | exit code | Nothing | |
 
-Constants: `PAGE`, `READ`, `PRIZES`, `IMAGE_EXT`, `TIFXYZ_FILES`, `COLUMN`, `RULES` (the quoted file rules, by rule and prize), `MANUAL` (the quoted requirements for the person, by prize).
+Constants: `PAGE`, `READ`, `PRIZES`, `SNAPSHOT_IDS` (each prize's id in the prize snapshot), `IMAGE_EXT`, `TIFXYZ_FILES`, `COLUMN`, `RULES` (the quoted file rules, by rule and prize), `MANUAL` (the quoted requirements for the person, by prize).
 
 ## Inputs
 
@@ -132,6 +132,7 @@ Text, or with `--json` the dict from `submitcheck`. Each entry of `flags` has `l
 | `problem images named after no mesh: ... (one, NAME, is taken as the banner)` (Grand Prize) | More than one image that is not a per-mesh image | Keep one banner image; rename the others after their meshes |
 | `note    no image other than the per-mesh ones, so no banner image; the page sets no name for it` (Grand Prize) | Every image is named after a mesh | Add the banner image the page asks for |
 | `note    MESH.tifxyz has no image named after it (fine only if it is part of a sequence of consecutive wraps shown in another image)` (Grand Prize) | A mesh with no image of its name | Add its image, or make sure another image covers it |
+| `note    The First Letters Prize is closed (SOURCE) and takes no more entries. The file rules below are its old ones; --prize grand and --prize title check the open ones` | `--prize first-letters`, which is still the default | Add `--prize grand` or `--prize title` for an open prize |
 | `note    N images; the page asks for a single static image` (First Letters) | More than one image | Send one image of the text region |
 
 ## How it works
@@ -158,10 +159,11 @@ Free. Seconds per full-size mesh, almost all of it reading the three TIFFs; see 
 
 ## Tests
 
-`python -m unittest tests.test_submitcheck -v`: a clean First Letters folder; each file rule failing on its own planted fault; the image-name matching (`col1_render` matches `col1`, `col10` does not); the Grand Prize names, gap, repeat and banner note; an unreadable grid; every flag carrying its rule's quote and no quote holding a long dash; exit codes 0, 1 and 2. The quote check against the live page was run by hand on 24 Oct 2026 (Checks and controls). No network.
+`python -m unittest tests.test_submitcheck -v`: a clean First Letters folder; each file rule failing on its own planted fault; the image-name matching (`col1_render` matches `col1`, `col10` does not); the Grand Prize names, gap, repeat and banner note; an unreadable grid; every flag carrying its rule's quote and no quote holding a long dash; exit codes 0, 1 and 2; and the closed-prize note, for First Letters only, with the verdict unchanged. The quote check against the live page was run by hand on 24 Oct 2026 (Checks and controls). No network.
 
 ## History
 
+- 2026-12-24: a note when the prize snapshot marks the chosen prize closed ([prizes](prizes.md#history)).
 - 2026-10-24: added, with the rules read from scrollprize.org/prizes that day (`0da03d1`).
 
 ## Related

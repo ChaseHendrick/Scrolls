@@ -19,7 +19,7 @@ class PrizeSnapshotTest(unittest.TestCase):
         self.snap = prizes.load()
 
     def test_snapshot_matches_prize_page_totals(self):
-        self.assertEqual(self.snap["checked"], "2026-12-22")
+        self.assertEqual(self.snap["checked"], "2026-12-24")
         grand = prizes.find(self.snap, "grand-prize-2027")
         self.assertEqual(grand["total_usd"], 1_000_000)
         self.assertEqual(grand["tiers_usd"], {"1st": 800_000, "2nd": 100_000, "3rd": 50_000, "4th": 50_000})
@@ -74,6 +74,32 @@ class PrizeSnapshotTest(unittest.TestCase):
         for scroll in ("PHerc0343", "PHerc0306B", "PHerc0211", "PHerc0846A", "PHerc0846B", "PHerc0358"):
             self.assertNotIn(scroll, [entry["scroll"] for entry in letters])
             self.assertIsNone(prizes.eligible_volume(self.snap, scroll))
+
+    def test_december_22_snapshot_is_kept_and_only_the_closing_differs(self):
+        old = prizes.load(prizes.DATA_DIR / "prizes-2026-12-22.json")
+        self.assertEqual(old["checked"], "2026-12-22")
+        self.assertEqual([p["id"] for p in old["prizes"]], [p["id"] for p in self.snap["prizes"]])
+        for before in old["prizes"]:
+            after = prizes.find(self.snap, before["id"])
+            changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+            expected = {"first-letters-2027": ["closed"], "progress-prizes": ["deadline_note"]}.get(before["id"], [])
+            self.assertEqual(changed, expected, before["id"])
+
+    def test_first_letters_is_printed_as_closed_and_the_open_prizes_are_not(self):
+        letters = prizes.find(self.snap, "first-letters-2027")
+        self.assertEqual(prizes.closed(letters)["date"], "2026-12-24")
+        self.assertIn("announced by the organizers on 24 December 2026", prizes.closed_note(letters))
+        self.assertEqual([p["id"] for p in self.snap["prizes"] if prizes.closed(p)], ["first-letters-2027"])
+        self.assertEqual(prizes.closed_note(prizes.find(self.snap, "grand-prize-2027")), "")
+
+        def row(snapshot):
+            return next(l for l in prizes.format_table(snapshot, date(2026, 12, 24)).splitlines()
+                        if l.startswith("First Letters "))
+        self.assertIn("closed  2026-12-24", row(self.snap))
+        self.assertNotIn("days left", row(self.snap))
+        self.assertNotIn("$", row(self.snap))
+        # The 22 December file still prints it as open, so the check above can fail.
+        self.assertIn("183 days left", row(prizes.load(prizes.DATA_DIR / "prizes-2026-12-22.json")))
 
     def test_december_6_snapshot_is_kept_and_only_first_letters_loses_pherc0358(self):
         old = prizes.load(prizes.DATA_DIR / "prizes-2026-12-06.json")
@@ -282,6 +308,28 @@ class PlanTest(unittest.TestCase):
             plan.first_letters("PHerc1667")
         self.assertNotIn("awarded", str(ctx.exception))
 
+    def test_plan_says_first_letters_is_closed_and_names_no_form_for_it(self):
+        form = "forms.gle/TM5ao8GwC2mDrdLk9"
+        old = prizes.load(prizes.DATA_DIR / "prizes-2026-12-22.json")
+        for make in (plan.first_letters, plan.spiral_chain):
+            with self.subTest(make.__name__):
+                grand, letters_only, before = make("PHerc0826"), make("PHerc0175A"), make("PHerc0826", snapshot=old)
+                for text in (grand, letters_only):
+                    self.assertIn("# The First Letters Prize is closed (announced by the organizers on 24 December 2026)",
+                                  "\n".join(text.splitlines()[:4]))
+                    self.assertNotIn(form, text)
+                    self.assertIn("tell nobody in public", text)
+                self.assertIn("2027 Grand Prize form is https://forms.gle/", grand)
+                self.assertIn("No open prize in this snapshot lists PHerc0175A", letters_only)
+                self.assertNotIn("Grand Prize form", letters_only)
+                # While the prize was open the plan named its form and said nothing of a closing.
+                self.assertIn(form, before)
+                self.assertNotIn("closed", before)
+        with self.assertRaisesRegex(ValueError, "is closed .* Its last eligible list: PHerc0125"):
+            plan.first_letters("PHerc1667")
+        with self.assertRaisesRegex(ValueError, r"2026-12-22 snapshot\. Eligible: PHerc0125"):
+            plan.first_letters("PHerc1667", snapshot=old)
+
     def test_plan_award_sentence_survives_an_entry_without_sources(self):
         # A snapshot entry missing its date or sources still gives the clean refusal, not a KeyError.
         import copy
@@ -346,7 +394,7 @@ class SpiralChainTest(unittest.TestCase):
     def test_hf_scan_reads_the_public_dataset(self):
         # PHerc0846B left First Letters on 24 Nov 2026; the 11 Nov snapshot still lists it, so its chain can be checked.
         text = plan.spiral_chain("PHerc0846B", snapshot=prizes.load(prizes.DATA_DIR / "prizes-2026-11-11.json"))
-        with self.assertRaisesRegex(ValueError, "not First Letters eligible in the 2026-12-22 snapshot"):
+        with self.assertRaisesRegex(ValueError, "not First Letters eligible in the 2026-12-24 snapshot"):
             plan.spiral_chain("PHerc0846B")
         self.assertIn("hf download SharpMeow/pherc0846b-lasagna --repo-type dataset", text)
         self.assertIn("tar -xf PHerc0846B-lasagna-pyramid-fix.tar", text)
@@ -507,6 +555,17 @@ class CliTest(unittest.TestCase):
             self.assertEqual(self.run_cli("run", "--root", tmp, "check", "x"), (0, "x: ok\n"))
             code, out = self.run_cli("run", "--root", tmp, "list")
             self.assertIn("planned", out)
+
+    def test_run_init_says_first_letters_is_closed_on_stderr_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for slug, scroll, says in (("a", "PHerc0826", True), ("b", "PHerc1447", False)):   # 1447: Grand Prize only
+                out, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    self.assertEqual(cli.main(["run", "--root", tmp, "init", slug, "--scroll", scroll,
+                                               "--question", "q", "--readout", "r"]), 0)
+                self.assertEqual(len(out.getvalue().splitlines()), 1)
+                self.assertEqual("The First Letters Prize is closed" in err.getvalue(), says, scroll)
+            self.assertEqual(ledger.load("a", Path(tmp))["first_letters_volume"], "20250821151701")
 
     def test_run_reports_a_corrupt_record_without_a_traceback(self):
         with tempfile.TemporaryDirectory() as tmp:

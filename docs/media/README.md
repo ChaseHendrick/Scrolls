@@ -37,6 +37,8 @@ Hard rule 1 still applies on top: no picture describes or hints at a possible fi
 
 Sourced fact: on https://scrollprize.org/prizes, read 18 October 2026, the Grand Prize lists 13 volumes (PHerc0125, 0191, 0211, 0257, 0268, 0358, 0800, 0813, 0826, 1203, 1218, 1447 and 1545), First Letters lists 21 (PHerc0125, 0175A, 0175B, 0191, 0211, 0257, 0268, 0306B, 0358, 0483A, 0483B, 0490A, 0490B, 0800, 0813, 0826, 0846A, 0846B, 1203, 1218 and 1545), and the title prize takes any scan of PHerc. Paris 4. That is the same list, with the same volume ids, as the snapshot `kit/data/prizes-2026-10-11.json`, which the checks read. A scroll named without its A or B part (PHerc0175 for PHerc0175A and PHerc0175B) counts as eligible.
 
+The organizers announced on 24 December 2026 that First Letters is over. That clears no scroll for public pictures: the snapshot `kit/data/prizes-2026-12-24.json` keeps the 16 volumes First Letters last listed, the checks still refuse them, and `tests/test_media.py` fails if one drops out.
+
 Interpretation: public open-data scrolls off those lists include PHerc0139, PHerc0172 (Scroll 5), PHerc0332 (Scroll 3), PHerc1667 (Scroll 4), PHerc. Paris 3 (Scroll 2) and PHerc0841. The live prize page wins over the snapshot: when the page changes, add a new `kit/data/prizes-DATE.json` (the newest is the one the checks use) and check this list again.
 
 ## How it is checked

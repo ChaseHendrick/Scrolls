@@ -125,7 +125,7 @@ Each command's `--help` line, its actions, its handler and the page that documen
 | `hardink` | none | `hardink.main` (in `kit/hardink.py`) | [ink3dsynth](ink3dsynth.md) | synthetic 3D ink training crops from ScrollSim Hard Cases layouts (folds, contacts, crushing) in ink3dsynth's format (crop, shard, check) |
 | `ink3daug` | none | `ink3daug._main` (in `kit/ink3daug.py`) | [ink3daug](ink3daug.md) | CT domain randomization for synthetic 3D crops at fixed voxels, labels unchanged (show, draw, shard) |
 | `doctor` | none | `cmd_doctor` | [doctor](doctor.md) | check GPU, disk, tools and villa paths |
-| `plan` | none | `cmd_plan` | [plan](plan.md) | print a First Letters run plan for an eligible scroll |
+| `plan` | none | `cmd_plan` | [plan](plan.md) | print an ink run plan for a scan on the last First Letters list |
 | `cost` | none | `cmd_cost` | [plan](plan.md) | estimate run cost in USD |
 | `find` | none | `find.cmd_find` (in `kit/find.py`) | [find](find.md) | everything public for one scroll: volumes, segments, predictions, center lines and Hugging Face matches |
 | `hopbench` | `refs`, `run` | `hopbench.cmd_hopbench` (in `kit/hopbench.py`) | [hopbench](hopbench.md) | planted-hop benchmark: does a surface prediction keep touching sheets apart on PHerc0139's hand-traced windings |
