@@ -54,7 +54,7 @@ class PyprojectTest(unittest.TestCase):
         # zarr 2 lacks create_array (kit shuffle, the zarr outputs): only zarr 3, which needs Python 3.11
         for extra in ("maps", "all"):
             (z,) = [r for r in extras[extra] if req_name(r) == "zarr"]
-            self.assertEqual(z.replace(" ", ""), "zarr>=3;python_version>='3.11'", extra)
+            self.assertEqual(z.replace(" ", ""), "zarr>=3,<3.5;python_version>='3.11'", extra)
 
     def test_console_scripts_exist_and_do_not_clash_with_autopipeline(self):
         scripts = self.project["scripts"]
