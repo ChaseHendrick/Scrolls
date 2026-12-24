@@ -56,7 +56,7 @@ Then:
 1. **Tell nobody in public.** No commit, push, tweet, Discord post, issue or PR that shows or describes it. This repository is public.
 2. Re-run with a second checkpoint seed and the reverse depth direction. Check a held-out region. Make sure the region does not overlap any training data.
 3. Assemble what the prize page asks for ([`prizes.md`](prizes.md)): tifxyz mesh with flattening, a programmatic image with a 1 cm scale bar and letter sizes, row annotations that do not cover letters, methodology and reproduction steps, false-positive mitigation, held-out validation.
-4. Submit through the official form, or by email for the Grand Prize. Make sure you are registered on the Discord.
+4. Submit through the official form of a prize that is still open; [`prizes.md`](prizes.md#summary) links them. First Letters closed on 24 December 2026. Grand Prize entries now go through a form, not by email. Make sure you are registered on the Discord.
 5. `python -m kit run status p0826-a submitted --note "form sent YYYY-MM-DD"`.
 
 ## 4. Published

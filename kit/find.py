@@ -133,6 +133,8 @@ def eligible_volumes():
         for v in re.findall(r"\b\d{14}\b", json.dumps(p)):
             out.setdefault(v, [])
             name = p.get("title") or p.get("id")
+            if name and prizes.closed(p):
+                name += f" (closed {prizes.closed(p)['date']})"
             if name and name not in out[v]:
                 out[v].append(name)
     return out

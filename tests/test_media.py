@@ -116,6 +116,23 @@ class LabelTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(common.MediaError):
             common.prize_scrolls(tmp)
 
+    def test_closing_first_letters_clears_no_scroll_for_public_pictures(self):
+        # First Letters closed on 24 Dec 2026. Every scroll and volume it listed on 22 Dec stays refused by each check
+        # that reads the newest snapshot, whatever the prize's status. Take a scroll off only by a decision, not
+        # because its prize closed.
+        from kit import atlas, prizes, scroll2ink, vxsummary
+        old = prizes.find(prizes.load(prizes.DATA_DIR / "prizes-2026-12-22.json"), "first-letters-2027")["eligible"]
+        self.assertEqual(len(old), 16)
+        table, lists, blocked = common.prize_scrolls()[0], atlas.prize_lists(), vxsummary._eligible()
+        for e in old:
+            with self.subTest(e["scroll"]):
+                self.assertTrue(common.eligible_prizes(e["scroll"], table))
+                self.assertTrue(common.eligible_prizes(e["volume"], table))
+                self.assertTrue(common.real_data_problems(real(e["scroll"]), table))
+                self.assertTrue(atlas.lists_for(e["scroll"], e["volume"], lists))
+                self.assertTrue(vxsummary._is_eligible(e["scroll"], blocked))
+                self.assertTrue(scroll2ink.eligible_prizes(e["scroll"]))
+
     def test_a_sidecar_is_checked_against_the_rule(self):
         self.assertEqual(common.public_problems(sidecar(GOOD)), [])
         self.assertEqual(common.public_problems(sidecar(REAL)), [])

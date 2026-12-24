@@ -1,6 +1,6 @@
-# plan: print a First Letters run plan for one eligible scroll, and price a run
+# plan: print an ink run plan for a scan on the last First Letters list, and price a run
 
-`python -m kit plan SCROLL` prints the official First Letters commands for one eligible scroll without running them, `--spiral` prints a large-surface chain from public inputs (center line, lasagna field, villa's spiral fit, render, Ink Lens), and `python -m kit cost` adds up a run's dollars.
+`python -m kit plan SCROLL` prints the official ink detection commands for one scan on the last list of the First Letters Prize (closed 24 December 2026) without running them, `--spiral` prints a large-surface chain from public inputs, and `python -m kit cost` adds up a run's dollars.
 
 | Field | Value |
 | --- | --- |
@@ -22,7 +22,7 @@
 
 ## What it does
 
-The organizers' ink detection tutorial ([scrollprize.org/tutorial5](https://scrollprize.org/tutorial5)) shows how to render a traced papyrus surface into a surface volume (a stack of images at depths above and below the surface) and run villa's ink model on it. `kit plan SCROLL` prints that workflow as a commented shell script, filled in for one scroll that is First Letters eligible in the prize snapshot: the scroll's volume id, its zarr path in the open-data bucket and its voxel size come from `kit/data/prizes-2026-12-22.json` ([prizes](prizes.md)). It prints and never runs anything. The commands were copied from the tutorial at villa commit `e0bbb8b`, checked 2026-10-06; paths and flags change upstream, so the tutorial wins when a printed command fails.
+The organizers' ink detection tutorial ([scrollprize.org/tutorial5](https://scrollprize.org/tutorial5)) shows how to render a traced papyrus surface into a surface volume (a stack of images at depths above and below the surface) and run villa's ink model on it. `kit plan SCROLL` prints that workflow as a commented shell script, filled in for one scroll on the First Letters list of the prize snapshot: the scroll's volume id, its zarr path in the open-data bucket and its voxel size come from `kit/data/prizes-2026-12-24.json` ([prizes](prizes.md)). The organizers announced on 24 December 2026 that the First Letters Prize is over. The snapshot keeps the last list, so the plan still prints for those 16 scrolls; its second line says the prize is closed, and the next whether the 2027 Grand Prize lists the scan. It prints and never runs anything. The commands were copied from the tutorial at villa commit `e0bbb8b`, checked 2026-10-06; paths and flags change upstream, so the tutorial wins when a printed command fails.
 
 The plan, in order:
 
@@ -31,7 +31,7 @@ The plan, in order:
 - **1b. A labeled check:** PHerc0139 w045 with `kit fetch w045`, inference in both depth directions, and [rowscore](rowscore.md) with the reverse map as the control. w045 is unseen by v8in (Youssef Nader's community ink model) but not held out from `ink_9um`, which trained on its 2.4 um render ([log](../logs/2026-10-08-w045-not-held-out.md)); PHerc0841 is the held-out test for these readers, possibly except Hecate ([log](../logs/2026-10-09-pherc0841-hecate.md)).
 - **Surface checks** before rendering a target: tifxyz-doctor and windcheck (community tools that read the traced surface only).
 - **2. The target:** grow a surface in VC3D, render it the same way as the control, and run inference in both depth directions; then a block for v8in, which reads 24 layer TIFFs instead of a zarr.
-- **3. Rules before looking:** write the readout rule first (`kit run init`), `set -o pipefail`, compare forward and reverse depth, triage with rowscore. **4.** If letters appear: tell nobody in public, follow [WORKFLOW.md](../WORKFLOW.md), and the First Letters submission form.
+- **3. Rules before looking:** write the readout rule first (`kit run init`), `set -o pipefail`, compare forward and reverse depth, triage with rowscore. **4.** If something looks like letters: tell nobody in public and follow [WORKFLOW.md](../WORKFLOW.md); the plan names the 2027 Grand Prize form when that prize lists the scan, and no First Letters form.
 
 `kit cost` is separate arithmetic: GPU hours times the GPU rate, plus CPU hours times the CPU rate, plus a flat storage or egress amount, rounded to cents. It holds no prices of its own.
 
@@ -39,14 +39,15 @@ What its output is not: a plan is a list of commands, not evidence. A map made b
 
 ## When to use it
 
-- Before a First Letters run, to get the command sequence with the right volume paths and voxel size for the scroll.
+- Before a run that looks for ink on one of the 16 scans First Letters last listed, to get the command sequence with the right volume paths and voxel size. Ten of them are also on the 2027 Grand Prize list.
 - To set up the w035 control on a new machine (steps 0 and 1), as [start-here.md](../start-here.md) does on day 2.
 - On an Apple Silicon Mac, with `--mac`, for the VC3D.app and MPS setup.
 - `kit cost`: for a quick dollar figure from hours and rates, such as a line in a run spec or the amount for `kit run cost`.
 
 Do not use it:
 
-- On a scroll that is not First Letters eligible: it refuses. For a Grand Prize-only scroll such as PHerc1447, or a labeled public segment such as PHerc0841, follow the tutorial directly or use [mac-w045](mac-w045.md) for the labeled benchmarks.
+- To enter the First Letters Prize: it closed on 24 December 2026.
+- On a scroll that is not on the last First Letters list: it refuses. For a Grand Prize-only scroll such as PHerc1447, or a labeled public segment such as PHerc0841, follow the tutorial directly or use [mac-w045](mac-w045.md) for the labeled benchmarks.
 - As a pipeline that runs: it only prints. The [autopipeline](autopipeline.md) release runs villa end to end.
 - For Modal prices, rates and budgets: use the Modal calculator, `python -m kit.cloudcost` ([cloudcost](cloudcost.md)).
 - To record what a run cost: `kit run cost` writes it to the experiment ledger ([run-ledger](run-ledger.md)); `kit run local` records local time and electricity ([run-local](run-local.md)).
@@ -96,7 +97,7 @@ Z0=2000 Z1=4000 bash work/pherc0826-spiral.sh      # stops at step 9 until you s
 | 7 | tifxyz-doctor and windcheck on the surface | as the ink plan |
 | 8 | Write the readout rule (`kit run init`) and check the reader never trained on your area | hard rule 3 |
 | 9 | `vc_render_tifxyz` of a 1024 px region at `X`, `Y` (28 layers, `--flip-normals`), then `spaces/ink-lens/inklens.py run --box X Y 1024 1024 --local` on the same region | [ink-lens](ink-lens.md) |
-| 10 | If letters appear: tell nobody in public, then the submission form | WORKFLOW.md |
+| 10 | If something looks like letters: tell nobody in public, then the 2027 Grand Prize form when that prize lists the scan | WORKFLOW.md |
 
 Status: no run of the whole chain has passed yet, and nothing yet shows that step 5 alone, a fit from the lasagna field and center line, lands on the sheets rather than between them; step 7 is where you find out. Each command was read from the code at the pinned commits, the printed scripts pass `bash -n`, villa's own spec parser accepts both `spiral-scroll.json` forms, the fit overrides parse as JSON after the shell fills in the window, and `aws s3 sync --dryrun` of step 2 selects only the root metadata and level 2 (103,569 files for PHerc0826's `nx`, 24 Oct 2026). The fit, the flatten, the render and the Ink Lens call were not run here. Users pay for their own compute: a spiral fit needs a CUDA GPU for villa's Triton kernels.
 
@@ -119,7 +120,7 @@ usage: python -m kit plan [-h] [--batch BATCH] [--mac] [--spiral] scroll
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `scroll` | required | The scroll, in any spelling `normalize_scroll` accepts (`PHerc0826`, `PHerc. 826`, `pherc 826`). It must be in the snapshot's First Letters list, or the command refuses with exit code 2 |
+| `scroll` | required | The scroll, in any spelling `normalize_scroll` accepts (`PHerc0826`, `PHerc. 826`, `pherc 826`). It must be in the snapshot's First Letters list, which since 24 December 2026 is the last list of a closed prize, or the command refuses with exit code 2 |
 | `--batch BATCH` | none (4, or 1 with `--mac`) | The `--batch-size` printed in every villa inference command. Not checked: 0 or a negative number is printed as given |
 | `--mac` | off | Print the Apple Silicon setup (VC3D.app's tools on `PATH`, uv and awscli from Homebrew, an MPS check, the PR #1865 branch for GPU inference), use batch 1 unless `--batch` is given, and add `--device mps` to the v8in commands |
 | `--spiral` | off | Print the large-surface chain (The large-surface chain, above) instead of the ink plan; `--batch` and `--mac` are ignored |
@@ -162,7 +163,7 @@ chain = plan.spiral_chain("PHerc0826")               # the --spiral chain as one
 | Input | Format | Notes |
 | --- | --- | --- |
 | `scroll` | A scroll name | Matched after `normalize_scroll`: upper case, spaces and dots removed, digits zero-padded to 4 |
-| The prize snapshot | `kit/data/prizes-2026-12-22.json` through `prizes.load()` | Gives the eligible list, each scroll's `volume`, `zarr` and `voxel_um`, the `awarded` list, and the First Letters `submit` form URL |
+| The prize snapshot | `kit/data/prizes-2026-12-24.json` through `prizes.load()` | Gives the First Letters list, each scroll's `volume`, `zarr` and `voxel_um`, the `awarded` list, whether the prize is `closed`, and the `submit` form URL to name: the Grand Prize's when First Letters is closed and the Grand Prize lists the scan |
 | `kit/data/spiral-inputs-2026-10-24.json` | JSON | For `--spiral`: per eligible scan the volume, its slice count and the two catalog properties from the open data's `metadata.json`, and its lasagna source (`bucket` prefix or Hugging Face `dataset`), all read 24 Oct 2026; every store's level 2 is a 4x downsample by its own `.zattrs` |
 | `kit cost` numbers | Floats | Hours and USD per hour; no unit conversion, no currency other than USD |
 
@@ -197,7 +198,8 @@ Two things the printed script leaves to you: the target step prints the seed-42 
 | --- | --- | --- |
 | `usage: ...` then `error: ...` on stderr, exit code 2 | A missing or wrong argument, such as `cost` without `--gpu-hours`, or `argument --gpu-hours: invalid float value: 'abc'` | Check the command against Commands and options |
 | `SCROLL is not First Letters eligible in the 2026-10-11 snapshot. Eligible: NAMES` on stderr, exit code 2 | The scroll is not in the snapshot's First Letters list: a typo, a scroll that was never eligible (PHerc1667), or one that is Grand Prize only (PHerc1447) | Check the name against `python -m kit prizes`; for other scrolls follow the tutorial directly |
-| `SCROLL is not First Letters eligible in the 2026-10-11 snapshot. Its First Letters prize was awarded on DATE (SOURCE). Eligible: NAMES`, exit code 2 | The scroll's prize was already awarded (PHerc0343, 2026-10-08) | Pick an eligible scroll; read the live page for the current terms |
+| The same refusal ending `The First Letters Prize is closed (SOURCE) and takes no more entries. Its last eligible list: NAMES`, exit code 2 | The same, from a snapshot that marks the prize closed (24 December 2026 on) | The same |
+| `SCROLL is not First Letters eligible in the 2026-10-11 snapshot. Its First Letters prize was awarded on DATE (SOURCE). Eligible: NAMES`, exit code 2 | The scroll's prize was already awarded (PHerc0343, 2026-10-08) | Pick a scroll on the list |
 | `... awarded on an unrecorded date (no source recorded) ...` | A snapshot's `awarded` entry has no `date` or `sources` | Fill them in the snapshot |
 | `KeyError: 'first-letters-2027'` and a traceback | `first_letters` was given a snapshot without the First Letters prize | Pass a full snapshot, or none |
 | `$-2.00`, `$nan` or `$inf` from `cost`, exit code 0 | `cost` does not check its numbers | Give non-negative, finite hours and rates |
@@ -212,7 +214,7 @@ Two things the printed script leaves to you: the target step prints the seed-42 
 1. `first_letters` loads the snapshot (or takes the one given) and looks the scroll up with `prizes.eligible_entry` in `first-letters-2027`. When it is not there, it builds the `ValueError` message from the eligible names and, if the scroll is in the prize's `awarded` list, the award's date and first source.
 2. It takes the snapshot's own spelling of the scroll, makes the slug by lower-casing it, and sets the batch to `--batch`, or 1 with `--mac`, or 4.
 3. When the scroll's voxel size differs from `NATIVE_UM = 9.362` by more than 0.1 um (the 8.64 um scans), it adds `RESAMPLE_NOTE`: `ink_9um` was trained near 9.36 um, and a published run on PHerc0800 also tried resampling to 9.362 um.
-4. It joins the fixed templates in order, `SETUP` or `SETUP_MAC`, `CONTROL`, `HELD_OUT`, `QA`, `TARGET`, `V8IN` and `RULES`, filling in the batch, slug, volume id, zarr name, voxel size, the data browser link (`prizes.DATA_BROWSER` plus the scroll) and the First Letters form.
+4. It joins the fixed templates in order, `SETUP` or `SETUP_MAC`, `CONTROL`, `HELD_OUT`, `QA`, `TARGET`, `V8IN` and `RULES`, filling in the batch, slug, volume id, zarr name, voxel size, the data browser link (`prizes.DATA_BROWSER` plus the scroll) and the form to name. When the snapshot marks First Letters closed, two comment lines after the first say so.
 5. Settings fixed in the templates: render `--scale 1 --group-idx 0 --num-slices 28 --cache-gb 16 --voxel-unit micrometer --flip-normals`; inference `--overlap 0.5 --blend-mode hann`, with `--direction both` for w045 and the target. `--flip-normals` puts the layers in the team's order; without it the forward and reverse maps swap (pscamillo's eligible-mesh maps, corrected 2026-09-15, as the template says).
 6. `spiral_chain` takes the same eligible entry, looks up its row in the inputs file (refusing a volume mismatch), and joins `SPIRAL_HEAD`, the bucket or Hugging Face lasagna block, `SPIRAL_FIT` (with `spiral_spec` and `SPIRAL_OVERRIDES`), `SPIRAL_QA`, `SPIRAL_RULES`, `SPIRAL_INK` and `SPIRAL_AFTER`. villa is pinned to `VILLA_SPIRAL` (`e2254eb`, 23 Oct 2026), the commit the commands were read from.
 7. `cost` returns `round(gpu_hours * rate_per_hour + cpu_hours * cpu_rate + storage_usd, 2)`, and `cmd_cost` prints it as `$` plus two decimals.
@@ -237,10 +239,11 @@ Printing is cheap: measured 2026-10-16 in a 4-core Xeon cloud container, `plan` 
 python -m unittest tests.test_kit.PlanTest tests.test_kit.SpiralChainTest tests.test_kit.CliTest -v
 ```
 
-`PlanTest` (10 tests) checks the control, the resolved target path, `--batch-size`, `--direction both` and the privacy line; the resampling note for an 8.64 um scan (PHerc0800); the Mac setup; the w045 check before the target, the surface checks, v8in and `--flip-normals`; the Hecate caveat; the `kit fetch` short names; the refusal of PHerc1667 and PHerc0343, with the award sentence only for the awarded scroll and a clean refusal when an award entry lacks its date and sources; and `cost(6.5, 1.10) == 7.15`; and that every render passes the bucket URL as `--volume`. `SpiralChainTest` (8 tests) checks that the inputs file covers exactly the snapshot's eligible volumes, the chain's steps in order with the villa commit, the level-2 include, the whole-scan default window and the fit overrides; the Hugging Face path; villa's sense rule and the `SENSE` stop for unknown volumes; that the fit uses no input but the lasagna field and center line; the refusals; and that all 21 chains pass `bash -n`. `CliTest` checks that `plan PHerc1667` exits with code 2. They do not run any printed command, check the commands against villa's current tutorial, or test `--batch` values or `cost`'s command line.
+`PlanTest` (12 tests) checks the control, the resolved target path, `--batch-size`, `--direction both` and the privacy line; the resampling note for an 8.64 um scan (PHerc0800); the Mac setup; the w045 check before the target, the surface checks, v8in and `--flip-normals`; the Hecate caveat; the `kit fetch` short names; the refusal of PHerc1667 and PHerc0343, with the award sentence only for the awarded scroll and a clean refusal when an award entry lacks its date and sources; and `cost(6.5, 1.10) == 7.15`; that every render passes the bucket URL as `--volume`; and that both plans say First Letters is closed and name no form for it, while a plan from the 22 December snapshot still names it. `SpiralChainTest` (8 tests) checks that the inputs file covers exactly the snapshot's eligible volumes, the chain's steps in order with the villa commit, the level-2 include, the whole-scan default window and the fit overrides; the Hugging Face path; villa's sense rule and the `SENSE` stop for unknown volumes; that the fit uses no input but the lasagna field and center line; the refusals; and that all 21 chains pass `bash -n`. `CliTest` checks that `plan PHerc1667` exits with code 2. They do not run any printed command, check the commands against villa's current tutorial, or test `--batch` values or `cost`'s command line.
 
 ## History
 
+- 2026-12-24: the First Letters Prize is closed: both plans say so, name the 2027 Grand Prize form when that prize lists the scan, and no longer print the First Letters form ([prizes](prizes.md#history)).
 - 2026-10-24: `--spiral`, the large-surface starter chain for every eligible scan from public pieces, with `kit/data/spiral-inputs-2026-10-24.json` ([PR #184](https://github.com/ChaseHendrick/Scrolls/pull/184)).
 - 2026-10-24: the renders pass the bucket URL as `--volume`, since villa `e2254eb` refuses a local `--volume` beside a different `--remote-url` ([PR #207](https://github.com/ChaseHendrick/Scrolls/pull/207)).
 

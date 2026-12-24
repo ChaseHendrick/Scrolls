@@ -1,4 +1,4 @@
-"""Print a First Letters run plan for one eligible scroll.
+"""Print an ink run plan for a scan on the last First Letters list.
 
 The commands are copied from the official ink detection tutorial
 (https://scrollprize.org/tutorial5, villa commit e0bbb8b, checked 2026-10-06). This
@@ -8,6 +8,9 @@ tutorial as the authority when a command fails.
 `spiral_chain` prints the large-surface route instead: a public center line, a public lasagna
 field, villa's spiral fit and flattening, a region render and an Ink Lens check, read from
 villa's spiral-fitting code at VILLA_SPIRAL (checked 2026-10-24).
+
+The First Letters Prize closed on 24 December 2026. The steps are still a way to look for ink on one scan, so both
+plans still print; when the snapshot marks the prize closed they say so and name no First Letters form.
 """
 
 import json
@@ -154,6 +157,21 @@ RULES = """\
 """
 
 
+def _entry_route(snapshot, scroll):
+    """(comment lines on a closed prize, where a result could go) for a plan on ``scroll``: no lines and the First
+    Letters form while that prize is open, else a note and the Grand Prize form when that prize lists the scan."""
+    letters = prizes.find(snapshot, "first-letters-2027")
+    if not prizes.closed(letters):
+        return "", letters["submit"]
+    if prizes.eligible_entry(snapshot, scroll, "grand-prize-2027"):
+        use = f"{scroll} is also on the 2027 Grand Prize list, which asks for the whole scroll"
+        submit = "First Letters is closed; the 2027 Grand Prize form is " + prizes.find(snapshot, "grand-prize-2027")["submit"]
+    else:
+        use = f"No open prize in this snapshot lists {scroll}"
+        submit = "First Letters is closed and no open prize lists this scan, so ask the organizers first"
+    return f"# {prizes.closed_note(letters)}\n# The method below is unchanged. {use}.\n", submit
+
+
 def first_letters(scroll, batch=None, snapshot=None, mac=False):
     snapshot = snapshot or prizes.load()
     entry = prizes.eligible_entry(snapshot, scroll)
@@ -166,7 +184,9 @@ def first_letters(scroll, batch=None, snapshot=None, mac=False):
         if won:
             source = (won[0].get("sources") or ["no source recorded"])[0]
             why = f" Its First Letters prize was awarded on {won[0].get('date', 'an unrecorded date')} ({source})."
-        raise ValueError(f"{scroll} is not First Letters eligible in the {snapshot['checked']} snapshot.{why} Eligible: {names}")
+        shut = prizes.closed_note(letters)
+        which = f"{shut} Its last eligible list" if shut else "Eligible"
+        raise ValueError(f"{scroll} is not First Letters eligible in the {snapshot['checked']} snapshot.{why} {which}: {names}")
     canonical = entry["scroll"]
     slug = canonical.lower()
     if batch is None:
@@ -174,10 +194,10 @@ def first_letters(scroll, batch=None, snapshot=None, mac=False):
     resample = ""
     if abs(entry["voxel_um"] - NATIVE_UM) > 0.1:
         resample = RESAMPLE_NOTE.format(voxel=entry["voxel_um"])
-    submit = prizes.find(snapshot, "first-letters-2027")["submit"]
+    note, submit = _entry_route(snapshot, canonical)
     return "\n".join([
         f"# First Letters plan for {canonical} (prize snapshot {snapshot['checked']}; check scrollprize.org/prizes first)",
-        "",
+        note,
         SETUP_MAC if mac else SETUP,
         CONTROL.format(batch=batch),
         HELD_OUT.format(batch=batch),
@@ -213,7 +233,7 @@ REGION_PX = 1024
 SPIRAL_HEAD = """\
 # First Letters large-surface chain for {scroll}: center line, lasagna field, spiral fit, flatten, render, Ink Lens
 # (prize snapshot {checked}, inputs read {inputs_checked}; check scrollprize.org/prizes first)
-# Status: experimental. Not yet run end to end, and the fit settings are not yet shown to keep the surface
+{closed}# Status: experimental. Not yet run end to end, and the fit settings are not yet shown to keep the surface
 #   on one sheet: read step 7's surface checks before you trust a render. Each command was read from the tool's code or page at the pinned commits;
 #   an upstream change can break one, and then the tool's own docs win.
 # Needs: git, uv, the AWS CLI or the hf CLI, a VC3D build (vc_render_tifxyz on PATH), this Scrolls checkout
@@ -286,7 +306,7 @@ SPIRAL_RULES = """\
 # 8. Before any ink model runs on the surface:
 #    - Write your readout rule in experiments/{slug}/run.json (python -m kit run init): the region, the
 #      reader, and what counts as a pass. Pick the region from the geometry, not from an ink map.
-#    - First Letters needs an ink model that never trained on your area: check each reader's training list.
+#    - A prize entry needs an ink model that never trained on your area: check each reader's training list.
 """
 
 SPIRAL_INK = """\
@@ -365,9 +385,9 @@ def spiral_chain(scroll, snapshot=None, inputs=None):
         fit = fit.replace('cat > "$DS/spiral-scroll.json"', sense_line + 'cat > "$DS/spiral-scroll.json"', 1)
     lh = row.get("left_handed_coordinates")
     flip = "--flip-normals" if lh is False else "# --flip-normals when left_handed_coordinates is false (villa)"
-    submit = prizes.find(snapshot, "first-letters-2027")["submit"]
+    note, submit = _entry_route(snapshot, canonical)
     return "\n".join([
-        SPIRAL_HEAD.format(scroll=canonical, checked=snapshot["checked"], inputs_checked=inputs["checked"],
+        SPIRAL_HEAD.format(scroll=canonical, checked=snapshot["checked"], inputs_checked=inputs["checked"], closed=note,
                            slug=slug, slices=row["slices"], villa=VILLA_SPIRAL, volume=entry["volume"]),
         lasagna,
         fit,

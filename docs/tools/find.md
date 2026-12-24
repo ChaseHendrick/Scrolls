@@ -23,7 +23,7 @@
 
 What exists for a scroll is spread over the open-data bucket (volumes, segments, `representations/predictions/`), the data browser, Hugging Face (community datasets and Spaces) and our center lines dataset. People on the Discord ask where a scroll's surface predictions or umbilicus are, and which volume a segment was traced on. `find` puts it on one screen:
 
-- every volume of the scroll: id, voxel size, shape (z y x), license, whether it has been superseded, and which open prizes name it (from kit's dated prize snapshot, [prizes](prizes.md));
+- every volume of the scroll: id, voxel size, shape (z y x), license, whether it has been superseded, and which prizes name it, a closed one marked `(closed DATE)` (from kit's dated prize snapshot, [prizes](prizes.md));
 - how many segments it has, per original volume;
 - every folder under `SCROLL/representations/` in the bucket: surface, lasagna and fiber predictions, umbilicus files;
 - the center lines in `SharpMeow/vesuvius-center-lines` for that scroll;
@@ -70,7 +70,7 @@ PHerc0175A
   bucket: https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0175A/   browser: https://scrollprize.org/data_browser/
 ```
 
-`find PHerc0139` listed 10 volumes (one marked `superseded by 20260930100252`), 39 segments all on `20260102150214`, two fiber runs, one lasagna run, four surface predictions and one umbilicus file. `cite PHerc0139` printed lines such as:
+Since 24 December 2026 the first line ends `prize: First Letters (closed 2026-12-24)`. `find PHerc0139` listed 10 volumes (one marked `superseded by 20260930100252`), 39 segments all on `20260102150214`, two fiber runs, one lasagna run, four surface predictions and one umbilicus file. `cite PHerc0139` printed lines such as:
 
 ```
 PHerc0139 volume 20250728140407-9.362um-1.2m-113keV-masked.zarr: Vesuvius Challenge open data, CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/)
@@ -196,6 +196,7 @@ Seconds and a few hundred kilobytes of listings. Nothing to rent.
 
 ## History
 
+- 2026-12-24: a prize the snapshot marks closed is named as `(closed DATE)` ([prizes](prizes.md#history)).
 - 2026-10-23: added `find` and `cite` (`3376687`).
 
 ## Related

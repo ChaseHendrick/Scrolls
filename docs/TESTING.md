@@ -36,7 +36,7 @@ CI ([`.github/workflows/check.yml`](../.github/workflows/check.yml)) runs the te
 
 | Test | Pins |
 | --- | --- |
-| `PrizeSnapshotTest` | Totals and tiers, 13 Grand Prize and 21 First Letters volumes on the 11 Oct 2026 snapshot, the 6 Oct file still has 22 including PHerc0343 and a maximum of 10, PHerc1447 stays on the Grand Prize and off First Letters, every volume resolved to an S3 Zarr name, scroll-name normalization, deadline arithmetic |
+| `PrizeSnapshotTest` | Totals and tiers, 13 Grand Prize and 21 First Letters volumes on the 11 Oct 2026 snapshot, the 6 Oct file still has 22 including PHerc0343 and a maximum of 10, PHerc1447 stays on the Grand Prize and off First Letters, every volume resolved to an S3 Zarr name, scroll-name normalization, deadline arithmetic, and First Letters marked and printed as closed from the 24 Dec 2026 snapshot, which keeps every volume of the 22 Dec file |
 | `DoctorTest` | `nvidia-smi` parsing, the 12 GB threshold, Apple Silicon reported as a path not a failure, memory rounding, villa checkout detection |
 | `PlanTest` | Mac setup (VC3D.app tools, MPS check, PR branch, batch 1), control segment present, resolved target path, `--direction both`, privacy instruction, 8.64 µm resampling note, rejection of ineligible scrolls, cost arithmetic against bnleft's published A10 figure |
 | `LedgerTest` | Readout hash and tamper detection, legal transitions, candidate cannot go public before `--announced`, null can, costs, slug safety |
@@ -47,4 +47,4 @@ CI ([`.github/workflows/check.yml`](../.github/workflows/check.yml)) runs the te
 
 ## When the snapshot changes
 
-Add a new `kit/data/prizes-YYYY-MM-DD.json`, point `prizes.SNAPSHOT` at it, and update the counts in the tests in the same commit. Keep the old snapshot for history.
+Add a new `kit/data/prizes-YYYY-MM-DD.json`, point `prizes.SNAPSHOT` at it, and update the counts in the tests in the same commit. Keep the old snapshot for history. When a prize closes, give it a `closed` entry and keep its last eligible list, which the public media rule reads.

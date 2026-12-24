@@ -25,6 +25,8 @@ A skill is a Markdown file of instructions that Claude Code loads when its descr
 
 Its main job is to keep the repository's hard rules in the agent's path at the moment they matter: the readout rule is written before anyone looks at target output (the preregistration rule), a GPU job or a long CPU job goes to Modal, through a written run spec when the session cannot run Modal itself (a Claude cloud session can, after `pip install 'modal[api-proxy-support]'`, Chase's sign-in and an allow rule; the Modal rule), local runs are wrapped in `python -m kit run local` so their cost reaches the ledger, and a possible finding is marked `candidate` and then not committed, pushed or described anywhere public (the no-findings rule).
 
+Since 24 December 2026 step 1 also says that First Letters is closed, so an agent does not propose an entry for it.
+
 It also routes target work out of this repository. This repository is public; a run on an eligible scroll without public labels belongs in the private workbench repository, and steps 3 to 5 are done from that checkout. Here the skill runs only public labeled benchmarks (PHerc0841, w045, w035) and generic tools.
 
 It runs nothing by itself and makes no claim. An ink map a session produces is model output, not a reading, and the skill never lets an agent mark a run `published --announced` without the official announcement URL from the user.
@@ -49,7 +51,7 @@ In Claude Code, from the repository root:
 ```bash
 # type in the Claude Code prompt:
 /scroll-session
-# or ask for prize work ("let's try a First Letters run"); the description makes Claude load it.
+# or ask for prize work ("let's look for ink on a scan"); the description makes Claude load it.
 # Step 1 then runs:
 head -40 docs/HANDOFF.md
 python -m kit prizes
@@ -87,7 +89,7 @@ The skill has no options of its own. Its front matter, which Claude Code reads t
 | Front matter key | Value |
 | --- | --- |
 | `name` | `scroll-session` |
-| `description` | "Start or continue Vesuvius Challenge work in this repo: check prizes, check the machine, plan a First Letters run, record it in the ledger. Use when the user wants to attempt a prize, run the pipeline, or log results. Never use it to publish, describe or commit a possible finding." |
+| `description` | "Start or continue Vesuvius Challenge work in this repo: check prizes, check the machine, plan an ink run, record it in the ledger. Use when the user wants to attempt a prize, run the pipeline, or log results. Never use it to publish, describe or commit a possible finding." |
 
 ### The steps and the commands they run
 
@@ -166,6 +168,7 @@ Not applicable: no test reads `SKILL.md`. The tools it calls have their own test
 
 ## History
 
+- 2026-12-24: step 1 says that First Letters is closed, and the description offers an ink run instead of a First Letters run ([prizes](prizes.md#history)).
 - 2026-10-13: step 1 reads the top 40 lines of the one handoff, and step 5 updates its open items (`fbd5a9e`, [PR #54](https://github.com/ChaseHendrick/Scrolls/pull/54)).
 - 2026-10-09: target runs move to the private repository; step 4 sends GPU and long CPU jobs to Modal through a run spec, and local jobs run under `python -m kit run local` (`3ba683f`, merged in [PR #37](https://github.com/ChaseHendrick/Scrolls/pull/37)).
 - 2026-10-06: first version (`2daee8e`).

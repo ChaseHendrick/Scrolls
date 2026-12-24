@@ -6,8 +6,8 @@ Sources, all public, read over anonymous HTTPS, nothing posted:
                   segments, predictions, licenses)
   the listing     S3 ListObjectsV2 of the bucket: each sample's `SAMPLE/volumes/` folder, which also finds a volume
                   that is in the bucket but not (or no longer, or not yet) in metadata.json
-  prizes          https://scrollprize.org/prizes (live page; a volume id named there is eligible) and the dated
-                  snapshot kit/data/prizes-*.json (which prize names it)
+  prizes          https://scrollprize.org/prizes (live page) and the dated snapshot kit/data/prizes-*.json (which
+                  prize names it); a volume id named by either is eligible
 
 The bucket is the only data source. A volume whose catalog entry points elsewhere (the 2023 scans served from another
 host) is kept in the catalog as "outside-bucket" unless the listing finds it in the bucket, and is never fetched from
@@ -233,7 +233,8 @@ def build(cat, bucket_listing, snapshot=None, live_html=None, checked=None):
                          "prizes_snapshot": sorted(snap.get(vid, [])),
                          "prize_live": (vid in live) if live is not None else None, "era": "listing-only"})
     for r in rows:
-        r["prize_eligible"] = bool(r["prize_live"]) if r["prize_live"] is not None else bool(r["prizes_snapshot"])
+        # Either source is enough: a closed prize may leave the live page, and its last list stays in the snapshot.
+        r["prize_eligible"] = bool(r["prize_live"]) or bool(r["prizes_snapshot"])
     have = {r.get("scan_id") for r in rows}
     orphans = []
     for sid, s in sorted(samples.items()):

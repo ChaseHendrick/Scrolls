@@ -1,4 +1,4 @@
-# State of play (checked 2026-10-06; awards and prizes updated 2026-12-22)
+# State of play (checked 2026-10-06; awards and prizes updated 2026-12-24)
 
 The tables of attempts and tools below were assembled in October 2026 and are not kept current; the award rows are. For today's prizes, money and eligible scrolls, read [prizes.md](prizes.md).
 
@@ -22,6 +22,7 @@ What has been read, what has been tried, and who has been paid. Read this before
 | 24 Nov 2026 | $50k First Letters prizes for both halves of PHerc. 846: 846A to Jeff Chen and David Chen, 846B to Brian Koenders. First Letters then offered at most 5 more scrolls | [Substack](https://scrollprize.substack.com/p/both-halves-of-pherc-846-give-up), [villa #2675](https://github.com/ScrollPrize/villa/pull/2675) |
 | 1 Dec 2026 | New $150k 3D Ink Detection Prize, due 10 Jan 2027: ink found directly in CT crops of at most 2.5 mm, no segmentation | [prizes](https://scrollprize.org/prizes#3d-ink-detection-prize), [villa #2830](https://github.com/ScrollPrize/villa/pull/2830) |
 | 17 Dec 2026 | $50k First Letters prize for PHerc. 358 to the Greek Library Team (Jules Deret, Thibault Wagret and Luc Pommeret). First Letters now offers at most 4 more scrolls | [Substack](https://scrollprize.substack.com/p/first-letters-discovered-in-pherc) |
+| 24 Dec 2026 | The organizers announced that the First Letters Prize is over. The prize's submission form was closed when read on 24 December 2026. | [form](https://forms.gle/TM5ao8GwC2mDrdLk9) |
 
 An organizer note on AI: an autonomous agent swarm adapted from karpathy/autoresearch "nearly doubled the validation Dice score (computed on pseudo-labels) on PHerc. 1667 while training only on PHerc. 139 data" ([open problems, section 5](https://scrollprize.org/2026_open_problems)).
 

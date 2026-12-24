@@ -2,7 +2,7 @@
 name: scroll-session
 description: >
   Start or continue Vesuvius Challenge work in this repo: check prizes, check the
-  machine, plan a First Letters run, record it in the ledger. Use when the user wants
+  machine, plan an ink run, record it in the ledger. Use when the user wants
   to attempt a prize, run the pipeline, or log results. Never use it to publish,
   describe or commit a possible finding.
 ---
@@ -21,6 +21,8 @@ python -m kit run list
 ```
 
 If the prize snapshot is older than about a month, tell the user and suggest re-checking https://scrollprize.org/prizes (or villa's `scrollprize.org/docs/34_prizes.md` and `src/data/prizeEligibility.json`) and adding a new dated snapshot.
+
+First Letters is closed (announced by the organizers on 24 December 2026): do not propose an entry for it. `python -m kit plan` still prints its steps, as a way to look for ink on one scan; pick a prize that `kit prizes` shows with days left.
 
 ## 2. Pick a target with the user
 

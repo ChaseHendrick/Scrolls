@@ -9,7 +9,8 @@ teams, and are listed as things for you to check.
            meta.json, a grid that does not load, no image, an image named after no mesh, and for the Grand Prize a
            mesh not named column_NN.tifxyz or a gap or repeat in the column numbers
   note     a stated rule the folder may break but a script cannot decide: more than one image where the page asks
-           for a single one, no banner image for the Grand Prize, a mesh with no image named after it
+           for a single one, no banner image for the Grand Prize, a mesh with no image named after it; and that the
+           prize is closed, when kit's dated prize snapshot says so (First Letters, since 24 Dec 2026)
   info     numbers to show the reviewers, with no limit stated on the page: each mesh's area and how isometric
            its grid is (kit tifxyz), since the page asks for "a low-distortion isometric 2D parametrization" but
            states no threshold
@@ -24,11 +25,13 @@ import re
 import sys
 from pathlib import Path
 
+from . import prizes
 from .verify import VerifyError
 
 PAGE = "https://scrollprize.org/prizes"
 READ = "2026-10-24"
 PRIZES = ("first-letters", "grand", "title")
+SNAPSHOT_IDS = {"first-letters": "first-letters-2027", "grand": "grand-prize-2027", "title": "first-title"}
 IMAGE_EXT = (".png", ".tif", ".tiff", ".jpg", ".jpeg", ".webp")
 TIFXYZ_FILES = ("x.tif", "y.tif", "z.tif", "meta.json")
 COLUMN = re.compile(r"^column_(\d+)\.tifxyz$")
@@ -154,6 +157,10 @@ def submitcheck(folder, prize="first-letters", voxel_um=None, grids=True):
     images = sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in IMAGE_EXT
                     and not any(q.name.endswith(".tifxyz") for q in p.parents))
     rep = {"prize": prize, "folder": str(root), "page": PAGE, "read": READ, "meshes": [], "images": []}
+    shut = prizes.closed_note(prizes.find(prizes.load(), SNAPSHOT_IDS[prize]))
+    if shut:
+        _flag(flags, "note", None, f"{shut} The file rules below are its old ones; --prize grand and --prize title "
+              "check the open ones", prize)
     if not meshes:
         _flag(flags, "problem", "mesh", "no tifxyz mesh (a folder whose name ends in .tifxyz)", prize)
     numpy_ok = grids

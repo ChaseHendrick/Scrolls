@@ -154,7 +154,7 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 **fine-tune**: A model made by further training an existing model on new data.
 
-**First Letters prize**: A Vesuvius Challenge prize for the first letters found in a given scroll. Current eligible scrolls are listed by `python -m kit prizes`.
+**First Letters prize**: A Vesuvius Challenge prize for being the first to show letters in a given scroll. It is closed: the organizers announced on 24 December 2026 that it is over. `python -m kit prizes` prints the last list of eligible scrolls.
 
 **flattening**: Mapping a traced 3D surface onto a flat plane with as little distortion as possible.
 
@@ -390,7 +390,7 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 **preregistration**: Writing down the readout rule, data and pass bar before any result is seen (`python -m kit run init`, or a committed file in `docs/prereg/`). It stops a rule from being tuned to fit the answer.
 
-**prize eligible**: A scroll that one of the open prizes accepts results on. `python -m kit prizes` lists them from a dated snapshot; [scrollprize.org/prizes](https://scrollprize.org/prizes) wins where they differ. Results on a prize-eligible scroll stay private until the official announcement.
+**prize eligible**: A scroll that one of the open prizes accepts results on. `python -m kit prizes` lists them from a dated snapshot; [scrollprize.org/prizes](https://scrollprize.org/prizes) wins where they differ. Results on a prize-eligible scroll stay private until the official announcement. The scrolls First Letters listed when it closed on 24 December 2026 still count as prize-eligible in this repository.
 
 **Progress Prize**: A monthly Vesuvius Challenge prize for open-source contributions such as bug fixes, tools and benchmarks.
 

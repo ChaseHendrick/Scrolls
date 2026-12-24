@@ -11,7 +11,7 @@
 | Run | `python -m kit run all`, `python -m kit run watch`, `python -m kit run catalog`, `from kit import autobatch, scancatalog` |
 | Code | `kit/autobatch.py`, `kit/scancatalog.py`, `kit/cli.py` (`cmd_batch`) |
 | Tests | `tests/test_autobatch.py` |
-| Needs | Python 3.10 or newer, standard library only. Reads `kit/data/modal-rates.json` (through [cloudcost](cloudcost.md)) and the prizes snapshot `kit/data/prizes-2026-12-22.json`. Launching an approved scan needs the released AutoPipeline package (`scrolls-kit`), which this tool does not call |
+| Needs | Python 3.10 or newer, standard library only. Reads `kit/data/modal-rates.json` (through [cloudcost](cloudcost.md)) and the prizes snapshot `kit/data/prizes-2026-12-24.json`. Launching an approved scan needs the released AutoPipeline package (`scrolls-kit`), which this tool does not call |
 | Runs on | Any CPU. A dry run of a 5-volume synthetic catalog took 0.19 s (measured 2026-10-16, cloud container). A catalog of the real bucket: Not measured; it is a few hundred small HTTPS requests |
 | Network | `run catalog`, `run watch`, and `run all` with `--refresh` or with no saved catalog: anonymous HTTPS GETs of `https://vesuvius-challenge-open-data.s3.amazonaws.com/metadata.json`, the bucket's S3 listing (root and each `SAMPLE/volumes/`) and `https://scrollprize.org/prizes` (skipped by `run catalog --no-live-prizes`). `run all` and `run watch` also GET each in-bucket volume's `.zattrs`, and `0/.zarray` when the shape is missing, once (cached). `dl.ash2txt.org` is refused. Nothing is posted |
 | Writes | `run catalog`: `--out` only (default `work/autobatch/catalog.json`). `run all` and `run watch`: under `--state` (default `work/autobatch/`, git-ignored): `catalog.json`, `plan.json`, `plan.md`, `batch-ledger.csv`, `approval.json`, `scans/SAMPLE/VOLUME/status.json` and `settings.json`, `zattrs/` caches. `run all --status` writes nothing |
@@ -192,7 +192,7 @@ plan = autobatch.plan_all("STATE", catalog=doc, levels_get=lambda url: b"{}")  #
 | --- | --- | --- |
 | `metadata.json` | JSON from the bucket | `samples.SAMPLE.volumes.ID` with `long_id`, `scan_id`, `data` (an `ome-zarr` entry with `origins[0].path` and `access_roots`; `surface-prediction-zarr`, `normal-grids`, `umbilicus`, `lasagna`, `ink-detection-3d-zarr`) and `properties` (`pixel_size_um`, `energy_keV`, `shape` z y x, `superseded_by`, `license.name`); `segments` with `original_volume_id` and data types; `scans` |
 | Bucket listing | S3 ListObjectsV2 XML | Zarr folder names under each `SAMPLE/volumes/` |
-| Prizes | The live page's HTML, and `kit/data/prizes-2026-12-22.json` | A 14-digit volume id on the live page makes a row prize eligible; the snapshot says which prize names it |
+| Prizes | The live page's HTML, and `kit/data/prizes-2026-12-24.json` | A 14-digit volume id on the live page or in the snapshot makes a row prize eligible, so a closed prize's last list still counts after the page drops it; the snapshot says which prize names it |
 | Zarr headers | `.zattrs` (OME-Zarr multiscales) and `0/.zarray` | Level paths; level-0 shape when `metadata.json` has none. Levels are assumed to halve resolution each step |
 | Rates | `kit/data/modal-rates.json` | Through `cloudcost.load_rates()` |
 | Saved state | `STATE/catalog.json`, `STATE/scans/*/*/status.json`, `STATE/plan.json` | From earlier runs; a status file's `status` may be edited by hand to `running`, `done` or `failed` as scans run |
@@ -244,7 +244,7 @@ Catalog (`catalog.json`): `schema`, `checked`, `sources` (`metadata`, `listing`,
 | `umbilicus` | bool | An umbilicus is published |
 | `segments`, `segment_ink_maps`, `ink_labels`, `ink_3d` | int | Published segments of the volume, and how many have ink maps, ink labels, 3D ink predictions |
 | `license` | str or null | Per row; not all are CC BY-NC 4.0 |
-| `prizes_snapshot`, `prize_live`, `prize_eligible` | list, bool or null, bool | Prizes naming it in the snapshot; named on the live page (null when not read); eligibility (live page when read, else snapshot) |
+| `prizes_snapshot`, `prize_live`, `prize_eligible` | list, bool or null, bool | Prizes naming it in the snapshot; named on the live page (null when not read); eligibility (named by either one) |
 
 | Exit code | Meaning |
 | --- | --- |
@@ -316,6 +316,7 @@ They run on a synthetic catalog with no network and no Modal: catalog rows for c
 
 ## History
 
+- 2026-12-24: `prize_eligible` is true when the live page or the snapshot names the volume; before, the live page alone decided whenever it was read, so a closed prize's scans would have lost the mark once the page dropped them ([prizes](prizes.md#history)).
 - 2026-10-16: first version: open-data bucket catalog, per-scan config, priced dry-run batch (`run all`) and watcher (`run watch`); launches nothing (`765b428`, [PR #93](https://github.com/ChaseHendrick/Scrolls/pull/93)).
 - 2026-10-16: safe ids (unsafe names left out of the catalog, shell-quoted launch commands, paths kept inside the batch folder), per-row errors under `rejected` instead of a failed batch, title refusal no longer tripped by bucket ids, and approval bound to the priced plan: `plan.json`, each scan's config, cost and `settings.json` are checked before any approval is written; errors print as `TYPE: MESSAGE` and `TypeError` and `KeyError` exit 2 (`794a48a`).
 - 2026-10-16: `run watch` saves a row that failed to plan as last seen so the next run retries it, exits 3 for it with `--exit-code`, and prints names the catalog left out (`c1d38a2`).
@@ -331,5 +332,5 @@ They run on a synthetic catalog with no network and no Modal: catalog rows for c
 - [cloudcost](cloudcost.md): the Modal rates and `container_cost` behind every price.
 - [modal-pricing.md](../compute/modal-pricing.md): rates, Starter plan limits and the default machine.
 - [fetch](fetch.md): downloads from the same bucket.
-- [prizes](prizes.md): the prizes snapshot that sets eligibility when the live page is not read.
+- [prizes](prizes.md): the prizes snapshot that sets eligibility together with the live page.
 - [the w045 log](../logs/2026-10-08-w045-not-held-out.md): which PHerc0139 segments `ink_9um` trained on, including w043.

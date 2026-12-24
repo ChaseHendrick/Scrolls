@@ -108,7 +108,7 @@ These are unknowns, not an empty acquisition queue. Add a named pending scan onl
 
 ### Prize-volume subset and exact public S3 locations
 
-The [2026-10-06 prize snapshot](../kit/data/prizes-2026-10-06.json) resolves **13 Grand Prize and 22 First Letters entries**, with 12 in both lists: **23 distinct CT volume records**. Each row below is an already listed public CT volume. Eligibility is dated; it is not a judgment about whether a scan has text or a prediction about prize results. [The live prize page](https://scrollprize.org/prizes) wins on changes. PHerc1447 leaving First Letters did not remove its CT data.
+The [2026-10-06 prize snapshot](../kit/data/prizes-2026-10-06.json) resolves **13 Grand Prize and 22 First Letters entries**, with 12 in both lists: **23 distinct CT volume records**. Each row below is an already listed public CT volume. Eligibility is dated; it is not a judgment about whether a scan has text or a prediction about prize results. [The live prize page](https://scrollprize.org/prizes) wins on changes. PHerc1447 leaving First Letters did not remove its CT data. On 24 December 2026 the organizers announced that the First Letters Prize is over, so a First Letters entry below records what the prize listed, not a scan that can still be entered for it; the CT data stays public.
 
 Every S3 path uses `s3://vesuvius-challenge-open-data/<sample>/volumes/<zarr>/`. The volume-link column below points to `.zattrs` metadata under that path over public HTTPS; its exact Zarr filename is the link label. These paths were resolved in the dated repository snapshot, not individually re-downloaded or revalidated in this status update.
 

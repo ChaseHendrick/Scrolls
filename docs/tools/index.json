@@ -1663,7 +1663,7 @@
     "Run": "`python -m kit run all`, `python -m kit run watch`, `python -m kit run catalog`, `from kit import autobatch, scancatalog`",
     "Code": "`kit/autobatch.py`, `kit/scancatalog.py`, `kit/cli.py` (`cmd_batch`)",
     "Tests": "`tests/test_autobatch.py`",
-    "Needs": "Python 3.10 or newer, standard library only. Reads `kit/data/modal-rates.json` (through [cloudcost](cloudcost.md)) and the prizes snapshot `kit/data/prizes-2026-12-22.json`. Launching an approved scan needs the released AutoPipeline package (`scrolls-kit`), which this tool does not call",
+    "Needs": "Python 3.10 or newer, standard library only. Reads `kit/data/modal-rates.json` (through [cloudcost](cloudcost.md)) and the prizes snapshot `kit/data/prizes-2026-12-24.json`. Launching an approved scan needs the released AutoPipeline package (`scrolls-kit`), which this tool does not call",
     "Runs on": "Any CPU. A dry run of a 5-volume synthetic catalog took 0.19 s (measured 2026-10-16, cloud container). A catalog of the real bucket: Not measured; it is a few hundred small HTTPS requests",
     "Network": "`run catalog`, `run watch`, and `run all` with `--refresh` or with no saved catalog: anonymous HTTPS GETs of `https://vesuvius-challenge-open-data.s3.amazonaws.com/metadata.json`, the bucket's S3 listing (root and each `SAMPLE/volumes/`) and `https://scrollprize.org/prizes` (skipped by `run catalog --no-live-prizes`). `run all` and `run watch` also GET each in-bucket volume's `.zattrs`, and `0/.zarray` when the shape is missing, once (cached). `dl.ash2txt.org` is refused. Nothing is posted",
     "Writes": "`run catalog`: `--out` only (default `work/autobatch/catalog.json`). `run all` and `run watch`: under `--state` (default `work/autobatch/`, git-ignored): `catalog.json`, `plan.json`, `plan.md`, `batch-ledger.csv`, `approval.json`, `scans/SAMPLE/VOLUME/status.json` and `settings.json`, `zattrs/` caches. `run all --status` writes nothing",
@@ -1755,13 +1755,13 @@
     {
      "name": "History",
      "start_line": 317,
-     "end_line": 326,
+     "end_line": 327,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 327,
-     "end_line": 335,
+     "start_line": 328,
+     "end_line": 336,
      "applicable": true
     }
    ]
@@ -6177,13 +6177,13 @@
     {
      "name": "History",
      "start_line": 197,
-     "end_line": 200,
+     "end_line": 201,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 201,
-     "end_line": 206,
+     "start_line": 202,
+     "end_line": 207,
      "applicable": true
     }
    ]
@@ -14781,8 +14781,8 @@
   {
    "id": "plan",
    "name": "plan",
-   "tagline": "print a First Letters run plan for one eligible scroll, and price a run",
-   "summary": "`python -m kit plan SCROLL` prints the official First Letters commands for one eligible scroll without running them, `--spiral` prints a large-surface chain from public inputs (center line, lasagna field, villa's spiral fit, render, Ink Lens), and `python -m kit cost` adds up a run's dollars.",
+   "tagline": "print an ink run plan for a scan on the last First Letters list, and price a run",
+   "summary": "`python -m kit plan SCROLL` prints the official ink detection commands for one scan on the last list of the First Letters Prize (closed 24 December 2026) without running them, `--spiral` prints a large-surface chain from public inputs, and `python -m kit cost` adds up a run's dollars.",
    "status": "Current",
    "kind": [
     "kit command",
@@ -14855,85 +14855,85 @@
     {
      "name": "When to use it",
      "start_line": 40,
-     "end_line": 54,
+     "end_line": 55,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 55,
-     "end_line": 102,
+     "start_line": 56,
+     "end_line": 103,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 103,
-     "end_line": 111,
+     "start_line": 104,
+     "end_line": 112,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 112,
-     "end_line": 142,
+     "start_line": 113,
+     "end_line": 143,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 143,
-     "end_line": 159,
+     "start_line": 144,
+     "end_line": 160,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 160,
-     "end_line": 168,
+     "start_line": 161,
+     "end_line": 169,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 169,
-     "end_line": 193,
+     "start_line": 170,
+     "end_line": 194,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 194,
-     "end_line": 209,
+     "start_line": 195,
+     "end_line": 211,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 210,
-     "end_line": 219,
+     "start_line": 212,
+     "end_line": 221,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 220,
-     "end_line": 223,
+     "start_line": 222,
+     "end_line": 225,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 224,
-     "end_line": 233,
+     "start_line": 226,
+     "end_line": 235,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 234,
-     "end_line": 241,
+     "start_line": 236,
+     "end_line": 243,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 242,
-     "end_line": 255,
+     "start_line": 244,
+     "end_line": 258,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 256,
-     "end_line": 267,
+     "start_line": 259,
+     "end_line": 270,
      "applicable": true
     }
    ]
@@ -15084,7 +15084,7 @@
    "id": "prizes",
    "name": "prizes",
    "tagline": "list the open Vesuvius Challenge prizes from a dated snapshot",
-   "summary": "`python -m kit prizes` prints each open Vesuvius Challenge prize with its money, deadline, days left and eligible scrolls, from a dated copy of scrollprize.org/prizes kept in `kit/data/`; `--json` prints the copy itself. The live page wins where they differ.",
+   "summary": "`python -m kit prizes` prints each open Vesuvius Challenge prize with its money, deadline, days left and eligible scrolls, and a closed one as closed, from a dated copy of scrollprize.org/prizes kept in `kit/data/`; `--json` prints the copy itself. The live page wins where they differ.",
    "status": "Current",
    "kind": [
     "kit command",
@@ -15100,6 +15100,10 @@
    "code": [
     {
      "path": "kit/prizes.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/data/prizes-2026-12-24.json",
      "symbols": []
     },
     {
@@ -15153,7 +15157,7 @@
     "Kind": "kit command, kit module",
     "Area": "Planning and prizes",
     "Run": "`python -m kit prizes`, `from kit import prizes`",
-    "Code": "`kit/prizes.py`, `kit/data/prizes-2026-12-22.json`, `kit/data/prizes-2026-12-06.json`, `kit/data/prizes-2026-11-11.json`, `kit/data/prizes-2026-11-03.json`, `kit/data/prizes-2026-10-11.json`, `kit/data/prizes-2026-10-06.json`, `kit/cli.py` (`cmd_prizes`)",
+    "Code": "`kit/prizes.py`, `kit/data/prizes-2026-12-24.json`, `kit/data/prizes-2026-12-22.json`, `kit/data/prizes-2026-12-06.json`, `kit/data/prizes-2026-11-11.json`, `kit/data/prizes-2026-11-03.json`, `kit/data/prizes-2026-10-11.json`, `kit/data/prizes-2026-10-06.json`, `kit/cli.py` (`cmd_prizes`)",
     "Tests": "`tests/test_kit.py`, `tests/test_packaging.py`, `tests/test_cli_parser_cache.py`",
     "Needs": "Python 3.10 or newer, standard library only (json, datetime, pathlib)",
     "Runs on": "Any machine. 0.31 to 0.56 s per call for the table and 0.45 to 0.60 s for `--json`, almost all of it Python start-up and importing `kit.cli` (5 runs each, measured 2026-10-16, 4-core Xeon cloud container)",
@@ -15169,91 +15173,91 @@
     {
      "name": "What it does",
      "start_line": 23,
-     "end_line": 34,
+     "end_line": 36,
      "applicable": true
     },
     {
      "name": "When to use it",
-     "start_line": 35,
-     "end_line": 48,
+     "start_line": 37,
+     "end_line": 50,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 49,
-     "end_line": 77,
+     "start_line": 51,
+     "end_line": 87,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 78,
-     "end_line": 85,
+     "start_line": 88,
+     "end_line": 95,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 86,
-     "end_line": 98,
+     "start_line": 96,
+     "end_line": 108,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 99,
-     "end_line": 121,
+     "start_line": 109,
+     "end_line": 133,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 122,
-     "end_line": 128,
+     "start_line": 134,
+     "end_line": 140,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 129,
-     "end_line": 158,
+     "start_line": 141,
+     "end_line": 171,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 159,
-     "end_line": 170,
-     "applicable": true
-    },
-    {
-     "name": "How it works",
-     "start_line": 171,
-     "end_line": 179,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 180,
+     "start_line": 172,
      "end_line": 183,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "How it works",
      "start_line": 184,
-     "end_line": 193,
+     "end_line": 192,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 193,
+     "end_line": 196,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 197,
+     "end_line": 206,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 194,
-     "end_line": 202,
+     "start_line": 207,
+     "end_line": 215,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 203,
-     "end_line": 212,
+     "start_line": 216,
+     "end_line": 226,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 213,
-     "end_line": 220,
+     "start_line": 227,
+     "end_line": 234,
      "applicable": true
     }
    ]
@@ -15302,7 +15306,7 @@
     "Run": "`python -m kit.prizewatch`, `from kit import prizewatch`",
     "Code": "`kit/prizewatch.py`",
     "Tests": "`tests/test_prizewatch.py`, `tests/test_routines.py`",
-    "Needs": "Python 3.10 or newer (`requires-python` in `pyproject.toml`), standard library only (urllib, html, re, json, hashlib). The prize snapshot, `kit/data/prizes-2026-12-22.json`, read through `kit.prizes`. HTTPS access to scrollprize.org; urllib uses the proxy in `HTTPS_PROXY` when one is set",
+    "Needs": "Python 3.10 or newer (`requires-python` in `pyproject.toml`), standard library only (urllib, html, re, json, hashlib). The prize snapshot, `kit/data/prizes-2026-12-24.json`, read through `kit.prizes`. HTTPS access to scrollprize.org; urllib uses the proxy in `HTTPS_PROXY` when one is set",
     "Runs on": "Any machine with network. 0.36 to 0.59 s per call with `--state` and 0.27 to 0.36 s with `--json` (5 runs each), peak resident memory about 23 MB (measured 2026-10-17, 4-core Intel Xeon @ 2.80GHz cloud container, Python 3.13.16, through the container's HTTPS proxy; the page was 55,590 bytes of HTML that day)",
     "Network": "One HTTPS GET of `https://scrollprize.org/prizes` (`URL`), or of `--url`, with the User-Agent `scrolls-kit-prizewatch` and a 20 s timeout. No other host; it sends nothing but the request",
     "Writes": "Nothing, unless `--state FILE`: then it rewrites FILE, creating its folders, after every successful fetch, whatever the result. The `prize-page` routine passes `work/routines/prize-page.json`, which is git-ignored",
@@ -15315,91 +15319,91 @@
     {
      "name": "What it does",
      "start_line": 22,
-     "end_line": 31,
+     "end_line": 33,
      "applicable": true
     },
     {
      "name": "When to use it",
-     "start_line": 32,
-     "end_line": 44,
+     "start_line": 34,
+     "end_line": 46,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 45,
-     "end_line": 79,
+     "start_line": 47,
+     "end_line": 81,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 80,
-     "end_line": 89,
+     "start_line": 82,
+     "end_line": 91,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 90,
-     "end_line": 108,
+     "start_line": 92,
+     "end_line": 110,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 109,
-     "end_line": 129,
+     "start_line": 111,
+     "end_line": 131,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 130,
-     "end_line": 138,
+     "start_line": 132,
+     "end_line": 140,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 139,
-     "end_line": 176,
+     "start_line": 141,
+     "end_line": 178,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 177,
-     "end_line": 193,
+     "start_line": 179,
+     "end_line": 195,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 194,
-     "end_line": 203,
+     "start_line": 196,
+     "end_line": 205,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 204,
-     "end_line": 207,
+     "start_line": 206,
+     "end_line": 209,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 208,
-     "end_line": 217,
+     "start_line": 210,
+     "end_line": 219,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 218,
-     "end_line": 226,
+     "start_line": 220,
+     "end_line": 228,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 227,
-     "end_line": 231,
+     "start_line": 229,
+     "end_line": 233,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 232,
-     "end_line": 238,
+     "start_line": 234,
+     "end_line": 240,
      "applicable": true
     }
    ]
@@ -16700,7 +16704,7 @@
     "Run": "`python -m kit run init`, `python -m kit run status`, `python -m kit run cost`, `python -m kit run record`, `python -m kit run check`, `python -m kit run list`, `from kit import ledger`",
     "Code": "`kit/ledger.py`, `templates/experiment.json`, `experiments/README.md`, `kit/cli.py` (`cmd_run`)",
     "Tests": "`tests/test_kit.py`, `tests/test_verify.py`",
-    "Needs": "Python 3.10 or newer, standard library only. `run init` reads the dated prize snapshot `kit/data/prizes-2026-12-22.json` through `kit/prizes.py`",
+    "Needs": "Python 3.10 or newer, standard library only. `run init` reads the dated prize snapshot `kit/data/prizes-2026-12-24.json` through `kit/prizes.py`",
     "Runs on": "Any CPU. Each action took about 0.13 s wall on a one-record ledger, almost all of it Python start-up (measured 2026-10-16, 4-core cloud container, synthetic record). `run record` hashes every `--file` in full, so it grows with file size; not measured on large files",
     "Network": "None",
     "Writes": "`experiments/SLUG/run.json` (or `ROOT/SLUG/run.json` with `--root`): `init` creates it and its folder; `status`, `cost` and `record` rewrite it in place. `check` and `list` write nothing",
@@ -16792,13 +16796,13 @@
     {
      "name": "History",
      "start_line": 318,
-     "end_line": 325,
+     "end_line": 326,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 326,
-     "end_line": 333,
+     "start_line": 327,
+     "end_line": 334,
      "applicable": true
     }
    ]
@@ -17611,91 +17615,91 @@
     {
      "name": "What it does",
      "start_line": 22,
-     "end_line": 31,
+     "end_line": 33,
      "applicable": true
     },
     {
      "name": "When to use it",
-     "start_line": 32,
-     "end_line": 44,
+     "start_line": 34,
+     "end_line": 46,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 45,
-     "end_line": 74,
+     "start_line": 47,
+     "end_line": 76,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 75,
-     "end_line": 82,
+     "start_line": 77,
+     "end_line": 84,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 83,
-     "end_line": 104,
+     "start_line": 85,
+     "end_line": 106,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 105,
-     "end_line": 108,
+     "start_line": 107,
+     "end_line": 110,
      "applicable": false
     },
     {
      "name": "Inputs",
-     "start_line": 109,
-     "end_line": 118,
+     "start_line": 111,
+     "end_line": 120,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 119,
-     "end_line": 131,
+     "start_line": 121,
+     "end_line": 133,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 132,
-     "end_line": 142,
+     "start_line": 134,
+     "end_line": 144,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 143,
-     "end_line": 148,
+     "start_line": 145,
+     "end_line": 150,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 149,
-     "end_line": 152,
+     "start_line": 151,
+     "end_line": 154,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 153,
-     "end_line": 162,
+     "start_line": 155,
+     "end_line": 164,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 163,
-     "end_line": 166,
+     "start_line": 165,
+     "end_line": 168,
      "applicable": false
     },
     {
      "name": "History",
-     "start_line": 167,
-     "end_line": 172,
+     "start_line": 169,
+     "end_line": 175,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 173,
-     "end_line": 179,
+     "start_line": 176,
+     "end_line": 182,
      "applicable": true
     }
    ]
@@ -23557,43 +23561,43 @@
     {
      "name": "Failure modes",
      "start_line": 117,
-     "end_line": 136,
+     "end_line": 137,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 137,
-     "end_line": 144,
+     "start_line": 138,
+     "end_line": 145,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 145,
-     "end_line": 148,
+     "start_line": 146,
+     "end_line": 149,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 149,
-     "end_line": 158,
+     "start_line": 150,
+     "end_line": 159,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 159,
-     "end_line": 162,
+     "start_line": 160,
+     "end_line": 163,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 163,
-     "end_line": 166,
+     "start_line": 164,
+     "end_line": 168,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 167,
-     "end_line": 171,
+     "start_line": 169,
+     "end_line": 173,
      "applicable": true
     }
    ]

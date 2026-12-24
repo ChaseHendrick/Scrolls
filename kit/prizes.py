@@ -10,7 +10,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 DATA_DIR = Path(__file__).parent / "data"
-SNAPSHOT = DATA_DIR / "prizes-2026-12-22.json"
+SNAPSHOT = DATA_DIR / "prizes-2026-12-24.json"
 DATA_BROWSER = "https://scrollprize.org/data_browser/"
 
 
@@ -35,8 +35,23 @@ def find(snapshot, prize_id):
     raise KeyError(prize_id)
 
 
+def closed(prize):
+    """The ``closed`` record of a prize that takes no more entries (``date``, ``source``, ...), or None while it is open.
+
+    A closed prize keeps its last eligible list. The public media rule reads those lists, so closing a prize never
+    clears a scroll for public pictures.
+    """
+    return prize.get("closed") or None
+
+
+def closed_note(prize):
+    """One sentence saying that ``prize`` is closed and who said so, or "" while it is open."""
+    shut = closed(prize)
+    return f"The {prize['title']} Prize is closed ({shut['source']}) and takes no more entries." if shut else ""
+
+
 def eligible_entry(snapshot, scroll, prize_id="first-letters-2027"):
-    """Return the eligibility entry for ``scroll`` under ``prize_id``, or None."""
+    """Return the eligibility entry for ``scroll`` under ``prize_id``, or None. A closed prize keeps its last list."""
     wanted = normalize_scroll(scroll)
     for entry in find(snapshot, prize_id)["eligible"]:
         if normalize_scroll(entry["scroll"]) == wanted:
@@ -75,6 +90,13 @@ def amount(prize):
 def format_table(snapshot, today=None):
     rows = [f"Open prizes, snapshot checked {snapshot['checked']} ({snapshot['source']})", ""]
     for prize in snapshot["prizes"]:
+        shut = closed(prize)
+        if shut:
+            rows.append(f"{prize['title']:<24} {'closed':>14}  {shut['date']}  takes no more entries")
+            rows.append(f"    {closed_note(prize)}")
+            names = ", ".join(e["scroll"] for e in prize["eligible"])
+            rows += [f"    Last eligible list ({len(prize['eligible'])}), kept for the public media rule: {names}", ""]
+            continue
         left = days_left(prize, today)
         when = f"{left} days left" if left >= 0 else f"deadline passed {-left} days ago; re-check"
         rows.append(f"{prize['title']:<24} {amount(prize):>14}  {prize['deadline'][:10]}  {when}")
