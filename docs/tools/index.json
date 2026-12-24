@@ -2333,67 +2333,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 227,
+     "end_line": 228,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 228,
-     "end_line": 256,
+     "start_line": 229,
+     "end_line": 257,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 257,
-     "end_line": 260,
+     "start_line": 258,
+     "end_line": 261,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 261,
-     "end_line": 271,
+     "start_line": 262,
+     "end_line": 272,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 272,
-     "end_line": 285,
+     "start_line": 273,
+     "end_line": 286,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 286,
-     "end_line": 295,
+     "start_line": 287,
+     "end_line": 296,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 296,
-     "end_line": 299,
+     "start_line": 297,
+     "end_line": 300,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 300,
-     "end_line": 309,
+     "start_line": 301,
+     "end_line": 310,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 310,
-     "end_line": 317,
+     "start_line": 311,
+     "end_line": 318,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 318,
-     "end_line": 329,
+     "start_line": 319,
+     "end_line": 330,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 330,
-     "end_line": 336,
+     "start_line": 331,
+     "end_line": 337,
      "applicable": true
     }
    ]
@@ -7846,6 +7846,153 @@
      "name": "Related",
      "start_line": 294,
      "end_line": 300,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "hecateprep",
+   "name": "hecateprep",
+   "tagline": "resample a render to 9.6 µm for Hecate, and Hecate's map back",
+   "summary": "`python -m kit hecateprep prep` resamples a surface volume to the 9.6 µm, 16-plane stack that the Hecate ink model reads; `back` resizes Hecate's map to the render's grid as a map `kit auc` can score.",
+   "status": "Current",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Ink maps and models",
+   "commands": [
+    "python -m kit hecateprep prep",
+    "python -m kit hecateprep back"
+   ],
+   "imports": [
+    "from kit import hecateprep"
+   ],
+   "code": [
+    {
+     "path": "kit/hecateprep.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_hecateprep.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-24",
+    "commit": "22c89de"
+   },
+   "license": "`prep` is a port of MIT-licensed code, Copyright (c) 2026 Erwin Nieuwlaar ([source](https://github.com/Nieuwlaar/pherc343-first-letters/blob/e8370f1f88a211166056df62ea6fcfffe4a1063e/ink/scripts/hecate_prep.py)): the notice is in the module's docstring and in [NOTICE](../../NOTICE). The rest is under this repository's [Apache License 2.0](../../LICENSE)",
+   "fields": {
+    "Id": "`hecateprep`",
+    "Status": "Current",
+    "Kind": "kit command, kit module",
+    "Area": "Ink maps and models",
+    "Run": "`python -m kit hecateprep prep`, `python -m kit hecateprep back`, `from kit import hecateprep`",
+    "Code": "`kit/hecateprep.py`",
+    "Tests": "`tests/test_hecateprep.py`",
+    "Needs": "Python 3.10 or newer and numpy (`--help` runs without it). Optional: zarr (without it kit's own reader opens zarr v2 and unsharded v3) and tifffile (needed in `back` to read a TIFF map or mask; without it kit's own code reads uint8 layer TIFFs and writes the uint16 TIFF). No OpenCV. Hecate itself is not included and not run",
+    "Runs on": "Any CPU: see Cost and time",
+    "Network": "None. A URL is refused; fetch the data first with `python -m kit fetch`",
+    "Writes": "`prep`: the zarr v2 group OUT. `back`: the map file OUT (`.tif`, `.tiff` or `.png`), replacing any file of that name. Both create OUT's parent folders and build the output under a hidden name beside OUT (`.OUT.partial-XXXXXXXX`), then rename it",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2026-12-24",
+    "License": "`prep` is a port of MIT-licensed code, Copyright (c) 2026 Erwin Nieuwlaar ([source](https://github.com/Nieuwlaar/pherc343-first-letters/blob/e8370f1f88a211166056df62ea6fcfffe4a1063e/ink/scripts/hecate_prep.py)): the notice is in the module's docstring and in [NOTICE](../../NOTICE). The rest is under this repository's [Apache License 2.0](../../LICENSE)",
+    "Checked": "2026-12-24 against commit `22c89de`"
+   },
+   "page": "docs/tools/hecateprep.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 23,
+     "end_line": 36,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 37,
+     "end_line": 48,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 49,
+     "end_line": 75,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 76,
+     "end_line": 84,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 85,
+     "end_line": 150,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 151,
+     "end_line": 173,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 174,
+     "end_line": 183,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 184,
+     "end_line": 223,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 224,
+     "end_line": 272,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 273,
+     "end_line": 284,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 285,
+     "end_line": 291,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 292,
+     "end_line": 301,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 302,
+     "end_line": 309,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 310,
+     "end_line": 313,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 314,
+     "end_line": 319,
      "applicable": true
     }
    ]
