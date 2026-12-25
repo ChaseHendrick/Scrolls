@@ -57,20 +57,26 @@ By the middle of the twentieth century only 585 rolls or fragments had been comp
 
 In 1969 Marcello Gigante founded the International Centre for the Study of the Herculaneum Papyri (CISPE) in Naples, with two aims: to renew the study of the texts and to work toward the resumption of excavation at the villa. CISPE later used the "Oslo method", a peeling technique that separates individual layers of a roll. It recovered text but could fragment a roll badly; one roll is reported to have broken into some 300 pieces [WP-HercPapyri].
 
-## Seeing ink in the infrared (1999 to 2019)
+PHerc. 1667, whose surviving core was unwrapped by software and read in full in 2026, shows what opening by hand cost. After a failed attempt in the nineteenth century it was listed as a *midollo*, the inner core of a roll whose outer layers are gone. The conservator A. Fackelmann tried again in November 1969 without success. In the 1980s the Oslo method took ten fragments from the outer layers, with a few isolated letters but no continuous text, and the roll was classed as unreadable. These attempts reduced it from 4.9 to 2 cm in diameter and from 14 to about 6 grams [Angelotti2026a].
 
-Carbon ink on carbonized papyrus is black on black to the eye, but in the near infrared the two reflect differently. From 1999 a team from Brigham Young University photographed the opened Herculaneum papyri at a wavelength of about 950 nm, and in June 2011 announced that 1,600 papyri had been digitized this way [WP-HercPapyri]. In 2019 a European team reported that shortwave-infrared hyperspectral imaging (1,000 to 2,500 nm) detects ink on opened papyri better than the 950 nm images [WP-HercPapyri]. Infrared photographs of opened fragments later became the ground-truth labels for machine-learning ink detection in CT ([Chapter 21](21-ink.md#ch-ink)).
+## Seeing ink in the infrared (1999 onward)
+
+Carbon ink on carbonized papyrus is black on black to the eye, but in the near infrared the two reflect differently. From 1999 a team from Brigham Young University photographed the opened Herculaneum papyri at a wavelength of about 950 nm, and in June 2011 announced that 1,600 papyri had been digitized this way [WP-HercPapyri]. In 2019 a European team reported that shortwave-infrared hyperspectral imaging (1,000 to 2,500 nm) detects ink on opened papyri better than the 950 nm images [WP-HercPapyri]. In October 2025 the University of Pisa reported that teams of Italy's National Research Council had applied active thermography, another infrared technique, to the papyri for the first time and had made text legible on several opened rolls that the eye cannot see [Pisa-Thermography2025].
+
+These methods still find new text in rolls that were opened long ago. In April 2024 Graziano Ranocchia of the University of Pisa announced new readings in Philodemus's history of the Academy, which suggest that Plato was buried in a garden reserved for him there, near the shrine of the Muses; the project used infrared hyperspectral imaging and optical coherence tomography [ANSA-Plato2024] [WP-HercPapyri]. The new edition of Philodemus's *History of the Stoic School* (PHerc. 1018) has 10 percent more Greek text than the edition of 1994 [Pisa-Thermography2025].
+
+Infrared photographs of opened fragments later became the ground-truth labels for machine-learning ink detection in CT ([Chapter 21](21-ink.md#ch-ink)).
 
 ## The turn to X-ray tomography (2007 to 2022)
 
 The modern program rests on one idea: scan the closed roll, reconstruct it in three dimensions, and unwrap it in software. Its key steps, as summarized in the published literature [WP-HercPapyri] [Parsons2023]:
 
 - **2007 onward.** A team from the University of Kentucky led by computer scientist W. Brent Seales, working with the Institut de Papyrologie in Paris, studied Herculaneum material with X-ray and other methods [WP-HercPapyri].
-- **2009.** The Institut de France and the French CNRS imaged two intact rolls (including PHerc. Paris 4, the future Scroll 1) by laboratory micro-CT. The internal structure was visible but the carbon ink was not, and the windings were too compact for the automatic methods of the time. The roll lengths were estimated at 11 to 15 m [WP-HercPapyri]. The 2009 laboratory volume of PHerc. Paris 4 has a voxel size of 23.94 µm [Parsons2023].
+- **2009.** The Institut de France and the French CNRS imaged two intact rolls, PHerc. Paris 3 and PHerc. Paris 4 (the future Scrolls 2 and 1), by laboratory micro-CT. It was the first time that tomography was used to look inside closed Herculaneum rolls [Parsons2023]. The internal structure was visible but the carbon ink was not, and the windings were too compact for the automatic methods of the time. The roll lengths were estimated at 11 to 15 m [WP-HercPapyri]. The 2009 laboratory volumes have voxel sizes of 23.94 µm (PHerc. Paris 4) and 27.17 µm (PHerc. Paris 3) [Parsons2023].
 - **2015.** Mocella and colleagues reported letters in a rolled Herculaneum papyrus using X-ray phase-contrast tomography at a synchrotron, interpreting the ink as a relief on the surface [Mocella2015].
 - **2015 to 2016.** Seales's group virtually unwrapped the En-Gedi scroll, a charred Hebrew parchment from Israel, and recovered its Hebrew text; the reading was published in September 2016 [WP-HercPapyri] [VC-Tutorial]. En-Gedi's ink contains metal and shows clearly in CT, which made it an ideal first case.
-- **2016.** Bukreeva and colleagues applied phase-contrast tomography at 47 µm pixels to further rolls [Bukreeva2016]. Brun and colleagues and Tack and colleagues found lead in the ink of some Herculaneum papyri, overturning the assumption that all Herculaneum ink is pure carbon [Brun2016] [Tack2016].
-- **2019.** Parker, Parsons and colleagues (Seales's group) showed with machine learning on fragments and a phantom that carbon ink could be recovered from X-ray data even when invisible to the eye, and estimated that a voxel size of a few micrometers was needed [Parker2019]. PHerc. Paris 4 was scanned at the Diamond Light Source synchrotron near Oxford at 7.91 µm and 54 keV [Parsons2023].
+- **2016.** Bukreeva and colleagues applied phase-contrast tomography at 47 µm pixels to two further rolls, PHerc. 375 and PHerc. 495 [Bukreeva2016]. Brun and colleagues and Tack and colleagues found lead in the ink of some Herculaneum papyri, overturning the assumption that all Herculaneum ink is pure carbon [Brun2016] [Tack2016].
+- **2019.** Parker, Parsons and colleagues (Seales's group) showed with machine learning on fragments and a phantom that carbon ink could be recovered from X-ray data even when invisible to the eye, and estimated that the voxel size needed lies between 3 and 12 µm, probably nearer to 3 [Parker2019]. PHerc. Paris 4 was scanned at the Diamond Light Source synchrotron near Oxford at 7.91 µm and 54 keV [Parsons2023].
 - **2021.** Stabile and colleagues described a virtual unfolding pipeline (segmentation, meshing, flattening) for opened fragments PHerc. 110 and 1103 [Stabile2021].
 - **2023.** Parsons and colleagues published *EduceLab-Scrolls*, an open dataset of scroll and fragment CT with aligned infrared photographs and ink labels, and reported fragment ink detection with a Dice score of 0.48 [Parsons2023]. That dataset became the starting data of the Vesuvius Challenge.
 
@@ -83,9 +89,9 @@ Three obstacles kept the closed rolls closed until 2023 [Parsons2023] [VC-Master
 
 1. **Geometry.** A roll 10 to 20 cm high and up to 15 m long was crushed and distorted in the eruption. Following one sheet through hundreds of tightly packed, warped and sometimes fused turns is much harder than in a cleanly wound modern roll.
 2. **Contrast.** Most Herculaneum ink is carbon-based, chemically close to the carbonized papyrus, so it barely changes X-ray attenuation.
-3. **Scale.** A full-resolution scan of one roll occupies terabytes. Processing it requires software and compute that did not exist as open tools.
+3. **Scale.** A full-resolution scan of one roll occupies terabytes; the data for the large scrolls can now reach "dozens of terabytes" [VC-OpenProblems2026]. Processing it requires software and compute that did not exist as open tools.
 
-The Vesuvius Challenge, founded in March 2023, attacked all three with prizes, open data and a large online community. The next chapters turn first to the material (papyrus, ink and writing) and the imaging physics, and then to the challenge itself.
+The Vesuvius Challenge, founded in March 2023, attacked all three with prizes, open data and a large online community. On 25 June 2026 it announced the first Herculaneum roll to be unwrapped by software and read in full, the surviving core of PHerc. 1667 ([Chapter 13](13-2026.md#ch-2026)) [VC-FirstScroll]. The obstacles are lower, not gone: the pipeline works, says the challenge, "but not without a person checking its output at almost every stage" [VC-OpenProblems2026] ([Chapter 26](26-open-problems.md#ch-open-problems)). The next chapters turn first to the material (papyrus, ink and writing) and the imaging physics, and then to the challenge itself.
 
 ## Key dates
 
@@ -99,9 +105,13 @@ The Vesuvius Challenge, founded in March 2023, attacked all three with prizes, o
 | 1819 to 1820 | Davy's chemical attempts (23 partly unrolled) | [WP-HercPapyri] |
 | 1858 | *Tesoro letterario di Ercolano* published | Commons file description |
 | 1969 | CISPE founded by Marcello Gigante | [WP-HercPapyri] |
+| 1969 and 1980s | Further attempts to open PHerc. 1667 by hand | [Angelotti2026a] |
 | 1999 to 2011 | BYU infrared imaging of 1,600 papyri | [WP-HercPapyri] |
 | 2009 | Micro-CT of two intact rolls in Paris | [WP-HercPapyri] [Parsons2023] |
 | 2015 | Phase-contrast letters (Mocella et al.) | [Mocella2015] |
 | 2016 | En-Gedi reading published; lead found in Herculaneum ink | [WP-HercPapyri] [Brun2016] [Tack2016] |
 | 2019 | ML ink recovery shown on fragments; Paris 4 scanned at Diamond (date per [Parsons2023]) | [Parker2019] [Parsons2023] |
 | 2023 | EduceLab-Scrolls dataset; Vesuvius Challenge launched | [Parsons2023] [VC-Launch] |
+| 2024 | New readings on Plato's burial place in a roll opened long ago | [ANSA-Plato2024] |
+| 2025 | Active thermography brings out text on opened rolls | [Pisa-Thermography2025] |
+| 2026 | First roll read in full by virtual unwrapping (PHerc. 1667, surviving core) | [VC-FirstScroll] [Angelotti2026a] |

@@ -5,7 +5,11 @@ date,indicator,value,source,note
 2023,awards_in_winners_list,54,VC-Winners,
 2024,awards_in_winners_list,92,VC-Winners,
 2025,awards_in_winners_list,16,VC-Winners,
-2026,awards_in_winners_list,71,VC-Winners,to 15 Oct
+2026,awards_in_winners_list,128,VC-Winners,to 23 Dec
 2023-03,discord_members,400,VC-Launch,more than 400
 2026-07,progress_submissions,58,VC-July2026,
 2026-03,progress_submissions,11,VC-WeAreCooking,
+2026-11,first_letters_submissions_pherc306b,25,VC-PHerc306B,received before the award of 2 Nov 2026
+2026-11,first_letters_submissions_pherc211,37,VC-PHerc211,from 15 contestants and teams
+2026-10,villa_commit_author_names_past_12_months,82,Villa-2026-12-23,16 Oct 2025 to 15 Oct 2026; counted by the editors
+2026-12,villa_commit_author_names_past_10_weeks,100,Villa-2026-12-23,16 Oct to 23 Dec 2026; counted by the editors

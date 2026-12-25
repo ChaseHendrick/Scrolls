@@ -2,7 +2,7 @@
 
 # Appendix E. Newsletter Index {#app-substack}
 
-All 68 posts of the Vesuvius Challenge newsletter on Substack that were collected for this book, with the citation key where one is used. Archive: <https://scrollprize.substack.com/archive> [VC-Substack].
+All 73 posts of the Vesuvius Challenge newsletter on Substack up to 24 December 2026, with the citation key where one is used. The dates are UTC, and in two titles (20 October 2023 and 21 December 2025) a long dash is written as a comma. The first edition of this book (15 October 2026) listed 68; five more followed between 2 November and 17 December. Archive: <https://scrollprize.substack.com/archive> [VC-Substack].
 
 | Date | Title | Key |
 |---|---|---|
@@ -24,11 +24,11 @@ All 68 posts of the Vesuvius Challenge newsletter on Substack that were collecte
 | 2023-09-08 | [Ink Detection Followup Prize Winners!](https://scrollprize.substack.com/p/ink-detection-followup-prize-winners) | VC-InkFollowupWinners |
 | 2023-10-03 | [Segmentation Tooling 2 winners](https://scrollprize.substack.com/p/segmentation-tooling-2-winners) | VC-SegTooling2Winners |
 | 2023-10-12 | [First word discovered in unopened Herculaneum scroll by 21yo computer science student](https://scrollprize.substack.com/p/first-word-discovered-in-unopened) |  |
-| 2023-10-20 | [The Race Is On ,  second and third place Grand Prize ($100k, $50k), four new $5,000 Open Source Prizes, and more!](https://scrollprize.substack.com/p/the-race-is-on-second-and-third-place) | VC-RaceIsOn |
+| 2023-10-20 | [The Race Is On, second and third place Grand Prize ($100k, $50k), four new $5,000 Open Source Prizes, and more!](https://scrollprize.substack.com/p/the-race-is-on-second-and-third-place) | VC-RaceIsOn |
 | 2023-11-03 | [New scans of Herculaneum papyri at insane resolutions](https://scrollprize.substack.com/p/new-scans-of-herculaneum-papyri-at) | VC-NewScans2023 |
 | 2023-12-07 | [Many Open Source Prize winners; 25 days left for Grand Prize; another $12k in prizes](https://scrollprize.substack.com/p/many-open-source-prize-winners-25) |  |
 | 2023-12-13 | [$1000 Private Progress Pics Prize](https://scrollprize.substack.com/p/1000-private-progress-pics-prize) | VC-ProgressPics |
-| 2024-01-25 | [Open Source Prizes awarded](https://scrollprize.substack.com/p/open-source-prizes-awarded) |  |
+| 2024-01-25 | [Open Source Prizes awarded](https://scrollprize.substack.com/p/open-source-prizes-awarded) | VC-OpenSourceDec2023 |
 | 2024-02-08 | [Vesuvius Challenge 2023 Grand Prize awarded: we can read the first scroll!](https://scrollprize.substack.com/p/vesuvius-challenge-2023-grand-prize) |  |
 | 2024-02-27 | [$500,000+ in New Prizes!](https://scrollprize.substack.com/p/500000-in-new-prizes) | VC-NewPrizes2024 |
 | 2024-03-22 | [First 2024 Progress Prizes: 1 week left!](https://scrollprize.substack.com/p/first-2024-progress-prizes-1-week) | VC-FirstProgress2024 |
@@ -74,3 +74,8 @@ All 68 posts of the Vesuvius Challenge newsletter on Substack that were collecte
 | 2026-08-06 | [$33.5K awarded in July](https://scrollprize.substack.com/p/335k-awarded-in-july) | VC-July2026 |
 | 2026-08-18 | [From CT Scan to Ancient Text: A First Letters Prize Workflow](https://scrollprize.substack.com/p/from-ct-scan-to-ancient-text-a-first) | VC-Workflow2026 |
 | 2026-10-08 | [$50K First Letters Prize awarded for PHerc. 343](https://scrollprize.substack.com/p/50k-first-letters-prize-awarded-for) | VC-PHerc343 |
+| 2026-11-02 | [Writing seen in PHerc. 306B, for the first time in 2000 years](https://scrollprize.substack.com/p/writing-seen-in-pherc-306b-for-the) | VC-PHerc306B |
+| 2026-11-15 | [Newsletter on the first letters of PHerc. 211](https://scrollprize.substack.com/p/first-letters-emerge-from-pherc-211) | VC-PHerc211 |
+| 2026-11-24 | [Both halves of PHerc. 846 give up their first letters](https://scrollprize.substack.com/p/both-halves-of-pherc-846-give-up) | VC-PHerc846 |
+| 2026-12-06 | [Ink in 3D: a $150K prize for the holiday season](https://scrollprize.substack.com/p/ink-in-3d-a-150k-prize-for-the-holiday) | VC-Ink3DPrize |
+| 2026-12-17 | [First letters discovered in PHerc. 358](https://scrollprize.substack.com/p/first-letters-discovered-in-pherc) | VC-PHerc358 |

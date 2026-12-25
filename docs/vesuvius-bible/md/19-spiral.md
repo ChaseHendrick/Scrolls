@@ -2,13 +2,15 @@
 
 # The Spiral Fit {#ch-spiral}
 
-> **Chapter summary.** The spiral fit is the main whole-scroll method in 2026. It models the scroll as an ideal Archimedean spiral deformed by a smooth, invertible map (a diffeomorphism), and fits that map to all available evidence: verified patches, fibers, winding annotations, predicted normals and the umbilicus. Its output is one tifxyz mesh per winding; its inverse map is the virtual unrolling. It was introduced by Paul Henderson in 2024, published at WACV 2026, and used in the October 2026 PHerc. 343 first-letters result.
+> **Chapter summary.** The spiral fit is the main whole-scroll method in 2026. It models the scroll as an ideal Archimedean spiral deformed by a smooth, invertible map (a diffeomorphism), and fits that map to all available evidence: verified patches, fibers, winding annotations, predicted normals and the umbilicus. Its output is one tifxyz mesh per winding; its inverse map is the virtual unrolling. It was introduced by Paul Henderson in 2024, published at WACV 2026, and used for the first letters of PHerc. 343 (October 2026) and PHerc. 211 (November 2026). By December 2026 it also took in windings predicted by a neural network, ran on Apple-silicon Macs, and could be corrected in VC3D while it was running.
 
 ## The idea
 
 "We know the scroll was originally one long rectangular sheet, rolled up into a neat spiral. The eruption of Vesuvius deformed that spiral into the crushed shape we see in the CT scan. Instead of reconstructing the surface piece by piece, we search for the combination of ideal scroll shape and smooth deformation that best explains everything we observe. Once we have those, virtual unrolling comes almost for free" [VC-SpiralTutorial]. A fit of PHerc. Paris 4 produced 130 windings [VC-SpiralTutorial].
 
-The method first appeared in Paul Henderson's FASP submission ([Chapter 11](11-2024.md#ch-2024)) [VC-FASP], and is described in "Virtually Unrolling the Herculaneum Papyri by Diffeomorphic Spiral Fitting" (WACV 2026, arXiv 2512.04927) [Henderson2026]. In 2026 Paul Henderson and Sean Johnson extended it to conform to patches, skeletons and points [VC-HardParts].
+The method first appeared in Paul Henderson's FASP submission ([Chapter 11](11-2024.md#ch-2024)) [VC-FASP], and is described in "Virtually Unrolling the Herculaneum Papyri by Diffeomorphic Spiral Fitting" (WACV 2026, arXiv 2512.04927) [Henderson2026]. In 2026 Paul Henderson and Sean Johnson extended it to conform to patches, skeletons and points [VC-HardParts]. The paper and today's code therefore differ. The paper describes "a fully automatic setup that fits only raw surface-prediction tracks and fields derived from them", while the current code uses verified patches, fibers and winding annotations, "which is what makes it accurate enough to target whole-scroll segmentation" [VC-SpiralTutorial].
+
+The team builds its plans on it. "We think that the spiral fit is flexible enough to unroll most scrolls given sufficient winding constraints", it writes; how much evidence a given scroll needs is not known ahead of time, only that it is "much less than full wrap segmentation" [VC-WindingConstraints]. A **winding constraint** is any point, line, fiber or patch whose relation to the scroll's turns is known.
 
 ## The mathematics
 
@@ -48,10 +50,17 @@ All parameters are optimized jointly with Adam [Kingma2015] on the weighted sum 
 | Strips and lines of points; fibers | same winding | VC3D point collections and fiber tracing |
 | Relative winding annotations | "these two points are exactly one wrap apart" | VC3D point collections |
 | Absolute winding annotations | "this patch is on winding 20" | VC3D point collections |
-| Normals, gradient magnitude, skeletonized surface tracks | soft volumetric guidance | Lasagna predictions; extract_surface_tracks.py |
+| Graph patches | same winding (read in like verified patches, but not checked by a person) | grown from the surface tracks by grow_track_graph.py |
+| Winding inference | spacing and order of windings along rays through the scroll | a neural winding model, *winding_model_9um* |
+| Fiber directions | the sheet lies along the local fibers, on any winding (off by default) | fiber predictions; fiber_direction_samples.py |
+| Normals, gradient magnitude, skeletonized surface tracks | soft volumetric guidance (tracks are off by default) | Lasagna predictions; extract_surface_tracks.py |
 | Umbilicus (required); outer-surface mesh (optional) | scroll-level structure | annotation |
 
 Source: [VC-SpiralTutorial]. "Annotations placed where the scroll is most damaged contribute the most" [VC-SpiralTutorial], and "relative winding number annotations seem to have a great impact on the spiral fit" [VC-OpenProblems2026].
+
+The neural winding model is now part of the default settings: a fit that names no winding inference is refused unless the setting is changed. There is a loop in this. The model shoots its rays from the windings of an existing fit, so a new scroll starts with a first fit that uses the gradient magnitude instead [VC-SpiralTutorial]. *winding_model_9um* was trained on PHerc. 139, 1667 and Paris 4 at about 9.6 µm [VC-SpiralTutorial]. Three newer checkpoints, *winding_surface_model* to *winding_surface_model_v3*, appeared between 9 and 18 December 2026 without a model card [HF-ScrollPrize]; [Chapter 17](17-surface.md#ch-surface) describes them.
+
+One fact about a scroll still has to come from a person. Whether the spiral turns clockwise or counterclockwise on its way out must be stated, and "no automated method determines it": it is read off the CT in VC3D or taken from an earlier fit [VC-SpiralTutorial].
 
 ## Outputs
 
@@ -62,7 +71,13 @@ Source: [VC-SpiralTutorial]. "Annotations placed where the scroll is most damage
 
 ## Running it
 
-The code is in villa/spiral-fitting; the entry point is *fit_spiral.py*. It needs Python 3.14 or later and an NVIDIA GPU; `uv sync` installs dependencies, including PyTorch from the CUDA 12.8 index on Linux and *triton-windows* on Windows, and builds a small C++ extension, *vc_spiral* [VC-SpiralTutorial]. The tutorial warns that torch 2.13 and later "will require significantly more vram" [VC-SpiralTutorial]. Community contributions in 2026 made it run on consumer GPUs, on Windows, and on Apple MPS or CPU [VC-Winners] [Recent-2026-10-15].
+The code is in villa/spiral-fitting; the entry point is *fit_spiral.py*. It needs Python 3.14 or later and a GPU, either an NVIDIA one or that of an Apple-silicon Mac [VC-SpiralTutorial]. `uv sync` installs dependencies, including PyTorch from the CUDA 12.8 index on Linux and *triton-windows* on Windows, and builds the C++ packages *vc_spiral*, *vc_reader* and *vc_object_store*, so cmake, a C++ toolchain and several system libraries must be installed first [VC-SpiralTutorial]. The tutorial warns that torch 2.13 and later "will require significantly more vram" [VC-SpiralTutorial]. Community contributions in 2026 made it run on consumer GPUs, on Windows, and on Apple MPS or CPU [VC-Winners] [Recent-2026-10-15].
+
+**What changed in November 2026.** Older instructions no longer work as written. Since 9 November 2026 (#2485) the fit reads patches, points, fibers, tracks and the outer shell only from an *object store*, a *.vcobj* database filled once with *vc_object_ingest* [Villa-2026-12-23]. Everything else, such as the umbilicus and the Lasagna fields, is named in a small JSON file, the input manifest. *spiral-scroll.json* files are no longer read, and the *--dataset* option is refused [VC-SpiralTutorial]. The tutorial describes the new way, although its header still says 16 September 2026.
+
+**Two ways to run it.** The command line runs a whole fit, 30,000 steps by default. The *Spiral* workspace in VC3D runs the same code as a service, on the same computer or on a remote one, and shows a flattened preview while the fit is going. New patches, points and fibers can be added to the running fit [VC-SpiralTutorial]. The default range, slices 4,000 to 17,000, covers the whole written region of PHerc. Paris 4; for a first run on a smaller GPU the tutorial suggests about 1,000 slices [VC-SpiralTutorial].
+
+**Data to practice on.** The *spiral-input* dataset for PHerc. Paris 4 holds about 27,000 verified and 204,000 unverified surface patches, with tracks, fibers, winding annotations and the umbilicus [VC-Datasets].
 
 ## Where to annotate
 
@@ -73,10 +88,25 @@ The tutorial's advice [VC-SpiralTutorial]:
 - **Shears**, where the papyrus has broken and shifted, are hard for a smooth field; annotate heavily on both sides.
 - Regular spacing and smooth curvature, long runs of wide gaps, and areas of low curvature "even highly compressed ones" are easier.
 
+The tutorial names two mistakes to look for in a finished fit [VC-SpiralTutorial]:
+
+- **Sheet switches:** the surface starts on one winding and continues on its neighbor. The remedy is a patch or fiber that shows where the sheet goes on, or a relative winding annotation that says two points are not on the same turn; patches and fibers usually give more for the effort.
+- **Wandering:** the surface drifts back and forth around the right sheet. Patches cure this best.
+
+After adding a correction it advises switching off the "DT" losses for most of the extra steps, because they make the spiral "stick" to the annotations it already follows.
+
 ## Limits
 
-"Where annotations are sparse or the volume is highly ambiguous, spiral fitting is still under-constrained, and won't necessarily follow the true sheet surfaces" [VC-OpenProblems2026]. In June 2026 it "still does not conform well where annotations" are wrong or missing [VC-HardParts]. The open-problems document asks for "better evaluation suites and loss functions", greater expressivity, fewer needed annotations, and automation of relative-winding annotation [VC-OpenProblems2026].
+"Where annotations are sparse or the volume is highly ambiguous, spiral fitting is still under-constrained, and won't necessarily follow the true sheet surfaces" [VC-OpenProblems2026]. In June 2026 it "still does not conform well where annotations", automatic or manual, "are missing" [VC-HardParts]. The open-problems document asks for "better evaluation suites and loss functions", greater expressivity, fewer needed annotations, and automation of relative-winding annotation [VC-OpenProblems2026].
 
 ## A worked example: PHerc. 343
 
 Erwin Nieuwlaar's prize-winning surface came from the open-source spiral fitter "adapted to run on the 8.64 µm scan of PHerc. 343, with his own estimate of the scroll axis (umbilicus)", plus a new method "to snap the segments more accurately to the papyrus surface". The letters lay on windings w047 and w048, joined across θ = 0 [VC-PHerc343].
+
+## Later fits
+
+- **PHerc. 211 (November 2026).** Priyank Aranke's prize-winning segment "came from a full-height spiral fit of PHerc0211 made with the VC spiral fitter". He joined neighboring windings, refined the surface by hand in his own version of VC3D, and extended it along the text rows [VC-PHerc211]. In September Bryant Le had already released a fit of "a significant length" of the same scroll [VC-Winners].
+- **PHerc. 306B (November 2026).** Here the fit was a search tool. The winners screened its windings to find a promising line, then grew a new patch there with GrowPatch [VC-PHerc306B].
+- **PHerc. 332 (November 2026).** Pray Apostel won $500 for a fit that combined the spiral fitter with a winding model. Pray Apostel's *windcon* extracts same-winding constraints directly from the CT data [VC-Winners].
+
+No fit had won the Grand Prize by 23 December 2026: the prize page still offered it [VC-Prizes]. Other methods that solve for all windings at once, without an ideal spiral, appeared in the autumn; [Chapter 18](18-tracing.md#ch-tracing) lists them.

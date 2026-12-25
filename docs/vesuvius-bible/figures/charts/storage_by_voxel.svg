@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-10-15T22:26:40.801805</dc:date>
+    <dc:date>2026-12-23</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -41,333 +41,375 @@ z
     <g id="xtick_1">
      <g id="line2d_1">
       <defs>
-       <path id="mbe46c7d604" d="M 0 0 
+       <path id="m0b030a7919" d="M 0 0 
 L 0 3 
 " style="stroke: #5c5c5c; stroke-width: 0.6"/>
       </defs>
       <g>
-       <use xlink:href="#mbe46c7d604" x="61.131994" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m0b030a7919" x="58.897471" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_1">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="61.131994" y="174.3925" transform="rotate(-0 61.131994 174.3925)">0.6</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="58.897471" y="172.538242" transform="rotate(-0 58.897471 172.538242)">0.6</text>
      </g>
     </g>
     <g id="xtick_2">
      <g id="line2d_2">
       <g>
-       <use xlink:href="#mbe46c7d604" x="91.298058" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m0b030a7919" x="83.477226" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_2">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="91.298058" y="174.3925" transform="rotate(-0 91.298058 174.3925)">1.1</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="83.477226" y="172.538242" transform="rotate(-0 83.477226 172.538242)">1.1</text>
      </g>
     </g>
     <g id="xtick_3">
      <g id="line2d_3">
       <g>
-       <use xlink:href="#mbe46c7d604" x="121.464122" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m0b030a7919" x="108.056982" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_3">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="121.464122" y="174.3925" transform="rotate(-0 121.464122 174.3925)">2.2</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="108.056982" y="172.538242" transform="rotate(-0 108.056982 172.538242)">2.2</text>
      </g>
     </g>
     <g id="xtick_4">
      <g id="line2d_4">
       <g>
-       <use xlink:href="#mbe46c7d604" x="151.630186" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m0b030a7919" x="132.636738" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_4">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="151.630186" y="174.3925" transform="rotate(-0 151.630186 174.3925)">2.4</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="132.636738" y="172.538242" transform="rotate(-0 132.636738 172.538242)">2.4</text>
      </g>
     </g>
     <g id="xtick_5">
      <g id="line2d_5">
       <g>
-       <use xlink:href="#mbe46c7d604" x="181.79625" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m0b030a7919" x="157.216494" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_5">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="181.79625" y="174.3925" transform="rotate(-0 181.79625 174.3925)">3.2</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="157.216494" y="172.538242" transform="rotate(-0 157.216494 172.538242)">3.2</text>
      </g>
     </g>
     <g id="xtick_6">
      <g id="line2d_6">
       <g>
-       <use xlink:href="#mbe46c7d604" x="211.962314" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m0b030a7919" x="181.79625" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_6">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="211.962314" y="174.3925" transform="rotate(-0 211.962314 174.3925)">7.9</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="181.79625" y="172.538242" transform="rotate(-0 181.79625 172.538242)">4.3</text>
      </g>
     </g>
     <g id="xtick_7">
      <g id="line2d_7">
       <g>
-       <use xlink:href="#mbe46c7d604" x="242.128378" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m0b030a7919" x="206.376006" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_7">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="242.128378" y="174.3925" transform="rotate(-0 242.128378 174.3925)">8.6</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="206.376006" y="172.538242" transform="rotate(-0 206.376006 172.538242)">7.9</text>
      </g>
     </g>
     <g id="xtick_8">
      <g id="line2d_8">
       <g>
-       <use xlink:href="#mbe46c7d604" x="272.294442" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m0b030a7919" x="230.955762" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_8">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="272.294442" y="174.3925" transform="rotate(-0 272.294442 174.3925)">9.4</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="230.955762" y="172.538242" transform="rotate(-0 230.955762 172.538242)">8.1</text>
      </g>
     </g>
     <g id="xtick_9">
      <g id="line2d_9">
       <g>
-       <use xlink:href="#mbe46c7d604" x="302.460506" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m0b030a7919" x="255.535518" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_9">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="302.460506" y="174.3925" transform="rotate(-0 302.460506 174.3925)">45.5</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="255.535518" y="172.538242" transform="rotate(-0 255.535518 172.538242)">8.6</text>
      </g>
     </g>
-    <g id="text_10">
-     <text style="font-size: 8.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="181.79625" y="189.187" transform="rotate(-0 181.79625 189.187)">Voxel size (µm, rounded)</text>
+    <g id="xtick_10">
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m0b030a7919" x="280.115274" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="280.115274" y="172.538242" transform="rotate(-0 280.115274 172.538242)">9.4</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_11">
+      <g>
+       <use xlink:href="#m0b030a7919" x="304.695029" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="304.695029" y="172.538242" transform="rotate(-0 304.695029 172.538242)">45.5</text>
+     </g>
+    </g>
+    <g id="text_12">
+     <text style="font-size: 8.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="181.79625" y="184.798672" transform="rotate(-0 181.79625 184.798672)">Voxel size (µm, rounded)</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
     <g id="ytick_1">
-     <g id="line2d_10">
+     <g id="line2d_12">
       <path d="M 35.7925 160.34 
 L 327.8 160.34 
-" clip-path="url(#pa26caa071c)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
+" clip-path="url(#p3847058ba1)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
-     <g id="line2d_11">
+     <g id="line2d_13">
       <defs>
-       <path id="m607dd86708" d="M 0 0 
+       <path id="m138eadc006" d="M 0 0 
 L -3 0 
 " style="stroke: #5c5c5c; stroke-width: 0.6"/>
       </defs>
       <g>
-       <use xlink:href="#m607dd86708" x="35.7925" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
-      </g>
-     </g>
-     <g id="text_11">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: end; fill: #22313f" x="29.2925" y="164.11625" transform="rotate(-0 29.2925 164.11625)">0</text>
-     </g>
-    </g>
-    <g id="ytick_2">
-     <g id="line2d_12">
-      <path d="M 35.7925 138.744575 
-L 327.8 138.744575 
-" clip-path="url(#pa26caa071c)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_13">
-      <g>
-       <use xlink:href="#m607dd86708" x="35.7925" y="138.744575" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
-      </g>
-     </g>
-     <g id="text_12">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: end; fill: #22313f" x="29.2925" y="142.520825" transform="rotate(-0 29.2925 142.520825)">100</text>
-     </g>
-    </g>
-    <g id="ytick_3">
-     <g id="line2d_14">
-      <path d="M 35.7925 117.149151 
-L 327.8 117.149151 
-" clip-path="url(#pa26caa071c)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_15">
-      <g>
-       <use xlink:href="#m607dd86708" x="35.7925" y="117.149151" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m138eadc006" x="35.7925" y="160.34" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_13">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: end; fill: #22313f" x="29.2925" y="120.925401" transform="rotate(-0 29.2925 120.925401)">200</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: end; fill: #22313f" x="29.2925" y="163.189121" transform="rotate(-0 29.2925 163.189121)">0</text>
      </g>
     </g>
-    <g id="ytick_4">
-     <g id="line2d_16">
-      <path d="M 35.7925 95.553726 
-L 327.8 95.553726 
-" clip-path="url(#pa26caa071c)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
+    <g id="ytick_2">
+     <g id="line2d_14">
+      <path d="M 35.7925 139.222803 
+L 327.8 139.222803 
+" clip-path="url(#p3847058ba1)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
-     <g id="line2d_17">
+     <g id="line2d_15">
       <g>
-       <use xlink:href="#m607dd86708" x="35.7925" y="95.553726" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m138eadc006" x="35.7925" y="139.222803" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_14">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: end; fill: #22313f" x="29.2925" y="99.329976" transform="rotate(-0 29.2925 99.329976)">300</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: end; fill: #22313f" x="29.2925" y="142.071924" transform="rotate(-0 29.2925 142.071924)">100</text>
      </g>
     </g>
-    <g id="ytick_5">
-     <g id="line2d_18">
-      <path d="M 35.7925 73.958301 
-L 327.8 73.958301 
-" clip-path="url(#pa26caa071c)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
+    <g id="ytick_3">
+     <g id="line2d_16">
+      <path d="M 35.7925 118.105606 
+L 327.8 118.105606 
+" clip-path="url(#p3847058ba1)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
-     <g id="line2d_19">
+     <g id="line2d_17">
       <g>
-       <use xlink:href="#m607dd86708" x="35.7925" y="73.958301" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m138eadc006" x="35.7925" y="118.105606" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_15">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: end; fill: #22313f" x="29.2925" y="77.734551" transform="rotate(-0 29.2925 77.734551)">400</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: end; fill: #22313f" x="29.2925" y="120.954727" transform="rotate(-0 29.2925 120.954727)">200</text>
      </g>
     </g>
-    <g id="ytick_6">
-     <g id="line2d_20">
-      <path d="M 35.7925 52.362876 
-L 327.8 52.362876 
-" clip-path="url(#pa26caa071c)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
+    <g id="ytick_4">
+     <g id="line2d_18">
+      <path d="M 35.7925 96.988409 
+L 327.8 96.988409 
+" clip-path="url(#p3847058ba1)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
-     <g id="line2d_21">
+     <g id="line2d_19">
       <g>
-       <use xlink:href="#m607dd86708" x="35.7925" y="52.362876" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m138eadc006" x="35.7925" y="96.988409" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_16">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: end; fill: #22313f" x="29.2925" y="56.139126" transform="rotate(-0 29.2925 56.139126)">500</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: end; fill: #22313f" x="29.2925" y="99.83753" transform="rotate(-0 29.2925 99.83753)">300</text>
      </g>
     </g>
-    <g id="ytick_7">
-     <g id="line2d_22">
-      <path d="M 35.7925 30.767452 
-L 327.8 30.767452 
-" clip-path="url(#pa26caa071c)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
+    <g id="ytick_5">
+     <g id="line2d_20">
+      <path d="M 35.7925 75.871212 
+L 327.8 75.871212 
+" clip-path="url(#p3847058ba1)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
-     <g id="line2d_23">
+     <g id="line2d_21">
       <g>
-       <use xlink:href="#m607dd86708" x="35.7925" y="30.767452" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m138eadc006" x="35.7925" y="75.871212" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_17">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: end; fill: #22313f" x="29.2925" y="34.543702" transform="rotate(-0 29.2925 34.543702)">600</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: end; fill: #22313f" x="29.2925" y="78.720333" transform="rotate(-0 29.2925 78.720333)">400</text>
      </g>
     </g>
-    <g id="text_18">
-     <text style="font-size: 8.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="11.9595" y="90.65325" transform="rotate(-90 11.9595 90.65325)">Uncompressed TB</text>
+    <g id="ytick_6">
+     <g id="line2d_22">
+      <path d="M 35.7925 54.754015 
+L 327.8 54.754015 
+" clip-path="url(#p3847058ba1)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_23">
+      <g>
+       <use xlink:href="#m138eadc006" x="35.7925" y="54.754015" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_18">
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: end; fill: #22313f" x="29.2925" y="57.603136" transform="rotate(-0 29.2925 57.603136)">500</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_24">
+      <path d="M 35.7925 33.636818 
+L 327.8 33.636818 
+" clip-path="url(#p3847058ba1)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_25">
+      <g>
+       <use xlink:href="#m138eadc006" x="35.7925" y="33.636818" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_19">
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: end; fill: #22313f" x="29.2925" y="36.485939" transform="rotate(-0 29.2925 36.485939)">600</text>
+     </g>
+    </g>
+    <g id="text_20">
+     <text style="font-size: 8.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="8.934883" y="90.65325" transform="rotate(-90 8.934883 90.65325)">Uncompressed TB</text>
     </g>
    </g>
    <g id="patch_3">
     <path d="M 49.065568 160.34 
-L 73.198419 160.34 
-L 73.198419 160.228071 
-L 49.065568 160.228071 
+L 68.729373 160.34 
+L 68.729373 160.234414 
+L 49.065568 160.234414 
 z
-" clip-path="url(#pa26caa071c)" style="fill: #2f5373"/>
+" clip-path="url(#p3847058ba1)" style="fill: #2f5373"/>
    </g>
    <g id="patch_4">
-    <path d="M 79.231632 160.34 
-L 103.364483 160.34 
-L 103.364483 128.405269 
-L 79.231632 128.405269 
+    <path d="M 73.645324 160.34 
+L 93.309129 160.34 
+L 93.309129 129.107666 
+L 73.645324 129.107666 
 z
-" clip-path="url(#pa26caa071c)" style="fill: #2f5373"/>
+" clip-path="url(#p3847058ba1)" style="fill: #2f5373"/>
    </g>
    <g id="patch_5">
-    <path d="M 109.397696 160.34 
-L 133.530548 160.34 
-L 133.530548 159.56589 
-L 109.397696 159.56589 
+    <path d="M 98.22508 160.34 
+L 117.888885 160.34 
+L 117.888885 157.615882 
+L 98.22508 157.615882 
 z
-" clip-path="url(#pa26caa071c)" style="fill: #2f5373"/>
+" clip-path="url(#p3847058ba1)" style="fill: #2f5373"/>
    </g>
    <g id="patch_6">
-    <path d="M 139.56376 160.34 
-L 163.696612 160.34 
-L 163.696612 27.603333 
-L 139.56376 27.603333 
+    <path d="M 122.804836 160.34 
+L 142.468641 160.34 
+L 142.468641 30.53259 
+L 122.804836 30.53259 
 z
-" clip-path="url(#pa26caa071c)" style="fill: #2f5373"/>
+" clip-path="url(#p3847058ba1)" style="fill: #2f5373"/>
    </g>
    <g id="patch_7">
-    <path d="M 169.729824 160.34 
-L 193.862676 160.34 
-L 193.862676 159.097615 
-L 169.729824 159.097615 
+    <path d="M 147.384592 160.34 
+L 167.048396 160.34 
+L 167.048396 159.115203 
+L 147.384592 159.115203 
 z
-" clip-path="url(#pa26caa071c)" style="fill: #2f5373"/>
+" clip-path="url(#p3847058ba1)" style="fill: #2f5373"/>
    </g>
    <g id="patch_8">
-    <path d="M 199.895888 160.34 
-L 224.02874 160.34 
-L 224.02874 159.390276 
-L 199.895888 159.390276 
+    <path d="M 171.964348 160.34 
+L 191.628152 160.34 
+L 191.628152 160.044359 
+L 171.964348 160.044359 
 z
-" clip-path="url(#pa26caa071c)" style="fill: #2f5373"/>
+" clip-path="url(#p3847058ba1)" style="fill: #2f5373"/>
    </g>
    <g id="patch_9">
-    <path d="M 230.061952 160.34 
-L 254.194804 160.34 
-L 254.194804 156.511973 
-L 230.061952 156.511973 
+    <path d="M 196.544104 160.34 
+L 216.207908 160.34 
+L 216.207908 159.13632 
+L 196.544104 159.13632 
 z
-" clip-path="url(#pa26caa071c)" style="fill: #2f5373"/>
+" clip-path="url(#p3847058ba1)" style="fill: #2f5373"/>
    </g>
    <g id="patch_10">
-    <path d="M 260.228017 160.34 
-L 284.360868 160.34 
-L 284.360868 156.717519 
-L 260.228017 156.717519 
+    <path d="M 221.123859 160.34 
+L 240.787664 160.34 
+L 240.787664 159.28414 
+L 221.123859 159.28414 
 z
-" clip-path="url(#pa26caa071c)" style="fill: #2f5373"/>
+" clip-path="url(#p3847058ba1)" style="fill: #2f5373"/>
    </g>
    <g id="patch_11">
-    <path d="M 290.394081 160.34 
-L 314.526932 160.34 
-L 314.526932 160.330995 
-L 290.394081 160.330995 
+    <path d="M 245.703615 160.34 
+L 265.36742 160.34 
+L 265.36742 156.327733 
+L 245.703615 156.327733 
 z
-" clip-path="url(#pa26caa071c)" style="fill: #2f5373"/>
+" clip-path="url(#p3847058ba1)" style="fill: #2f5373"/>
    </g>
    <g id="patch_12">
+    <path d="M 270.283371 160.34 
+L 289.947176 160.34 
+L 289.947176 156.454436 
+L 270.283371 156.454436 
+z
+" clip-path="url(#p3847058ba1)" style="fill: #2f5373"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 294.863127 160.34 
+L 314.526932 160.34 
+L 314.526932 160.34 
+L 294.863127 160.34 
+z
+" clip-path="url(#p3847058ba1)" style="fill: #2f5373"/>
+   </g>
+   <g id="patch_14">
     <path d="M 35.7925 160.34 
 L 35.7925 20.9665 
 " style="fill: none; stroke: #5c5c5c; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="patch_13">
+   <g id="patch_15">
     <path d="M 35.7925 160.34 
 L 327.8 160.34 
 " style="fill: none; stroke: #5c5c5c; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="text_19">
-    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="61.131994" y="158.500437" transform="rotate(-0 61.131994 158.500437)">0.5</text>
-   </g>
-   <g id="text_20">
-    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="91.298058" y="126.677635" transform="rotate(-0 91.298058 126.677635)">147.9</text>
-   </g>
    <g id="text_21">
-    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="121.464122" y="157.838256" transform="rotate(-0 121.464122 157.838256)">3.6</text>
+    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="58.897471" y="157.07457" transform="rotate(-0 58.897471 157.07457)">0.5</text>
    </g>
    <g id="text_22">
-    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="151.630186" y="25.875699" transform="rotate(-0 151.630186 25.875699)">614.7</text>
+    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="83.477226" y="125.947821" transform="rotate(-0 83.477226 125.947821)">147.9</text>
    </g>
    <g id="text_23">
-    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="181.79625" y="157.369981" transform="rotate(-0 181.79625 157.369981)">5.8</text>
+    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="108.056982" y="154.456037" transform="rotate(-0 108.056982 154.456037)">12.9</text>
    </g>
    <g id="text_24">
-    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="211.962314" y="157.662642" transform="rotate(-0 211.962314 157.662642)">4.4</text>
+    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="132.636738" y="27.372746" transform="rotate(-0 132.636738 27.372746)">614.7</text>
    </g>
    <g id="text_25">
-    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="242.128378" y="154.784339" transform="rotate(-0 242.128378 154.784339)">17.7</text>
+    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="157.216494" y="155.955358" transform="rotate(-0 157.216494 155.955358)">5.8</text>
    </g>
    <g id="text_26">
-    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="272.294442" y="154.989885" transform="rotate(-0 272.294442 154.989885)">16.8</text>
+    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="181.79625" y="156.884515" transform="rotate(-0 181.79625 156.884515)">1.4</text>
    </g>
    <g id="text_27">
-    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="302.460506" y="158.603361" transform="rotate(-0 302.460506 158.603361)">0.0</text>
+    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="206.376006" y="155.976475" transform="rotate(-0 206.376006 155.976475)">5.7</text>
    </g>
    <g id="text_28">
-    <text style="font-size: 9.5px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="35.7925" y="12.9665" transform="rotate(-0 35.7925 12.9665)">Catalogue volumes: 811 TB uncompressed</text>
+    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="230.955762" y="156.124296" transform="rotate(-0 230.955762 156.124296)">5.0</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="255.535518" y="153.167888" transform="rotate(-0 255.535518 153.167888)">19.0</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="280.115274" y="153.294591" transform="rotate(-0 280.115274 153.294591)">18.4</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="304.695029" y="157.180156" transform="rotate(-0 304.695029 157.180156)">0.0</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 9.5px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="35.7925" y="12.9665" transform="rotate(-0 35.7925 12.9665)">Catalog volumes: 831 TB uncompressed</text>
    </g>
   </g>
  </g>
  <defs>
-  <clipPath id="pa26caa071c">
+  <clipPath id="p3847058ba1">
    <rect x="35.7925" y="20.9665" width="292.0075" height="139.3735"/>
   </clipPath>
  </defs>

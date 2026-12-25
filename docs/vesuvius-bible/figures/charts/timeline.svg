@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="331.2pt" height="254.9952pt" viewBox="0 0 331.2 254.9952" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="331.2pt" height="430.1532pt" viewBox="0 0 331.2 430.1532" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-10-15T22:26:41.693138</dc:date>
+    <dc:date>2026-12-23</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -21,8 +21,8 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 254.9952 
-L 331.2 254.9952 
+   <path d="M 0 430.1532 
+L 331.2 430.1532 
 L 331.2 0 
 L 0 0 
 z
@@ -30,219 +30,294 @@ z
   </g>
   <g id="axes_1">
    <g id="patch_2">
-    <path d="M 14.904 231.9552 
-L 110.952 231.9552 
+    <path d="M 14.904 407.1132 
+L 110.952 407.1132 
 L 110.952 27.36 
 L 14.904 27.36 
 z
 " style="fill: #ffffff"/>
    </g>
-   <g id="line2d_1">
-    <path d="M 14.904 31.4892 
-L 110.952 31.4892 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_2">
-    <path d="M 14.904 39.7476 
-L 110.952 39.7476 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_3">
-    <path d="M 14.904 48.006 
-L 110.952 48.006 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_4">
-    <path d="M 14.904 56.2644 
-L 110.952 56.2644 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_5">
-    <path d="M 14.904 64.5228 
-L 110.952 64.5228 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_6">
-    <path d="M 14.904 72.7812 
-L 110.952 72.7812 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_7">
-    <path d="M 14.904 81.0396 
-L 110.952 81.0396 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_8">
-    <path d="M 14.904 89.298 
-L 110.952 89.298 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_9">
-    <path d="M 14.904 97.5564 
-L 110.952 97.5564 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_10">
-    <path d="M 14.904 105.8148 
-L 110.952 105.8148 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_11">
-    <path d="M 14.904 117.7362 
-L 110.952 117.7362 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_12">
-    <path d="M 14.904 129.6576 
-L 110.952 129.6576 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_13">
-    <path d="M 14.904 137.916 
-L 110.952 137.916 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_14">
-    <path d="M 14.904 149.8374 
-L 110.952 149.8374 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_15">
-    <path d="M 14.904 161.7588 
-L 110.952 161.7588 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_16">
-    <path d="M 14.904 170.0172 
-L 110.952 170.0172 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_17">
-    <path d="M 14.904 178.2756 
-L 110.952 178.2756 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_18">
-    <path d="M 14.904 186.534 
-L 110.952 186.534 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_19">
-    <path d="M 14.904 194.7924 
-L 110.952 194.7924 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_20">
-    <path d="M 14.904 203.0508 
-L 110.952 203.0508 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_21">
-    <path d="M 14.904 211.3092 
-L 110.952 211.3092 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_22">
-    <path d="M 14.904 219.5676 
-L 110.952 219.5676 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_23">
-    <path d="M 14.904 227.826 
-L 110.952 227.826 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_24">
-    <path d="M 14.904 231.9552 
-L 14.904 27.36 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_25">
-    <path d="M 35.477662 231.9552 
-L 35.477662 27.36 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_26">
-    <path d="M 56.10769 231.9552 
-L 56.10769 27.36 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_27">
-    <path d="M 76.681352 231.9552 
-L 76.681352 27.36 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_28">
-    <path d="M 97.255014 231.9552 
-L 97.255014 27.36 
-" clip-path="url(#pae2539c3df)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
-   </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
-     <g id="line2d_29">
+     <g id="line2d_1">
+      <path d="M 14.904 407.1132 
+L 14.904 27.36 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2">
       <defs>
-       <path id="mdebf39d27e" d="M 0 0 
+       <path id="m0b030a7919" d="M 0 0 
 L 0 3 
 " style="stroke: #5c5c5c; stroke-width: 0.6"/>
       </defs>
       <g>
-       <use xlink:href="#mdebf39d27e" x="14.904" y="231.9552" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m0b030a7919" x="14.904" y="407.1132" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_1">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="14.904" y="246.0077" transform="rotate(-0 14.904 246.0077)">2023</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="14.904" y="419.311442" transform="rotate(-0 14.904 419.311442)">2023</text>
      </g>
     </g>
     <g id="xtick_2">
-     <g id="line2d_30">
+     <g id="line2d_3">
+      <path d="M 35.489743 407.1132 
+L 35.489743 27.36 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4">
       <g>
-       <use xlink:href="#mdebf39d27e" x="35.477662" y="231.9552" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m0b030a7919" x="35.489743" y="407.1132" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_2">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="35.477662" y="246.0077" transform="rotate(-0 35.477662 246.0077)">2024</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="35.489743" y="419.311442" transform="rotate(-0 35.489743 419.311442)">2024</text>
      </g>
     </g>
     <g id="xtick_3">
-     <g id="line2d_31">
+     <g id="line2d_5">
+      <path d="M 56.131885 407.1132 
+L 56.131885 27.36 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6">
       <g>
-       <use xlink:href="#mdebf39d27e" x="56.10769" y="231.9552" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m0b030a7919" x="56.131885" y="407.1132" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_3">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="56.10769" y="246.0077" transform="rotate(-0 56.10769 246.0077)">2025</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="56.131885" y="419.311442" transform="rotate(-0 56.131885 419.311442)">2025</text>
      </g>
     </g>
     <g id="xtick_4">
-     <g id="line2d_32">
+     <g id="line2d_7">
+      <path d="M 76.717628 407.1132 
+L 76.717628 27.36 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8">
       <g>
-       <use xlink:href="#mdebf39d27e" x="76.681352" y="231.9552" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m0b030a7919" x="76.717628" y="407.1132" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_4">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="76.681352" y="246.0077" transform="rotate(-0 76.681352 246.0077)">2026</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="76.717628" y="419.311442" transform="rotate(-0 76.717628 419.311442)">2026</text>
      </g>
     </g>
     <g id="xtick_5">
-     <g id="line2d_33">
+     <g id="line2d_9">
+      <path d="M 97.303371 407.1132 
+L 97.303371 27.36 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #e3e0d8; stroke-width: 0.5; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10">
       <g>
-       <use xlink:href="#mdebf39d27e" x="97.255014" y="231.9552" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
+       <use xlink:href="#m0b030a7919" x="97.303371" y="407.1132" style="fill: #5c5c5c; stroke: #5c5c5c; stroke-width: 0.6"/>
       </g>
      </g>
      <g id="text_5">
-      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="97.255014" y="246.0077" transform="rotate(-0 97.255014 246.0077)">2027</text>
+      <text style="font-size: 7.5px; font-family: 'EB Garamond'; text-anchor: middle; fill: #22313f" x="97.303371" y="419.311442" transform="rotate(-0 97.303371 419.311442)">2027</text>
      </g>
     </g>
    </g>
    <g id="matplotlib.axis_2"/>
-   <g id="patch_3">
-    <path d="M 14.904 231.9552 
-L 110.952 231.9552 
-" style="fill: none; stroke: #5c5c5c; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   <g id="line2d_11">
+    <path d="M 14.904 31.4892 
+L 110.952 31.4892 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_12">
+    <path d="M 14.904 43.4106 
+L 110.952 43.4106 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_13">
+    <path d="M 14.904 55.332 
+L 110.952 55.332 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_14">
+    <path d="M 14.904 63.5904 
+L 110.952 63.5904 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_15">
+    <path d="M 14.904 71.8488 
+L 110.952 71.8488 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_16">
+    <path d="M 14.904 80.1072 
+L 110.952 80.1072 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_17">
+    <path d="M 14.904 88.3656 
+L 110.952 88.3656 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_18">
+    <path d="M 14.904 96.624 
+L 110.952 96.624 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_19">
+    <path d="M 14.904 104.8824 
+L 110.952 104.8824 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_20">
+    <path d="M 14.904 113.1408 
+L 110.952 113.1408 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_21">
+    <path d="M 14.904 121.3992 
+L 110.952 121.3992 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_22">
+    <path d="M 14.904 133.3206 
+L 110.952 133.3206 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_23">
+    <path d="M 14.904 145.242 
+L 110.952 145.242 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_24">
+    <path d="M 14.904 153.5004 
+L 110.952 153.5004 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_25">
+    <path d="M 14.904 165.4218 
+L 110.952 165.4218 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_26">
+    <path d="M 14.904 177.3432 
+L 110.952 177.3432 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_27">
+    <path d="M 14.904 185.6016 
+L 110.952 185.6016 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_28">
+    <path d="M 14.904 197.523 
+L 110.952 197.523 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_29">
+    <path d="M 14.904 209.4444 
+L 110.952 209.4444 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_30">
+    <path d="M 14.904 217.7028 
+L 110.952 217.7028 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_31">
+    <path d="M 14.904 225.9612 
+L 110.952 225.9612 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_32">
+    <path d="M 14.904 234.2196 
+L 110.952 234.2196 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_33">
+    <path d="M 14.904 242.478 
+L 110.952 242.478 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_34">
+    <path d="M 14.904 250.7364 
+L 110.952 250.7364 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_35">
+    <path d="M 14.904 258.9948 
+L 110.952 258.9948 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_36">
+    <path d="M 14.904 267.2532 
+L 110.952 267.2532 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_37">
+    <path d="M 14.904 275.5116 
+L 110.952 275.5116 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_38">
+    <path d="M 14.904 283.77 
+L 110.952 283.77 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_39">
+    <path d="M 14.904 292.0284 
+L 110.952 292.0284 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_40">
+    <path d="M 14.904 303.9498 
+L 110.952 303.9498 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_41">
+    <path d="M 14.904 319.5342 
+L 110.952 319.5342 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_42">
+    <path d="M 14.904 335.1186 
+L 110.952 335.1186 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_43">
+    <path d="M 14.904 347.04 
+L 110.952 347.04 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_44">
+    <path d="M 14.904 355.2984 
+L 110.952 355.2984 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_45">
+    <path d="M 14.904 363.5568 
+L 110.952 363.5568 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_46">
+    <path d="M 14.904 375.4782 
+L 110.952 375.4782 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_47">
+    <path d="M 14.904 387.3996 
+L 110.952 387.3996 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_48">
+    <path d="M 14.904 399.321 
+L 110.952 399.321 
+" clip-path="url(#pf7b077abb2)" style="fill: none; stroke: #ece9e2; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 14.904 407.1132 
+L 110.952 407.1132 
+" style="fill: none; stroke: #5c5c5c; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_49">
     <defs>
-     <path id="m672cd75277" d="M 0 1.8 
+     <path id="ma44086e046" d="M 0 1.8 
 C 0.477366 1.8 0.935244 1.610341 1.272792 1.272792 
 C 1.610341 0.935244 1.8 0.477366 1.8 0 
 C 1.8 -0.477366 1.610341 -0.935244 1.272792 -1.272792 
@@ -254,24 +329,35 @@ C -0.935244 1.610341 -0.477366 1.8 0 1.8
 z
 " style="stroke: #2f5373"/>
     </defs>
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="19.018732" y="31.4892" style="fill: #2f5373; stroke: #2f5373"/>
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="19.021149" y="31.4892" style="fill: #2f5373; stroke: #2f5373"/>
     </g>
    </g>
    <g id="text_6">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="32.924106" transform="rotate(-0 116.952 32.924106)">Vesuvius Challenge launched with a $1M prize pool</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="33.3892" transform="rotate(-0 116.952 33.3892)">Vesuvius Challenge launched</text>
    </g>
-   <g id="line2d_35">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="30.912" y="39.7476" style="fill: #2f5373; stroke: #2f5373"/>
+   <g id="line2d_50">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="19.472343" y="43.4106" style="fill: #2f5373; stroke: #2f5373"/>
     </g>
    </g>
    <g id="text_7">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="41.1756" transform="rotate(-0 116.952 41.1756)">First word (porphyras) announced</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="41.5106" transform="rotate(-0 116.952 41.5106)">Newsletter reports a prize pool of $1 million, raised in the</text>
    </g>
-   <g id="line2d_36">
+   <g id="text_8">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="49.1106" transform="rotate(-0 116.952 49.1106)">days after the launch</text>
+   </g>
+   <g id="line2d_51">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="30.9214" y="55.332" style="fill: #2f5373; stroke: #2f5373"/>
+    </g>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="57.232" transform="rotate(-0 116.952 57.232)">First word (porphyras) announced</text>
+   </g>
+   <g id="line2d_52">
     <defs>
-     <path id="mc110232681" d="M 0 1.8 
+     <path id="m3a0ccf4e8e" d="M 0 1.8 
 C 0.477366 1.8 0.935244 1.610341 1.272792 1.272792 
 C 1.610341 0.935244 1.8 0.477366 1.8 0 
 C 1.8 -0.477366 1.610341 -0.935244 1.272792 -1.272792 
@@ -283,198 +369,330 @@ C -0.935244 1.610341 -0.477366 1.8 0 1.8
 z
 " style="stroke: #b0603a"/>
     </defs>
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#mc110232681" x="32.152056" y="48.006" style="fill: #b0603a; stroke: #b0603a"/>
-    </g>
-   </g>
-   <g id="text_8">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="50.277094" transform="rotate(-0 116.952 50.277094)">New Diamond scans of PHerc. 332 and 1667 announced</text>
-   </g>
-   <g id="line2d_37">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="37.450479" y="56.2644" style="fill: #2f5373; stroke: #2f5373"/>
-    </g>
-   </g>
-   <g id="text_9">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="57.957494" transform="rotate(-0 116.952 57.957494)">"2023 Grand Prize ($700,000) announced"</text>
-   </g>
-   <g id="line2d_38">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="38.690535" y="64.5228" style="fill: #2f5373; stroke: #2f5373"/>
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#m3a0ccf4e8e" x="32.162184" y="63.5904" style="fill: #b0603a; stroke: #b0603a"/>
     </g>
    </g>
    <g id="text_10">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="65.947612" transform="rotate(-0 116.952 65.947612)">2024 prizes announced</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="65.4904" transform="rotate(-0 116.952 65.4904)">New Diamond scans of PHerc. 332 and 1667 announced</text>
    </g>
-   <g id="line2d_39">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="44.383521" y="72.7812" style="fill: #2f5373; stroke: #2f5373"/>
+   <g id="line2d_53">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="37.463718" y="71.8488" style="fill: #2f5373; stroke: #2f5373"/>
     </g>
    </g>
    <g id="text_11">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="74.7022" transform="rotate(-0 116.952 74.7022)">"2024 Grand Prize doubled to $200,000"</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="73.7488" transform="rotate(-0 116.952 73.7488)">2023 Grand Prize ($700,000) announced</text>
    </g>
-   <g id="line2d_40">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="54.134873" y="81.0396" style="fill: #2f5373; stroke: #2f5373"/>
+   <g id="line2d_54">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="38.704503" y="80.1072" style="fill: #2f5373; stroke: #2f5373"/>
     </g>
    </g>
    <g id="text_12">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="82.711975" transform="rotate(-0 116.952 82.711975)">First letters found in PHerc. 172 (Scroll 5)</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="82.0072" transform="rotate(-0 116.952 82.0072)">2024 prizes announced</text>
    </g>
-   <g id="line2d_41">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="57.404113" y="89.298" style="fill: #2f5373; stroke: #2f5373"/>
+   <g id="line2d_55">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="44.400831" y="88.3656" style="fill: #2f5373; stroke: #2f5373"/>
     </g>
    </g>
    <g id="text_13">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="90.705812" transform="rotate(-0 116.952 90.705812)">First Automated Segmentation prizes awarded</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="90.2656" transform="rotate(-0 116.952 90.2656)">2024 Grand Prize doubled to $200,000</text>
    </g>
-   <g id="line2d_42">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#mc110232681" x="62.533437" y="97.5564" style="fill: #b0603a; stroke: #b0603a"/>
+   <g id="line2d_56">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="54.15791" y="96.624" style="fill: #2f5373; stroke: #2f5373"/>
     </g>
    </g>
    <g id="text_14">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="98.9844" transform="rotate(-0 116.952 98.9844)">Twenty scrolls scanned in one session</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="98.524" transform="rotate(-0 116.952 98.524)">First letters of PHerc. 172 (Scroll 5)</text>
    </g>
-   <g id="line2d_43">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="63.097099" y="105.8148" style="fill: #2f5373; stroke: #2f5373"/>
+   <g id="line2d_57">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="57.429069" y="104.8824" style="fill: #2f5373; stroke: #2f5373"/>
     </g>
    </g>
    <g id="text_15">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="107.245987" transform="rotate(-0 116.952 107.245987)">First Title prize awarded for PHerc. 172</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="106.7824" transform="rotate(-0 116.952 106.7824)">First Automated Segmentation prizes awarded</text>
    </g>
-   <g id="line2d_44">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#mc110232681" x="66.47907" y="117.7362" style="fill: #b0603a; stroke: #b0603a"/>
+   <g id="line2d_58">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#m3a0ccf4e8e" x="62.561405" y="113.1408" style="fill: #b0603a; stroke: #b0603a"/>
     </g>
    </g>
    <g id="text_16">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; fill: #22313f" transform="translate(116.952 114.491537)">First BM18 results on fragments 9B, 343P and 500P2 ("Summer haze</text>
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; fill: #22313f" transform="translate(116.952 124.064237)">comes with ink")</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="115.0408" transform="rotate(-0 116.952 115.0408)">Twenty scrolls scanned in one session</text>
    </g>
-   <g id="line2d_45">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="70.368338" y="129.6576" style="fill: #2f5373; stroke: #2f5373"/>
+   <g id="line2d_59">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="63.125398" y="121.3992" style="fill: #2f5373; stroke: #2f5373"/>
     </g>
    </g>
    <g id="text_17">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="131.088787" transform="rotate(-0 116.952 131.088787)">A column of text from PHerc. 172 published</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="123.2992" transform="rotate(-0 116.952 123.2992)">First Title prize awarded for PHerc. 172</text>
    </g>
-   <g id="line2d_46">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="71.946592" y="137.916" style="fill: #2f5373; stroke: #2f5373"/>
+   <g id="line2d_60">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#m3a0ccf4e8e" x="66.509355" y="133.3206" style="fill: #b0603a; stroke: #b0603a"/>
     </g>
    </g>
    <g id="text_18">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="139.344" transform="rotate(-0 116.952 139.344)">Multiple scrolls show Greek letters</text>
-   </g>
-   <g id="line2d_47">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="73.919408" y="149.8374" style="fill: #2f5373; stroke: #2f5373"/>
-    </g>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="131.4206" transform="rotate(-0 116.952 131.4206)">First BM18 results on fragments 9B, 343P and 500P2 ("Summer haze</text>
    </g>
    <g id="text_19">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; fill: #22313f" transform="translate(116.952 146.613456)">"Kaggle surface-detection competition launched ($100,000 pool,</text>
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; fill: #22313f" transform="translate(116.952 156.189344)">doubled to $200,000 in December)"</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="139.0206" transform="rotate(-0 116.952 139.0206)">comes with ink")</text>
    </g>
-   <g id="line2d_48">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="76.061324" y="161.7588" style="fill: #2f5373; stroke: #2f5373"/>
+   <g id="line2d_61">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="70.400907" y="145.242" style="fill: #2f5373; stroke: #2f5373"/>
     </g>
    </g>
    <g id="text_20">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="164.101613" transform="rotate(-0 116.952 164.101613)">Letters in Scroll 4</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="147.142" transform="rotate(-0 116.952 147.142)">A column of text from PHerc. 172 published</text>
    </g>
-   <g id="line2d_49">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="77.357746" y="170.0172" style="fill: #2f5373; stroke: #2f5373"/>
+   <g id="line2d_62">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="71.980087" y="153.5004" style="fill: #2f5373; stroke: #2f5373"/>
     </g>
    </g>
    <g id="text_21">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="171.448387" transform="rotate(-0 116.952 171.448387)">About 70 percent of PHerc. 172 unwrapped</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="155.4004" transform="rotate(-0 116.952 155.4004)">Multiple scrolls show Greek letters</text>
    </g>
-   <g id="line2d_50">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#mc110232681" x="81.021549" y="178.2756" style="fill: #b0603a; stroke: #b0603a"/>
+   <g id="line2d_63">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="73.954062" y="165.4218" style="fill: #2f5373; stroke: #2f5373"/>
     </g>
    </g>
    <g id="text_22">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="179.6866" transform="rotate(-0 116.952 179.6866)">Dataset hosted on AWS Open Data; autoresearch agents</text>
-   </g>
-   <g id="line2d_51">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#mc110232681" x="81.697944" y="186.534" style="fill: #b0603a; stroke: #b0603a"/>
-    </g>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="163.5218" transform="rotate(-0 116.952 163.5218)">Kaggle surface-detection competition launched ($100,000 pool,</text>
    </g>
    <g id="text_23">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="188.798719" transform="rotate(-0 116.952 188.798719)">PHerc. Paris 3 and Paris 4 rescanned at BM18</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="171.1218" transform="rotate(-0 116.952 171.1218)">doubled to $200,000 in December)</text>
    </g>
-   <g id="line2d_52">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="86.545437" y="194.7924" style="fill: #2f5373; stroke: #2f5373"/>
+   <g id="line2d_64">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="76.097235" y="177.3432" style="fill: #2f5373; stroke: #2f5373"/>
     </g>
    </g>
    <g id="text_24">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="197.083681" transform="rotate(-0 116.952 197.083681)">PHerc. 1667 read in full</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="179.2432" transform="rotate(-0 116.952 179.2432)">Letters in Scroll 4</text>
    </g>
-   <g id="line2d_53">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="87.672761" y="203.0508" style="fill: #2f5373; stroke: #2f5373"/>
+   <g id="line2d_65">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="77.394419" y="185.6016" style="fill: #2f5373; stroke: #2f5373"/>
     </g>
    </g>
    <g id="text_25">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="205.1928" transform="rotate(-0 116.952 205.1928)">$1M 2027 Grand Prize announced</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="187.5016" transform="rotate(-0 116.952 187.5016)">About 70 percent of PHerc. 172 unwrapped</text>
    </g>
-   <g id="line2d_54">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="88.912817" y="211.3092" style="fill: #2f5373; stroke: #2f5373"/>
+   <g id="line2d_66">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#m3a0ccf4e8e" x="81.060373" y="197.523" style="fill: #b0603a; stroke: #b0603a"/>
     </g>
    </g>
    <g id="text_26">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="212.744106" transform="rotate(-0 116.952 212.744106)">$33,500 in progress prizes awarded for July 2026</text>
-   </g>
-   <g id="line2d_55">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="92.463887" y="219.5676" style="fill: #2f5373; stroke: #2f5373"/>
-    </g>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="195.623" transform="rotate(-0 116.952 195.623)">Dataset hosted on AWS Open Data; autoresearch agents; end of the</text>
    </g>
    <g id="text_27">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="220.998787" transform="rotate(-0 116.952 220.998787)">First Letters prize for PHerc. 343</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="203.223" transform="rotate(-0 116.952 203.223)">$200,000 Kaggle surface competition reported</text>
    </g>
-   <g id="line2d_56">
-    <g clip-path="url(#pae2539c3df)">
-     <use xlink:href="#m672cd75277" x="107.119099" y="227.826" style="fill: #2f5373; stroke: #2f5373"/>
+   <g id="line2d_67">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#m3a0ccf4e8e" x="81.737165" y="209.4444" style="fill: #b0603a; stroke: #b0603a"/>
     </g>
    </g>
    <g id="text_28">
-    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="229.257187" transform="rotate(-0 116.952 229.257187)">Deadline for the 2027 Grand Prize and other milestone prizes</text>
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="211.3444" transform="rotate(-0 116.952 211.3444)">PHerc. Paris 3 and Paris 4 rescanned at BM18</text>
    </g>
-   <g id="legend_1">
-    <g id="line2d_57">
-     <g>
-      <use xlink:href="#m672cd75277" x="24.18304" y="18.624" style="fill: #2f5373; stroke: #2f5373"/>
-     </g>
-    </g>
-    <g id="text_29">
-     <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="32.58304" y="21.074" transform="rotate(-0 32.58304 21.074)">Challenge milestone</text>
-    </g>
-    <g id="line2d_58">
-     <g>
-      <use xlink:href="#mc110232681" x="102.23304" y="18.624" style="fill: #b0603a; stroke: #b0603a"/>
-     </g>
-    </g>
-    <g id="text_30">
-     <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="110.63304" y="21.074" transform="rotate(-0 110.63304 21.074)">Data release or scan</text>
+   <g id="line2d_68">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="86.587504" y="217.7028" style="fill: #2f5373; stroke: #2f5373"/>
     </g>
    </g>
+   <g id="text_29">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="219.6028" transform="rotate(-0 116.952 219.6028)">PHerc. 1667 read in full</text>
+   </g>
+   <g id="line2d_69">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="86.587504" y="225.9612" style="fill: #2f5373; stroke: #2f5373"/>
+    </g>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="227.8612" transform="rotate(-0 116.952 227.8612)">PHerc. 139 identified as Philodemus, On Gods, Book 8</text>
+   </g>
+   <g id="line2d_70">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="87.71549" y="234.2196" style="fill: #2f5373; stroke: #2f5373"/>
+    </g>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="236.1196" transform="rotate(-0 116.952 236.1196)">$1M 2027 Grand Prize announced</text>
+   </g>
+   <g id="line2d_71">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="88.956275" y="242.478" style="fill: #2f5373; stroke: #2f5373"/>
+    </g>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="244.378" transform="rotate(-0 116.952 244.378)">$33,500 in progress prizes awarded for July 2026</text>
+   </g>
+   <g id="line2d_72">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="90.761052" y="250.7364" style="fill: #2f5373; stroke: #2f5373"/>
+    </g>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="252.6364" transform="rotate(-0 116.952 252.6364)">$31,000 in progress prizes awarded for August 2026</text>
+   </g>
+   <g id="line2d_73">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="92.50943" y="258.9948" style="fill: #2f5373; stroke: #2f5373"/>
+    </g>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="260.8948" transform="rotate(-0 116.952 260.8948)">First Letters prize for PHerc. 343</text>
+   </g>
+   <g id="line2d_74">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="92.678628" y="267.2532" style="fill: #2f5373; stroke: #2f5373"/>
+    </g>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="269.1532" transform="rotate(-0 116.952 269.1532)">$40,500 in progress prizes awarded for September 2026</text>
+   </g>
+   <g id="line2d_75">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="93.919413" y="275.5116" style="fill: #2f5373; stroke: #2f5373"/>
+    </g>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="277.4116" transform="rotate(-0 116.952 277.4116)">First Letters prize for PHerc. 306B</text>
+   </g>
+   <g id="line2d_76">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="94.539805" y="283.77" style="fill: #2f5373; stroke: #2f5373"/>
+    </g>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="285.67" transform="rotate(-0 116.952 285.67)">$40,750 in progress prizes awarded for October 2026</text>
+   </g>
+   <g id="line2d_77">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="94.652604" y="292.0284" style="fill: #2f5373; stroke: #2f5373"/>
+    </g>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="293.9284" transform="rotate(-0 116.952 293.9284)">First Letters prize for PHerc. 211</text>
+   </g>
+   <g id="line2d_78">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="95.160197" y="303.9498" style="fill: #2f5373; stroke: #2f5373"/>
+    </g>
+   </g>
+   <g id="text_39">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="302.0498" transform="rotate(-0 116.952 302.0498)">Two First Letters prizes, for PHerc. 846A and 846B, the two</text>
+   </g>
+   <g id="text_40">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="309.6498" transform="rotate(-0 116.952 309.6498)">parts of one scroll</text>
+   </g>
+   <g id="line2d_79">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#m3a0ccf4e8e" x="95.78059" y="319.5342" style="fill: #b0603a; stroke: #b0603a"/>
+    </g>
+   </g>
+   <g id="text_41">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="317.6342" transform="rotate(-0 116.952 317.6342)">PHerc. 1447 scanned again and seven fragments scanned at the</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="325.2342" transform="rotate(-0 116.952 325.2342)">ESRF at 8.139 µm</text>
+   </g>
+   <g id="line2d_80">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="95.836989" y="335.1186" style="fill: #2f5373; stroke: #2f5373"/>
+    </g>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="333.2186" transform="rotate(-0 116.952 333.2186)">3D Ink Detection Prize ($150,000) announced, with the baseline</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="340.8186" transform="rotate(-0 116.952 340.8186)">model stos</text>
+   </g>
+   <g id="line2d_81">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#m3a0ccf4e8e" x="95.893388" y="347.04" style="fill: #b0603a; stroke: #b0603a"/>
+    </g>
+   </g>
+   <g id="text_45">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="348.94" transform="rotate(-0 116.952 348.94)">The team's CT reconstruction code joins the villa repository</text>
+   </g>
+   <g id="line2d_82">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="96.288183" y="355.2984" style="fill: #2f5373; stroke: #2f5373"/>
+    </g>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="357.1984" transform="rotate(-0 116.952 357.1984)">$38,000 in progress prizes awarded for November 2026</text>
+   </g>
+   <g id="line2d_83">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="96.457381" y="363.5568" style="fill: #2f5373; stroke: #2f5373"/>
+    </g>
+   </g>
+   <g id="text_47">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="365.4568" transform="rotate(-0 116.952 365.4568)">First Letters prize for PHerc. 358</text>
+   </g>
+   <g id="line2d_84">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#m3a0ccf4e8e" x="96.626579" y="375.4782" style="fill: #b0603a; stroke: #b0603a"/>
+    </g>
+   </g>
+   <g id="text_48">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="373.5782" transform="rotate(-0 116.952 373.5782)">Raw X-ray projections of more than 30 scans added to the open</text>
+   </g>
+   <g id="text_49">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="381.1782" transform="rotate(-0 116.952 381.1782)">data, eight of them of scrolls scanned at Diamond in March 2025</text>
+   </g>
+   <g id="line2d_85">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="97.810964" y="387.3996" style="fill: #2f5373; stroke: #2f5373"/>
+    </g>
+   </g>
+   <g id="text_50">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="389.2996" transform="rotate(-0 116.952 389.2996)">Deadline for the 3D Ink Detection Prize</text>
+   </g>
+   <g id="line2d_86">
+    <g clip-path="url(#pf7b077abb2)">
+     <use xlink:href="#ma44086e046" x="107.173247" y="399.321" style="fill: #2f5373; stroke: #2f5373"/>
+    </g>
+   </g>
+   <g id="text_51">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="397.421" transform="rotate(-0 116.952 397.421)">Deadline for the 2027 Grand Prize and</text>
+   </g>
+   <g id="text_52">
+    <text style="font-size: 6.8px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="116.952" y="405.021" transform="rotate(-0 116.952 405.021)">the PHerc. Paris 4 title prize</text>
+   </g>
+  </g>
+  <g id="line2d_87">
+   <g>
+    <use xlink:href="#ma44086e046" x="24.183" y="18.624" style="fill: #2f5373; stroke: #2f5373"/>
+   </g>
+  </g>
+  <g id="line2d_88">
+   <g>
+    <use xlink:href="#m3a0ccf4e8e" x="102.233" y="18.624" style="fill: #b0603a; stroke: #b0603a"/>
+   </g>
+  </g>
+  <g id="text_53">
+   <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="32.583" y="21.074" transform="rotate(-0 32.583 21.074)">Challenge milestone</text>
+  </g>
+  <g id="text_54">
+   <text style="font-size: 7px; font-family: 'EB Garamond'; text-anchor: start; fill: #22313f" x="110.633" y="21.074" transform="rotate(-0 110.633 21.074)">Data release or scan</text>
   </g>
  </g>
  <defs>
-  <clipPath id="pae2539c3df">
-   <rect x="14.904" y="27.36" width="96.048" height="204.5952"/>
+  <clipPath id="pf7b077abb2">
+   <rect x="14.904" y="27.36" width="96.048" height="379.7532"/>
   </clipPath>
  </defs>
 </svg>
