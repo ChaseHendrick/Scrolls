@@ -51,7 +51,7 @@ Do not use it:
 - For relative winding steps between named points: use [windconsistency](windconsistency.md).
 - To find the mesh edges where a sheet switch happens: use [meshqa](meshqa.md) `windaudit`.
 - For a 3D self-intersection test of a mesh: use villa's `vc_tifxyz_selfcross`.
-- On a trace whose rows (or columns) are not at about constant z: CROSS then fails without a fault.
+- On a trace whose rows (or columns) are not at about constant z: CROSS can then fail without a fault.
 - On a trace shorter than one turn: NEST and SKIP then report UNCHECKED.
 
 ## Quick start

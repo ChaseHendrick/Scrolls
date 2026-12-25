@@ -1609,6 +1609,156 @@
    ]
   },
   {
+   "id": "backoff",
+   "name": "backoff",
+   "tagline": "adaptive polling gaps instead of fixed sleeps",
+   "summary": "Gives every wait one policy: look again soon when something changed, less often while nothing does, sooner near a known finish time, and later after errors, with a little random spread.",
+   "status": "Current",
+   "kind": [
+    "kit command"
+   ],
+   "area": "Compute and cost",
+   "commands": [
+    "python -m kit backoff plan"
+   ],
+   "imports": [
+    "from kit import backoff"
+   ],
+   "code": [
+    {
+     "path": "kit/backoff.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/cli.py",
+     "symbols": [
+      "build_parser"
+     ]
+    }
+   ],
+   "tests": [
+    "tests/test_backoff.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "284f5ad2"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`backoff`",
+    "Status": "Current",
+    "Kind": "kit command",
+    "Area": "Compute and cost",
+    "Run": "`python -m kit backoff plan`; `from kit import backoff`",
+    "Code": "`kit/backoff.py`, `kit/cli.py` (`build_parser`)",
+    "Tests": "`tests/test_backoff.py`",
+    "Needs": "Python 3.10 or newer; standard library only",
+    "Runs on": "Anywhere; it is arithmetic and returns at once",
+    "Network": "None",
+    "Writes": "Nothing (prints only)",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` from the change that adds it (25 December 2026)",
+    "Checked": "2026-12-25 against commit `284f5ad2` plus the change that adds this tool"
+   },
+   "page": "docs/tools/backoff.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 30,
+     "end_line": 40,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 41,
+     "end_line": 70,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 71,
+     "end_line": 76,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 77,
+     "end_line": 93,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 94,
+     "end_line": 104,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 105,
+     "end_line": 108,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 109,
+     "end_line": 117,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 118,
+     "end_line": 125,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 126,
+     "end_line": 134,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 135,
+     "end_line": 138,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 139,
+     "end_line": 148,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 149,
+     "end_line": 152,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 153,
+     "end_line": 156,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 157,
+     "end_line": 161,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "batch",
    "name": "batch",
    "tagline": "plan, price and queue AutoPipeline over every scan in the open-data bucket",
@@ -1762,6 +1912,157 @@
      "name": "Related",
      "start_line": 328,
      "end_line": 336,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "buildstate",
+   "name": "buildstate",
+   "tagline": "resumable state for long builds that can be killed",
+   "summary": "Records each finished unit of a long build (tiles, rows, shards) with hashed outputs and stops cleanly before a deadline, so a build whose machine goes away continues where it stopped.",
+   "status": "Current",
+   "kind": [
+    "kit command"
+   ],
+   "area": "Compute and cost",
+   "commands": [
+    "python -m kit buildstate status",
+    "python -m kit buildstate run"
+   ],
+   "imports": [
+    "from kit.buildstate import Build"
+   ],
+   "code": [
+    {
+     "path": "kit/buildstate.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/cli.py",
+     "symbols": [
+      "build_parser"
+     ]
+    }
+   ],
+   "tests": [
+    "tests/test_buildstate.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "284f5ad2"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`buildstate`",
+    "Status": "Current",
+    "Kind": "kit command",
+    "Area": "Compute and cost",
+    "Run": "`python -m kit buildstate status`, `python -m kit buildstate run`; `from kit.buildstate import Build`",
+    "Code": "`kit/buildstate.py`, `kit/cli.py` (`build_parser`)",
+    "Tests": "`tests/test_buildstate.py`",
+    "Needs": "Python 3.10 or newer; standard library only",
+    "Runs on": "Inside your build, on Linux or macOS; not tried on Windows",
+    "Network": "None",
+    "Writes": "The state folder, which must be new, empty or this build's own: `build.json`, `units/KEY.json`, the units' outputs and a merged file",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` from the change that adds it (25 December 2026)",
+    "Checked": "2026-12-25 against commit `284f5ad2` plus the change that adds this tool"
+   },
+   "page": "docs/tools/buildstate.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 43,
+     "end_line": 72,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 73,
+     "end_line": 80,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 81,
+     "end_line": 111,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 112,
+     "end_line": 129,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 130,
+     "end_line": 133,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 134,
+     "end_line": 154,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 155,
+     "end_line": 176,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 177,
+     "end_line": 185,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 186,
+     "end_line": 189,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 190,
+     "end_line": 199,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 200,
+     "end_line": 203,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 204,
+     "end_line": 207,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 208,
+     "end_line": 212,
      "applicable": true
     }
    ]
@@ -2479,67 +2780,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 238,
+     "end_line": 242,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 239,
-     "end_line": 267,
-     "applicable": true
-    },
-    {
-     "name": "Inputs",
-     "start_line": 268,
+     "start_line": 243,
      "end_line": 271,
      "applicable": true
     },
     {
-     "name": "Outputs",
+     "name": "Inputs",
      "start_line": 272,
-     "end_line": 282,
+     "end_line": 275,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 276,
+     "end_line": 286,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 283,
-     "end_line": 296,
+     "start_line": 287,
+     "end_line": 300,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 297,
-     "end_line": 306,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 307,
+     "start_line": 301,
      "end_line": 310,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "Cost and time",
      "start_line": 311,
-     "end_line": 320,
+     "end_line": 314,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 315,
+     "end_line": 324,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 321,
-     "end_line": 328,
+     "start_line": 325,
+     "end_line": 332,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 329,
-     "end_line": 340,
+     "start_line": 333,
+     "end_line": 344,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 341,
-     "end_line": 347,
+     "start_line": 345,
+     "end_line": 351,
      "applicable": true
     }
    ]
@@ -2687,6 +2988,159 @@
      "name": "Related",
      "start_line": 324,
      "end_line": 332,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "compilecache",
+   "name": "compilecache",
+   "tagline": "carry torch.compile caches between short-lived machines",
+   "summary": "Wraps a command so that torch.compile's caches are restored from a store before it runs and saved after a run that compiled something new, so a fresh GPU machine does not compile the same model again.",
+   "status": "Experimental",
+   "kind": [
+    "kit entry point",
+    "script folder"
+   ],
+   "area": "Compute and cost",
+   "commands": [
+    "python -m kit.compilecache run",
+    "python -m kit.compilecache status",
+    "python -m kit.compilecache key",
+    "python -m kit.compilecache prune",
+    "python scripts/compilecache/ccbench.py"
+   ],
+   "imports": [
+    "from kit import compilecache"
+   ],
+   "code": [
+    {
+     "path": "kit/compilecache.py",
+     "symbols": []
+    },
+    {
+     "path": "scripts/compilecache/",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_compilecache.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed: it launches nothing"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "284f5ad2"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`compilecache`",
+    "Status": "Experimental",
+    "Kind": "kit entry point, script folder",
+    "Area": "Compute and cost",
+    "Run": "`python -m kit.compilecache run`, `python -m kit.compilecache status`, `python -m kit.compilecache key`, `python -m kit.compilecache prune`, `python scripts/compilecache/ccbench.py`, `from kit import compilecache`",
+    "Code": "`kit/compilecache.py`, `scripts/compilecache/`",
+    "Tests": "`tests/test_compilecache.py`",
+    "Needs": "Python 3.10 or newer, standard library only for `kit/compilecache.py`; the wrapped command's own torch, with Inductor's FX graph cache (tested with 2.16.0+cpu); `scripts/compilecache/ccbench.py` needs torch. Linux or macOS",
+    "Runs on": "Wherever the wrapped command runs. Only CPU was checked for this page",
+    "Network": "None itself; a store on a storage mount is read and written through the mount",
+    "Writes": "A fresh local folder under `$TMPDIR` (`compilecache-*`, removed after the run unless `--keep-local` or `--local`). In the store: `KEY/shard-HASH.tar` and `KEY/key.json`. `--report PATH`: a JSON report. `prune` removes shards and its own leftover temporary files",
+    "Go-ahead": "Not needed: it launches nothing",
+    "Released": "Public `main` from the change that adds it (25 December 2026)",
+    "Checked": "2026-12-25 against commit `284f5ad2` plus the change that adds this tool"
+   },
+   "page": "docs/tools/compilecache.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 33,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 34,
+     "end_line": 45,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 46,
+     "end_line": 68,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 69,
+     "end_line": 78,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 79,
+     "end_line": 194,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 195,
+     "end_line": 212,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 213,
+     "end_line": 217,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 218,
+     "end_line": 242,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 243,
+     "end_line": 267,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 268,
+     "end_line": 277,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 278,
+     "end_line": 281,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 282,
+     "end_line": 291,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 292,
+     "end_line": 295,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 296,
+     "end_line": 299,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 300,
+     "end_line": 304,
      "applicable": true
     }
    ]
@@ -8586,6 +9040,152 @@
    ]
   },
   {
+   "id": "hfbundle",
+   "name": "hfbundle",
+   "tagline": "one checked tar per bucket folder of many small files",
+   "summary": "Packs a Hugging Face bucket folder of many small files into one tar beside it, so that a job downloads one large file instead of thousands of small ones, and refuses a tar whose folder has changed since.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Compute and cost",
+   "commands": [
+    "python -m kit.hfbundle pack",
+    "python -m kit.hfbundle check",
+    "python -m kit.hfbundle unpack"
+   ],
+   "imports": [
+    "from kit import hfbundle"
+   ],
+   "code": [
+    {
+     "path": "kit/hfbundle.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_hfbundle.py"
+   ],
+   "go_ahead": {
+    "needed": true,
+    "text": "Needed for `pack`: it uploads to a bucket. Not needed for `check` and `unpack`"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "284f5ad2"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`hfbundle`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Compute and cost",
+    "Run": "`python -m kit.hfbundle pack`, `python -m kit.hfbundle check`, `python -m kit.hfbundle unpack`; `from kit import hfbundle`",
+    "Code": "`kit/hfbundle.py`",
+    "Tests": "`tests/test_hfbundle.py`",
+    "Needs": "Python 3.10 or newer; `huggingface_hub` with bucket support (tested with 2.8.0)",
+    "Runs on": "Any machine. `pack` needs free disk space of about twice the folder's size, `unpack` too",
+    "Network": "huggingface.co: lists and downloads the bucket you name; `pack` uploads to it",
+    "Writes": "`pack`: `DEST/NAME.tar` and `DEST/NAME.json` in the bucket; it replaces only its own earlier bundle of the same folder. `unpack`: `TO/FOLDER`, which must be missing or empty. Temporary copies are removed. `check`: nothing",
+    "Go-ahead": "Needed for `pack`: it uploads to a bucket. Not needed for `check` and `unpack`",
+    "Released": "Public `main` from the change that adds it (25 December 2026)",
+    "Checked": "2026-12-25 against commit `284f5ad2` plus the change that adds this tool"
+   },
+   "page": "docs/tools/hfbundle.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 41,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 42,
+     "end_line": 59,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 60,
+     "end_line": 67,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 68,
+     "end_line": 120,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 121,
+     "end_line": 133,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 134,
+     "end_line": 137,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 138,
+     "end_line": 158,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 159,
+     "end_line": 179,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 180,
+     "end_line": 186,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 187,
+     "end_line": 190,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 191,
+     "end_line": 200,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 201,
+     "end_line": 204,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 205,
+     "end_line": 208,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 209,
+     "end_line": 213,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "hfpull",
    "name": "hfpull",
    "tagline": "download a Hugging Face bucket folder fast, each distinct file once",
@@ -13808,6 +14408,152 @@
    ]
   },
   {
+   "id": "macprof",
+   "name": "macprof",
+   "tagline": "thread settings for the Mac you are on",
+   "summary": "Reads a Mac's chip, times numpy and torch at several thread counts on the CPU and on the GPU, and prints thread settings, and for shared and background jobs fixed GPU memory limits.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Compute and cost",
+   "commands": [
+    "python -m kit.macprof show",
+    "python -m kit.macprof bench",
+    "python -m kit.macprof env"
+   ],
+   "imports": [
+    "from kit import macprof"
+   ],
+   "code": [
+    {
+     "path": "kit/macprof.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_macprof.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "284f5ad2"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`macprof`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Compute and cost",
+    "Run": "`python -m kit.macprof show`, `python -m kit.macprof bench`, `python -m kit.macprof env`; `from kit import macprof`",
+    "Code": "`kit/macprof.py`",
+    "Tests": "`tests/test_macprof.py`",
+    "Needs": "Python 3.10 or newer, standard library only; `bench` times numpy, and torch when the Python it uses has it",
+    "Runs on": "Apple silicon Macs. On Linux it counts every core as a fast one and skips the GPU. This public version was run on Linux only",
+    "Network": "None",
+    "Writes": "`bench` on a Mac: `macprof-bench.json` and `profile.json` in `MACPROF_HOME` (default `~/.cache/macprof`), unless `--no-save`; with `--out DIR`, `DIR/macprof-bench.json`. It replaces its own files only. `show` and `env`: nothing",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` from the change that adds it (25 December 2026)",
+    "Checked": "2026-12-25 against commit `284f5ad2` plus the change that adds this tool"
+   },
+   "page": "docs/tools/macprof.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 35,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 36,
+     "end_line": 46,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 47,
+     "end_line": 66,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 67,
+     "end_line": 74,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 75,
+     "end_line": 122,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 123,
+     "end_line": 139,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 140,
+     "end_line": 143,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 144,
+     "end_line": 166,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 167,
+     "end_line": 178,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 179,
+     "end_line": 187,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 188,
+     "end_line": 191,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 192,
+     "end_line": 201,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 202,
+     "end_line": 205,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 206,
+     "end_line": 209,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 210,
+     "end_line": 215,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "media",
    "name": "media",
    "tagline": "make release heroes, clips and captures that say what they show",
@@ -14724,6 +15470,151 @@
      "name": "Related",
      "start_line": 212,
      "end_line": 219,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "mountsafe",
+   "name": "mountsafe",
+   "tagline": "wait out storage mounts that refuse reads",
+   "summary": "Makes a job wait until its storage mounts can be read before it starts, and gives programs retried reads and a copy of their inputs to local disk, a copy whose size is checked.",
+   "status": "Current",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Compute and cost",
+   "commands": [
+    "python -m kit.mountsafe wait",
+    "python -m kit.mountsafe stage"
+   ],
+   "imports": [
+    "from kit import mountsafe"
+   ],
+   "code": [
+    {
+     "path": "kit/mountsafe.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_mountsafe.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "284f5ad2"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`mountsafe`",
+    "Status": "Current",
+    "Kind": "kit module",
+    "Area": "Compute and cost",
+    "Run": "`python -m kit.mountsafe wait`, `python -m kit.mountsafe stage`; `from kit import mountsafe`",
+    "Code": "`kit/mountsafe.py`",
+    "Tests": "`tests/test_mountsafe.py`",
+    "Needs": "Python 3.10 or newer, standard library only; bash 4 or later in the job for `wrap`",
+    "Runs on": "Inside a cloud job, or any machine with a network mount",
+    "Network": "None itself; it reads the mounts you name",
+    "Writes": "`stage`: the copy at DST, each file first under a temporary name that ends in `.kitpart`, which a killed run can leave behind. `wait` and `wrap`: nothing",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` from the change that adds it (25 December 2026)",
+    "Checked": "2026-12-25 against commit `284f5ad2` plus the change that adds this tool"
+   },
+   "page": "docs/tools/mountsafe.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 43,
+     "end_line": 69,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 70,
+     "end_line": 77,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 78,
+     "end_line": 113,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 114,
+     "end_line": 127,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 128,
+     "end_line": 132,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 133,
+     "end_line": 143,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 144,
+     "end_line": 159,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 160,
+     "end_line": 166,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 167,
+     "end_line": 170,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 171,
+     "end_line": 180,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 181,
+     "end_line": 184,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 185,
+     "end_line": 188,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 189,
+     "end_line": 193,
      "applicable": true
     }
    ]
@@ -17022,13 +17913,13 @@
     {
      "name": "History",
      "start_line": 423,
-     "end_line": 438,
+     "end_line": 439,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 439,
-     "end_line": 447,
+     "start_line": 440,
+     "end_line": 448,
      "applicable": true
     }
    ]
@@ -24300,6 +25191,161 @@
      "name": "Related",
      "start_line": 170,
      "end_line": 175,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "streambench",
+   "name": "streambench",
+   "tagline": "measure a streaming step and check it repeats byte for byte",
+   "summary": "Measures one step that reads OME-Zarr chunks on demand (time, CPU, memory, network bytes, disk), checks that two runs give the same bytes against a control, lists what a full download would move, and fetches only the chunks along a surface.",
+   "status": "Experimental",
+   "kind": [
+    "kit command"
+   ],
+   "area": "Compute and cost",
+   "commands": [
+    "python -m kit streambench measure",
+    "python -m kit streambench manifest",
+    "python -m kit streambench compare",
+    "python -m kit streambench listing",
+    "python -m kit streambench prefetch",
+    "python -m kit streambench area"
+   ],
+   "imports": [
+    "from kit import streambench"
+   ],
+   "code": [
+    {
+     "path": "kit/streambench.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/cli.py",
+     "symbols": [
+      "build_parser"
+     ]
+    }
+   ],
+   "tests": [
+    "tests/test_streambench.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "284f5ad2"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`streambench`",
+    "Status": "Experimental",
+    "Kind": "kit command",
+    "Area": "Compute and cost",
+    "Run": "`python -m kit streambench measure`, `python -m kit streambench manifest`, `python -m kit streambench compare`, `python -m kit streambench listing`, `python -m kit streambench prefetch`, `python -m kit streambench area`; `from kit import streambench`",
+    "Code": "`kit/streambench.py`, `kit/cli.py` (`build_parser`)",
+    "Tests": "`tests/test_streambench.py`",
+    "Needs": "Python 3.10 or newer, standard library only. Linux for the memory and network numbers of `measure` (elsewhere they are 0 or null); not Windows",
+    "Runs on": "Any CPU. `measure` adds one sampling thread",
+    "Network": "`listing` and `prefetch`: the S3 bucket or server in the URL you give. The other actions: none",
+    "Writes": "`--out FILE` (JSON), which must not exist yet. `prefetch`: the folder given with `--dest`, which must be empty or hold an earlier prefetch of the same level. `measure`: whatever your command writes",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` from the change that adds it (25 December 2026)",
+    "Checked": "2026-12-25 against commit `284f5ad2` plus the change that adds this tool"
+   },
+   "page": "docs/tools/streambench.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 30,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 43,
+     "end_line": 64,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 65,
+     "end_line": 72,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 73,
+     "end_line": 162,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 163,
+     "end_line": 182,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 183,
+     "end_line": 190,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 191,
+     "end_line": 219,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 220,
+     "end_line": 248,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 249,
+     "end_line": 257,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 258,
+     "end_line": 261,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 262,
+     "end_line": 271,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 272,
+     "end_line": 275,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 276,
+     "end_line": 279,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 280,
+     "end_line": 285,
      "applicable": true
     }
    ]
@@ -31779,6 +32825,156 @@
      "name": "Related",
      "start_line": 197,
      "end_line": 200,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "zio",
+   "name": "zio",
+   "tagline": "lossless packing for large outputs, checked bit for bit",
+   "summary": "`python -m kit zio` stores large files as zstd, checks each one bit for bit before it removes an original, and reads either form back by the plain name, so runs and uploads take less room without changing the data.",
+   "status": "Current",
+   "kind": [
+    "kit command"
+   ],
+   "area": "Compute and cost",
+   "commands": [
+    "python -m kit zio"
+   ],
+   "imports": [
+    "from kit import zio"
+   ],
+   "code": [
+    {
+     "path": "kit/zio.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/cli.py",
+     "symbols": [
+      "build_parser"
+     ]
+    }
+   ],
+   "tests": [
+    "tests/test_zio.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed: it works on local files"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "284f5ad2"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`zio`",
+    "Status": "Current",
+    "Kind": "kit command",
+    "Area": "Compute and cost",
+    "Run": "`python -m kit zio`; `from kit import zio`",
+    "Code": "`kit/zio.py`, `kit/cli.py` (`build_parser`)",
+    "Tests": "`tests/test_zio.py`",
+    "Needs": "Python 3.10 or newer; `zstandard` for .zst (tested with 0.26.0), else `--codec xz` (standard library); numpy for `save_npy` and `load_npy`; tifffile and imagecodecs for `retiff`; numcodecs for `zarr_compressor()`; git for `unpacked`",
+    "Runs on": "Any CPU, on Linux or macOS; not tried on Windows",
+    "Network": "None",
+    "Writes": "`pack`: `FILE.zst` and `FILE.zst.json` beside each packed file, then removes `FILE` (unless `--keep`). `unpack`: `FILE`, then removes the `.zst` and row it made (unless `--keep`). `retiff`: replaces a TIFF with a smaller one that has the same pixels. `save_npy`: `PATH.zst` and `PATH.zst.json`. `load_npy(..., mmap_mode=...)` of a packed file: one decompressed copy under `KIT_ZIO_CACHE`. `cat`, `verify`, `scan`, `unpacked`: nothing",
+    "Go-ahead": "Not needed: it works on local files",
+    "Released": "Public `main` from the change that adds it (25 December 2026)",
+    "Checked": "2026-12-25 against commit `284f5ad2` plus the change that adds this tool"
+   },
+   "page": "docs/tools/zio.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 33,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 34,
+     "end_line": 48,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 49,
+     "end_line": 77,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 78,
+     "end_line": 85,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 86,
+     "end_line": 188,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 189,
+     "end_line": 216,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 217,
+     "end_line": 220,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 221,
+     "end_line": 243,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 244,
+     "end_line": 279,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 280,
+     "end_line": 291,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 292,
+     "end_line": 295,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 296,
+     "end_line": 305,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 306,
+     "end_line": 309,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 310,
+     "end_line": 313,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 314,
+     "end_line": 318,
      "applicable": true
     }
    ]

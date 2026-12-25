@@ -223,20 +223,28 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Compute and cost</b> (10)</summary>
+<summary><b>Compute and cost</b> (18)</summary>
 
 | Tool | What it does |
 | --- | --- |
 | [accelbench: time a faster version only after its output matches](tools/accelbench.md) | Times a faster version of some code only after its output matches the original, with a control. |
+| [backoff: adaptive polling gaps](tools/backoff.md) | Computes the time until a waiting program's next look, from changes, the time left and errors. |
+| [buildstate: resumable state for long builds](tools/buildstate.md) | Records each finished unit of a long build with hashes, so a killed build continues where it stopped. |
+| [compilecache: carry torch.compile caches between machines](tools/compilecache.md) | Restores and saves torch.compile's caches around a command, so fresh machines skip the compile. |
 | [cpudiag: time a CPU flavor against a container, core by core](tools/cpudiag.md) | Benchmarks a cloud CPU machine against a known one to show why a CPU job runs slower than expected. |
+| [hfbundle: one tar per bucket folder of small files](tools/hfbundle.md) | Packs a Hugging Face bucket folder of many small files into one checked tar for fast download. |
 | [hubcall: Hugging Face Hub calls that back off together on a 429](tools/hubcall.md) | Retries Hugging Face Hub calls on 429 and 5xx with one cool-down shared by every process on the machine, and logs who made them. |
 | [Hugging Face Jobs ledger importer](tools/hf-rows.md) | Adds finished Hugging Face Jobs to a cost ledger with the cost from Hugging Face's own bill, once per Job, and restricts public ledgers to generic work. |
 | [Local run time and cost log](tools/run-local.md) | Runs a local command and records its elapsed time and estimated electricity cost, or adds records of past runs. |
+| [macprof: thread settings for your Mac](tools/macprof.md) | Times numpy and torch on your Mac and prints thread settings, and fixed GPU memory limits, for heavy, light or background jobs. |
 | [Modal ledger row importer](tools/modal-row.md) | Adds a recorded job to a cost ledger once and restricts public ledgers to rows marked generic. |
+| [mountsafe: wait out storage mounts that refuse reads](tools/mountsafe.md) | Makes a cloud job wait until its storage mounts can be read, and copies inputs to local disk with retries. |
 | [mpsparity: same training result on Apple MPS as on the CPU](tools/mpsparity.md) | Checks that a small torch training gives the same result on Apple's GPU as on the CPU, with controls. |
 | [Run time and energy summary](tools/compute.md) | Summarizes machine time from run provenance records, with an optional energy estimate. |
 | [runlength cpu: wall time and timeout of a CPU job on a measured flavor](tools/runlength.md) | Estimates how long a CPU job takes on a cloud CPU machine from one task timed in a small container. |
 | [ScrollSim 3.2: faster renders and a one-pass no-ink twin](tools/scrollfast.md) | Renders the same ScrollSim bytes faster and makes an inked crop's no-ink twin from the same geometry pass. |
+| [streambench: measure a streaming step](tools/streambench.md) | Measures what a streaming step reads, holds and writes, and checks that it repeats byte for byte. |
+| [zio: lossless packing for large outputs](tools/zio.md) | Packs large files as zstd, checked bit for bit before the original goes, and reads either form by the plain name. |
 
 </details>
 
