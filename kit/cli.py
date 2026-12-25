@@ -1,4 +1,4 @@
-"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,patchdrift,villawatch,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,seamjoin,tifxyz,tifxyzrescale,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,trackcmp,axispolish,windlabel-box,hopbench,meshaudit,meshqa,flatcheck,windrules,windstack,snap,labelsnap,finesnap,ensemble,hecateprep,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,stale,integrity,volumeview,segzoo,fibers,fiberdensity,scroll2ink,vxsummary,zarrbox,expatlas,sentinel,volcodec,vc3d,vc3dtheme,fiberqa,volpreview}.
+"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,patchdrift,villawatch,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,seamjoin,tifxyz,tifxyzrescale,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,trackcmp,axispolish,windlabel-box,hopbench,meshaudit,meshqa,flatcheck,windrules,windstack,snap,labelsnap,finesnap,ensemble,hecateprep,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,buildstate,streambench,backoff,zio,stale,integrity,volumeview,segzoo,fibers,fiberdensity,scroll2ink,vxsummary,zarrbox,expatlas,sentinel,volcodec,vc3d,vc3dtheme,fiberqa,volpreview}.
 
 An installed package (pyproject.toml) has the same commands as console scripts: scrolls-workbench (every command;
 gate, releases and leaderboard read the repository's docs/ and README.md, so they need a clone), and scrolls-letterread,
@@ -1048,7 +1048,7 @@ GROUPS = (
                                            "strokenet", "fibertensor", "sheetcheck", "phantom", "shuffle", "gate",
                                            "leaderboard", "labelsuggest", "altrain")),
     ("Letters and text", ("letterread", "letterlines", "letterdemo", "greeklm")),
-    ("Runs and records", ("run", "provenance", "compute", "routines", "drivers", "freeze", "reviewpin", "hubcall")),
+    ("Runs and records", ("run", "provenance", "compute", "routines", "drivers", "freeze", "reviewpin", "hubcall", "zio", "backoff", "streambench", "buildstate")),
     ("villa pull requests and issues", ("prclock", "prtext", "villaports", "patchdrift", "villawatch")),
     ("This repository", ("releases", "spaceconnect", "vxsummary", "stale", "integrity")),
 )
@@ -1923,6 +1923,26 @@ def build_parser(prog="python -m kit", sub_progs=None):
     from . import hubcall
     hubcall.add_arguments(p)
     p.set_defaults(func=hubcall.run)
+
+    p = sub.add_parser("buildstate", help="resumable state for a long build made of units: run it with a time budget, see which units are done (kit/buildstate.py)")
+    from . import buildstate
+    buildstate.add_arguments(p)
+    p.set_defaults(func=buildstate.run)
+
+    p = sub.add_parser("streambench", help="measure a step that streams a volume, check that it repeats byte for byte, fetch only the chunks along a surface (kit/streambench.py)")
+    from . import streambench
+    streambench.build_parser(p)
+    p.set_defaults(func=streambench.cmd_streambench)
+
+    p = sub.add_parser("backoff", help="the gaps an adaptive wait would use instead of a fixed sleep (kit/backoff.py)")
+    from . import backoff
+    backoff.add_arguments(p)
+    p.set_defaults(func=backoff.run)
+
+    p = sub.add_parser("zio", help="pack large files as zstd, checked bit for bit, and read either form by the plain name (kit/zio.py)")
+    from . import zio
+    zio.add_arguments(p)
+    p.set_defaults(func=zio.run)
 
     p = sub.add_parser("stale", help="what live pages and registries still say that is no longer true: old handoff "
                                      "rows, gone branches, retired names, dead links, MAP rows (kit/stale.py; read-only)")
