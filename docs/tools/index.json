@@ -2333,67 +2333,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 228,
+     "end_line": 231,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 229,
-     "end_line": 257,
+     "start_line": 232,
+     "end_line": 260,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 258,
-     "end_line": 261,
+     "start_line": 261,
+     "end_line": 264,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 262,
-     "end_line": 272,
+     "start_line": 265,
+     "end_line": 275,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 273,
-     "end_line": 286,
+     "start_line": 276,
+     "end_line": 289,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 287,
-     "end_line": 296,
+     "start_line": 290,
+     "end_line": 299,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 297,
-     "end_line": 300,
+     "start_line": 300,
+     "end_line": 303,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 301,
-     "end_line": 310,
+     "start_line": 304,
+     "end_line": 313,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 311,
-     "end_line": 318,
+     "start_line": 314,
+     "end_line": 321,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 319,
-     "end_line": 330,
+     "start_line": 322,
+     "end_line": 333,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 331,
-     "end_line": 337,
+     "start_line": 334,
+     "end_line": 340,
      "applicable": true
     }
    ]
@@ -13686,6 +13686,153 @@
    ]
   },
   {
+   "id": "mesh2tifxyz",
+   "name": "mesh2tifxyz",
+   "tagline": "turn a triangle mesh with no UV map into a tifxyz grid",
+   "summary": "Unwraps a scroll sheet's triangle mesh (marching cubes or mesher output, no UV map) with a near-isometric map built from the mesh itself, and rasterizes it into a tifxyz grid in which the jumps, pinches and folds of a plain projection are mostly gone.",
+   "status": "Experimental",
+   "kind": [
+    "kit entry point"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit.mesh2tifxyz convert",
+    "python -m kit.mesh2tifxyz info",
+    "python -m kit.mesh2tifxyz bench"
+   ],
+   "imports": [
+    "from kit import mesh2tifxyz"
+   ],
+   "code": [
+    {
+     "path": "kit/mesh2tifxyz.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_mesh2tifxyz.py",
+    "tests/mesh2tifxyz_fixtures.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "c98cf21"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`mesh2tifxyz`",
+    "Status": "Experimental",
+    "Kind": "kit entry point",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit.mesh2tifxyz convert`, `python -m kit.mesh2tifxyz info`, `python -m kit.mesh2tifxyz bench`, `from kit import mesh2tifxyz`",
+    "Code": "`kit/mesh2tifxyz.py`",
+    "Tests": "`tests/test_mesh2tifxyz.py`, `tests/mesh2tifxyz_fixtures.py`",
+    "Needs": "Python 3.10 or newer, numpy and scipy (tested with numpy 2.5.3 and scipy 1.18.1); tifffile is not needed (kit's standard-library TIFF writer); libigl (`pip install libigl`, tested 2.6.3) only for meshes with handles",
+    "Runs on": "CPU anywhere. A 224k-face PHerc0139 winding mesh unwraps in about 17 s and a 1.7M-face marching-cubes shell of a whole winding in about 180 s (measured 2026-11-06, 4-core cloud container)",
+    "Network": "None",
+    "Writes": "`convert`: the OUT folder (`x.tif`, `y.tif`, `z.tif` float32 with -1 at holes, `meta.json` with the full record) and, with `--obj-out`, one OBJ with UVs. Refuses an OUT inside a git work tree and a non-empty OUT without `--force`. `bench --out FILE` writes one JSON file. `info` writes nothing",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2026-12-25",
+    "Checked": "2026-12-25 against commit `c98cf21`"
+   },
+   "page": "docs/tools/mesh2tifxyz.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 30,
+     "end_line": 40,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 41,
+     "end_line": 59,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 60,
+     "end_line": 96,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 97,
+     "end_line": 178,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 179,
+     "end_line": 229,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 230,
+     "end_line": 233,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 234,
+     "end_line": 255,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 256,
+     "end_line": 284,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 285,
+     "end_line": 297,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 298,
+     "end_line": 301,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 302,
+     "end_line": 311,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 312,
+     "end_line": 315,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 316,
+     "end_line": 319,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 320,
+     "end_line": 324,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "meshaudit",
    "name": "meshaudit",
    "tagline": "audit published cross-scan transforms, meshes and render depth",
@@ -18762,6 +18909,153 @@
      "name": "Related",
      "start_line": 935,
      "end_line": 945,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "seamjoin",
+   "name": "seamjoin",
+   "tagline": "join two winding meshes across the spiral seam",
+   "summary": "`python -m kit seamjoin` measures the grid offsets between two winding meshes that meet at the spiral seam and joins them into one tifxyz, copying B and A's untouched nodes bit for bit; a port of `build_concat.py` by Erwin Nieuwlaar, who won the First Letters prize for PHerc. 343.",
+   "status": "Current",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit seamjoin measure",
+    "python -m kit seamjoin build"
+   ],
+   "imports": [
+    "from kit import seamjoin"
+   ],
+   "code": [
+    {
+     "path": "kit/seamjoin.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_seamjoin.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "c98cf21"
+   },
+   "license": "A port of MIT-licensed code, Copyright (c) 2026 Erwin Nieuwlaar ([source](https://github.com/Nieuwlaar/pherc343-first-letters/blob/e8370f1f88a211166056df62ea6fcfffe4a1063e/mesh/build_concat.py)): the notice is in the module's docstring and in [NOTICE](../../NOTICE). The rest is under this repository's [Apache License 2.0](../../LICENSE)",
+   "fields": {
+    "Id": "`seamjoin`",
+    "Status": "Current",
+    "Kind": "kit command, kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit seamjoin measure`, `python -m kit seamjoin build`, `from kit import seamjoin`",
+    "Code": "`kit/seamjoin.py`",
+    "Tests": "`tests/test_seamjoin.py`",
+    "Needs": "Python 3 (checked with 3.13.16) and numpy (checked with 2.5.3). tifffile is optional: inputs are read with it when installed, else with kit's own TIFF reader (`kit.vc3d_io`); outputs are always written by kit's own writer. scipy is not needed (the filters are re-implemented in numpy; the tests compare them with scipy when it is installed). Two tifxyz meshes, A and B, of adjacent windings in the same volume frame",
+    "Runs on": "Any CPU. On a 40 x 70 and a 45 x 50 node synthetic pair, `measure` took 1.4 s and `build` 1.3 s per command run, most of it imports (measured 2026-10-16, 4-core Xeon cloud container); the winner's 128 x 336 node join built in 0.7 s (measured 2026-12-25, cloud container)",
+    "Network": "None",
+    "Writes": "`measure`: nothing (prints only). `build`: `OUT_DIR/NAME.tifxyz/` (`x.tif`, `y.tif`, `z.tif`, `meta.json`), `OUT_DIR/NAME_node_source.npz` and `OUT_DIR/build.json`; it refuses to overwrite any of them without `--force`. The input meshes are never changed",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2026-12-25",
+    "License": "A port of MIT-licensed code, Copyright (c) 2026 Erwin Nieuwlaar ([source](https://github.com/Nieuwlaar/pherc343-first-letters/blob/e8370f1f88a211166056df62ea6fcfffe4a1063e/mesh/build_concat.py)): the notice is in the module's docstring and in [NOTICE](../../NOTICE). The rest is under this repository's [Apache License 2.0](../../LICENSE)",
+    "Checked": "2026-12-25 against commit `c98cf21`"
+   },
+   "page": "docs/tools/seamjoin.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 23,
+     "end_line": 30,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 31,
+     "end_line": 43,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 44,
+     "end_line": 81,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 82,
+     "end_line": 91,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 92,
+     "end_line": 177,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 178,
+     "end_line": 213,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 214,
+     "end_line": 221,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 222,
+     "end_line": 275,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 276,
+     "end_line": 331,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 332,
+     "end_line": 344,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 345,
+     "end_line": 348,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 349,
+     "end_line": 358,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 359,
+     "end_line": 366,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 367,
+     "end_line": 370,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 371,
+     "end_line": 377,
      "applicable": true
     }
    ]
@@ -24090,6 +24384,151 @@
    ]
   },
   {
+   "id": "tifxyzrescale",
+   "name": "tifxyzrescale",
+   "tagline": "set a tifxyz mesh's declared scale to its measured grid step",
+   "summary": "Rewrites each tifxyz meta.json so `scale` is the mesh's measured median neighbor spacing per axis, keeping the built value as `scale_nominal`, so renders sized from it come out neither squeezed nor stretched. No vertex moves.",
+   "status": "Experimental",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit tifxyzrescale"
+   ],
+   "imports": [
+    "from kit import tifxyzrescale"
+   ],
+   "code": [
+    {
+     "path": "kit/tifxyzrescale.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_tifxyzrescale.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "c98cf21"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`tifxyzrescale`",
+    "Status": "Experimental",
+    "Kind": "kit command, kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit tifxyzrescale`, `from kit import tifxyzrescale`",
+    "Code": "`kit/tifxyzrescale.py`",
+    "Tests": "`tests/test_tifxyzrescale.py`",
+    "Needs": "Python 3.10 or later, numpy and tifffile. Nothing beyond the tifxyz folders",
+    "Runs on": "CPU, one core: 0.16 s for three synthetic windings of 93 x 52 to 93 x 499 vertices including the reads (measured 2026-11-25, 4-core Xeon 2.1 GHz cloud container)",
+    "Network": "None",
+    "Writes": "Each mesh's `meta.json`, in place and atomically (a temporary file then a rename), only when it changes; nothing with `--dry-run`. With `--nominal-view OUT`: copies under OUT, and nothing in the source",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2026-12-25",
+    "Checked": "2026-12-25 against commit `c98cf21`"
+   },
+   "page": "docs/tools/tifxyzrescale.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 30,
+     "end_line": 40,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 41,
+     "end_line": 58,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 59,
+     "end_line": 66,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 67,
+     "end_line": 85,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 86,
+     "end_line": 102,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 103,
+     "end_line": 106,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 107,
+     "end_line": 126,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 127,
+     "end_line": 141,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 142,
+     "end_line": 150,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 151,
+     "end_line": 154,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 155,
+     "end_line": 164,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 165,
+     "end_line": 168,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 169,
+     "end_line": 172,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 173,
+     "end_line": 177,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "tooldocs",
    "name": "tooldocs",
    "tagline": "check, index, show and start the tool pages",
@@ -24395,6 +24834,154 @@
    ]
   },
   {
+   "id": "trackcmp",
+   "name": "trackcmp",
+   "tagline": "compare two surface-track sets, cut a band, or add new tracks",
+   "summary": "Compares two sets of villa surface tracks on a z window (point coverage per slab plane, track and point counts, crossings), cuts a band out of a whole-scroll set, and adds one set's new tracks to another; every pickled value is read without letting the pickle run anything.",
+   "status": "Experimental",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit trackcmp info",
+    "python -m kit trackcmp compare",
+    "python -m kit trackcmp cut",
+    "python -m kit trackcmp union"
+   ],
+   "imports": [
+    "from kit import trackcmp"
+   ],
+   "code": [
+    {
+     "path": "kit/trackcmp.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_trackcmp.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "c98cf21"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`trackcmp`",
+    "Status": "Experimental",
+    "Kind": "kit command, kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit trackcmp info`, `python -m kit trackcmp compare`, `python -m kit trackcmp cut`, `python -m kit trackcmp union`, `from kit import trackcmp`",
+    "Code": "`kit/trackcmp.py`",
+    "Tests": "`tests/test_trackcmp.py`",
+    "Needs": "Python 3.13 or newer (the sets are `dbm.sqlite3` files), numpy, and scipy for `compare` and `union`",
+    "Runs on": "Any CPU. `compare` of two made-up sets with 12 million ribbon points each took 48 and 63 s in two runs and 1.8 GB of memory (measured 2026-12-25, cloud container). `info` reads keys only",
+    "Network": "None",
+    "Writes": "`compare --json OUT` and `union --json OUT` write OUT; `cut` and `union` write the new set DST and refuse one that exists; `--json` replaces only a record this tool wrote. Otherwise prints only. The inputs are never changed",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2026-12-25",
+    "Checked": "2026-12-25 against commit `c98cf21`"
+   },
+   "page": "docs/tools/trackcmp.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 35,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 36,
+     "end_line": 46,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 47,
+     "end_line": 62,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 63,
+     "end_line": 70,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 71,
+     "end_line": 147,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 148,
+     "end_line": 174,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 175,
+     "end_line": 179,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 180,
+     "end_line": 197,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 198,
+     "end_line": 224,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 225,
+     "end_line": 235,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 236,
+     "end_line": 239,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 240,
+     "end_line": 250,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 251,
+     "end_line": 258,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 259,
+     "end_line": 262,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 263,
+     "end_line": 266,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "umbilici",
    "name": "umbilici",
    "tagline": "view every public center line of the 22 prize scans and 13 other public scans over live X-ray CT",
@@ -24583,7 +25170,8 @@
    "summary": "`scripts/umbilicus/` finds a scroll's winding center in its 1.2 m scan with two U-Nets, writes the published JSON format with scan dimensions when available, and supports the `umbilicus.json` name used by VC3D and spiral-fitting; it also trains and scores the finder.",
    "status": "Current",
    "kind": [
-    "script folder"
+    "script folder",
+    "kit entry point"
    ],
    "area": "Surfaces and tracing",
    "commands": [
@@ -24593,19 +25181,25 @@
     "python scripts/umbilicus/refine.py",
     "python scripts/umbilicus/endcheck.py",
     "python scripts/umbilicus/ctcheck.py",
-    "python scripts/umbilicus/lineends.py"
+    "python scripts/umbilicus/lineends.py",
+    "python -m kit.umbfind"
    ],
    "imports": [],
    "code": [
     {
      "path": "scripts/umbilicus/",
      "symbols": []
+    },
+    {
+     "path": "kit/umbfind.py",
+     "symbols": []
     }
    ],
    "tests": [
     "tests/test_umbilicus.py",
     "tests/test_centerfinder_io.py",
-    "tests/test_umbilicus_lineends.py"
+    "tests/test_umbilicus_lineends.py",
+    "tests/test_umbfind.py"
    ],
    "go_ahead": {
     "needed": false,
@@ -24619,21 +25213,21 @@
    "fields": {
     "Id": "`umbilicus`",
     "Status": "Current",
-    "Kind": "script folder",
+    "Kind": "script folder, kit entry point",
     "Area": "Surfaces and tracing",
-    "Run": "`python scripts/umbilicus/predict.py`, `python scripts/umbilicus/slices.py`, `python scripts/umbilicus/pipeline.py`, `python scripts/umbilicus/refine.py`, `python scripts/umbilicus/endcheck.py`, `python scripts/umbilicus/ctcheck.py`, `python scripts/umbilicus/lineends.py`",
-    "Code": "`scripts/umbilicus/`",
-    "Tests": "`tests/test_umbilicus.py`; `tests/test_centerfinder_io.py`; `tests/test_umbilicus_lineends.py`",
+    "Run": "`python scripts/umbilicus/predict.py`, `python scripts/umbilicus/slices.py`, `python scripts/umbilicus/pipeline.py`, `python scripts/umbilicus/refine.py`, `python scripts/umbilicus/endcheck.py`, `python scripts/umbilicus/ctcheck.py`, `python scripts/umbilicus/lineends.py`, `python -m kit.umbfind`",
+    "Code": "`scripts/umbilicus/`, `kit/umbfind.py`",
+    "Tests": "`tests/test_umbilicus.py`; `tests/test_centerfinder_io.py`; `tests/test_umbilicus_lineends.py`; `tests/test_umbfind.py`",
     "Needs": "Python 3.10 or newer, numpy, scipy, requests; torch for `predict.py`, `centrenet.py`, `refine.py` and training; numcodecs only for `slices.extract` (the whole-chunk reader); matplotlib and Pillow for `ctcheck.py`; `lineends.py` needs the standard library only (numcodecs to read a scan stored with compressed chunks, such as PHerc0172's). The released weights `umbilicus-first-all.pt` and `umbilicus-zoom-all.pt` (release `umbilicus-v1`) for `predict.py`",
     "Runs on": "`predict.py` runs on a CPU, an NVIDIA GPU (`--device cuda`) or Apple Silicon (`--device mps`). MPS was checked on synthetic volumes only (a spiral scroll, no scroll data; 17 Dec 2026, macOS 27.2 arm64, torch 2.14.1): its per-slice centres matched the CPU run's within 0.000034 px as shipped (float32 on MPS, since the code's CUDA autocast does not apply there) and within 0.00059 px under float16 autocast; a 20 px shift of the spiral moved the answer 28.3 px, so the check could fail; both stages took 5.2 s on MPS against 50.9 s on that Mac's CPU. Not checked on MPS: real scans. On 4 CPU cores the smallest published scan, PHerc1203, took about 13 minutes, 7 of them reading its slices ([guide](../../scripts/umbilicus/README.md#quick-start)). Training needs a GPU: about 162 to 253 s per first-stage job on a B300 and 46 to 76 s per zoom job on an L40S ([guide](../../scripts/umbilicus/README.md#reproduce-the-held-out-results)). `pipeline.py trim` on a synthetic 60-slice scroll took 0.6 s (measured 2026-10-16, 4-core cloud container). `lineends.py check` on all 115 lines of center lines v2.8 took about 25 minutes in four parallel runs on a shared 4-core cloud container (2026-11-04; mostly waiting on range reads, 10 to 30 s per line)",
-    "Network": "vesuvius-challenge-open-data.s3.amazonaws.com: HTTP range reads of level-3 planes (about 0.8 to 2.4 MB per slice, 0.25 to 0.65 GB per scroll), the scan's level-0 `.zarray` (a few hundred bytes, for the volume dimensions; not read again when the slice file holds `shape_l0`), level-5 planes and level-3 windows for `endcheck.py`, level-2 planes and level-1 and level-0 windows for `ctcheck.py`, bucket listings, and the three published umbilicus files; for `lineends.py`, range reads of 16 KB planes of level-5 chunks of the masked scan round each line's outer quarter of points, plus whole level-5 slices where a point has no scroll within 4 mm. raw.githubusercontent.com: Alexey Drobkov's ten published lines at commit `DROBKOV_REV`, read for the 13 published scrolls (also when `predict.py` picks the scan of one of them). github.com: the weights, downloaded by hand with `curl`",
-    "Writes": "`predict.py`: `DATA/SCROLL.npz` (slices, when missing), `OUT/SCROLL_umbilicus.json` (or `OUT/SCROLL/umbilicus.json` with `--vc3d-name`) and `OUT/SCROLL_predict.json`. `slices.py extract`: `OUT/SCROLL.npz`. `pipeline.py`: `OUT/JOB.pt` and `OUT/JOB.json` (job), `OUT/result.json` and `OUT/umbilicus/` (collect), `DST/SCROLL_umbilicus.json` or `DST/SCROLL/umbilicus.json` (trim). `refine.py`: `refine_NAME.pt` and `.json` (chain), `refine_cv_fold<k>.pt` and `refine_cv.json` (cv), `result.json` and `umbilicus/` (chain-collect). `endcheck.py`: its cache (default `work/umbilicus/endcheck-cache`), the `--out` JSON, `DST/SCROLL_umbilicus.json` or `DST/SCROLL/umbilicus.json` (files). `ctcheck.py`: `OUT/SCROLL_ct_check.png`, `OUT/SCROLL/SCROLL_zZ.png`, `OUT/summary.json` and `OUT/.cache/`. `lineends.py`: `--report` (both commands) and, for `trim`, `OUT/<file name>` for every input",
+    "Network": "vesuvius-challenge-open-data.s3.amazonaws.com: HTTP range reads of level-3 planes (about 0.8 to 2.4 MB per slice, 0.25 to 0.65 GB per scroll), the scan's level-0 `.zarray` (a few hundred bytes, for the volume dimensions; not read again when the slice file holds `shape_l0`), level-5 planes and level-3 windows for `endcheck.py`, level-2 planes and level-1 and level-0 windows for `ctcheck.py`, bucket listings, and the three published umbilicus files; for `lineends.py`, range reads of 16 KB planes of level-5 chunks of the masked scan round each line's outer quarter of points, plus whole level-5 slices where a point has no scroll within 4 mm. raw.githubusercontent.com: Alexey Drobkov's ten published lines at commit `DROBKOV_REV`, read for the 13 published scrolls (also when `predict.py` picks the scan of one of them). github.com: the weights, downloaded by hand with `curl`, or by `python -m kit.umbfind --download`",
+    "Writes": "`predict.py`: `DATA/SCROLL.npz` (slices, when missing), `OUT/SCROLL_umbilicus.json` (or `OUT/SCROLL/umbilicus.json` with `--vc3d-name`) and `OUT/SCROLL_predict.json`. `slices.py extract`: `OUT/SCROLL.npz`. `pipeline.py`: `OUT/JOB.pt` and `OUT/JOB.json` (job), `OUT/result.json` and `OUT/umbilicus/` (collect), `DST/SCROLL_umbilicus.json` or `DST/SCROLL/umbilicus.json` (trim). `refine.py`: `refine_NAME.pt` and `.json` (chain), `refine_cv_fold<k>.pt` and `refine_cv.json` (cv), `result.json` and `umbilicus/` (chain-collect). `endcheck.py`: its cache (default `work/umbilicus/endcheck-cache`), the `--out` JSON, `DST/SCROLL_umbilicus.json` or `DST/SCROLL/umbilicus.json` (files). `ctcheck.py`: `OUT/SCROLL_ct_check.png`, `OUT/SCROLL/SCROLL_zZ.png`, `OUT/summary.json` and `OUT/.cache/`. `lineends.py`: `--report` (both commands) and, for `trim`, `OUT/<file name>` for every input. `kit.umbfind`: `OUT/umbilicus.json`, `OUT/predict.json`, `OUT/predict.log`, `OUT/predict/`, `OUT/slices/` and, with `--download`, `OUT/weights/`; it replaces only its own files from an earlier run there",
     "Go-ahead": "Not needed to run `predict.py` on public scans. Needed before renting GPUs to train (the go-ahead rule, hard rule 8, and the Modal rule, hard rule 11), and before posting a line or uploading weights",
     "Released": "Public `main` since 2026-10-14 (`76e4591`); the 14 weight files are the GitHub release `umbilicus-v1` of this repository; in the README's \"Released tools\" as `umbilicus-finder`, since 2026-10-20 a line of the Scrolls kit entry (run from a clone like the kit commands, with its weights as a release of this repository); center lines for 11 scrolls with their end-check status are the GitHub release `umbilicus-lines-v1` ([README](../evidence/2026-10-21-umbilicus-lines/README.md))",
     "Release id": "`umbilicus-finder`",
     "Guide": "[Center Finder guide](../../scripts/umbilicus/README.md) (weights and their SHA-256, held-out results, end-point rule, reproduction, licenses)",
     "License": "Code: Apache 2.0 ([LICENSE](../../LICENSE)). Weights: CC BY-NC 4.0 ([guide](../../scripts/umbilicus/README.md#licenses-credits-and-citation))",
-    "Checked": "2026-10-21 against commit `c65e8a2`"
+    "Checked": "2026-10-21 against commit `c65e8a2`; `kit/umbfind.py` 2026-12-25 against commit `c98cf21`"
    },
    "page": "docs/tools/umbilicus.md",
    "sections": [
@@ -24646,85 +25240,85 @@
     {
      "name": "When to use it",
      "start_line": 35,
-     "end_line": 50,
+     "end_line": 51,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 51,
-     "end_line": 90,
+     "start_line": 52,
+     "end_line": 91,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 91,
-     "end_line": 105,
+     "start_line": 92,
+     "end_line": 106,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 106,
-     "end_line": 264,
-     "applicable": true
-    },
-    {
-     "name": "Python API",
-     "start_line": 265,
+     "start_line": 107,
      "end_line": 291,
      "applicable": true
     },
     {
-     "name": "Inputs",
+     "name": "Python API",
      "start_line": 292,
-     "end_line": 301,
+     "end_line": 324,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 325,
+     "end_line": 334,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 302,
-     "end_line": 340,
+     "start_line": 335,
+     "end_line": 373,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 341,
-     "end_line": 384,
+     "start_line": 374,
+     "end_line": 428,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 385,
-     "end_line": 400,
+     "start_line": 429,
+     "end_line": 444,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 401,
-     "end_line": 409,
+     "start_line": 445,
+     "end_line": 453,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 410,
-     "end_line": 419,
+     "start_line": 454,
+     "end_line": 464,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 420,
-     "end_line": 430,
+     "start_line": 465,
+     "end_line": 476,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 431,
-     "end_line": 443,
+     "start_line": 477,
+     "end_line": 490,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 444,
-     "end_line": 452,
+     "start_line": 491,
+     "end_line": 499,
      "applicable": true
     }
    ]
@@ -25733,43 +26327,43 @@
     {
      "name": "Failure modes",
      "start_line": 166,
-     "end_line": 211,
+     "end_line": 212,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 212,
-     "end_line": 221,
+     "start_line": 213,
+     "end_line": 222,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 222,
-     "end_line": 237,
+     "start_line": 223,
+     "end_line": 238,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 238,
-     "end_line": 247,
+     "start_line": 239,
+     "end_line": 248,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 248,
-     "end_line": 255,
+     "start_line": 249,
+     "end_line": 256,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 256,
-     "end_line": 260,
+     "start_line": 257,
+     "end_line": 262,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 261,
-     "end_line": 266,
+     "start_line": 263,
+     "end_line": 268,
      "applicable": true
     }
    ]
@@ -28237,6 +28831,151 @@
      "name": "Related",
      "start_line": 208,
      "end_line": 213,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "windchains",
+   "name": "windchains",
+   "tagline": "audit a villa relative-winding file with windconsistency",
+   "summary": "Turns a villa relative-winding point-collections file into windconsistency chains and checks that its winding differences can all hold at once, optionally joining points from different collections at the same place.",
+   "status": "Experimental",
+   "kind": [
+    "kit entry point",
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit.windchains check"
+   ],
+   "imports": [
+    "from kit.windchains import check"
+   ],
+   "code": [
+    {
+     "path": "kit/windchains.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_windchains.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "c98cf21"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`windchains`",
+    "Status": "Experimental",
+    "Kind": "kit entry point, kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit.windchains check`, `from kit.windchains import check`",
+    "Code": "`kit/windchains.py`",
+    "Tests": "`tests/test_windchains.py`",
+    "Needs": "Python 3.10 or newer, standard library only (it calls `kit.windconsistency`)",
+    "Runs on": "Any CPU. A file of 2 million points (389 MB) took 30 to 49 s and one of 136,000 points 1 to 2 s (measured 2026-10-23, 4-core cloud container, before the check for repeated ids, which adds to it)",
+    "Network": "None",
+    "Writes": "Nothing (prints one JSON line)",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2026-12-25",
+    "Checked": "2026-12-25 against commit `c98cf21`"
+   },
+   "page": "docs/tools/windchains.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 37,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 38,
+     "end_line": 47,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 48,
+     "end_line": 61,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 62,
+     "end_line": 69,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 70,
+     "end_line": 83,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 84,
+     "end_line": 92,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 93,
+     "end_line": 98,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 99,
+     "end_line": 118,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 119,
+     "end_line": 131,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 132,
+     "end_line": 141,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 142,
+     "end_line": 145,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 146,
+     "end_line": 155,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 156,
+     "end_line": 160,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 161,
+     "end_line": 164,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 165,
+     "end_line": 168,
      "applicable": true
     }
    ]

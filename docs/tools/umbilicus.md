@@ -6,21 +6,21 @@
 | --- | --- |
 | Id | `umbilicus` |
 | Status | Current |
-| Kind | script folder |
+| Kind | script folder, kit entry point |
 | Area | Surfaces and tracing |
-| Run | `python scripts/umbilicus/predict.py`, `python scripts/umbilicus/slices.py`, `python scripts/umbilicus/pipeline.py`, `python scripts/umbilicus/refine.py`, `python scripts/umbilicus/endcheck.py`, `python scripts/umbilicus/ctcheck.py`, `python scripts/umbilicus/lineends.py` |
-| Code | `scripts/umbilicus/` |
-| Tests | `tests/test_umbilicus.py`; `tests/test_centerfinder_io.py`; `tests/test_umbilicus_lineends.py` |
+| Run | `python scripts/umbilicus/predict.py`, `python scripts/umbilicus/slices.py`, `python scripts/umbilicus/pipeline.py`, `python scripts/umbilicus/refine.py`, `python scripts/umbilicus/endcheck.py`, `python scripts/umbilicus/ctcheck.py`, `python scripts/umbilicus/lineends.py`, `python -m kit.umbfind` |
+| Code | `scripts/umbilicus/`, `kit/umbfind.py` |
+| Tests | `tests/test_umbilicus.py`; `tests/test_centerfinder_io.py`; `tests/test_umbilicus_lineends.py`; `tests/test_umbfind.py` |
 | Needs | Python 3.10 or newer, numpy, scipy, requests; torch for `predict.py`, `centrenet.py`, `refine.py` and training; numcodecs only for `slices.extract` (the whole-chunk reader); matplotlib and Pillow for `ctcheck.py`; `lineends.py` needs the standard library only (numcodecs to read a scan stored with compressed chunks, such as PHerc0172's). The released weights `umbilicus-first-all.pt` and `umbilicus-zoom-all.pt` (release `umbilicus-v1`) for `predict.py` |
 | Runs on | `predict.py` runs on a CPU, an NVIDIA GPU (`--device cuda`) or Apple Silicon (`--device mps`). MPS was checked on synthetic volumes only (a spiral scroll, no scroll data; 17 Dec 2026, macOS 27.2 arm64, torch 2.14.1): its per-slice centres matched the CPU run's within 0.000034 px as shipped (float32 on MPS, since the code's CUDA autocast does not apply there) and within 0.00059 px under float16 autocast; a 20 px shift of the spiral moved the answer 28.3 px, so the check could fail; both stages took 5.2 s on MPS against 50.9 s on that Mac's CPU. Not checked on MPS: real scans. On 4 CPU cores the smallest published scan, PHerc1203, took about 13 minutes, 7 of them reading its slices ([guide](../../scripts/umbilicus/README.md#quick-start)). Training needs a GPU: about 162 to 253 s per first-stage job on a B300 and 46 to 76 s per zoom job on an L40S ([guide](../../scripts/umbilicus/README.md#reproduce-the-held-out-results)). `pipeline.py trim` on a synthetic 60-slice scroll took 0.6 s (measured 2026-10-16, 4-core cloud container). `lineends.py check` on all 115 lines of center lines v2.8 took about 25 minutes in four parallel runs on a shared 4-core cloud container (2026-11-04; mostly waiting on range reads, 10 to 30 s per line) |
-| Network | vesuvius-challenge-open-data.s3.amazonaws.com: HTTP range reads of level-3 planes (about 0.8 to 2.4 MB per slice, 0.25 to 0.65 GB per scroll), the scan's level-0 `.zarray` (a few hundred bytes, for the volume dimensions; not read again when the slice file holds `shape_l0`), level-5 planes and level-3 windows for `endcheck.py`, level-2 planes and level-1 and level-0 windows for `ctcheck.py`, bucket listings, and the three published umbilicus files; for `lineends.py`, range reads of 16 KB planes of level-5 chunks of the masked scan round each line's outer quarter of points, plus whole level-5 slices where a point has no scroll within 4 mm. raw.githubusercontent.com: Alexey Drobkov's ten published lines at commit `DROBKOV_REV`, read for the 13 published scrolls (also when `predict.py` picks the scan of one of them). github.com: the weights, downloaded by hand with `curl` |
-| Writes | `predict.py`: `DATA/SCROLL.npz` (slices, when missing), `OUT/SCROLL_umbilicus.json` (or `OUT/SCROLL/umbilicus.json` with `--vc3d-name`) and `OUT/SCROLL_predict.json`. `slices.py extract`: `OUT/SCROLL.npz`. `pipeline.py`: `OUT/JOB.pt` and `OUT/JOB.json` (job), `OUT/result.json` and `OUT/umbilicus/` (collect), `DST/SCROLL_umbilicus.json` or `DST/SCROLL/umbilicus.json` (trim). `refine.py`: `refine_NAME.pt` and `.json` (chain), `refine_cv_fold<k>.pt` and `refine_cv.json` (cv), `result.json` and `umbilicus/` (chain-collect). `endcheck.py`: its cache (default `work/umbilicus/endcheck-cache`), the `--out` JSON, `DST/SCROLL_umbilicus.json` or `DST/SCROLL/umbilicus.json` (files). `ctcheck.py`: `OUT/SCROLL_ct_check.png`, `OUT/SCROLL/SCROLL_zZ.png`, `OUT/summary.json` and `OUT/.cache/`. `lineends.py`: `--report` (both commands) and, for `trim`, `OUT/<file name>` for every input |
+| Network | vesuvius-challenge-open-data.s3.amazonaws.com: HTTP range reads of level-3 planes (about 0.8 to 2.4 MB per slice, 0.25 to 0.65 GB per scroll), the scan's level-0 `.zarray` (a few hundred bytes, for the volume dimensions; not read again when the slice file holds `shape_l0`), level-5 planes and level-3 windows for `endcheck.py`, level-2 planes and level-1 and level-0 windows for `ctcheck.py`, bucket listings, and the three published umbilicus files; for `lineends.py`, range reads of 16 KB planes of level-5 chunks of the masked scan round each line's outer quarter of points, plus whole level-5 slices where a point has no scroll within 4 mm. raw.githubusercontent.com: Alexey Drobkov's ten published lines at commit `DROBKOV_REV`, read for the 13 published scrolls (also when `predict.py` picks the scan of one of them). github.com: the weights, downloaded by hand with `curl`, or by `python -m kit.umbfind --download` |
+| Writes | `predict.py`: `DATA/SCROLL.npz` (slices, when missing), `OUT/SCROLL_umbilicus.json` (or `OUT/SCROLL/umbilicus.json` with `--vc3d-name`) and `OUT/SCROLL_predict.json`. `slices.py extract`: `OUT/SCROLL.npz`. `pipeline.py`: `OUT/JOB.pt` and `OUT/JOB.json` (job), `OUT/result.json` and `OUT/umbilicus/` (collect), `DST/SCROLL_umbilicus.json` or `DST/SCROLL/umbilicus.json` (trim). `refine.py`: `refine_NAME.pt` and `.json` (chain), `refine_cv_fold<k>.pt` and `refine_cv.json` (cv), `result.json` and `umbilicus/` (chain-collect). `endcheck.py`: its cache (default `work/umbilicus/endcheck-cache`), the `--out` JSON, `DST/SCROLL_umbilicus.json` or `DST/SCROLL/umbilicus.json` (files). `ctcheck.py`: `OUT/SCROLL_ct_check.png`, `OUT/SCROLL/SCROLL_zZ.png`, `OUT/summary.json` and `OUT/.cache/`. `lineends.py`: `--report` (both commands) and, for `trim`, `OUT/<file name>` for every input. `kit.umbfind`: `OUT/umbilicus.json`, `OUT/predict.json`, `OUT/predict.log`, `OUT/predict/`, `OUT/slices/` and, with `--download`, `OUT/weights/`; it replaces only its own files from an earlier run there |
 | Go-ahead | Not needed to run `predict.py` on public scans. Needed before renting GPUs to train (the go-ahead rule, hard rule 8, and the Modal rule, hard rule 11), and before posting a line or uploading weights |
 | Released | Public `main` since 2026-10-14 (`76e4591`); the 14 weight files are the GitHub release `umbilicus-v1` of this repository; in the README's "Released tools" as `umbilicus-finder`, since 2026-10-20 a line of the Scrolls kit entry (run from a clone like the kit commands, with its weights as a release of this repository); center lines for 11 scrolls with their end-check status are the GitHub release `umbilicus-lines-v1` ([README](../evidence/2026-10-21-umbilicus-lines/README.md)) |
 | Release id | `umbilicus-finder` |
 | Guide | [Center Finder guide](../../scripts/umbilicus/README.md) (weights and their SHA-256, held-out results, end-point rule, reproduction, licenses) |
 | License | Code: Apache 2.0 ([LICENSE](../../LICENSE)). Weights: CC BY-NC 4.0 ([guide](../../scripts/umbilicus/README.md#licenses-credits-and-citation)) |
-| Checked | 2026-10-21 against commit `c65e8a2` |
+| Checked | 2026-10-21 against commit `c65e8a2`; `kit/umbfind.py` 2026-12-25 against commit `c98cf21` |
 
 ## What it does
 
@@ -37,6 +37,7 @@ The line is model output, not a measurement: check it on CT slices before relyin
 - A scroll with a 1.2 m scan in the open-data bucket and no published umbilicus, before tracing or orienting its sheets.
 - A line for VC3D or a spiral fit: `--vc3d-name` writes `SCROLL/umbilicus.json`, stamped with the scan's grid when available.
 - A second opinion on a published or hand-made line: draw both on CT with `ctcheck.py`.
+- One command from a scan's URL to a line for VC3D, with the released weights fetched and checked: `python -m kit.umbfind URL --out RUN --download`.
 - Trimming the mount and cap ends from umbilicus files already written (`pipeline.py trim`, `endcheck.py files`).
 - Cutting the end runs of any center line that leave the scroll in the masked CT, for example a line polished on from an untrimmed start (`lineends.py trim`); the same test hides those ends in the Umbilici Space.
 - Reproducing the held-out scores from public data (`slices.py`, `pipeline.py`, `refine.py`, `endcheck.py score`).
@@ -256,10 +257,36 @@ usage: lineends.py [-h] [--out OUT] [--volume VOLUME] [--report REPORT]
 
 `centrenet.py` has no command line; the other scripts import it.
 
+### `python -m kit.umbfind`
+
+```
+usage: python -m kit.umbfind [-h] --out OUT [--first FIRST] [--zoom ZOOM]
+                             [--weights WEIGHTS] [--download] [--no-end-rule]
+                             [--json]
+                             volume
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `volume` | required | The scan: its open-data bucket URL, bucket key, or a local copy under the bucket's layout (`SCROLL/volumes/SCAN.zarr`); another location is refused. The slices are always read from the bucket, never from the local copy |
+| `--out OUT` | required | The run folder: `umbilicus.json`, `predict.json`, `predict.log`, `predict/`, `slices/` |
+| `--first FIRST` | none | First-stage weights to use instead of the released file (recorded, not pinned) |
+| `--zoom ZOOM` | none | Zoom-stage weights to use instead of the released file (recorded, not pinned) |
+| `--weights WEIGHTS` | none | A folder holding the released `umbilicus-first-all.pt` and `umbilicus-zoom-all.pt` |
+| `--download` | off | Fetch a missing released weight file into `OUT/weights` (checked against the release's SHA-256); a later run in the same folder uses it again |
+| `--no-end-rule` | off | Trim mount and caps only, without the end-point rule |
+| `--json` | off | Accepted; the summary is always JSON |
+
+It runs `predict.py` on the CPU and prints one JSON summary (`status`, `scroll`, `key`, `voxel_um`, `weights` with each file's SHA-256 and `pinned`, `points`, `umbilicus`, `claim`). Exit code 0 when the line has points; 1 when the finder failed or kept no point (no `umbilicus.json` is left then, because VC3D refuses an umbilicus without points); 2 for a refused volume, missing weights, a run folder that holds files of yours, or a bad argument. A run replaces the files of an earlier run in the same folder. The earlier files of the same scroll are removed first, so a failed run leaves none of them.
+
+What is protected: the start of `predict.log` holds the SHA-256 of the two files the finder left in `predict/`. Before a run writes anything, it compares these two files, `umbilicus.json` and `predict.json` with it. When one of them differs, is a link or was never this tool's, the run stops with exit code 2 and changes nothing; so does a `predict.log` that this tool did not start. With `--download`, a file at `OUT/weights/` under a released name is used when it is the released file and is never replaced. Not protected: text you add to `predict.log` after its first lines, and `slices/`, which the finder reads as it finds it. Keep a line you edit under another name.
+
 ### Environment variables
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
+| `KIT_UMBILICUS_WEIGHTS` | none | `kit.umbfind`: a folder to look for the released weight files in, before `work/umbilicus/weights` of the checkout |
+| `KIT_CENTRENET_PREDICT` | `scripts/umbilicus/predict.py` | `kit.umbfind`: another `predict.py` to run |
 | `DROBKOV_REV` | `de7642ac9b38266e95192489e22fb13b7e2d13b6` | Commit of Alexey Drobkov's herculaneum-umbilici whose ten lines `slices.truth()` reads; the held-out scores used this one |
 
 ## Python API
@@ -288,6 +315,12 @@ The scripts import one another by file name (each puts its folder first on `sys.
 | `lineends.check_line(points, scan)` | `(result, why)` | Nothing (a failed read gives `why`) | `outside_ends` on an opened scan, with `result["level"]` |
 | `lineends.trim_doc(doc, result, why, um=None)` | a new umbilicus dict | Nothing | The document with the cut end points removed (order and keys kept) and `metadata.papyrus_trim`; `result` None cuts nothing |
 | `lineends.run(files, volume=None, out=None, scans=None, opener=None)` | one report row per file | `OSError`, `json.JSONDecodeError` for an unreadable input | What both commands run; `scans` caches opened scans across calls |
+| `bucket_key(volume)` (`kit/umbfind.py`) | `(scroll, key, voxel_um)` | `UmbfindError` for a location outside the bucket, a name without a voxel size, or a scan outside 8 to 10 um | A bucket URL (`https://` or `s3://`), a bucket key, or a local copy under `SCROLL/volumes/SCAN.zarr` |
+| `find_weights(out, first=None, zoom=None, folder=None, download=False, env=None, opener=None)` | `{stage: {"path", "sha256", "pinned"}}` | `UmbfindError` for missing weights, a download whose SHA-256 differs, or another file in its place | Explicit files as they are (not pinned), else the released files with the release's SHA-256 (`WEIGHTS`), also those an earlier download left in `OUT/weights`, else, with `download`, fetched into `OUT/weights` |
+| `find(volume, out, first=None, zoom=None, weights=None, download=False, env=None, python=None, opener=None, end_rule=True)` | `(summary, exit code)` | `UmbfindError` as above | Runs `predict.py` (`KIT_CENTRENET_PREDICT`, else this checkout's) on the CPU into `OUT` and copies the line to `OUT/umbilicus.json` |
+| `check_outputs(out, scroll)` (`kit/umbfind.py`) | `{file name: sha256}` of the files in `predict/` that this run leaves alone | `UmbfindError` when a file the run would replace is not as an earlier run left it | Writes nothing; `find` calls it first |
+| `main(argv=None)` (`kit/umbfind.py`) | exit code | nothing | `python -m kit.umbfind` |
+| `UmbfindError` (`kit/umbfind.py`) | exception | | A refused volume, missing weights or a bad argument (exit 2) |
 
 ## Inputs
 
@@ -381,6 +414,17 @@ Before #2358, from villa main `8aa507c12` (history, read 19 October 2026): VC3D 
 | `lineends.py: error: trim needs --out DIR`, exit code 2 | `trim` without a destination | Give `--out DIR`, or run `check` |
 | `lineends.py: error: --out is the folder of an input file; write the trimmed copies elsewhere`, exit code 2 | `trim` would overwrite its input | Write the trimmed copies to another folder |
 | A line with `"points": 0` | No 2 mm run of slices has papyrus within 4 mm of the center in three quarters of the directions, or no slice holds papyrus | Check the scan on CT; compare with `--no-end-rule` |
+| `umbfind: VOLUME: the center finder reads its slices from the open-data bucket (vesuvius-challenge-open-data); open the scan by its bucket URL`, `...: not a bucket URL, bucket key or local folder`, `...: the center finder reads its slices from the open-data bucket by key; give the scan's bucket URL, its key (PHercNNNN/volumes/SCAN.zarr) or a local copy kept under that layout` (`kit.umbfind`, exit 2) | The volume is another host or a local folder that does not keep the bucket's layout | Give the scan's bucket URL; or keep the local copy at `.../PHercNNNN/volumes/SCAN.zarr` |
+| `umbfind: VOLUME: KEY is not a scan in the bucket (SCROLL/volumes/SCAN.zarr)` | The key does not name a scan folder | Use a key listed under `SCROLL/volumes/` |
+| `umbfind: VOLUME: 2.4 um voxels; the center finder takes 8 to 10 um scans (the 1.2 m scans)` | The scan is outside `UM_RANGE` | Give the scroll's 1.2 m scan |
+| `umbfind: umbilicus-first-all.pt not found with the release's sha256 in ...: download it from ...` | No released weight file with the right SHA-256, and no `--download` | Download them as in Quick start into `work/umbilicus/weights` (or `KIT_UMBILICUS_WEIGHTS`), or pass `--download` |
+| `umbfind: OUT/weights/NAME exists and is not the released file; move it, or give another --out folder` | With `--download`: a file of yours has the name of a released weight file | Move it, or pass it with `--first` and `--zoom` |
+| `umbfind: NAME: downloaded sha256 ..., the release pins ...` | The downloaded file is not the released one (a cut download or a proxy page) | Run again; nothing was kept |
+| `umbfind: give both --first and --zoom, or neither (the released all-scroll files)`, `umbfind: --first FILE does not exist` | Only one explicit weight file, or a missing one | Give both files, or neither |
+| `umbfind: PATH is missing: the finder ships in Scrolls under scripts/umbilicus/` | `KIT_CENTRENET_PREDICT` or `scripts/umbilicus/predict.py` is missing | Use a full Scrolls checkout, or correct the variable |
+| `umbfind: PATH is not from an earlier run of this tool, or was changed since; nothing was written: give another --out folder` | The run folder holds an `umbilicus.json`, `predict.json`, `predict.log` or finder file that this tool did not write, or one that was edited | Give a new `--out` folder, or move the file |
+| `umbfind: URL: not a URL (Invalid IPv6 URL)` | The address is broken | Correct it |
+| `umbfind: the finder exited N: ...`, `umbfind: the finder kept no point ...` (exit 1) | `predict.py` failed (see `RUN/predict.log`), or no run of slices met the end rules, so no `umbilicus.json` was written | Read `RUN/predict.log`; a missing torch or a failed bucket read shows there |
 
 ## How it works
 
@@ -410,6 +454,7 @@ Training (`pipeline.run_job`, `refine.chain_job`): four folds by scroll (`FOLDS`
 ## For agents
 
 - **Command:** `python scripts/umbilicus/predict.py SCROLL --first W/umbilicus-first-all.pt --zoom W/umbilicus-zoom-all.pt --data work/umbilicus/slices --out work/umbilicus/out --vc3d-name` (weights checked by SHA-256 first, as in Quick start); the machine-readable output is `OUT/SCROLL/umbilicus.json` (without `--vc3d-name`, `OUT/SCROLL_umbilicus.json`) and `OUT/SCROLL_predict.json`.
+- **One command:** `python -m kit.umbfind URL --out RUN --download`; parse the JSON on stdout (`status`, `points`, `umbilicus`, `error`).
 - **Parse:** `control_points` (level-0 `x`, `y`, `z`), `metadata.total_points`, `metadata.spread_mm_median`, `metadata.volume_width`, `volume_height`, `volume_slices`; per slice `kept` and `support` in `_predict.json`. The printed line holds `points`, `keep_band`, `spread_mm_median` and `file`.
 - **Rerun:** Safe. Slice files in `--data` are reused (delete one to read it again); the two output files are overwritten. Training jobs overwrite their `.pt` and `.json`.
 - **Success:** Exit code 0, `points` above 0, and for VC3D the three `volume_*` keys present (no "no volume_width" line on stderr).
@@ -424,12 +469,14 @@ Synthetic I/O tests check false-404 handling, bounded retries, inclusive byte ra
 ```bash
 python -m unittest tests.test_umbilicus -v
 python -m unittest tests.test_umbilicus_lineends -v
+python -m unittest tests.test_umbfind -v
 ```
 
 They cover the first stage's coordinate frame and augmentation, the zoom crops and offsets, `keep_band`, the papyrus level, the end-point support and trims (from the ends only, at 2 mm and 4 mm for each voxel size), trimming written files, `collect` and `chain-collect`, `predict.py` writing a trimmed file from weights, its refusal of other scans, `endcheck.py` windows and missing-chunk counts, the range reader against a synthetic volume, `pipeline.py` refusing a mistyped command, and the files VC3D reads: rule-for-rule copies of VC3D's reader, name search and rescale rule (checked against villa's own test values) read back what `predict.py`, `trim`, `endcheck.py files`, `collect` and `chain-collect` write, with and without `--vc3d-name`, from a slice file's `shape_l0` or the level-0 `.zarray`, and with no triplet at all when the shape is missing or of another scan. All data is synthetic and read on the CPU; the module keeps `slices.get` off the network. On 2026-10-20 in a Linux cloud container, all 58 tests passed with numpy, scipy, CPU torch, requests and numcodecs, with no skips. The regressions include mismatched or missing slice-cache identity and an optional metadata failure after extraction. They do not read the bucket or the released weights. `tests.test_umbilicus_lineends` (13 tests, standard library only) checks the end trim on synthetic masked scans: ends in slices with no scroll, a sideways run past the outline, an excursion that comes back, the 4 mm margin, the middle half never cut, point order and keys kept, both failing checks and an unreadable scan leaving the line whole, the command line, and that Umbilici's `build_lines.py` uses this module's test.
 
 ## History
 
+- 2026-12-25: `python -m kit.umbfind` runs the finder from a scan's URL in one command, with the released weights checked against their SHA-256 (prepared from commit `c98cf21`). Its tests use a stand-in for `predict.py`; no scan was read for them.
 - 2026-11-05: Checks and controls add the two fresh tests of Center Finder v2 (28 October 2026) and point to the PHerc0172 known problem; `umbilicus_checks` holds the numbers (on top of `cc5f793`).
 - 2026-11-04: center lines v2.9 on Hugging Face (dataset commit `705c2996`): trimmed copies of the 12 Center Finder v2 lines that `lineends.py` cuts, beside the originals, which carry `superseded_by` and are unchanged.
 - 2026-11-04: ([PR #325](https://github.com/ChaseHendrick/Scrolls/pull/325)) `lineends.py` (`check`, `trim`) cuts the end runs of a center line that leave the scroll in the masked CT; the test moved here from Umbilici's `build_lines.py`, which now loads it, so the Space hides exactly what a trim cuts. On center lines v2.8 it cuts 12 of the 39 Center Finder v2 lines (155 points, 167.3 mm of height); see Checks and controls.

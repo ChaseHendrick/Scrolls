@@ -295,7 +295,7 @@ class TestHelp(unittest.TestCase):
     def test_did_you_mean(self):
         code, _, err = run(["tifxzy"])
         self.assertEqual(code, 2)
-        self.assertIn("Did you mean: tifxyz?", err)
+        self.assertRegex(err, r"Did you mean: (\w+, )*tifxyz\b")             # beside tifxyzrescale, which is close too
 
     def test_help_command_shows_quick_start(self):
         code, out, _ = run(["help", "auc"])

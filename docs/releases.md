@@ -69,7 +69,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Surfaces and tracing</b> (25)</summary>
+<summary><b>Surfaces and tracing</b> (30)</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -81,6 +81,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [Label snap on a finer registered scan](tools/finesnap.md) | Snaps a label traced on a coarse scan onto the recto face seen in a finer, per-site registered scan of the same scroll. |
 | [Label snap onto the recto face](tools/labelsnap.md) | Moves a tifxyz surface label along its normals onto the recto face of its papyrus band, with an abstain mask and VC3D review points. |
 | [Mesh and cross-scan audit](tools/meshaudit.md) | Checks cross-scan transforms, mesh canvases and rendering depth against public catalog geometry. |
+| [mesh2tifxyz: a triangle mesh with no UV map to a tifxyz grid](tools/mesh2tifxyz.md) | Turns a triangle mesh with no UV map into a tifxyz grid for VC3D and villa's renderers. |
 | [Planted defect generator](tools/planted.md) | Plants sheet switches, holes and other defects into synthetic tifxyz surfaces with a known answer, to test checkers against. |
 | [Published segment coverage](tools/coverage.md) | Shows the heights and winding angles covered by published meshes and the gaps between them. |
 | [Relative winding consistency check](tools/windconsistency.md) | Passes relative winding counts only when every one is an integer and all of them can hold at once. |
@@ -88,14 +89,18 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [Scroll center (umbilicus) finder and coverage polish](tools/umbilicus.md) | Finds a scroll's winding center line (umbilicus) in its CT scan with two small U-Nets and writes umbilicus.json for VC3D. |
 | [ScrollSim 4.0: crushed and folded scrolls, turn and kollesis truth](tools/scrollsim2.md) | Renders a synthetic scroll of 100 plus windings, round, crushed flat or folded back, with a scan model, optional ink and exact winding truth. |
 | [ScrollSim Hard Cases: exact 3D layouts of the hard parts of papyrus CT](tools/hardcases.md) | Exact 3D layouts of folds, contact, crushing, cracks, edges and spiral centers, with a zone map and a CT render you can fit to a real scan. |
+| [seamjoin: two winding meshes joined across the spiral seam](tools/seamjoin.md) | Joins the meshes of two consecutive windings across the spiral seam into one tifxyz. |
 | [Segment Atlas](tools/atlas.md) | Measures published segment meshes with the same geometry checks and builds a searchable table. |
 | [Segment stack check](tools/stackcheck.md) | Checks a stack of consecutive tifxyz segments against the umbilicus from geometry alone: winding order, spacing, gaps and overlaps. |
 | [Segments without VC3D](tools/tifxyz.md) | Reads a tifxyz segment, local or from the open-data bucket, and reports its true area, grid, holes and folds, with numpy and tifffile only. |
 | [sheethug: fused-sheet blocks and a split score for pressed sheets](tools/sheethug.md) | Synthetic fused-contact sheet stacks and split recall, a score that sees when a model merges two touching sheets. |
 | [Surface overlap and map comparison](tools/overlap.md) | Checks whether traced surfaces cover the same sheet and compares their labels or ink maps with controls. |
+| [tifxyzrescale: a tifxyz mesh's scale from its measured grid step](tools/tifxyzrescale.md) | Sets a tifxyz mesh's declared scale to its measured grid step, so renders are not stretched. |
 | [Touching-sheets benchmark](tools/hopbench.md) | Plants sheet hops at real contacts between PHerc0139's hand-traced windings and measures how often a one-sheet check misses them. |
+| [trackcmp: compare, cut and join surface-track sets](tools/trackcmp.md) | Compares, cuts and joins the surface-track files villa's spiral fit reads, without trusting their pickles. |
 | [UV overlap gate](tools/uvgate.md) | Checks a flattened sheet's UV triangles for any overlap, with exact arithmetic, plus coverage. |
 | [vc3d-seat: does a surface sit on a papyrus sheet](tools/vc3d-seat.md) | Scores whether a rendered surface sits on a papyrus sheet, and which candidate frame fits. |
+| [windchains: check a villa relative-winding file](tools/windchains.md) | Checks that the winding numbers in a villa relative-winding file can all hold at once. |
 | [Winding direction from the surface prediction](tools/slicechains.md) | Calls a scroll's winding direction (CW or ACW, the spiral fit's spiral_outward_sense) from its m7 surface prediction, with no labels. |
 | [Winding direction in one command](tools/winddir.md) | Finds a scroll's winding direction for the spiral fit from its public surface prediction and center line, with a table of 27 volumes. |
 
