@@ -2333,67 +2333,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 231,
+     "end_line": 234,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 232,
-     "end_line": 260,
+     "start_line": 235,
+     "end_line": 263,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 261,
-     "end_line": 264,
+     "start_line": 264,
+     "end_line": 267,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 265,
-     "end_line": 275,
+     "start_line": 268,
+     "end_line": 278,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 276,
-     "end_line": 289,
+     "start_line": 279,
+     "end_line": 292,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 290,
-     "end_line": 299,
+     "start_line": 293,
+     "end_line": 302,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 300,
-     "end_line": 303,
+     "start_line": 303,
+     "end_line": 306,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 304,
-     "end_line": 313,
+     "start_line": 307,
+     "end_line": 316,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 314,
-     "end_line": 321,
+     "start_line": 317,
+     "end_line": 324,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 322,
-     "end_line": 333,
+     "start_line": 325,
+     "end_line": 336,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 334,
-     "end_line": 340,
+     "start_line": 337,
+     "end_line": 343,
      "applicable": true
     }
    ]
@@ -10829,6 +10829,144 @@
    ]
   },
   {
+   "id": "kithome",
+   "name": "kithome",
+   "tagline": "one folder for what kit writes, moved with KIT_HOME",
+   "summary": "`kit.kithome` decides the kit home, the folder where a tool puts its caches and runs: `KIT_HOME` when it is set, else this repository when kit runs from it, else the working directory. It also finds files that ship with the source and not with the package.",
+   "status": "Current",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Releases and repository",
+   "commands": [
+    "KIT_HOME"
+   ],
+   "imports": [
+    "from kit import kithome"
+   ],
+   "code": [
+    {
+     "path": "kit/kithome.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_kithome.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "c945984"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`kithome`",
+    "Status": "Current",
+    "Kind": "kit module",
+    "Area": "Releases and repository",
+    "Run": "`from kit import kithome` (a library; set the environment variable `KIT_HOME` to move the folder)",
+    "Code": "`kit/kithome.py`",
+    "Tests": "`tests/test_kithome.py`",
+    "Needs": "Python 3.10 or newer, standard library only",
+    "Runs on": "Anything; a call takes microseconds",
+    "Network": "None",
+    "Writes": "Nothing. It only computes paths; the tools that use it write there",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` from the change that adds this page (25 December 2026); earlier copies shipped inside the AutoPipeline releases and the vc3d-agent package",
+    "Checked": "2026-12-25 against commit `c945984`"
+   },
+   "page": "docs/tools/kithome.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 35,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 36,
+     "end_line": 46,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 47,
+     "end_line": 61,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 62,
+     "end_line": 67,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 68,
+     "end_line": 85,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 86,
+     "end_line": 89,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 90,
+     "end_line": 93,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 94,
+     "end_line": 101,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 102,
+     "end_line": 105,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 106,
+     "end_line": 109,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 110,
+     "end_line": 119,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 120,
+     "end_line": 123,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 124,
+     "end_line": 127,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 128,
+     "end_line": 132,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "kodometer",
    "name": "kodometer",
    "tagline": "test whether sheet joins repeat along a roll in CT",
@@ -14759,6 +14897,151 @@
      "name": "Related",
      "start_line": 286,
      "end_line": 290,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "patchdrift",
+   "name": "patchdrift",
+   "tagline": "do your villa patches still apply to villa's main branch",
+   "summary": "`python -m kit patchdrift` checks every patch file you give it against villa's latest main commit and says for each whether it applies, is already in villa, or fails, and at which hunk.",
+   "status": "Current",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Pipeline and agents",
+   "commands": [
+    "python -m kit patchdrift"
+   ],
+   "imports": [
+    "from kit import patchdrift"
+   ],
+   "code": [
+    {
+     "path": "kit/patchdrift.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_patchdrift.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed: it only reads"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "c945984"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`patchdrift`",
+    "Status": "Current",
+    "Kind": "kit command, kit module",
+    "Area": "Pipeline and agents",
+    "Run": "`python -m kit patchdrift`, `from kit import patchdrift`",
+    "Code": "`kit/patchdrift.py`",
+    "Tests": "`tests/test_patchdrift.py`",
+    "Needs": "Python 3.10 or newer, standard library only, and git",
+    "Runs on": "Linux or macOS, any CPU. Three small patches on two files of villa: 4 s with the first clone (measured 2026-12-25, 4-core cloud container)",
+    "Network": "`github.com`, over anonymous git: villa's main commit, and the files your patches touch",
+    "Writes": "The work folder (default `work/patchdrift`): `report.json`, `report.md`, a small villa clone in `villa/`, the marker `.kit-patchdrift`, and a `lock` while it runs. The folder must be new, empty or one it made before. During a check, a `patchdrift-*` folder in the system temp folder holds git indexes; it is removed at the end",
+    "Go-ahead": "Not needed: it only reads",
+    "Released": "Public `main` from the change that adds this page (25 December 2026)",
+    "Checked": "2026-12-25 against commit `c945984`"
+   },
+   "page": "docs/tools/patchdrift.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 30,
+     "end_line": 40,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 41,
+     "end_line": 55,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 56,
+     "end_line": 61,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 62,
+     "end_line": 80,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 81,
+     "end_line": 99,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 100,
+     "end_line": 111,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 112,
+     "end_line": 140,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 141,
+     "end_line": 156,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 157,
+     "end_line": 164,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 165,
+     "end_line": 168,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 169,
+     "end_line": 178,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 179,
+     "end_line": 182,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 183,
+     "end_line": 186,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 187,
+     "end_line": 190,
      "applicable": true
     }
    ]
@@ -25775,6 +26058,155 @@
    ]
   },
   {
+   "id": "vc3d",
+   "name": "vc3d",
+   "tagline": "find, run and self-test VC3D's tools with no display",
+   "summary": "`python -m kit vc3d` finds villa's VC3D tools (a build, the release AppImage, an unpacked container or the Mac app), runs them with no display and a capped number of threads, and self-tests a build on made-up volumes whose right answer is known.",
+   "status": "Current",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Pipeline and agents",
+   "commands": [
+    "python -m kit vc3d which",
+    "python -m kit vc3d env",
+    "python -m kit vc3d run",
+    "python -m kit vc3d selftest",
+    "python -m kit vc3d app-mcp"
+   ],
+   "imports": [
+    "from kit import vc3d"
+   ],
+   "code": [
+    {
+     "path": "kit/vc3d.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_vc3d.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "c945984"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`vc3d`",
+    "Status": "Current",
+    "Kind": "kit command, kit module",
+    "Area": "Pipeline and agents",
+    "Run": "`python -m kit vc3d which`, `python -m kit vc3d env`, `python -m kit vc3d run`, `python -m kit vc3d selftest`, `python -m kit vc3d app-mcp`, `from kit import vc3d`",
+    "Code": "`kit/vc3d.py`",
+    "Tests": "`tests/test_vc3d.py`",
+    "Needs": "Python 3.10 or newer, standard library only. VC3D's command line tools from villa: the Linux x86_64 release AppImage, a villa build's `build/bin`, an unpacked container root, or `/Applications/VC3D.app` on a Mac. `app-mcp` also needs a villa checkout (its `tools/vc3d-mcp/run.sh`) and bash",
+    "Runs on": "Linux or macOS, any CPU, no display. `which` and `env` take under a second; `selftest` about 2 s on a real build (villa `e0bbb8b`, October 2026, 4-CPU cloud container), and 5 to 30 s with the test suite's stand-in tools, which are slow Python scripts",
+    "Network": "None for `which`, `env` and `selftest`. `run` passes through whatever the tool does (a `vc_render_tifxyz` with a URL volume reads that URL). `app-mcp`: villa's `run.sh` installs the `mcp` package on its first start, as its help text says",
+    "Writes": "`env`: nothing. With `VC_APPIMAGE` (or a `VC_BIN` or `PATH` folder inside an extracted AppImage), `which`, `run`, `selftest` and `app-mcp` unpack the AppImage once into `KIT_HOME/work/vc3d/appimage/LABEL/squashfs-root` and make links in `KIT_HOME/work/vc3d/appimage/LABEL/bin`. `selftest`: its fixture and outputs in `--work`, which must be new or empty (default a new `kit-vc3d-*` folder in the system temp folder, never removed). `run`: what the tool writes. `app-mcp`: what villa's server writes",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` from the change that adds this page (25 December 2026); earlier copies shipped inside the AutoPipeline releases and the vc3d-agent package",
+    "Checked": "2026-12-25 against commit `c945984`"
+   },
+   "page": "docs/tools/vc3d.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 35,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 36,
+     "end_line": 51,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 52,
+     "end_line": 80,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 81,
+     "end_line": 90,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 91,
+     "end_line": 172,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 173,
+     "end_line": 235,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 236,
+     "end_line": 242,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 243,
+     "end_line": 282,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 283,
+     "end_line": 311,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 312,
+     "end_line": 328,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 329,
+     "end_line": 332,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 333,
+     "end_line": 342,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 343,
+     "end_line": 348,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 349,
+     "end_line": 353,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 354,
+     "end_line": 361,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "vc3d-agent",
    "name": "vc3d-agent",
    "tagline": "villa's VC3D tools as checked MCP tools for AI agents, with no display",
@@ -26085,6 +26517,142 @@
    ]
   },
   {
+   "id": "vc3d-bridge",
+   "name": "vc3d-bridge",
+   "tagline": "start the VC3D app with no display and call it from Python",
+   "summary": "`kit.vc3d_bridge` starts villa's VC3D app in the background with its agent bridge on, sends it one JSON-RPC request at a time over a Unix socket, and stops the app it started and no other.",
+   "status": "Experimental",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Pipeline and agents",
+   "commands": [],
+   "imports": [
+    "from kit import vc3d_bridge"
+   ],
+   "code": [
+    {
+     "path": "kit/vc3d_bridge.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_vc3d_bridge.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "c945984"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`vc3d-bridge`",
+    "Status": "Experimental",
+    "Kind": "kit module",
+    "Area": "Pipeline and agents",
+    "Run": "`from kit import vc3d_bridge`",
+    "Code": "`kit/vc3d_bridge.py`",
+    "Tests": "`tests/test_vc3d_bridge.py`",
+    "Needs": "Python 3.10 or newer, standard library only, on Linux or macOS (Unix sockets). The VC3D app from villa with its agent bridge (`apps/VC3D/agent_bridge/`) and Qt's offscreen platform plugin",
+    "Runs on": "Linux or macOS, any CPU, no display. The client adds milliseconds to each call; the real app's start time is Not measured",
+    "Network": "None of its own. The app contacts what a method asks it to, such as a remote volume",
+    "Writes": "`App.start`: a new log `HOME/app/NAME-TIME.log` and the record `HOME/app/current.json`, HOME being the folder you name; `App.stop` deletes the record. The app writes its own socket, and a record in `~/.vc3d/agent_bridge/`; methods that edit or render write where their parameters point",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` from the change that adds this page (25 December 2026); earlier copies shipped inside the AutoPipeline releases and the vc3d-agent package",
+    "Checked": "2026-12-25 against commit `c945984`"
+   },
+   "page": "docs/tools/vc3d-bridge.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 41,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 42,
+     "end_line": 59,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 60,
+     "end_line": 67,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 68,
+     "end_line": 83,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 84,
+     "end_line": 88,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 89,
+     "end_line": 101,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 102,
+     "end_line": 114,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 115,
+     "end_line": 118,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 119,
+     "end_line": 122,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 123,
+     "end_line": 132,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 133,
+     "end_line": 136,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 137,
+     "end_line": 140,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 141,
+     "end_line": 145,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "vc3d-cache",
    "name": "vc3d-cache",
    "tagline": "find VC3D's remote chunk cache and delete its false empty-chunk markers",
@@ -26226,6 +26794,142 @@
      "name": "Related",
      "start_line": 210,
      "end_line": 217,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "vc3d-catalog",
+   "name": "vc3d-catalog",
+   "tagline": "links to every public scan, segment and mesh, and checked model downloads",
+   "summary": "`kit.vc3d_catalog` reads the Vesuvius Challenge open-data catalog and gives HTTPS links to a scroll's scans, surface predictions, segments, meshes and ink labels, ready for VC3D. It also downloads six public ink models and checks every file's hash.",
+   "status": "Current",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Data and downloads",
+   "commands": [],
+   "imports": [
+    "from kit import vc3d_catalog"
+   ],
+   "code": [
+    {
+     "path": "kit/vc3d_catalog.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_vc3d_catalog.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "c945984"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`vc3d-catalog`",
+    "Status": "Current",
+    "Kind": "kit module",
+    "Area": "Data and downloads",
+    "Run": "`from kit import vc3d_catalog`",
+    "Code": "`kit/vc3d_catalog.py`",
+    "Tests": "`tests/test_vc3d_catalog.py`",
+    "Needs": "Python 3.10 or newer, standard library only",
+    "Runs on": "Any computer. The first `load` took 1.2 s; the catalog is 76 MB as JSON (measured 2026-12-25, 4-core cloud container)",
+    "Network": "`vesuvius-challenge-open-data.s3.amazonaws.com` for the catalog; `huggingface.co` and `github.com` (and the file stores they redirect to) for models. Anonymous reads only",
+    "Writes": "`load`: `open-data-metadata.json` in the folder you name. `fetch_model` and `download`: the model's files in the folder you name. A file already there with other bytes is refused, never replaced",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` from the change that adds this page (25 December 2026); earlier copies shipped inside the AutoPipeline releases and the vc3d-agent package",
+    "Checked": "2026-12-25 against commit `c945984`"
+   },
+   "page": "docs/tools/vc3d-catalog.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 43,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 44,
+     "end_line": 64,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 65,
+     "end_line": 72,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 73,
+     "end_line": 100,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 101,
+     "end_line": 105,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 106,
+     "end_line": 123,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 124,
+     "end_line": 141,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 142,
+     "end_line": 145,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 146,
+     "end_line": 149,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 150,
+     "end_line": 159,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 160,
+     "end_line": 163,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 164,
+     "end_line": 167,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 168,
+     "end_line": 173,
      "applicable": true
     }
    ]
@@ -27896,6 +28600,143 @@
    ]
   },
   {
+   "id": "villacompat",
+   "name": "villacompat",
+   "tagline": "two pieces of villa's Python that villa removed",
+   "summary": "`kit.villacompat` keeps villa's `normalize_robust` and the basic part of `vesuvius.tifxyz` (read, write, normals, sampling), which villa deleted on 4 November 2026, for scripts that still import them.",
+   "status": "Current",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Pipeline and agents",
+   "commands": [],
+   "imports": [
+    "from kit import villacompat"
+   ],
+   "code": [
+    {
+     "path": "kit/villacompat.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_villacompat.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "c945984"
+   },
+   "license": "Copied from villa, MIT, Copyright (c) 2024 Vesuvius Challenge: the notice is in the module's docstring and in [NOTICE](../../NOTICE). Our changes are under this repository's [Apache License 2.0](../../LICENSE)",
+   "fields": {
+    "Id": "`villacompat`",
+    "Status": "Current",
+    "Kind": "kit module",
+    "Area": "Pipeline and agents",
+    "Run": "`from kit import villacompat`",
+    "Code": "`kit/villacompat.py`",
+    "Tests": "`tests/test_villacompat.py`",
+    "Needs": "Python 3.10 or newer, numpy and tifffile; imagecodecs to write LZW files, the default. No villa",
+    "Runs on": "Any CPU",
+    "Network": "None",
+    "Writes": "Nothing, except `write_tifxyz`: the folder you name. With `overwrite=True` it replaces an empty folder, or a complete surface with no other file beside it, and nothing else. While it runs, folders named `.tifxyz_tmp_*` and, when it replaces one, `.tifxyz_old_*` lie beside it",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` from the change that adds this page (25 December 2026)",
+    "License": "Copied from villa, MIT, Copyright (c) 2024 Vesuvius Challenge: the notice is in the module's docstring and in [NOTICE](../../NOTICE). Our changes are under this repository's [Apache License 2.0](../../LICENSE)",
+    "Checked": "2026-12-25 against commit `c945984`"
+   },
+   "page": "docs/tools/villacompat.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 23,
+     "end_line": 33,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 34,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 43,
+     "end_line": 64,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 65,
+     "end_line": 73,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 74,
+     "end_line": 87,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 88,
+     "end_line": 91,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 92,
+     "end_line": 95,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 96,
+     "end_line": 111,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 112,
+     "end_line": 117,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 118,
+     "end_line": 121,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 122,
+     "end_line": 131,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 132,
+     "end_line": 135,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 136,
+     "end_line": 139,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 140,
+     "end_line": 143,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "villaports",
    "name": "villaports",
    "tagline": "find what villa #2440 broke in your scripts",
@@ -28200,6 +29041,151 @@
      "name": "Related",
      "start_line": 166,
      "end_line": 168,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "villawatch",
+   "name": "villawatch",
+   "tagline": "which open villa pull requests conflict with your branches",
+   "summary": "`python -m kit villawatch` test-merges villa's open pull requests into each branch of your own villa clone, without touching your branches or files, and lists the ones that conflict and in which files.",
+   "status": "Current",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Pipeline and agents",
+   "commands": [
+    "python -m kit villawatch"
+   ],
+   "imports": [
+    "from kit import villawatch"
+   ],
+   "code": [
+    {
+     "path": "kit/villawatch.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_villawatch.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed: it only reads villa, and never comments on or changes a pull request"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "c945984"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`villawatch`",
+    "Status": "Current",
+    "Kind": "kit command, kit module",
+    "Area": "Pipeline and agents",
+    "Run": "`python -m kit villawatch`, `from kit import villawatch`",
+    "Code": "`kit/villawatch.py`",
+    "Tests": "`tests/test_villawatch.py`",
+    "Needs": "Python 3.10 or newer, standard library only; git 2.38 or newer; a villa clone that holds your branches",
+    "Runs on": "Linux or macOS, any CPU. One branch against one pull request 2 s, against 40 of them 9 to 18 s, the longer time on a busy machine (measured 2026-12-25, 4-core cloud container, a clone without file contents)",
+    "Network": "`github.com`, over anonymous git: villa's list of pull requests, their commits, and villa main. `api.github.com` only with `--source api`",
+    "Writes": "In your clone: refs under `refs/villawatch/` (deleted when a pull request closes), the objects fetched for them, and small loose objects that the test merges make, which git's own cleanup removes later. Refs under `refs/villawatch/pr/` belong to this tool: do not keep your own there. A shallow clone is refused before anything is fetched. In the work folder (default `work/villawatch`): `report.json`, `report.md`, `state.json` and the marker `.kit-villawatch`. The folder must be new, empty or one it made before",
+    "Go-ahead": "Not needed: it only reads villa, and never comments on or changes a pull request",
+    "Released": "Public `main` from the change that adds this page (25 December 2026)",
+    "Checked": "2026-12-25 against commit `c945984`"
+   },
+   "page": "docs/tools/villawatch.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 33,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 34,
+     "end_line": 44,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 45,
+     "end_line": 65,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 66,
+     "end_line": 71,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 72,
+     "end_line": 100,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 101,
+     "end_line": 122,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 123,
+     "end_line": 126,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 127,
+     "end_line": 148,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 149,
+     "end_line": 167,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 168,
+     "end_line": 174,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 175,
+     "end_line": 178,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 179,
+     "end_line": 188,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 189,
+     "end_line": 192,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 193,
+     "end_line": 196,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 197,
+     "end_line": 200,
      "applicable": true
     }
    ]
