@@ -84,6 +84,11 @@
   "url": "https://scrollprize.substack.com/p/1000-private-progress-pics-prize",
   "type": "newsletter"
  },
+ "VC-OpenSourceDec2023": {
+  "text": "Vesuvius Challenge newsletter, \"Open Source Prizes awarded\", 2024-01-25.",
+  "url": "https://scrollprize.substack.com/p/open-source-prizes-awarded",
+  "type": "newsletter"
+ },
  "VC-NewPrizes2024": {
   "text": "Vesuvius Challenge newsletter, \"$500,000+ in New Prizes!\", 2024-02-27.",
   "url": "https://scrollprize.substack.com/p/500000-in-new-prizes",
@@ -259,104 +264,154 @@
   "url": "https://scrollprize.substack.com/p/50k-first-letters-prize-awarded-for",
   "type": "newsletter"
  },
+ "VC-PHerc306B": {
+  "text": "Vesuvius Challenge newsletter, \"Writing seen in PHerc. 306B, for the first time in 2000 years\", 2026-11-02.",
+  "url": "https://scrollprize.substack.com/p/writing-seen-in-pherc-306b-for-the",
+  "type": "newsletter"
+ },
+ "VC-PHerc211": {
+  "text": "Vesuvius Challenge newsletter on the first letters of PHerc. 211, 2026-11-15.",
+  "url": "https://scrollprize.substack.com/p/first-letters-emerge-from-pherc-211",
+  "type": "newsletter"
+ },
+ "VC-PHerc846": {
+  "text": "Vesuvius Challenge newsletter, \"Both halves of PHerc. 846 give up their first letters\", 2026-11-24.",
+  "url": "https://scrollprize.substack.com/p/both-halves-of-pherc-846-give-up",
+  "type": "newsletter"
+ },
+ "VC-Ink3DPrize": {
+  "text": "Vesuvius Challenge newsletter, \"Ink in 3D: a $150K prize for the holiday season\", 2026-12-06.",
+  "url": "https://scrollprize.substack.com/p/ink-in-3d-a-150k-prize-for-the-holiday",
+  "type": "newsletter"
+ },
+ "VC-PHerc358": {
+  "text": "Vesuvius Challenge newsletter, \"First letters discovered in PHerc. 358\", 2026-12-17.",
+  "url": "https://scrollprize.substack.com/p/first-letters-discovered-in-pherc",
+  "type": "newsletter"
+ },
  "VC-GrandPrize": {
-  "text": "Vesuvius Challenge, \"Vesuvius Challenge 2023 Grand Prize awarded: we can read the first scroll!\". scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"Vesuvius Challenge 2023 Grand Prize awarded: we can read the first scroll!\". scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.org/grandprize",
   "type": "scrollprize.org"
  },
  "VC-Prizes": {
-  "text": "Vesuvius Challenge, \"Open Prizes\" (prize rules and open pool). scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"Open Prizes\" (prize rules and open pool). scrollprize.org, accessed 15 Oct, 23 Dec, 24 Dec and 25 Dec 2026.",
   "url": "https://scrollprize.org/prizes",
   "type": "scrollprize.org"
  },
  "VC-Prizes2024": {
-  "text": "Vesuvius Challenge, \"Prizes\" (2024 prize page). scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"Prizes\" (2024 prize page). scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.org/2024_prizes",
   "type": "scrollprize.org"
  },
  "VC-GPSubmissions2024": {
-  "text": "Vesuvius Challenge, \"2024 Grand Prize Submission Instructions\". scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"2024 Grand Prize Submission Instructions\". scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.org/2024_gp_submissions",
   "type": "scrollprize.org"
  },
  "VC-FAQ": {
-  "text": "Vesuvius Challenge, \"FAQ\". scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"FAQ\". scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.org/faq",
   "type": "scrollprize.org"
  },
  "VC-Data": {
-  "text": "Vesuvius Challenge, \"Data Formats\" (data page: licences, how to cite, repositories). scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"Data Formats\" (data page: licenses, how to cite, repositories). scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.org/data",
   "type": "scrollprize.org"
  },
  "VC-Datasets": {
-  "text": "Vesuvius Challenge, \"Curated Datasets\". scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"Curated Datasets\". scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.org/data_datasets",
   "type": "scrollprize.org"
  },
  "VC-SpiralTutorial": {
-  "text": "Vesuvius Challenge, \"Tutorial: Spiral Fitting\" (updated 16 Sep 2026). scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"Tutorial: Spiral Fitting\" (dated 16 Sep 2026, text last changed 17 Dec 2026). scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.org/tutorial_spiral",
   "type": "scrollprize.org"
  },
  "VC-VC3DTutorial": {
-  "text": "Vesuvius Challenge, \"Virtual Unwrapping with VC3D\" (updated 12 Jul 2026). scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"Virtual Unwrapping with VC3D\" (updated 12 Jul 2026). scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.org/tutorial_VC3D",
   "type": "scrollprize.org"
  },
  "VC-InkTutorial": {
-  "text": "Vesuvius Challenge, \"Tutorial: Ink Detection\" (updated 6 Sep 2026). scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"Tutorial: Ink Detection\" (updated 6 Sep 2026). scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.org/tutorial5",
   "type": "scrollprize.org"
  },
  "VC-Tutorial5": {
-  "text": "Vesuvius Challenge, \"Tutorial: Ink Detection\" (same page as VC-InkTutorial). scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"Tutorial: Ink Detection\" (same page as VC-InkTutorial). scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.org/tutorial5",
   "type": "scrollprize.org"
  },
  "VC-Tutorial": {
-  "text": "Vesuvius Challenge, \"The Tutorials\". scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"The Tutorials\". scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.org/tutorial",
   "type": "scrollprize.org"
  },
  "VC-CommunityProjects": {
-  "text": "Vesuvius Challenge, \"Awesome Scroll Tools\" (community projects). scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"Awesome Scroll Tools\" (community projects). scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.org/community_projects",
   "type": "scrollprize.org"
  },
  "VC-Substack": {
-  "text": "Vesuvius Challenge newsletter archive (Substack). scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge newsletter archive (Substack). scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.substack.com/archive",
   "type": "scrollprize.org"
  },
  "VC-Winners": {
-  "text": "Vesuvius Challenge, \"Winners\" (all awarded prizes). scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"Winners\" (all awarded prizes). scrollprize.org, accessed 15 Oct, 23 Dec and 24 Dec 2026.",
   "url": "https://scrollprize.org/winners",
   "type": "scrollprize.org"
  },
  "VC-OpenProblems2026": {
-  "text": "Vesuvius Challenge, \"Open Problems: Why Reading Every Herculaneum Scroll Is Still a Challenge\" (last updated 14 Oct 2026). scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"Open Problems: Why Reading Every Herculaneum Scroll Is Still a Challenge\" (dated 14 Oct 2026, wording last changed 5 Nov 2026). scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.org/2026_open_problems",
   "type": "scrollprize.org"
  },
  "VC-MasterPlan": {
-  "text": "Vesuvius Challenge, \"Master Plan\" (July 2025). scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"Master Plan\" (July 2025, now marked as archived). scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.org/master_plan",
   "type": "scrollprize.org"
  },
  "VC-FirstScroll": {
-  "text": "Vesuvius Challenge, \"We read an entire scroll, without ever opening it\" (PHerc. 1667 results page). scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"We read an entire scroll, without ever opening it\" (PHerc. 1667 results page). scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.org/firstscroll",
   "type": "scrollprize.org"
  },
  "VC-FirstLetters": {
-  "text": "Vesuvius Challenge, \"First word discovered in unopened Herculaneum scroll by 21yo computer science student\". scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge, \"First word discovered in unopened Herculaneum scroll by 21yo computer science student\". scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.org/firstletters",
   "type": "scrollprize.org"
  },
+ "VC-FirstLettersClosed": {
+  "text": "Vesuvius Challenge, announcement by the organizers that the First Letters Prize is closed, 24 Dec 2026; and the prize's submission form, linked from the \"Open Prizes\" page, which says \"All ten prizes are now won, so submissions are closed.\" (accessed 24 and 25 Dec 2026). The form carries no date: 24 December is the date of the announcement. The \"Open Prizes\" page itself still listed the prize when read on 24 December, at about 22:55 UTC, with 16 volumes, at most 4 more scrolls and a deadline of 25 June 2027; on 25 December, at 03:27 UTC, it was gone from the page.",
+  "url": "https://forms.gle/TM5ao8GwC2mDrdLk9",
+  "type": "scrollprize.org"
+ },
  "VC-Catalog": {
-  "text": "Vesuvius Challenge open data catalogue, metadata.json in the open data bucket. scrollprize.org, accessed 15 Oct 2026.",
+  "text": "Vesuvius Challenge open data catalog, metadata.json in the open data bucket. scrollprize.org, accessed 15 Oct, 23 Dec and 24 Dec 2026; the version read on 24 Dec was written on 23 Dec 2026 at 22:58 UTC.",
   "url": "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/metadata.json",
+  "type": "scrollprize.org"
+ },
+ "VC-Home": {
+  "text": "Vesuvius Challenge, home page (team, advisors, sponsors, partners). scrollprize.org, accessed 23 Dec 2026.",
+  "url": "https://scrollprize.org/",
+  "type": "scrollprize.org"
+ },
+ "VC-DataBrowser": {
+  "text": "Vesuvius Challenge, \"Data Browser\" (one page per sample: holder, status, scans, volumes, notices). scrollprize.org, accessed 23 and 24 Dec 2026.",
+  "url": "https://scrollprize.org/data_browser",
+  "type": "scrollprize.org"
+ },
+ "VC-Jobs": {
+  "text": "Vesuvius Challenge, \"Jobs\". scrollprize.org, accessed 23 Dec 2026.",
+  "url": "https://scrollprize.org/jobs",
+  "type": "scrollprize.org"
+ },
+ "VC-WindingConstraints": {
+  "text": "Vesuvius Challenge, \"In-depth: Winding Constraints\" (last updated 12 Jul 2026). scrollprize.org, accessed 23 Dec 2026, in the site's source in ScrollPrize/villa.",
+  "url": "https://scrollprize.org/open_problems/winding_annotations",
   "type": "scrollprize.org"
  },
  "WP-HercPapyri": {
@@ -465,8 +520,8 @@
   "type": "work"
  },
  "Vaughan2011": {
-  "text": "Vaughan (2011). \"Cyperus papyrus L.\" PROTA (Plant Resources of Tropical Africa).",
-  "url": "https://prota.prota4u.org/protav8.asp?p=Cyperus+papyrus",
+  "text": "Vaughan (2011). \"Cyperus papyrus L.\" PROTA (Plant Resources of Tropical Africa), as mirrored on Pl@ntUse, accessed 23 Dec 2026. The PROTA address used in the first edition no longer opens.",
+  "url": "https://plantuse.plantnet.org/en/Cyperus_papyrus_(PROTA)",
   "type": "work"
  },
  "Bausch2022": {
@@ -536,7 +591,7 @@
  },
  "Janko-HowTo": {
   "text": "Janko, R. \"How to Read and Reconstruct a Herculaneum Papyrus.\" (Consulted through excerpts.)",
-  "url": "http://www-personal.umich.edu/~rjanko/how-to-read-and-reconstruct-a-herculaneum-papyrus.pdf",
+  "url": "https://public.websites.umich.edu/rjanko/how-to-read-and-reconstruct-a-herculaneum-papyrus.pdf",
   "type": "work"
  },
  "Schironi2010": {
@@ -600,12 +655,12 @@
   "type": "work"
  },
  "Angelotti2026a": {
-  "text": "Angelotti, G., Parsons, S., Nicolardi, F., Nader, Y. et al., Friedman, N. and Seales, W. B. (2026). \"Complete virtual unwrapping and reading of a rolled Herculaneum papyrus.\" arXiv:2606.29085.",
+  "text": "Angelotti, G., Parsons, S., Nicolardi, F., Nader, Y. et al., Friedman, N. and Seales, W. B. (2026). \"Complete virtual unwrapping and reading of a rolled Herculaneum papyrus.\" arXiv:2606.29085, first version 27 Jun 2026, version 2 of 23 Nov 2026 (revised abstract, methods and transcription).",
   "url": "https://arxiv.org/abs/2606.29085",
   "type": "work"
  },
  "Angelotti2026b": {
-  "text": "Angelotti, G., Nicolardi, F., Henderson, P. and Seales, W. B. (2026). \"Ink Detection from Surface Topography of the Herculaneum Papyri.\" Scientific Reports.",
+  "text": "Angelotti, G., Nicolardi, F., Henderson, P. and Seales, W. B. (2026). \"Ink Detection from Surface Topography of the Herculaneum Papyri.\" Scientific Reports 16: 27835, 18 Jun 2026.",
   "url": "https://doi.org/10.1038/s41598-026-58467-1",
   "type": "work"
  },
@@ -717,6 +772,401 @@
  "ESRF-PHerc1667-16bit": {
   "text": "ESRF data collection, PHerc. 1667, 2.399 µm, 78 keV, reconstructed volume as 16-bit JP2 axial slices, DOI 10.15151/ESRF-DC-2488816686, accessed 7 Nov 2026.",
   "url": "https://doi.org/10.15151/ESRF-DC-2488816686",
+  "type": "work"
+ },
+ "VC-DataAgreement": {
+  "text": "Vesuvius Challenge, \"Vesuvius Challenge Data Agreement\" (online form), accessed 23 Dec 2026.",
+  "url": "https://forms.gle/HV1J6dJbmCB2z5QL8",
+  "type": "work"
+ },
+ "VC-OpenDataDocs": {
+  "text": "Vesuvius Challenge, open data documentation (README of ScrollPrize/open-data), accessed 23 Dec 2026.",
+  "url": "https://github.com/ScrollPrize/open-data",
+  "type": "work"
+ },
+ "VC-CatalogSchema": {
+  "text": "Vesuvius Challenge open data bucket, metadata.schema.json (JSON Schema of the catalog), accessed 23 Dec 2026.",
+  "url": "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/metadata.schema.json",
+  "type": "work"
+ },
+ "VC-RawProjections": {
+  "text": "Vesuvius Challenge open data bucket, raw X-ray projections (folders SAMPLE/projections/SCAN/ and their acquisition files), accessed 23 Dec 2026.",
+  "url": "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/index.html",
+  "type": "work"
+ },
+ "VC-Spiral332": {
+  "text": "Vesuvius Challenge data server, \"PHerc0332 (scan 20251211183505) spiral fit: inputs, fits and how to reproduce them\" (README, last revised 5 Dec 2026), accessed 23 Dec 2026.",
+  "url": "https://dl.ash2txt.org/datasets/spiral_datasets/PHerc0332/20251211183505/README.md",
+  "type": "work"
+ },
+ "HF-ScrollPrize": {
+  "text": "Vesuvius Challenge on Hugging Face, organization page and model pages (57 public models), accessed 23 Dec 2026.",
+  "url": "https://huggingface.co/scrollprize",
+  "type": "work"
+ },
+ "HF-Datasets": {
+  "text": "Vesuvius Challenge on Hugging Face, storage bucket scrollprize/datasets (folder list, size and file count), accessed 23 Dec 2026.",
+  "url": "https://huggingface.co/buckets/scrollprize/datasets",
+  "type": "work"
+ },
+ "HF-InkCanonical": {
+  "text": "Vesuvius Challenge, ink_canonical_2um, model card (last changed 7 Jul 2026), accessed 23 Dec 2026.",
+  "url": "https://huggingface.co/scrollprize/ink_canonical_2um",
+  "type": "work"
+ },
+ "HF-Hecate": {
+  "text": "Vesuvius Challenge, hecate, model card (15 Sep 2026), accessed 23 Dec 2026.",
+  "url": "https://huggingface.co/scrollprize/hecate",
+  "type": "work"
+ },
+ "HF-Gambiarra": {
+  "text": "Vesuvius Challenge, ink_paris4_3d_4.8um_gambiarra, model card (20 Oct 2026), accessed 23 Dec 2026.",
+  "url": "https://huggingface.co/scrollprize/ink_paris4_3d_4.8um_gambiarra",
+  "type": "work"
+ },
+ "HF-Stos": {
+  "text": "Vesuvius Challenge, stos (scribble-to-scribe, 3D ink detection), model card (5 Dec 2026), accessed 23 Dec 2026.",
+  "url": "https://huggingface.co/scrollprize/stos",
+  "type": "work"
+ },
+ "Villa-2026-12-23": {
+  "text": "ScrollPrize/villa on GitHub, main branch at commit ecd2c46 of 23 December 2026: code, READMEs, documents and commit log, accessed 23 Dec 2026.",
+  "url": "https://github.com/ScrollPrize/villa/tree/ecd2c46e6d4c97efb8f18b3b1e0af4cb5f66e3ce",
+  "type": "work"
+ },
+ "Villa-ScrollAnatomy": {
+  "text": "ScrollPrize/villa, \"Anatomy of a Scroll\" (SCROLL_ANATOMY.md), accessed 23 Dec 2026.",
+  "url": "https://github.com/ScrollPrize/villa/blob/main/SCROLL_ANATOMY.md",
+  "type": "work"
+ },
+ "Villa-PrizesSource": {
+  "text": "ScrollPrize/villa, source file of the Open Prizes page (34_prizes.md), with the amounts behind the open prize pool, accessed 23 Dec 2026.",
+  "url": "https://github.com/ScrollPrize/villa/blob/main/scrollprize.org/docs/34_prizes.md",
+  "type": "work"
+ },
+ "Villa-VcTomography": {
+  "text": "ScrollPrize/villa, foundation/vc_tomography: README, how_to_use.md and docs/reconstruction.md, accessed 23 Dec 2026.",
+  "url": "https://github.com/ScrollPrize/villa/tree/main/foundation/vc_tomography",
+  "type": "work"
+ },
+ "Villa-PR2517": {
+  "text": "ScrollPrize/villa, pull request 2517, \"scrollprize.org: Adding 2026-10 progress prize winners\", 13 Nov 2026.",
+  "url": "https://github.com/ScrollPrize/villa/pull/2517",
+  "type": "work"
+ },
+ "Villa-PR2830": {
+  "text": "ScrollPrize/villa, pull request 2830, \"scrollprize.org: 3d ink prize\", 1 Dec 2026.",
+  "url": "https://github.com/ScrollPrize/villa/pull/2830",
+  "type": "work"
+ },
+ "Villa-PR2881": {
+  "text": "ScrollPrize/villa, pull request 2881, \"add reconstruction to villa foundation\", 7 Dec 2026.",
+  "url": "https://github.com/ScrollPrize/villa/pull/2881",
+  "type": "work"
+ },
+ "Villa-PR2912": {
+  "text": "ScrollPrize/villa, pull request 2912, \"scrollprize.org: prize rule clarifications\", 8 Dec 2026.",
+  "url": "https://github.com/ScrollPrize/villa/pull/2912",
+  "type": "work"
+ },
+ "Villa-PR3011": {
+  "text": "ScrollPrize/villa, pull request 3011, \"scrollprize.org: Adding 2026-11 progress prize winners\", 14 Dec 2026.",
+  "url": "https://github.com/ScrollPrize/villa/pull/3011",
+  "type": "work"
+ },
+ "Villa-PR3114": {
+  "text": "ScrollPrize/villa, pull request 3114, \"scrollprize.org: data browser opens volumes in our Neuroglancer build, including vc-delta3d ones\", 24 Dec 2026.",
+  "url": "https://github.com/ScrollPrize/villa/pull/3114",
+  "type": "work"
+ },
+ "Villa-PR3115": {
+  "text": "ScrollPrize/villa, pull request 3115, \"scrollprize.org: textured data browser meshes for the 2026-12 session\", 24 Dec 2026.",
+  "url": "https://github.com/ScrollPrize/villa/pull/3115",
+  "type": "work"
+ },
+ "VcDelta3D": {
+  "text": "VC-Delta3D, volume codec, version 0.3.2 (PyPI project page, README and COMPRESSION.md; repository ScrollPrize/vc-delta3d), accessed 23 Dec 2026.",
+  "url": "https://pypi.org/project/vc-delta3d/",
+  "type": "work"
+ },
+ "ESRF-PHercParis4-16bit": {
+  "text": "ESRF data collection, PHerc. Paris 4, 2.4 µm, reconstructed volume as 16-bit JP2 axial slices, DOI 10.15151/ESRF-DC-2488890952 (same description under DOI 10.15151/ESRF-DC-2488816694), 22 Jul 2026; DataCite record accessed 23 Dec 2026.",
+  "url": "https://doi.org/10.15151/ESRF-DC-2488890952",
+  "type": "work"
+ },
+ "DataCite-ESRF": {
+  "text": "DataCite, records of the Herculaneum papyrus datasets of the ESRF (prefix 10.15151), accessed 23 Dec 2026.",
+  "url": "https://api.datacite.org/dois?prefix=10.15151&query=herculaneum",
+  "type": "work"
+ },
+ "ESRF-Closure2026": {
+  "text": "ESRF, \"Seasonal closure\" notice on the Cultural Heritage Tomography database (closed from 24 December 2026 to 4 January 2027), accessed 23 Dec 2026.",
+  "url": "https://cultural-heritage.esrf.fr/tomo/search",
+  "type": "work"
+ },
+ "Zuchtriegel2024": {
+  "text": "Zuchtriegel, G., Comegna, C., Conte, F. and Russo, A. (2024). \"La data della distruzione di Pompei: premesse per un dibattito aperto.\" E-Journal Scavi di Pompei 27, 12 Dec 2024.",
+  "url": "https://pompeiisites.org/wp-content/uploads/27_E-Journal_La-data-della-distruzione-di-Pompei_2.pdf",
+  "type": "work"
+ },
+ "Foss2022": {
+  "text": "Foss, P. W. (2022). Pliny and the Eruption of Vesuvius. Abingdon and New York: Routledge. (Consulted through the review in Bryn Mawr Classical Review 2022.12.08 and through Zuchtriegel2024.)",
+  "url": "https://bmcr.brynmawr.edu/2022/2022.12.08/",
+  "type": "work"
+ },
+ "History-EruptionDate": {
+  "text": "Klein, C. \"Why the Date of Pompeii's Destruction Is Still Debated.\" History.com, 16 Oct 2026, updated 28 Oct 2026.",
+  "url": "https://www.history.com/articles/pompeii-vesuvius-destruction-date",
+  "type": "work"
+ },
+ "Pensa2023": {
+  "text": "Pensa, A., Giordano, G., Corrado, S. and Petrone, P. P. (2023). \"A new hazard scenario at Vesuvius: deadly thermal impact of detached ash cloud surges in 79CE at Herculaneum.\" Scientific Reports 13: 5622.",
+  "url": "https://doi.org/10.1038/s41598-023-32623-3",
+  "type": "work"
+ },
+ "Giordano2025": {
+  "text": "Giordano, G., Pensa, A., Vona, A. et al. (2025). \"Unique formation of organic glass from a human brain in the Vesuvius eruption of 79 CE.\" Scientific Reports 15: 5955.",
+  "url": "https://doi.org/10.1038/s41598-025-88894-5",
+  "type": "work"
+ },
+ "MiC-Beach2024": {
+  "text": "Ministero della Cultura, \"Archeologia, riapre al pubblico l'antica spiaggia di Herculaneum\" (press release), 19 Jun 2024.",
+  "url": "https://cultura.gov.it/comunicato/26478",
+  "type": "work"
+ },
+ "Ercolano-Villa": {
+  "text": "Parco Archeologico di Ercolano, \"Villa of the Papyri\" (visitor page with closure notice, not dated), accessed 23 Dec 2026.",
+  "url": "https://ercolano.cultura.gov.it/villa-of-the-papyri/?lang=en",
+  "type": "work"
+ },
+ "Bodleian-Papyri": {
+  "text": "Digital Bodleian, \"Greek and Latin Papyri\" (collection page), accessed 23 Dec 2026.",
+  "url": "https://digital.bodleian.ox.ac.uk/collections/greek-and-latin-papyri/",
+  "type": "work"
+ },
+ "ANSA-Plato2024": {
+  "text": "ANSA English Service, \"Herculaneum papyri reveal Plato's burial place\", 23 Apr 2024.",
+  "url": "https://www.ansa.it/english/newswire/english_service/2024/04/23/ansaherculaneum-papyri-reveal-platos-burial-place_31291e5e-a5d3-4e31-b9dc-8bc6736f0786.html",
+  "type": "work"
+ },
+ "Pisa-Thermography2025": {
+  "text": "University of Pisa, \"New Details on Zeno, Founder of Stoicism, Revealed from Carbonised Papyri\", 8 Oct 2025.",
+  "url": "https://www.unipi.it/en/news/dai-papiri-carbonizzati-nuovi-dettagli-su-zenone-fondatore-dello-stoicismo/",
+  "type": "work"
+ },
+ "Seiler2026": {
+  "text": "Seiler, D., LaManna, J. M., McOsker, M., Kreimer, D., Daugherty, M. C. and Dopke, J. (2026). \"A model carbonized papyrus scroll opens a novel path to identifying readable scrolls of the Herculaneum Library.\" PLOS One 21(9): e0353485, 16 Sep 2026.",
+  "url": "https://doi.org/10.1371/journal.pone.0353485",
+  "type": "work"
+ },
+ "Arlt2019": {
+  "text": "Arlt, T., Mahnke, H.-E., Siopi, T., Menei, E., Aibéo, C., Pausewein, R.-R., Reiche, I., Manke, I. and Lepper, V. (2019). \"Absorption edge sensitive radiography and tomography of Egyptian Papyri.\" Journal of Cultural Heritage 39: 13 to 20. (Consulted through its abstract and a press release, https://www.eurekalert.org/news-releases/501659.)",
+  "url": "https://doi.org/10.1016/j.culher.2019.04.007",
+  "type": "work"
+ },
+ "Lepper2022": {
+  "text": "Lepper, V. and Mahnke, H.-E. (2022). \"The Elephantine Papyri.\" Slides, SESAME Cultural Heritage Day, 16 Feb 2022.",
+  "url": "https://indico.desy.de/event/32776/contributions/116259/attachments/71710/91601/SESAME%20Papyri-forpdf_EMahnke.pdf",
+  "type": "work"
+ },
+ "DelMastro2026": {
+  "text": "Del Mastro, G. (2026). \"Papyri and Handwriting at Herculaneum.\" In The Oxford Handbook of Pompeii and Its Environs, 272 to 291. Oxford University Press. (Consulted through its abstract.)",
+  "url": "https://doi.org/10.1093/9780190941604.003.0020",
+  "type": "work"
+ },
+ "Fleischer2026": {
+  "text": "Fleischer, K. (2026). The Herculaneum Papyri in the Digital Age: An Introduction. Routledge, published 30 Nov 2026 with a copyright date of 2027. Matthew Chaldekas is listed with him on the chapters. (Consulted through the publisher's description and table of contents.)",
+  "url": "https://doi.org/10.4324/9781042029181",
+  "type": "work"
+ },
+ "Coward2026": {
+  "text": "Coward, T. R. P. and McOsker, M. (2026). \"State of Play: The Herculaneum Papyri.\" American Journal of Philology 147(4): 597 to 616. (Bibliographic record only.)",
+  "url": "https://doi.org/10.1353/ajp.2026.a1008595",
+  "type": "work"
+ },
+ "Nicolardi2024a": {
+  "text": "Nicolardi, F., Parsons, S., Delattre, D., Del Mastro, G., Fowler, R. L., Janko, R., Reinhardt, T., Parker, C. S., Chapman, C. and Seales, W. B. (2024). \"Revealing Text from a Still-rolled Herculaneum Papyrus Scroll (PHerc.Paris. 4).\" Zeitschrift für Papyrologie und Epigraphik 229: 1 to 13.",
+  "url": "https://hdl.handle.net/11588/959427",
+  "type": "work"
+ },
+ "Nicolardi2024b": {
+  "text": "Nicolardi, F., Delattre, D., Del Mastro, G., Janko, R. and Fowler, R. (2024). \"The final columns of PHerc.Paris. 4 revealed through virtual unwrapping.\" Cronache Ercolanesi 54: 9 to 27. (Record page and abstract only.)",
+  "url": "https://hdl.handle.net/11588/985203",
+  "type": "work"
+ },
+ "Archaeology-Top10-2026": {
+  "text": "O'Donnell, B. \"From the Ashes.\" Archaeology magazine, Top 10 Discoveries of 2026, January/February 2027, accessed 23 Dec 2026.",
+  "url": "https://archaeology.org/issues/january-february-2027/collection/from-the-ashes/top-10-discoveries-of-2026/",
+  "type": "work"
+ },
+ "Assael2022": {
+  "text": "Assael, Y., Sommerschield, T. et al. (2022). \"Restoring and attributing ancient texts using deep neural networks.\" Nature 603: 280 to 283.",
+  "url": "https://doi.org/10.1038/s41586-022-04448-z",
+  "type": "work"
+ },
+ "Assael2025": {
+  "text": "Assael, Y., Sommerschield, T. et al. (2025). \"Contextualizing ancient texts with generative neural networks.\" Nature 645: 141 to 147.",
+  "url": "https://doi.org/10.1038/s41586-025-09292-5",
+  "type": "work"
+ },
+ "AFVFiberV2": {
+  "text": "Lerognon, S. (Qualzz20), \"AFV fibre model V2\" (afv_fiber_9um_v2), model card, accessed 23 Dec 2026.",
+  "url": "https://huggingface.co/Qualzz20/afv_fiber_9um_v2",
+  "type": "work"
+ },
+ "Ahn2026": {
+  "text": "Warner, L. and Bodill, N., PHerc. 0306B first letters (model A-hn), repository README, first published 28 Oct 2026, accessed 23 Dec 2026.",
+  "url": "https://github.com/SirProdigle/pherc0306b-first-letters",
+  "type": "work"
+ },
+ "ArgusV3": {
+  "text": "Conte Roy De Puyfontaine, L., \"Argus V3\", model card (17 Nov 2026), accessed 23 Dec 2026.",
+  "url": "https://huggingface.co/ruiconte/argus-v3",
+  "type": "work"
+ },
+ "ATLAS15k": {
+  "text": "Lerognon, S. (Qualzz20), \"ATLAS 15k\", dataset card, accessed 23 Dec 2026.",
+  "url": "https://huggingface.co/datasets/Qualzz20/ATLAS-15k",
+  "type": "work"
+ },
+ "AtlasMiniH": {
+  "text": "Lerognon, S. (Qualzz20), \"atlas-mini-h\", model card, accessed 23 Dec 2026.",
+  "url": "https://huggingface.co/Qualzz20/atlas-mini-h",
+  "type": "work"
+ },
+ "DepthWindow2026": {
+  "text": "Camillo, P. S., ink9-depth-window, repository README, first published 18 Aug 2026, accessed 23 Dec 2026.",
+  "url": "https://github.com/pscamillo/ink9-depth-window",
+  "type": "work"
+ },
+ "FirstLight0826": {
+  "text": "Miller, L. and Müller, C., \"First Light\", PHerc. 0826, repository README with a table of times and costs, August 2026, accessed 23 Dec 2026.",
+  "url": "https://github.com/millerandmuller/first-light-pherc0826",
+  "type": "work"
+ },
+ "HercUeNet2026": {
+  "text": "Chen, J., HercUeNet, code and README of the PHerc. 846A First Letters entry, first published 9 Nov 2026, README changed 27 Nov 2026, accessed 23 Dec 2026.",
+  "url": "https://github.com/jeff-j-chen/HercUeNet",
+  "type": "work"
+ },
+ "HerculeX": {
+  "text": "Betka, A., \"HerculeX\", repository README, accessed 23 Dec 2026.",
+  "url": "https://github.com/adambetka2/HerculeX",
+  "type": "work"
+ },
+ "HercUNet": {
+  "text": "Lomeli-Rodriguez, J., \"HercUNet\" (HercuLabels, HercUNet, HercuViT, HercUnwrap), repository README, accessed 23 Dec 2026.",
+  "url": "https://github.com/jimmylomro/hercUNet",
+  "type": "work"
+ },
+ "Inkfond2026": {
+  "text": "The Greek Library Team, ink model inkfond_held0841_A, repository README, first published 14 Dec 2026, accessed 23 Dec 2026.",
+  "url": "https://github.com/l-pommeret/PHerc0358-first-letters/blob/main/submissions/models/inkfond_held0841_A/README.md",
+  "type": "work"
+ },
+ "Kartoun2026": {
+  "text": "Kartoun, U., vesuvius-first-letters-pipeline, repository README (22 Nov 2026), accessed 23 Dec 2026.",
+  "url": "https://github.com/kartoun/vesuvius-first-letters-pipeline",
+  "type": "work"
+ },
+ "Koenders-PHerc846B": {
+  "text": "Koenders, B., \"Pherc0846B_submission\", repository README, accessed 23 Dec 2026.",
+  "url": "https://github.com/brkzak/Pherc0846B_submission",
+  "type": "work"
+ },
+ "LatticeUnroll": {
+  "text": "Watts, M., \"lattice-unroll\", repository README, accessed 23 Dec 2026.",
+  "url": "https://github.com/mrwatts88/lattice-unroll",
+  "type": "work"
+ },
+ "Lift9": {
+  "text": "AndreBurnt, \"Lift9: Native 9 µm 3D Ink Detection Fine-Tunes of scrollprize/stos\" (11 Dec 2026), accessed 23 Dec 2026.",
+  "url": "https://github.com/andreBurnt/stos-9um-3d-ink",
+  "type": "work"
+ },
+ "Nathaniel2026": {
+  "text": "Nathaniel, E., vesuvius-ink-generalization, repository README, first published 15 Oct 2026, accessed 23 Dec 2026.",
+  "url": "https://github.com/EhimenNathan/vesuvius-ink-generalization",
+  "type": "work"
+ },
+ "ReaderV3": {
+  "text": "Russo, D., \"Reader V3\", repository README (19 Oct 2026), accessed 23 Dec 2026.",
+  "url": "https://github.com/DomRusso2/reader-v3",
+  "type": "work"
+ },
+ "ReaderV4": {
+  "text": "Russo, D., \"Reader V4\", model card (28 Nov 2026), accessed 23 Dec 2026.",
+  "url": "https://huggingface.co/domenicor046/reader-v4",
+  "type": "work"
+ },
+ "ReaderV5": {
+  "text": "Russo, D., \"Reader V5\", model card (22 Dec 2026), accessed 23 Dec 2026.",
+  "url": "https://huggingface.co/domenicor046/reader-v5",
+  "type": "work"
+ },
+ "Rectina": {
+  "text": "Pellerano, G., \"Rectina\", model card (10 Nov 2026), accessed 23 Dec 2026.",
+  "url": "https://huggingface.co/evilaliv3/rectina",
+  "type": "work"
+ },
+ "Rodrigues2026": {
+  "text": "Rodrigues, C., \"Level a grown patch before an ink model reads it\" (22 Nov 2026), accessed 23 Dec 2026.",
+  "url": "https://github.com/rodriguescarson/inkrepro/tree/main/levelling",
+  "type": "work"
+ },
+ "Scrolls-Hecateprep": {
+  "text": "Hendrick, C., \"hecateprep: resample a render to 9.6 µm for Hecate, and Hecate's map back\", tool page in Scrolls (pull request 479), 24 Dec 2026; in part a port of hecate_prep.py by Erwin Nieuwlaar.",
+  "url": "https://github.com/ChaseHendrick/Scrolls/blob/main/docs/tools/hecateprep.md",
+  "type": "work"
+ },
+ "Scrolls-PR477": {
+  "text": "Hendrick, C., Scrolls, pull request 477, correction of findings 21, 24 and 29 on the training data of m7 (docs/FINDINGS.md), 24 Dec 2026.",
+  "url": "https://github.com/ChaseHendrick/Scrolls/pull/477",
+  "type": "work"
+ },
+ "Studio2026": {
+  "text": "Aranke, P., Studio ink model and multi-scroll training stack, repository README (23 Oct 2026), accessed 23 Dec 2026.",
+  "url": "https://github.com/priyankaranke/vesuvius-studio-multiscroll-cpt",
+  "type": "work"
+ },
+ "SurfaceComparison2026": {
+  "text": "Tang, Y., \"Comparing surface predictions on PHerc1447 and PHerc0814\", accessed 23 Dec 2026.",
+  "url": "https://github.com/yupengtang/vesuvius-scroll-inference/blob/main/eval/report/comparison.md",
+  "type": "work"
+ },
+ "SurfNet": {
+  "text": "Nestorović, M., \"SurfNet and the recto local solver\", repository README, accessed 23 Dec 2026.",
+  "url": "https://github.com/nestorvfx/RectoLocalScrollSolvers",
+  "type": "work"
+ },
+ "SyntheticSlices": {
+  "text": "Lemonnier, V., \"Synthetic-Slices\", repository README, accessed 23 Dec 2026.",
+  "url": "https://github.com/vincentl065/Synthetic-Slices",
+  "type": "work"
+ },
+ "TRACE2026": {
+  "text": "Gill, J. S. and Tran, N. N., \"TRACE: ink detection at the eligible protocol\" (28 Sep 2026), accessed 23 Dec 2026.",
+  "url": "https://github.com/Jashann/vesuvius-scrolling/blob/main/docs/TRACE.md",
+  "type": "work"
+ },
+ "TriGeoInk3D": {
+  "text": "LeeXiangNO1, TriGeoInk3D v2, model card (22 Dec 2026), accessed 23 Dec 2026.",
+  "url": "https://huggingface.co/LeeXiangNO1/trigeo-ink-3d",
+  "type": "work"
+ },
+ "V8in2026": {
+  "text": "Nader, Y., \"v8-in: 8 µm ink-detection base model\", model card (28 Sep 2026), accessed 23 Dec 2026.",
+  "url": "https://huggingface.co/YoussefMoNader/ink-8um-v8in",
+  "type": "work"
+ },
+ "WindingField": {
+  "text": "Wainer, L. (LimeGS), \"winding-field\", repository README, accessed 23 Dec 2026.",
+  "url": "https://github.com/LimeGS/winding-field",
+  "type": "work"
+ },
+ "WSMPeel": {
+  "text": "brettmichaelgreen, vesuvius-3d-ink-wsm-peel, model card (18 Dec 2026), accessed 23 Dec 2026.",
+  "url": "https://huggingface.co/brettmichaelgreen/vesuvius-3d-ink-wsm-peel",
   "type": "work"
  }
 }

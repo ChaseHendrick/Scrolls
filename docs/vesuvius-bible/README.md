@@ -1,6 +1,6 @@
 # The Vesuvius Challenge Bible
 
-An edited, fully cited reference on the Herculaneum papyri and the Vesuvius Challenge, dated 15 October 2026. Start with [index.md](index.md) (chapter list and summaries) or [llms.txt](llms.txt) (agent entry point). [bible.md](bible.md) is the whole book in one file; `md/` holds one file per chapter.
+An edited, fully cited reference on the Herculaneum papyri and the Vesuvius Challenge, dated 24 December 2026 (first edition 15 October 2026). Start with [index.md](index.md) (chapter list and summaries) or [llms.txt](llms.txt) (agent entry point). [bible.md](bible.md) is the whole book in one file; `md/` holds one file per chapter.
 
 - `data/`: the CSV or JSON behind every chart, plus the prize, scan and bibliography tables.
 - `figures/charts/`: charts drawn by the editors from `data/`, as SVG.

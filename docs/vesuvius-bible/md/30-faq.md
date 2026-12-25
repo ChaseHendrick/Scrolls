@@ -2,7 +2,7 @@
 
 # Frequently Asked Questions {#ch-faq}
 
-> **Chapter summary.** Almost 2,000 years ago, a volcano turned a library into charcoal. Today people read parts of it without opening the scrolls. Here are short answers for new readers, checked on 23 December 2026. This is not the official FAQ of the Vesuvius Challenge.
+> **Chapter summary.** Almost 2,000 years ago, a volcano turned a library into charcoal. Today people read parts of it without opening the scrolls. Here are short answers for new readers, checked on 23 December 2026; the prizes were checked again on 24 December. This is not the official FAQ of the Vesuvius Challenge.
 
 ## Start here
 
@@ -71,7 +71,7 @@ Nobody knows. No program can yet follow the sheet through a whole scroll correct
 
 ## The challenge and its prizes
 
-Everything in this part is as of 23 December 2026.
+Everything in this part is as of 24 December 2026.
 
 **Who runs the Vesuvius Challenge?**
 A non-profit, Scroll Prize, Inc., paid for by donors. Brent Seales, a professor who had long worked on closed scrolls, started the challenge on 15 March 2023 with Nat Friedman and Daniel Gross, two technology entrepreneurs ([Chapter 9](09-founding.md#ch-founding)). The challenge has its own research team, which shares its work and cannot win prizes ([official FAQ](https://scrollprize.org/faq)).
@@ -81,15 +81,16 @@ Read the [official rules](https://scrollprize.org/prizes) before you start, beca
 
 - **Progress Prizes: usually $250 to $20,000 each, every month.** Share something useful that everyone can use for free. The next round closes on 31 December 2026.
 - **3D Ink Detection Prize: $150,000, until 10 January 2027.** Build the best program that finds ink directly in the 3D scan.
-- **First Letters: $50,000 per scroll, until 25 June 2027.** Be the first to show 10 letters that experts can read within 4 square centimeters of a scroll on the official list. At most 4 more scrolls can win.
 - **Title of Scroll 1: $50,000, until 25 June 2027.** Find the title of PHerc. Paris 4.
 - **2027 Grand Prize: $1,000,000 in all, until 25 June 2027.** Unwrap one of 13 listed scrolls on a computer and make it readable, with at most 8 hours of human work. First place gets $800,000.
+
+**First Letters is closed.** This prize paid $50,000 per scroll for the first 10 letters that experts could read. It closed on 24 December 2026, announced by the organizers. Six awards have been named so far: PHerc. 343, 306B, 211, 846A, 846B and 358. The last winners have not been named yet [VC-FirstLettersClosed].
 
 **Can anyone enter?**
 Yes, if the challenge can legally pay you. United States sanctions rule out some people. You may have to pay tax on a prize ([official FAQ](https://scrollprize.org/faq)). We found no age limit in the rules or the FAQ. If you are under 18, ask the team before you start.
 
 **How much has been awarded, and what was the biggest prize?**
-$2,287,250 since 2023 ([winners page](https://scrollprize.org/winners)). The biggest was the 2023 Grand Prize of $700,000. Youssef Nader, Luke Farritor and Julian Schilliger shared it for the 15 columns from Scroll 1 ([source](https://scrollprize.org/grandprize)). [Appendix B](32-appendix-b-ledger.md#app-ledger) lists every award up to 15 October 2026.
+$2,287,250 since 2023 ([winners page](https://scrollprize.org/winners)). The biggest was the 2023 Grand Prize of $700,000. Youssef Nader, Luke Farritor and Julian Schilliger shared it for the 15 columns from Scroll 1 ([source](https://scrollprize.org/grandprize)). [Appendix B](32-appendix-b-ledger.md#app-ledger) lists every award named up to 24 December 2026.
 
 **Do I have to share my work?**
 Only if you want to accept a prize. Then you must make your method open source, so that anyone can use it and check it. For most prizes you can wait until you have won. For the 3D Ink Detection Prize, your code, trained models and training data must be public by the deadline ([official rules](https://scrollprize.org/prizes)).

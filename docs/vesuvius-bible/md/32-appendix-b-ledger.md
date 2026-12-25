@@ -2,7 +2,7 @@
 
 # Appendix B. Prize Ledger {#app-ledger}
 
-All 233 awards compiled from the winners page [VC-Winners], retrieved 15 October 2026, in the order listed there and grouped by round. Totals, method and limitations are in [Chapter 14](14-ledger.md#ch-ledger). Machine-readable: data/prize_awards.csv. Names are given as listed on the winners page.
+All 290 awards compiled from the winners page [VC-Winners], retrieved 23 December 2026, in the order listed there and grouped by round. The 57 awards since the 15 October 2026 edition are in the last five rounds. The First Letters Prize closed on 24 December 2026; its last winners have not been named yet and are not in this list [VC-FirstLettersClosed]. Totals, method and limitations are in [Chapter 14](14-ledger.md#ch-ledger). Machine-readable: data/prize_awards.csv. Names are given as listed on the winners page.
 
 
 ## 2023-04: Open Source ($10,000)
@@ -408,4 +408,86 @@ All 233 awards compiled from the winners page [VC-Winners], retrieved 15 October
 |---|---|
 | $50,000 | Winner: Erwin Nieuwlaar found the text πᾶν τὸ γινόμε[νον, “everything that happens / is generated” deep inside PHerc. 343 |
 
-**Total: $1,958,500 in 233 awards.**
+## 2026-10: First Letters: PHerc. 306B ($50,000)
+
+| Amount | Entry |
+|---|---|
+| $50,000 | Winners: Liam Warner (@Prodigle) and Nicola Bodill (@polytrope) found writing in PHerc. 306B, likely reading “τὸ δι᾽ αὑτὸ αἱρ̣ε̣τ̣όν̣”, “that which is in itself desirable” |
+
+## 2026-10: Progress Prizes ($40,750)
+
+| Amount | Entry |
+|---|---|
+| $20,000 | Virtual unwrapping: Jaime Lomeli-Rodriguez / @jaimelomro_79060 |
+| $5,000 | reader-v3 ink model: Domenico Russo / @klavis223 |
+| $2,500 | Automated fiber extraction: Samir Lerognon / @qualzz |
+| $1,000 | winding-field: Leonel Wainer / @LimeGS |
+| $1,000 | Extending patches in VC3D: Chase Hendrick / @Chase |
+| $1,000 | ScrollFiesta pipeline: Ben Kyles / @hari_seldon and colleagues |
+| $1,000 | UFSM: Forrest McDonald / @forrest |
+| $500 | ink-sdk: Leonel Wainer / @LimeGS and Paulo Sergio Camillo / @pscamillo |
+| $500 | Discord chat search: Leonel Wainer / @LimeGS |
+| $500 | Lossless CT compression: Chase Hendrick / @Chase |
+| $500 | Assorted villa PRs: Giovanni Pellerano / @evilaliv3 |
+| $500 | Apple Silicon support: Andreas Hadjinicolaou / @AndreasHad |
+| $500 | Umbilici for crushed scrolls: Jude Wallis / @Jude |
+| $500 | Ink pipeline improvements: Teddy Ove Johannes Wasserman / @biggiejuke02 |
+| $500 | windcon: Pray Apostel |
+| $500 | Assorted villa speed-ups: Tyler Phipps / @mlkman29 |
+| $500 | Patch stitching optimisation: William Stevens / @Will Stevens |
+| $500 | Comparing surface models: Yupeng Tang / @ytang454 |
+| $250 | Rectina ink model: Giovanni Pellerano / @evilaliv3 |
+| $250 | VC3D on Windows: Alexey Murashkin / @alexmur6692 |
+| $250 | Assorted villa PRs: Liam Warner / @Prodigle |
+| $250 | Hecate on DirectML: Mohamad Al-Zawahreh |
+| $250 | VC3D platform fixes: Junlong Shen / @Jason |
+| $250 | Zarr downsampling issue: Ehimen Nathaniel |
+| $250 | Windows & ROCm fixes: Vincent Lemonnier / @vskinox |
+| $250 | Spiral fitter on Mac: Lucas Young / @LucasY |
+| $250 | Windows & AMD fixes: Sebastien Chicoineau / @Seb_Chic and Chris Thomas |
+| $250 | Assorted Windows PRs: Alex Haeseker |
+| $250 | Mean-teacher training fixes: Ryan Campbell / @campbelltron1 |
+| $250 | Copy displacement tracer fix: Hyojun Kwon / @jamiolrangmalrang4936 |
+| $250 | Assorted villa PRs: Eugenio Giuseppe Nerelli / @nerln |
+| $250 | Faster GrowPatch tracing: Matteo Bulloni / @matteobulloni_73362 |
+| $250 | Spiral fitter on Apple Silicon: Antonio Alonso-Stepanov |
+
+## 2026-11: First Letters: PHerc. 211, 846A and 846B ($150,000)
+
+| Amount | Entry |
+|---|---|
+| $50,000 | Winners: Jeff Chen and David Chen (Shoddy Ink Detection) found writing in PHerc. 846A, including “τούτου ἀ̣νθρώπ̣[ου”, “of this man” |
+| $50,000 | Winner: Brian Koenders found writing in PHerc. 846B, including “α̣παντα”, presumably ἅπαντα, “all things together” |
+| $50,000 | Winner: Priyank Aranke found writing in PHerc. 211, including “καί τῆι̣ διαφ ̣ρ̣”, possibly “and to the difference” |
+
+## 2026-11: Progress Prizes ($38,000)
+
+| Amount | Entry |
+|---|---|
+| $20,000 | ATLAS-15k and atlas-mini-h: Samir Lerognon / @qualzz |
+| $5,000 | ScrollFiesta! tools: Ben Kyles / @hari_seldon and colleagues |
+| $2,500 | HerculeX: Adam Betka / @stokarz |
+| $2,500 | HercUnwrap: Jaime Lomeli-Rodriguez / @jaimelomro_79060 |
+| $1,000 | ScribblePU and Reader V4: Domenico Russo / @klavis223 |
+| $1,000 | Surfnet and recto local solver: Mihajlo Nestorović / @nestorvfx |
+| $1,000 | Synthetic-Slices: Vincent Lemonnier / @vskinox |
+| $500 | lattice-unroll: Matt Watts |
+| $500 | Argus ink models: Louis Conte Roy De Puyfontaine / @Louis De Puyfontaine |
+| $500 | Rectina ink models: Giovanni Pellerano / @evilaliv3 |
+| $500 | Whole-scroll fibers and strips: Praveen Perera / @praveenp |
+| $500 | Spiral fitting on PHerc0332: Pray Apostel |
+| $500 | Least-squares patch alignment: William Stevens / @Will Stevens |
+| $500 | ink-sdk and Ink Viewer: Leonel Wainer / @LimeGS and Paulo Sergio Camillo / @pscamillo |
+| $500 | winding-field: Leonel Wainer / @LimeGS |
+| $250 | Ink and surface orientation: Uri Kartoun / @inviting_dolphin_18352 |
+| $250 | Ink and surface orientation: Carson Rodrigues / @rodriguescarson |
+| $250 | Greek letter recognition: Chase Hendrick / @Chase |
+| $250 | PHerc0846 training data: Jeff Chen / @jeffjchen |
+
+## 2026-12: First Letters: PHerc. 358 ($50,000)
+
+| Amount | Entry |
+|---|---|
+| $50,000 | Winners: The Greek Library Team (Jules Deret, Thibault Wagret and Luc Pommeret) found writing in PHerc. 358, possibly including “ἡ̣ δ̣ικαία”, “the righteous …” |
+
+**Total: $2,287,250 in 290 awards.**
