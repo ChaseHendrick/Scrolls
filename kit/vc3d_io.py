@@ -229,10 +229,19 @@ def read_tiff(path, page=0):
     img = bytearray(w * h * size)
     rowbytes = bw * size
     for n, (off, cnt) in enumerate(zip(offsets, counts)):
-        block = bytearray(decode(raw[off:off + cnt]))
         rows = bh if 322 in tags else min(bh, h - n * bh)
-        if len(block) < rowbytes * rows:
-            block += bytes(rowbytes * rows - len(block))
+        need = rowbytes * rows
+        past = cnt > 0 and off + cnt > len(raw)     # count 0 is a sparse block: all zeros, wherever it points
+        try:
+            block = bytearray(decode(raw[off:off + cnt]))
+        except Exception:  # noqa: BLE001 - each decoder has its own errors
+            if not past:
+                raise
+            block = bytearray()
+        if past and len(block) < need:      # some writers give a count that is too large; that alone is harmless
+            raise IOFormatError(f"{path}: truncated TIFF (strip or tile {n} ends at byte {off + cnt}, the file has "
+                                f"{len(raw)})")
+        block += bytes(max(0, need - len(block)))
         if predictor == 2:
             _undo_predictor(block, bw, rows, kind, order)
         elif predictor == 3:

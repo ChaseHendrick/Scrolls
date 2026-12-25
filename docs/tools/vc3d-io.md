@@ -174,6 +174,7 @@ Every refusal is an `IOFormatError` (a `ValueError`) unless the row says otherwi
 | `TIFF magic N is neither 42 nor 43` | A damaged header | Check the file |
 | `TIFF has no page N` | `page` past the last page | Use a page the file has (0 is the first), or `tifffile` |
 | `PATH: truncated TIFF (unpack requires a buffer of 8 bytes)` | The file ends inside its header or tag table | Download or copy it again |
+| `PATH: truncated TIFF (strip or tile 0 ends at byte 11342, the file has 9342)` | The file ends inside its image data, and rows are missing. Before 25 December 2026 the missing part came back as zeros, with no error | Download or copy it again |
 | `PATH: expected one sample per pixel, found N` | An RGB TIFF, or an array tifffile stored as samples | Save one channel per file, or read it with tifffile |
 | `N-bit samples of format F are not supported` | Such as 64-bit integers (`format 1`) or complex numbers (`format 6`) | Convert to 8, 16 or 32-bit integers or 32 or 64-bit floats |
 | `PATH: compression NAME not supported` | JPEG, zstd, LZMA, WebP or another codec | Read it with tifffile and imagecodecs, or rewrite it uncompressed, LZW or deflate |
@@ -255,6 +256,7 @@ python -m unittest tests.test_vc3d_io tests.test_vc3d_volcomp -v
 
 ## History
 
+- 2026-12-25: `read_tiff` refuses a file whose image data is cut off, instead of filling the missing part with zeros. A byte count that is too large, which some writers give, is still read when every row is there (on top of `c945984`).
 - 2026-10-24: on public `main`, for the false-404 tools; adds, since the release copies, the `transpose` refusal, NaN and infinite fill values, `downsample` with a factor wider than the image (16 October) and opt-in volcomp decoding through `KIT_VOLCOMP_LIB` (17 October) (`77aea1f`).
 - 2026-10-15: the copy in AutoPipeline 0.1.4 (`603fe14`, branch `submission/progress-2026-10-fix4`); the first version was of 8 October.
 

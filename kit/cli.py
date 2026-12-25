@@ -1,4 +1,4 @@
-"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,tifxyz,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,axispolish,windlabel-box,hopbench,meshaudit,snap,labelsnap,finesnap,ensemble,hecateprep,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,stale,integrity,volumeview,segzoo,fibers,fiberdensity,scroll2ink,vxsummary,zarrbox,expatlas,sentinel,volcodec,vc3dtheme,fiberqa,volpreview}.
+"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,seamjoin,tifxyz,tifxyzrescale,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,trackcmp,axispolish,windlabel-box,hopbench,meshaudit,snap,labelsnap,finesnap,ensemble,hecateprep,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,stale,integrity,volumeview,segzoo,fibers,fiberdensity,scroll2ink,vxsummary,zarrbox,expatlas,sentinel,volcodec,vc3dtheme,fiberqa,volpreview}.
 
 An installed package (pyproject.toml) has the same commands as console scripts: scrolls-workbench (every command;
 gate, releases and leaderboard read the repository's docs/ and README.md, so they need a clone), and scrolls-letterread,
@@ -1038,8 +1038,8 @@ GROUPS = (
                           "vc3dtheme")),
     ("Find and fetch public data", ("find", "labels", "centerline", "cite", "fetch", "s3relay", "vc3dcache",
                                     "volumeview", "segzoo", "fibers", "fiberdensity", "zarrbox", "sentinel", "volcodec", "fiberqa", "volpreview")),
-    ("Segments and geometry", ("scroll2ink", "stages", "hardcases", "simfarm", "ink3dsynth", "hardink", "ink3daug", "tifxyz", "sheetview", "atlas", "atlascomm", "coverage", "stackcheck",
-                               "uvgate", "windconsistency", "axispolish",
+    ("Segments and geometry", ("scroll2ink", "stages", "hardcases", "simfarm", "ink3dsynth", "hardink", "ink3daug", "tifxyz", "tifxyzrescale", "sheetview", "atlas", "atlascomm", "coverage", "stackcheck", "seamjoin",
+                               "uvgate", "windconsistency", "trackcmp", "axispolish",
                                "windlabel-box", "hopbench", "overlap", "expatlas", "meshaudit", "surfacefix", "layers",
                                "snap", "labelsnap", "finesnap")),
     ("Ink maps: score, compare, control", ("auc", "verify", "hpscore", "rowscore", "collate", "ensemble",
@@ -1557,6 +1557,18 @@ def build_parser(prog="python -m kit", sub_progs=None):
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_compute)
 
+    from . import seamjoin
+    p = sub.add_parser("seamjoin", help="join two winding meshes across the spiral seam into one tifxyz (measured "
+                                        "offsets, transition strip, bridge; kit/seamjoin.py)")
+    seamjoin.build_parser(p)
+    p.set_defaults(func=seamjoin.cmd_seamjoin)
+
+    from . import trackcmp
+    p = sub.add_parser("trackcmp", help="compare two villa surface-track sets on a z window, cut a band out of one, or "
+                                        "add one's new tracks to the other, unpickling safely (kit/trackcmp.py)")
+    trackcmp.add_arguments(p)
+    p.set_defaults(func=trackcmp.run)
+
     p = sub.add_parser("ensemble", help="average several ink maps of one surface (mean, or rank mean across models)")
     p.add_argument("out", help="output map, .tif (uint16) or .npy (float32)")
     p.add_argument("maps", nargs="+", help="input maps on the same grid (.tif or .npy)")
@@ -1565,6 +1577,12 @@ def build_parser(prog="python -m kit", sub_progs=None):
     p.add_argument("--weights", type=float, nargs="+", help="one weight per map (default equal)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_ensemble)
+
+    from . import tifxyzrescale
+    p = sub.add_parser("tifxyzrescale", help="set a tifxyz meta.json scale to the measured grid step of each axis (no "
+                                             "vertex moves; kit/tifxyzrescale.py)")
+    tifxyzrescale.build_parser(p)
+    p.set_defaults(func=lambda a: tifxyzrescale.main(args=a))
 
     from . import hecateprep
     p = sub.add_parser("hecateprep", help="resample a surface volume to 9.6 um for the Hecate ink model, and its map "

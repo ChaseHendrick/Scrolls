@@ -1317,6 +1317,66 @@
           "evidence": "[checks and controls](docs/tools/vc3d-seat.md#checks-and-controls), `tests/test_vc3d_seat.py`",
           "line": "Scores whether a rendered surface sits on a papyrus sheet, and which candidate frame fits.",
           "area": "Surfaces and tracing"
+        },
+        {
+          "id": "mesh2tifxyz",
+          "name": "mesh2tifxyz: a triangle mesh with no UV map to a tifxyz grid",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Turns a triangle mesh of a scroll sheet that has no UV map, such as marching cubes or mesher output, into a tifxyz grid for VC3D and villa's renderers. It cleans the mesh, keeps one side of a two-sided shell, cuts a full ring along one seam and unwraps the sheet with a near-isometric map built from the mesh itself, so the jumps and folds of a plain projection are mostly gone; the record counts what is left. It needs numpy and scipy. Geometry only: a mesh that crosses between sheets still does.",
+          "command": "python -m kit.mesh2tifxyz convert MESH.obj OUT.tifxyz",
+          "page": "docs/tools/mesh2tifxyz.md",
+          "evidence": "[checks and controls](docs/tools/mesh2tifxyz.md#checks-and-controls), `tests/test_mesh2tifxyz.py`",
+          "line": "Turns a triangle mesh with no UV map into a tifxyz grid for VC3D and villa's renderers.",
+          "area": "Surfaces and tracing"
+        },
+        {
+          "id": "tifxyzrescale",
+          "name": "tifxyzrescale: a tifxyz mesh's scale from its measured grid step",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Measures the median distance between neighboring vertices of a tifxyz mesh along columns and along rows, and writes it into meta.json as the mesh's scale, so a render sized from that scale is neither squeezed nor stretched. The declared value is kept as scale_nominal. No vertex moves, a second run changes nothing, and --dry-run only reports. It needs numpy and tifffile. One scale per axis cannot fix a mesh whose spacing varies inside it.",
+          "command": "python -m kit tifxyzrescale MESH_OR_ROOT --dry-run",
+          "page": "docs/tools/tifxyzrescale.md",
+          "evidence": "[checks and controls](docs/tools/tifxyzrescale.md#checks-and-controls), `tests/test_tifxyzrescale.py`",
+          "line": "Sets a tifxyz mesh's declared scale to its measured grid step, so renders are not stretched.",
+          "area": "Surfaces and tracing"
+        },
+        {
+          "id": "seamjoin",
+          "name": "seamjoin: two winding meshes joined across the spiral seam",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Joins the mesh of one winding to the mesh of the next, where one turn of the scroll ends and the next begins. It measures the grid offsets between them, copies the second mesh and the untouched nodes of the first bit for bit, spreads the leftover drift over a strip and bridges the gap, with a map of where each node came from. A port of Erwin Nieuwlaar's MIT-licensed build_concat.py; on the two published PHerc. 343 windings it rebuilds the author's joined mesh byte for byte. It needs numpy. Its checks show that no original node changed, not that the two meshes are adjacent turns.",
+          "command": "python -m kit seamjoin measure A.tifxyz B.tifxyz",
+          "page": "docs/tools/seamjoin.md",
+          "evidence": "[checks and controls](docs/tools/seamjoin.md#checks-and-controls), `tests/test_seamjoin.py`",
+          "line": "Joins the meshes of two consecutive windings across the spiral seam into one tifxyz.",
+          "area": "Surfaces and tracing"
+        },
+        {
+          "id": "windchains",
+          "name": "windchains: check a villa relative-winding file",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Reads a villa relative-winding point-collections file, turns each collection into a chain of winding steps and checks that all of them can hold at once with kit windconsistency. With --join, points of different collections at the same place count as one point, which is where two label sources contradict each other. Standard library only. A pass means the numbers agree with each other, not that they are right.",
+          "command": "python -m kit.windchains check relative_windings.json --join 2",
+          "page": "docs/tools/windchains.md",
+          "evidence": "[checks and controls](docs/tools/windchains.md#checks-and-controls), `tests/test_windchains.py`",
+          "line": "Checks that the winding numbers in a villa relative-winding file can all hold at once.",
+          "area": "Surfaces and tracing"
+        },
+        {
+          "id": "trackcmp",
+          "name": "trackcmp: compare, cut and join surface-track sets",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Works on the surface-track files that villa's spiral fit reads. compare says how far one set can stand in for another on a z window (point coverage at 2 and 4 voxels, counts, crossings); cut writes a band out of a whole-scroll set; union adds the tracks of one set that another lacks. The files hold pickles, which can run code when opened, so the tool reads them with its own reader, which builds integer arrays only and runs nothing a pickle asks for. It needs Python 3.13, numpy and scipy. Two sets that agree can both be wrong.",
+          "command": "python -m kit trackcmp compare --a A.dbm --b B.dbm --z0 Z0 --z1 Z1",
+          "page": "docs/tools/trackcmp.md",
+          "evidence": "[checks and controls](docs/tools/trackcmp.md#checks-and-controls), `tests/test_trackcmp.py`",
+          "line": "Compares, cuts and joins the surface-track files villa's spiral fit reads, without trusting their pickles.",
+          "area": "Surfaces and tracing"
         }
       ],
       "where": "main"

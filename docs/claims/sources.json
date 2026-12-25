@@ -81,7 +81,7 @@
   "claim-label-rule-and-control-data-record-on": {
    "line": 148,
    "sources": {
-    "docs/tools/umbilicus.md": "ec56978a4cb54719e15a922eaec04e3af2267154e5a89a9b57e7d3932abda313",
+    "docs/tools/umbilicus.md": "fa891aca990ef883828685bd838474dafdb0b7633d1644608e97ef1503a2959e",
     "docs/tools/contact-barrier.md": "cb9393debc48af884f6b4c9bb12f00d9ff773f9ddbba42c8d2ca0e0d5967e08b",
     "docs/tools/snapped-labels.md": "32643a2aa916dee0b23927d0dc0f14eb945f22528c108ff5fa7524f53a0cf538",
     "docs/tools/windlabel-box.md": "17475e0acc2224689116f4c08ed354bd44ada6130f9d346c9b579cbea769e3c3",
@@ -310,7 +310,7 @@
   "real-runs-need-villa-s-vc3d-tools-python3": {
    "line": 43,
    "sources": {
-    "docs/releases.json": "7118dfa40abbfc97131dc173f46045a88ed159f04dd32d8ffb382da59ad88824"
+    "docs/releases.json": "ca9ba8158be8c1a009ac7b94f58f4c6e4c8280bc3fd08bc55c76e1aac5bd84c3"
    },
    "doc": "docs/pipeline-october-2026.md",
    "reasons": {
@@ -404,7 +404,7 @@
   "the-center-finder-s-held-out-lines-sit": {
    "line": 9,
    "sources": {
-    "docs/tools/umbilicus.md": "ec56978a4cb54719e15a922eaec04e3af2267154e5a89a9b57e7d3932abda313"
+    "docs/tools/umbilicus.md": "fa891aca990ef883828685bd838474dafdb0b7633d1644608e97ef1503a2959e"
    },
    "doc": "docs/FINDINGS.md"
   },

@@ -208,6 +208,76 @@ class TestTiff(unittest.TestCase):
         self.assertEqual(bytes(vc3d_io.read_tiff(path).data), b"".join(bytes(r) for r in rows))
 
 
+    @staticmethod
+    def strips(rows, w, per_strip, counts=None, offsets=None, compress=None, sparse=()):
+        """A little-endian float32 TIFF by hand, header first, so the last strip ends the file. counts and offsets
+        are written as given; the strips in sparse hold no data. Returns the file and where its data starts."""
+        h, rb = len(rows) // w, 4 * w
+        data = struct.pack("<%df" % len(rows), *rows)
+        parts = [data[at:at + per_strip * rb] for at in range(0, h * rb, per_strip * rb)]
+        parts = [b"" if n in sparse else (compress or bytes)(p) for n, p in enumerate(parts)]
+        k = len(parts)
+        tags = [(256, w), (257, h), (258, 32), (259, 8 if compress else 1), (262, 1), (273, None), (277, 1),
+                (278, per_strip), (279, counts or [len(p) for p in parts]), (339, 3)]
+        lists = 8 + 2 + 12 * len(tags) + 4
+        start = lists + (8 * k if k > 1 else 0)
+        real = [start + sum(map(len, parts[:n])) for n in range(k)]
+        values = {273: [real[n] if not offsets or offsets[n] is None else offsets[n] for n in range(k)]}
+        ifd, extra = struct.pack("<H", len(tags)), b""
+        for tag, v in tags:
+            v = values.get(tag, v if isinstance(v, list) else [v])
+            body = struct.pack("<%dI" % len(v), *v)
+            if len(v) > 1:
+                extra, body = extra + body, struct.pack("<I", lists + len(extra))
+            ifd += struct.pack("<HHI", tag, 4, len(v)) + body
+        return b"II*\x00" + struct.pack("<I", 8) + ifd + bytes(4) + extra + b"".join(parts), start
+
+    def test_a_count_that_is_too_large_is_harmless_and_missing_data_is_not(self):
+        rows = [float(v % 97 + 1) for v in range(13 * 8)]                   # 13 rows of 8: strips of 10 hold 10 and 3
+        zero_first = [0.0] * 80 + rows[80:]
+        good = {"last strip counted as a full one": (rows, dict(per_strip=10, counts=[320, 320])),
+                "count padded past the end": (rows, dict(per_strip=13, counts=[13 * 32 + 3])),
+                "count of an unknown length": (rows, dict(per_strip=13, counts=[0xFFFFFFFF])),
+                "sparse strip with an offset past the end": (
+                    zero_first, dict(per_strip=10, sparse=(0,), offsets=[10 ** 9, None])),
+                "deflate with a count past the end": (rows, dict(per_strip=13, compress=zlib.compress, counts=[9999]))}
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "t.tif"
+            for name, (want, how) in good.items():
+                raw, start = self.strips(want, 8, **how)
+                path.write_bytes(raw)
+                self.assertEqual(list(vc3d_io.read_tiff(path).data), want, name)
+                for keep in (len(raw) - 1, start + (len(raw) - start) // 2, start):         # the same file, cut off
+                    path.write_bytes(raw[:keep])
+                    with self.assertRaisesRegex(vc3d_io.IOFormatError, "truncated TIFF", msg=(name, keep)):
+                        vc3d_io.read_tiff(path)
+
+    def test_a_cut_off_file_is_refused(self):
+        # the missing bytes used to come back as zeros, with no error
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "cut.tif"
+            vc3d_io.write_tiff(path, vc3d_io.Raster(8, 8, "f32", array.array("f", [5.0] * 64)))
+            whole = path.read_bytes()
+            for keep in (len(whole) - 1, len(whole) - 100):
+                path.write_bytes(whole[:keep])
+                with self.assertRaisesRegex(vc3d_io.IOFormatError, "truncated TIFF .strip or tile 0"):
+                    vc3d_io.read_tiff(path)
+            path.write_bytes(whole + b"\0")                        # bytes after the data do no harm
+            self.assertEqual(list(vc3d_io.read_tiff(path).data), [5.0] * 64)
+            _, tags = vc3d_io.tiff_tags(VC3D_LAYER)                # the tiled LZW layer: move tile 1 to the end, cut it
+            off, cnt = tags[324][1], tags[325][1]
+            at = VC3D_LAYER.rfind(struct.pack("<I", off))
+            moved = bytearray(VC3D_LAYER + VC3D_LAYER[off:off + cnt])
+            moved[at:at + 4] = struct.pack("<I", len(VC3D_LAYER))
+            path.write_bytes(bytes(moved))
+            want = vc3d_io.read_tiff(path).data
+            path.write_bytes(VC3D_LAYER)
+            self.assertEqual(want, vc3d_io.read_tiff(path).data)
+            path.write_bytes(bytes(moved[:-cnt // 2]))
+            with self.assertRaisesRegex(vc3d_io.IOFormatError, "truncated TIFF .strip or tile 1"):
+                vc3d_io.read_tiff(path)
+
+
 class TestFloatsAndNpy(unittest.TestCase):
     def test_as_floats_reads_bytes_as_samples(self):
         # array.array("f", some_bytes) would read 4 bytes per float: 1600 bytes would become 400 floats
