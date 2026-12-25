@@ -163,6 +163,10 @@ Each command's `--help` line, its actions, its handler and the page that documen
 | `labelsnap` | `snap`, `check` | `labelsnap.cmd_labelsnap` (in `kit/labelsnap.py`) | [labelsnap](labelsnap.md) | move a tifxyz surface label onto the papyrus recto face: snapped tifxyz, abstain mask, OME-Zarr surface label (1 surface, 2 ignore), VC3D review points |
 | `finesnap` | `snap`, `check` | `finesnap.cmd_finesnap` (in `kit/finesnap.py`) | [finesnap](finesnap.md) | move a tifxyz surface label onto the recto face seen in a finer registered scan of the same scroll (kit labelsnap's products plus source.tif) |
 | `meshaudit` | `transforms`, `canvas`, `plan`, `depth` | `cmd_meshaudit` | [meshaudit](meshaudit.md) | audit published meshes, cross-scan transforms and render depth offsets |
+| `meshqa` | `validity`, `windaudit`, `predcubes`, `support`, `certify` | `cmd_meshqa` in `kit/meshqa.py` | [meshqa](meshqa.md) | check a traced surface or a surface prediction: VC3D validity, sheet switches, junk cubes, support (kit/meshqa.py) |
+| `flatcheck` | none | `cmd_flatcheck` in `kit/flatcheck.py` | [flatcheck](flatcheck.md) | how far a flattening stretches or slants the sheet, per triangle, with a map (kit/flatcheck.py) |
+| `windrules` | `rules`, `trace`, `points`, `power` | `cmd_windrules` in `kit/windrules.py` | [windrules](windrules.md) | rules every correct trace or winding count obeys, checked without labels (kit/windrules.py) |
+| `windstack` | `audit` | `cmd_windstack` in `kit/windstack.py` | [windstack](windstack.md) | check that windings lie one sheet apart in the order of their names (kit/windstack.py) |
 | `surfacefix` | `prepare`, `apply` | `cmd_surfacefix` | [surfacefix](surfacefix.md) | experimental region flags and bounded, controlled surface corrections |
 | `provenance` | `write`, `check` | `cmd_provenance` | [provenance](provenance.md) | who ran what, when, from which inputs: a record and one digest |
 | `compute` | none | `cmd_compute` | [compute](compute.md) | machine time per run, from provenance records (GENChase-style ledger) |

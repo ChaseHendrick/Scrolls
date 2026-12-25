@@ -1461,6 +1461,66 @@
           "evidence": "[checks and controls](docs/tools/villawatch.md#checks-and-controls), `tests/test_villawatch.py`",
           "line": "Test-merges villa's open pull requests into your branches, without touching them, and lists the conflicts.",
           "area": "Pipeline and agents"
+        },
+        {
+          "id": "meshqa",
+          "name": "meshqa: checks for traced surfaces and surface predictions",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Checks a tifxyz surface before anyone trusts it: which vertices VC3D's loader keeps and whether the stored bounding box is stale (a corrected copy with --fix), and mesh edges that jump about one winding, the signature of a sheet switch. For surface predictions it finds cubes that are solid slabs or empty, and gives the share of a trace on its prediction beside the share for random points nearby. Ports of tifxyz-repair and of two ScrollFiesta tools (both MIT), plus the check described in villa PR #1906. Tested on synthetic surfaces; a flag is a place to inspect, not proof of a fault, and says nothing about ink.",
+          "command": "python -m kit meshqa validity MESH",
+          "page": "docs/tools/meshqa.md",
+          "evidence": "[checks and controls](docs/tools/meshqa.md#checks-and-controls)",
+          "line": "Checks a traced surface for VC3D load faults and sheet switches, and a surface prediction for junk cubes.",
+          "area": "Surfaces and tracing"
+        },
+        {
+          "id": "flatcheck",
+          "name": "flatcheck: distortion of a flattened surface",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Measures how far a flattening is from keeping every length, triangle by triangle, for a tifxyz folder or an OBJ with texture coordinates: area, angle and stretch distortion weighted by 3D area, Sander's stretch, and flipped triangles. It can draw the distortion per pixel on the render's canvas, so you can see where letters in a render are stretched or slanted. It does not check that the surface follows one sheet. Tested on made-up shapes with known answers; run time on real meshes was not measured.",
+          "command": "python -m kit flatcheck MESH --png MAP.png",
+          "page": "docs/tools/flatcheck.md",
+          "evidence": "[checks and controls](docs/tools/flatcheck.md#checks-and-controls)",
+          "line": "Shows where a flattening stretches, squeezes or slants the sheet, as numbers and as a map on the render.",
+          "area": "Surfaces and tracing"
+        },
+        {
+          "id": "windrules",
+          "name": "windrules: winding rules without labels",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Checks a traced surface against rules that a rolled papyrus obeys: one turn moves about one sheet spacing, a slice never crosses itself, neighboring rows lie on one winding, and no hole is bridged by a flat chord. It also checks a winding counter's labeled points for order and unit steps. It needs the scroll's center line but no labels and no CT. On synthetic spirals with little noise it flagged every planted fault and no clean surface; it is not validated on real traces, so use it to find places to look, not to accept or reject a trace.",
+          "command": "python -m kit windrules trace TIFXYZ --umbilicus UMB.json",
+          "page": "docs/tools/windrules.md",
+          "evidence": "[checks and controls](docs/tools/windrules.md#checks-and-controls)",
+          "line": "Checks a trace or a winding count against rules every rolled sheet obeys, without labels; experimental.",
+          "area": "Surfaces and tracing"
+        },
+        {
+          "id": "certify",
+          "name": "certify: the clean part of a trace",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Marks the cells of a traced surface that fail a check: holes, folds onto the next winding, crossings with neighboring or rival traces that you give, and patches steep against the surface prediction. It reports the largest square with no failing cell and can score the raw scan for fiber texture along the sheet. After Giovanni Pellerano's chain article; the fold test and the fiber score are ports of that project's MIT-licensed code. Its tests use made-up surfaces only. A clean square means that these checks passed: it can still lie on the wrong sheet, and it says nothing about ink.",
+          "command": "python -m kit meshqa certify MESH --pitch PITCH",
+          "page": "docs/tools/certify.md",
+          "evidence": "[checks and controls](docs/tools/certify.md#checks-and-controls)",
+          "line": "Marks the cells of a trace that fail a check for holes, folds or crossings with surfaces you give, and finds the largest square without any.",
+          "area": "Surfaces and tracing"
+        },
+        {
+          "id": "windstack",
+          "name": "windstack: order and spacing of numbered windings",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Checks that traced windings, in the order of their names, lie about one sheet spacing apart around the scroll's axis. It names pairs that lie on one sheet, are out of order or have a gap wide enough for a missing winding, and answers yes or no. Give it the sheet spacing: without one, a stack that lacks every second winding looks evenly spaced. It reads mesh geometry only. kit stackcheck does the same job in more detail; this one is small and quick. Tested on made-up rings only.",
+          "command": "python -m kit windstack audit --meshes MESHES --axis AXIS.json --names turn0,turn1",
+          "page": "docs/tools/windstack.md",
+          "evidence": "[checks and controls](docs/tools/windstack.md#checks-and-controls)",
+          "line": "Checks whether numbered windings lie about one sheet apart, and names the pairs that do not.",
+          "area": "Surfaces and tracing"
         }
       ],
       "where": "main"
