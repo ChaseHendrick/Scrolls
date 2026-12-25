@@ -1966,7 +1966,7 @@
     "Code": "`kit/buildstate.py`, `kit/cli.py` (`build_parser`)",
     "Tests": "`tests/test_buildstate.py`",
     "Needs": "Python 3.10 or newer; standard library only",
-    "Runs on": "Inside your build, on Linux or macOS; not tried on Windows",
+    "Runs on": "Inside your build, on Linux; not tried on macOS or Windows",
     "Network": "None",
     "Writes": "The state folder, which must be new, empty or this build's own: `build.json`, `units/KEY.json`, the units' outputs and a merged file",
     "Go-ahead": "Not needed",
@@ -3032,7 +3032,7 @@
    },
    "checked": {
     "date": "2026-12-25",
-    "commit": "284f5ad2"
+    "commit": "2e09039d"
    },
    "license": null,
    "fields": {
@@ -3043,13 +3043,13 @@
     "Run": "`python -m kit.compilecache run`, `python -m kit.compilecache status`, `python -m kit.compilecache key`, `python -m kit.compilecache prune`, `python scripts/compilecache/ccbench.py`, `from kit import compilecache`",
     "Code": "`kit/compilecache.py`, `scripts/compilecache/`",
     "Tests": "`tests/test_compilecache.py`",
-    "Needs": "Python 3.10 or newer, standard library only for `kit/compilecache.py`; the wrapped command's own torch, with Inductor's FX graph cache (tested with 2.16.0+cpu); `scripts/compilecache/ccbench.py` needs torch. Linux or macOS",
+    "Needs": "Python 3.10 or newer, standard library only for `kit/compilecache.py`; the wrapped command's own torch, with Inductor's FX graph cache (tested with 2.16.0+cpu); `scripts/compilecache/ccbench.py` needs torch. Linux; macOS was not tried",
     "Runs on": "Wherever the wrapped command runs. Only CPU was checked for this page",
     "Network": "None itself; a store on a storage mount is read and written through the mount",
     "Writes": "A fresh local folder under `$TMPDIR` (`compilecache-*`, removed after the run unless `--keep-local` or `--local`). In the store: `KEY/shard-HASH.tar` and `KEY/key.json`. `--report PATH`: a JSON report. `prune` removes shards and its own leftover temporary files",
     "Go-ahead": "Not needed: it launches nothing",
     "Released": "Public `main` from the change that adds it (25 December 2026)",
-    "Checked": "2026-12-25 against commit `284f5ad2` plus the change that adds this tool"
+    "Checked": "2026-12-25 against commit `2e09039d` plus the two mends made after it that day"
    },
    "page": "docs/tools/compilecache.md",
    "sections": [
@@ -5404,6 +5404,151 @@
      "name": "Related",
      "start_line": 239,
      "end_line": 244,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "fasttiles",
+   "name": "fasttiles",
+   "tagline": "read overlapping surface tiles, each stored chunk once",
+   "summary": "Reads the overlapping tiles of a surface volume for an ink model while fetching every stored chunk once, from a folder or over HTTP, and has a command that checks the tiles against a plain reader byte for byte.",
+   "status": "Current",
+   "kind": [
+    "kit module",
+    "kit entry point"
+   ],
+   "area": "Ink maps and models",
+   "commands": [
+    "python3 -m kit.fasttiles check"
+   ],
+   "imports": [
+    "from kit import fasttiles"
+   ],
+   "code": [
+    {
+     "path": "kit/fasttiles.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_fasttiles.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed: it only reads"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "284f5ad2"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`fasttiles`",
+    "Status": "Current",
+    "Kind": "kit module, kit entry point",
+    "Area": "Ink maps and models",
+    "Run": "`from kit import fasttiles`; `python3 -m kit.fasttiles check`",
+    "Code": "`kit/fasttiles.py`",
+    "Tests": "`tests/test_fasttiles.py`",
+    "Needs": "Python 3.10 or newer, numpy; urllib3 for `stream_tiles_fast` only (tested with 2.8.0)",
+    "Runs on": "Any CPU; tested on Linux only. 128 tiles from a made-up volume on disk in about half a second on a shared 4-core Intel Xeon (measured 2026-12-25, see [Cost and time](#cost-and-time))",
+    "Network": "None for a folder; for an http(s) address, that host, and any host it redirects to (through the proxy named in the environment, if any)",
+    "Writes": "Nothing (prints only); `stream_tiles_fast` takes shared memory while it runs and gives it back",
+    "Go-ahead": "Not needed: it only reads",
+    "Released": "Public `main` since 2026-12-25",
+    "Checked": "2026-12-25 against commit `284f5ad2`, an earlier public `main`; the tool itself came after that commit"
+   },
+   "page": "docs/tools/fasttiles.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 43,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 44,
+     "end_line": 66,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 67,
+     "end_line": 74,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 75,
+     "end_line": 102,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 103,
+     "end_line": 123,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 124,
+     "end_line": 131,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 132,
+     "end_line": 149,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 150,
+     "end_line": 172,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 173,
+     "end_line": 180,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 181,
+     "end_line": 193,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 194,
+     "end_line": 203,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 204,
+     "end_line": 207,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 208,
+     "end_line": 211,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 212,
+     "end_line": 217,
      "applicable": true
     }
    ]
@@ -7862,6 +8007,156 @@
      "name": "Related",
      "start_line": 234,
      "end_line": 243,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "gpurender",
+   "name": "gpurender",
+   "tagline": "render CT along a traced surface, faster on the CPU or on a GPU",
+   "summary": "Turns a tile of surface points and normals plus CT chunks into layers: `kit.fastrender` on the CPU with the same bytes as the plain scipy loop, `kit.gpurender` on a torch device, and a command that checks and times both on your machine.",
+   "status": "Experimental",
+   "kind": [
+    "kit module",
+    "kit entry point"
+   ],
+   "area": "Ink maps and models",
+   "commands": [
+    "python3 -m kit.gpurender check"
+   ],
+   "imports": [
+    "from kit import fastrender",
+    "from kit import gpurender"
+   ],
+   "code": [
+    {
+     "path": "kit/fastrender.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/gpurender.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_gpurender.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "284f5ad2"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`gpurender`",
+    "Status": "Experimental",
+    "Kind": "kit module, kit entry point",
+    "Area": "Ink maps and models",
+    "Run": "`python3 -m kit.gpurender check`; `from kit import fastrender`; `from kit import gpurender`",
+    "Code": "`kit/fastrender.py`, `kit/gpurender.py`",
+    "Tests": "`tests/test_gpurender.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy (tested with 2.5.3 and 1.18.1); torch for `kit.gpurender` (tested with 2.16.0, CPU build)",
+    "Runs on": "Any CPU; a CUDA GPU or Apple's mps through torch, neither of them tested here. A made-up tile of 256 x 512 pixels and 65 layers took 0.7 to 1.7 s with `fastrender.render` on a shared 4-core Intel Xeon (measured 2026-12-25, see [Cost and time](#cost-and-time))",
+    "Network": "None",
+    "Writes": "Nothing (prints only)",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2026-12-25",
+    "Checked": "2026-12-25 against commit `284f5ad2`, an earlier public `main`; the tool itself came after that commit"
+   },
+   "page": "docs/tools/gpurender.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 43,
+     "end_line": 70,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 71,
+     "end_line": 80,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 81,
+     "end_line": 103,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 104,
+     "end_line": 132,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 133,
+     "end_line": 140,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 141,
+     "end_line": 158,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 159,
+     "end_line": 176,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 177,
+     "end_line": 183,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 184,
+     "end_line": 198,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 199,
+     "end_line": 208,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 209,
+     "end_line": 212,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 213,
+     "end_line": 216,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 217,
+     "end_line": 222,
      "applicable": true
     }
    ]
@@ -26614,6 +26909,151 @@
    ]
   },
   {
+   "id": "tracerspeed",
+   "name": "tracerspeed",
+   "tagline": "decode villa's autoreg_mesh model without repeating work",
+   "summary": "Runs the inference loop of villa's autoreg_mesh model with the keys and values of earlier steps kept, with the same ids and offset bins as villa's loop in less time, and a script that checks both against each other on your villa checkout.",
+   "status": "Experimental",
+   "kind": [
+    "script folder"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python3 scripts/tracerspeed/check.py",
+    "scripts/tracerspeed"
+   ],
+   "imports": [
+    "from autoreg_kv import infer_autoreg_mesh_cached"
+   ],
+   "code": [
+    {
+     "path": "scripts/tracerspeed/",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_tracerspeed.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "284f5ad2"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`tracerspeed`",
+    "Status": "Experimental",
+    "Kind": "script folder",
+    "Area": "Surfaces and tracing",
+    "Run": "`python3 scripts/tracerspeed/check.py`; in Python, with `scripts/tracerspeed` on the path, `from autoreg_kv import infer_autoreg_mesh_cached`",
+    "Code": "`scripts/tracerspeed/`",
+    "Tests": "`tests/test_tracerspeed.py`",
+    "Needs": "Python 3.10 or newer, numpy, torch (tested with 2.16.0, CPU build) and a villa checkout (tested with `54e1f07a` of 25 December 2026)",
+    "Runs on": "CPU; a GPU through torch, not tested here. 32 vertices of a made-up input in 0.8 to 2.6 s instead of 6.2 to 16.2 s on one thread of a shared 4-core Intel Xeon (measured 2026-12-25, see [Cost and time](#cost-and-time))",
+    "Network": "None",
+    "Writes": "Nothing (prints only)",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2026-12-25",
+    "Checked": "2026-12-25 against commit `284f5ad2`, an earlier public `main`; the tool itself came after that commit"
+   },
+   "page": "docs/tools/tracerspeed.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 30,
+     "end_line": 39,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 40,
+     "end_line": 61,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 62,
+     "end_line": 71,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 72,
+     "end_line": 98,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 99,
+     "end_line": 108,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 109,
+     "end_line": 112,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 113,
+     "end_line": 122,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 123,
+     "end_line": 134,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 135,
+     "end_line": 143,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 144,
+     "end_line": 156,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 157,
+     "end_line": 166,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 167,
+     "end_line": 170,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 171,
+     "end_line": 174,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 175,
+     "end_line": 179,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "trackcmp",
    "name": "trackcmp",
    "tagline": "compare two surface-track sets, cut a band, or add new tracks",
@@ -30863,6 +31303,151 @@
    ]
   },
   {
+   "id": "volcodec-compat",
+   "name": "volcodec-compat",
+   "tagline": "a volcomp encoder with a quality target per chunk",
+   "summary": "Writes lossy volcomp chunks that volcomp's own decoder reads, choosing each chunk's step to meet a largest error, PSNR or size; at equal quality its files are at most a few percent smaller than volcomp's, and it encodes slower.",
+   "status": "Experimental",
+   "kind": [
+    "script folder"
+   ],
+   "area": "Data and downloads",
+   "commands": [
+    "cc -std=gnu2x -O2 -Iscripts/volcodec-compat -I\"$VOLCOMP_DIR\" scripts/volcodec-compat/vcc.c -lm -o vcc",
+    "./vcc",
+    "#include \"volcodec_compat.h\""
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "scripts/volcodec-compat/",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_volcodec_compat.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed. Putting re-encoded scans in a shared bucket needs its owner's yes"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "284f5ad2"
+   },
+   "license": "MIT, with volcomp's notice: [`scripts/volcodec-compat/LICENSE`](../../scripts/volcodec-compat/LICENSE)",
+   "fields": {
+    "Id": "`volcodec-compat`",
+    "Status": "Experimental",
+    "Kind": "script folder",
+    "Area": "Data and downloads",
+    "Run": "`cc -std=gnu2x -O2 -Iscripts/volcodec-compat -I\"$VOLCOMP_DIR\" scripts/volcodec-compat/vcc.c -lm -o vcc`, then `./vcc`; in C `#include \"volcodec_compat.h\"`",
+    "Code": "`scripts/volcodec-compat/`",
+    "Tests": "`tests/test_volcodec_compat.py`",
+    "Needs": "A C compiler with `-std=gnu2x` (tested with gcc 13.3) and villa's `volcomp.h` 1.3.x, which is not in this repository (tested with 1.3.0, sha256 `a54e5736c7aca9285c3ea92358ca5ac24531cdb521a61c43b0da817a39f57241`); Python, numpy and scipy only for the tests",
+    "Runs on": "x86-64 Linux; other systems are untested. One thread; a made-up volume of 256^3 voxels encoded in about 0.3 s at `q` 4 and in 1.0 and 11.9 s with two targets on a shared 4-core Intel Xeon (measured 2026-12-25, see [Cost and time](#cost-and-time))",
+    "Network": "None",
+    "Writes": "The output file you name, through `OUT.PID.part` beside it; never over an existing file, except an earlier output of the same kind with `--overwrite`",
+    "Go-ahead": "Not needed. Putting re-encoded scans in a shared bucket needs its owner's yes",
+    "License": "MIT, with volcomp's notice: [`scripts/volcodec-compat/LICENSE`](../../scripts/volcodec-compat/LICENSE)",
+    "Released": "Public `main` since 2026-12-25",
+    "Checked": "2026-12-25 against commit `284f5ad2`, an earlier public `main`; the tool itself came after that commit"
+   },
+   "page": "docs/tools/volcodec-compat.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 23,
+     "end_line": 36,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 37,
+     "end_line": 48,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 49,
+     "end_line": 68,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 69,
+     "end_line": 88,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 89,
+     "end_line": 127,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 128,
+     "end_line": 131,
+     "applicable": false
+    },
+    {
+     "name": "Inputs",
+     "start_line": 132,
+     "end_line": 137,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 138,
+     "end_line": 151,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 152,
+     "end_line": 169,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 170,
+     "end_line": 176,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 177,
+     "end_line": 193,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 194,
+     "end_line": 203,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 204,
+     "end_line": 207,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 208,
+     "end_line": 211,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 212,
+     "end_line": 215,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "volpreview",
    "name": "volpreview",
    "tagline": "quick looks at a volume without a viewer",
@@ -32878,7 +33463,7 @@
     "Code": "`kit/zio.py`, `kit/cli.py` (`build_parser`)",
     "Tests": "`tests/test_zio.py`",
     "Needs": "Python 3.10 or newer; `zstandard` for .zst (tested with 0.26.0), else `--codec xz` (standard library); numpy for `save_npy` and `load_npy`; tifffile and imagecodecs for `retiff`; numcodecs for `zarr_compressor()`; git for `unpacked`",
-    "Runs on": "Any CPU, on Linux or macOS; not tried on Windows",
+    "Runs on": "Any CPU, on Linux; not tried on macOS or Windows",
     "Network": "None",
     "Writes": "`pack`: `FILE.zst` and `FILE.zst.json` beside each packed file, then removes `FILE` (unless `--keep`). `unpack`: `FILE`, then removes the `.zst` and row it made (unless `--keep`). `retiff`: replaces a TIFF with a smaller one that has the same pixels. `save_npy`: `PATH.zst` and `PATH.zst.json`. `load_npy(..., mmap_mode=...)` of a packed file: one decompressed copy under `KIT_ZIO_CACHE`. `cat`, `verify`, `scan`, `unpacked`: nothing",
     "Go-ahead": "Not needed: it works on local files",

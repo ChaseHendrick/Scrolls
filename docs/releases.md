@@ -74,7 +74,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Surfaces and tracing</b> (35)</summary>
+<summary><b>Surfaces and tracing</b> (36)</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -105,6 +105,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [Surface overlap and map comparison](tools/overlap.md) | Checks whether traced surfaces cover the same sheet and compares their labels or ink maps with controls. |
 | [tifxyzrescale: a tifxyz mesh's scale from its measured grid step](tools/tifxyzrescale.md) | Sets a tifxyz mesh's declared scale to its measured grid step, so renders are not stretched. |
 | [Touching-sheets benchmark](tools/hopbench.md) | Plants sheet hops at real contacts between PHerc0139's hand-traced windings and measures how often a one-sheet check misses them. |
+| [tracerspeed: villa's autoreg_mesh inference without repeated work](tools/tracerspeed.md) | Decodes villa's autoreg_mesh model faster with the same ids, and checks that on your villa checkout. |
 | [trackcmp: compare, cut and join surface-track sets](tools/trackcmp.md) | Compares, cuts and joins the surface-track files villa's spiral fit reads, without trusting their pickles. |
 | [UV overlap gate](tools/uvgate.md) | Checks a flattened sheet's UV triangles for any overlap, with exact arithmetic, plus coverage. |
 | [vc3d-seat: does a surface sit on a papyrus sheet](tools/vc3d-seat.md) | Scores whether a rendered surface sits on a papyrus sheet, and which candidate frame fits. |
@@ -117,11 +118,13 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Ink maps and models</b> (7)</summary>
+<summary><b>Ink maps and models</b> (9)</summary>
 
 | Tool | What it does |
 | --- | --- |
 | [Checkpoint averaging](tools/soup.md) | Averages compatible model checkpoints from one training run and refuses a mixture of different seeds. |
+| [fasttiles: surface tiles, each chunk read once](tools/fasttiles.md) | Reads overlapping surface tiles for an ink model while fetching each stored chunk once. |
+| [gpurender: CT layers along a traced surface, on the CPU or a GPU](tools/gpurender.md) | Renders CT layers along a traced surface with the plain loop's bytes in less time, or with torch. |
 | [hecateprep: input for the Hecate ink model](tools/hecateprep.md) | Resamples a render to the 9.6 um stack the Hecate ink model reads, and puts its map back on the render's grid. |
 | [Ink map ensemble](tools/ensemble.md) | Combines ink maps of the same surface by weighted score or pixel rank, keeping only pixels predicted by every input. |
 | [Mac ink inference and verification scripts](tools/mac-w045.md) | Runs public ink-model checks on a Mac with reverse-depth controls. |
@@ -173,7 +176,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Data and downloads</b> (11)</summary>
+<summary><b>Data and downloads</b> (12)</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -186,6 +189,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [Published ink labels and model exposure](tools/labels.md) | Lists published ink label sets and the recorded training exposure of public ink models. |
 | [VC3D false-404 relay and cache repair](tools/vc3dfix.md) | Runs VC3D through a relay that retries false missing-file responses and checks its empty-chunk cache. |
 | [vc3d-catalog: links to the open data](tools/vc3d-catalog.md) | Turns the open-data catalog into links to scans, segments and meshes, and downloads public ink models with checked hashes. |
+| [volcodec-compat: a volcomp encoder with a quality target per chunk](tools/volcodec-compat.md) | Writes volcomp chunks to a target per chunk, such as a largest error; it missed its goal of 20 % smaller files. |
 | [volcodec: VolCodec lossless CT chunk codec](tools/volcodec.md) | Compresses CT chunks losslessly to a fraction of zlib's size, with a format check anyone can rerun. |
 | [voltransform: move points between scan volumes with the revision 2 transforms](tools/voltransform.md) | Moves points between scan volumes with the organizers' revision 2 transforms and skips superseded data. |
 

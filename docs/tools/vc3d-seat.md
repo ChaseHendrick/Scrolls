@@ -185,7 +185,7 @@ Measured 2026-12-25 on a 4-core Intel Xeon 2.3 GHz cloud container, one made-up 
 
 ## Tests
 
-`python3 -m unittest tests.test_vc3d_seat -v`: 15 tests on made-up stacks (seated, between windings, weak contrast, the material threshold, a given gap, off-surface pixels, short and flat profiles, the verdict thresholds, frame ranking, bytes against arrays and numpy arrays, and S_local with its short-stack note and missing voxel size). Not covered: real CT, a VC3D render, or the original's output.
+`python3 -m unittest tests.test_vc3d_seat -v`: 16 tests on made-up stacks (seated, between windings, weak contrast, the material threshold, a given gap, off-surface pixels, short and flat profiles, the verdict thresholds, frame ranking, bytes against arrays and numpy arrays, and S_local with its short-stack note and missing voxel size). Not covered: real CT, a VC3D render, or the original's output.
 
 ## History
 

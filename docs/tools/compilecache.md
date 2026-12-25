@@ -11,13 +11,13 @@ Wraps a command so that torch.compile's caches are restored from a store before 
 | Run | `python -m kit.compilecache run`, `python -m kit.compilecache status`, `python -m kit.compilecache key`, `python -m kit.compilecache prune`, `python scripts/compilecache/ccbench.py`, `from kit import compilecache` |
 | Code | `kit/compilecache.py`, `scripts/compilecache/` |
 | Tests | `tests/test_compilecache.py` |
-| Needs | Python 3.10 or newer, standard library only for `kit/compilecache.py`; the wrapped command's own torch, with Inductor's FX graph cache (tested with 2.16.0+cpu); `scripts/compilecache/ccbench.py` needs torch. Linux or macOS |
+| Needs | Python 3.10 or newer, standard library only for `kit/compilecache.py`; the wrapped command's own torch, with Inductor's FX graph cache (tested with 2.16.0+cpu); `scripts/compilecache/ccbench.py` needs torch. Linux; macOS was not tried |
 | Runs on | Wherever the wrapped command runs. Only CPU was checked for this page |
 | Network | None itself; a store on a storage mount is read and written through the mount |
 | Writes | A fresh local folder under `$TMPDIR` (`compilecache-*`, removed after the run unless `--keep-local` or `--local`). In the store: `KEY/shard-HASH.tar` and `KEY/key.json`. `--report PATH`: a JSON report. `prune` removes shards and its own leftover temporary files |
 | Go-ahead | Not needed: it launches nothing |
 | Released | Public `main` from the change that adds it (25 December 2026) |
-| Checked | 2026-12-25 against commit `284f5ad2` plus the change that adds this tool |
+| Checked | 2026-12-25 against commit `2e09039d` plus the two mends made after it that day |
 
 ## What it does
 
@@ -271,7 +271,7 @@ The bench's result holds, per mode, one object per arm (with `compile_s` and `co
 2. Each shard is unpacked into a staging folder. Only regular files under `inductor/` and `triton/` are accepted, and the hash of the contents must match the shard's name; then the files are moved in.
 3. COMMAND runs with the cache variables set.
 4. After exit 0, the files that are new or changed in size since the restore are packed in `$TMPDIR`, copied to a temporary name in the key folder and renamed. Lock files, temporary files and bytecode are left out. Where a mount cannot rename, the file is copied straight over; a reader that meets it half written skips it.
-5. A job that restored 32 shards or more (`COMPACT_AT`) writes one shard with everything, reads it back from the store and checks it against its name, and then removes the shards it read. Shards written by others meanwhile stay.
+5. A job that restored 32 shards or more (`COMPACT_AT`), and still has every restored file, writes one shard with everything, reads it back from the store and checks it against its name, and then removes the shards it read. Shards written by others meanwhile stay. If COMMAND deleted a restored file, the job saves only its new files and removes no shard.
 
 Inductor's folders and switches are described in PyTorch's [caching configuration recipe](https://docs.pytorch.org/tutorials/recipes/torch_compile_caching_configuration_tutorial.html).
 

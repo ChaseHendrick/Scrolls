@@ -1617,6 +1617,54 @@
           "evidence": "[checks and controls](docs/tools/macprof.md#checks-and-controls), `tests/test_macprof.py`",
           "line": "Times numpy and torch on your Mac and prints thread settings, and fixed GPU memory limits, for heavy, light or background jobs.",
           "area": "Compute and cost"
+        },
+        {
+          "id": "fasttiles",
+          "name": "fasttiles: surface tiles, each chunk read once",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Reads the overlapping tiles of a surface volume for an ink model while fetching every stored chunk once, from a folder or over HTTP. For 256 pixel tiles every 128 pixels that is up to four times fewer chunk reads than a reader that fetches each tile on its own; how much time it saves depends on the disk or network. A cut-off chunk or a failing server is an error, never zeros. The check command compares its tiles with the plain reader's byte for byte. For uncompressed uint8 volumes whose chunks hold every layer. Tested on made-up volumes only.",
+          "command": "python -m kit.fasttiles check VOLUME.zarr/0 --rows 0 8 --cols 0 16",
+          "page": "docs/tools/fasttiles.md",
+          "evidence": "[checks and controls](docs/tools/fasttiles.md#checks-and-controls), `tests/test_fasttiles.py`",
+          "line": "Reads overlapping surface tiles for an ink model while fetching each stored chunk once.",
+          "area": "Ink maps and models"
+        },
+        {
+          "id": "gpurender",
+          "name": "gpurender: CT layers along a traced surface, on the CPU or a GPU",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Resamples CT into layers along a tile of surface points and normals. kit.fastrender gives the plain scipy loop's bytes in less time: on a made-up tile of 256 x 512 pixels and 65 layers 0.7 to 1.7 s instead of 4.8 to 6.5 s on a shared 4-core Intel Xeon on 2026-12-25. kit.gpurender does the same render with torch; on torch's CPU device it matched exactly in float64, and no GPU run is recorded in this repository, so run its check on yours first. Building blocks for your own renderer: they read no mesh and write no files. Tested on made-up tiles only.",
+          "command": "python -m kit.gpurender check",
+          "page": "docs/tools/gpurender.md",
+          "evidence": "[checks and controls](docs/tools/gpurender.md#checks-and-controls), `tests/test_gpurender.py`",
+          "line": "Renders CT layers along a traced surface with the plain loop's bytes in less time, or with torch.",
+          "area": "Ink maps and models"
+        },
+        {
+          "id": "tracerspeed",
+          "name": "tracerspeed: villa's autoreg_mesh inference without repeated work",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Runs the inference loop of villa's autoreg_mesh model with earlier keys and values kept. On made-up inputs and random weights it gave villa's ids and offset bins, with positions within 0.00001 voxel, in 6 to 8 times less time for 32 vertices, on one thread of a shared 4-core Intel Xeon on 2026-12-25. check.py makes that comparison on your own villa checkout. This one model only, one sample at a time, always the likeliest id; not tested with trained weights or on a GPU. The loop follows villa's MIT-licensed code. Its meshes are model output for a person to check.",
+          "command": "python scripts/tracerspeed/check.py --villa VILLA/vesuvius/src --grid 4 8 --prompt 32 --threads 1",
+          "page": "docs/tools/tracerspeed.md",
+          "evidence": "[checks and controls](docs/tools/tracerspeed.md#checks-and-controls), `tests/test_tracerspeed.py`",
+          "line": "Decodes villa's autoreg_mesh model faster with the same ids, and checks that on your villa checkout.",
+          "area": "Surfaces and tracing"
+        },
+        {
+          "id": "volcodec-compat",
+          "name": "volcodec-compat: a volcomp encoder with a quality target per chunk",
+          "released": "2026-12-25",
+          "version": "0.1.0",
+          "summary": "C code that writes volcomp chunks which volcomp's own decoder reads, choosing each chunk's step to meet a largest error, a PSNR or a size, and saying when it cannot. It missed its goal of 20 % smaller files: at equal PSNR it saved 1.4 to 2.5 % on three CT crops of two scans, by SSIM between 1.2 % smaller and 0.6 % larger, and it encodes slower. The format has no checksum: a damaged file can decode to wrong voxels without an error, so keep a sha256 beside it. Lossy: nothing shows that ink survives it. MIT, with parts derived from Forrest McDonald's MIT-licensed volcomp; needs villa's volcomp.h, which is not included.",
+          "command": "./vcc encode --target maxerr:12 --shape 256,256,256 CROP.u8 CROP.vcs",
+          "page": "docs/tools/volcodec-compat.md",
+          "evidence": "[checks and controls](docs/tools/volcodec-compat.md#checks-and-controls), [recorded rows](docs/evidence/2026-10-18-volcodec-compat/rows.json)",
+          "line": "Writes volcomp chunks to a target per chunk, such as a largest error; it missed its goal of 20 % smaller files.",
+          "area": "Data and downloads"
         }
       ],
       "where": "main"
