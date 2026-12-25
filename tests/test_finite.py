@@ -1,6 +1,7 @@
 """Tests for kit.finite: planted NaN, Inf and fp16-range faults are refused, and the command line's exit codes."""
 
 import io
+import json
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -88,6 +89,49 @@ class FiniteTest(unittest.TestCase):
                 self.assertEqual(finite.main(["sum", "--count", "2097152", "--max", "1"]), 1)
                 self.assertEqual(finite.main(["sum", "--count", "1000", "--max", "1"]), 0)
                 self.assertEqual(finite.main(["sum", "--count", "4", "--max", "1", "--dtype", "bad"]), 2)
+
+    def check(self, *argv):
+        from kit import finite
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = finite.main(["check", *argv])
+        return code, out.getvalue()
+
+    def test_a_json_record_is_checked_number_by_number(self):
+        with tempfile.TemporaryDirectory() as d:
+            good, nan, inf = Path(d, "good.json"), Path(d, "nan.json"), Path(d, "inf.json")
+            good.write_text(json.dumps({"auc": 0.5, "rows": [1, {"x": -2.5}], "name": "NaN", "done": True}))
+            nan.write_text(json.dumps({"rows": [{"auc": 0.5}, {"auc": float("nan")}]}))     # as json.dumps writes it
+            inf.write_text('{"loss": [[-Infinity, 1e999]]}')
+            code, text = self.check(str(good), "--json")
+            self.assertEqual(code, 0, text)
+            rec = json.loads(text)[0]
+            # true and the string "NaN" are not numbers
+            self.assertEqual((rec["n"], rec["min"], rec["max"], rec["ok"]), (3, -2.5, 1.0, True))
+            code, text = self.check(str(nan), str(inf), "--json")
+            self.assertEqual(code, 1, text)
+            a, b = json.loads(text)
+            self.assertEqual((a["n"], a["nan"], a["ok"]), (2, 1, False))
+            self.assertEqual((b["n"], b["inf"], b["ok"]), (2, 2, False))
+            self.assertEqual(self.check(str(good), str(nan))[0], 1)
+
+    def test_a_json_file_that_hides_or_lacks_numbers(self):
+        from kit import finite
+        with tempfile.TemporaryDirectory() as d:
+            twice, none, broken, big = (Path(d, f"{n}.json") for n in ("twice", "none", "broken", "big"))
+            twice.write_text('{"auc": NaN, "auc": 0.5}')           # json.loads keeps only the last value of a key
+            none.write_text('{"name": "x", "ok": true, "v": null}')
+            broken.write_text('{"auc": 0.5')
+            big.write_text("[" + "9" * 400 + ", 70000]")
+            self.assertEqual(self.check(str(twice))[0], 1)
+            code, text = self.check(str(none))
+            self.assertEqual(code, 0)
+            self.assertIn(finite.NO_NUMBERS, text)
+            code, text = self.check(str(broken))
+            self.assertEqual(code, 2)
+            self.assertIn("UNREADABLE", text)
+            self.assertEqual(finite.json_stats(big)["inf"], 1)
+            self.assertEqual(finite.json_stats(big, half=True)["fp16_over"], 1)
 
 
 if __name__ == "__main__":

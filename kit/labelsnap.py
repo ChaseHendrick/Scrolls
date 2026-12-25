@@ -35,7 +35,8 @@ the CT volume it lives in, and writes:
                      [--ignore-halo 4] [--label-step 0.5] [--review-min 4] [--self-check] [--json]
                      [--half 12] [--fallback-half F] [--min-contrast C]   (the +-16 window: --half 16
                      --fallback-half 12 --min-contrast 0, FACE_SNAP_WINDOW16)
-  kit labelsnap check DIR [--json]     every output present, shapes and values consistent (exit 1 on a problem)
+  kit labelsnap check DIR [--json]     every output present, shapes and values consistent, and the recorded
+                                       self-check, when there is one, passed (exit 1 on a problem)
 
 A snapped label is geometry, not a reading. Whether snapping helps is measured against an independent scan by
 a folder of the source repository (preregistered in a note of the source repository); until that verdict exists, nothing
@@ -509,6 +510,11 @@ def check_outputs(out):
             if len(blocks) != rec["label"]["chunks_written"]:
                 probs.append(f"surface_label.zarr has {len(blocks)} chunks, labelsnap.json says "
                              f"{rec['label']['chunks_written']}")
+    if "self_check" in rec:
+        sc = rec["self_check"]
+        if not isinstance(sc, dict) or sc.get("passed") is not True:
+            why = "; ".join(str(w) for w in sc.get("why") or []) if isinstance(sc, dict) else ""
+            probs.append(f"self-check did not pass: {why or 'no reason recorded'}")
     return probs
 
 

@@ -69,7 +69,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Surfaces and tracing</b> (24)</summary>
+<summary><b>Surfaces and tracing</b> (25)</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -95,6 +95,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [Surface overlap and map comparison](tools/overlap.md) | Checks whether traced surfaces cover the same sheet and compares their labels or ink maps with controls. |
 | [Touching-sheets benchmark](tools/hopbench.md) | Plants sheet hops at real contacts between PHerc0139's hand-traced windings and measures how often a one-sheet check misses them. |
 | [UV overlap gate](tools/uvgate.md) | Checks a flattened sheet's UV triangles for any overlap, with exact arithmetic, plus coverage. |
+| [vc3d-seat: does a surface sit on a papyrus sheet](tools/vc3d-seat.md) | Scores whether a rendered surface sits on a papyrus sheet, and which candidate frame fits. |
 | [Winding direction from the surface prediction](tools/slicechains.md) | Calls a scroll's winding direction (CW or ACW, the spiral fit's spiral_outward_sense) from its m7 surface prediction, with no labels. |
 | [Winding direction in one command](tools/winddir.md) | Finds a scroll's winding direction for the spiral fit from its public surface prediction and center line, with a table of 27 volumes. |
 

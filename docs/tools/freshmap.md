@@ -9,7 +9,7 @@ Maps where a scroll's public m7 papyrus prediction lies away from every surface 
 | Kind | kit module |
 | Area | Surfaces and tracing |
 | Run | `python -m kit.freshmap build`, `python -m kit.freshmap query`, `python -m kit.freshmap show`, `python -m kit.freshmap summarise`, `python -m kit.freshmap index` |
-| Code | `kit/freshmap.py` |
+| Code | `kit/freshmap.py`; `kit/stagereg_ext_freshmap.py` lists it as the `freshmap` stage option |
 | Tests | `tests/test_freshmap.py` |
 | Needs | Python 3.10 or newer with numpy, scipy, tifffile and numcodecs; the scroll's m7 surface prediction (public for many scrolls) and your meshes as tifxyz folders or tars |
 | Runs on | CPU. Public PHerc0343, z 9,500 to 11,000 (432 chunks, one mesh): 50 s with 8 jobs on a 4-core cloud container (measured 2026-11-25). A whole scroll with about 4,000 meshes: about 25 minutes with 4 jobs, peak about 3 GB |
@@ -17,7 +17,7 @@ Maps where a scroll's public m7 papyrus prediction lies away from every surface 
 | Writes | `build`: `OUT/` (summary.json, grid.npz, occ-read.bits, occ-traced.bits, meshes.json, unrolled.png, side.png) and the mesh cache (default `OUT/cache`) |
 | Go-ahead | Not needed (free CPU, geometry and a public prediction only) |
 | Released | Public on `main` since 2026-11-25 (version 1.0), in the Scrolls kit entry of the README's "Released tools" section ([`releases.json`](../releases.json)) |
-| Checked | 2026-11-25 against commit `859fc14` |
+| Checked | 2026-12-25 against commit `ebd8502` |
 
 ## What it does
 
@@ -215,6 +215,7 @@ usage: python -m kit.freshmap query [-h] [--cache CACHE] [--json]
 | `build_parser(p=None)` | the argparse parser | nothing | subcommands index, build, summarise, show, query |
 | `run(a)` | exit code | nothing (FreshMapError becomes exit 2) | the CLI entry for every subcommand |
 | `main(argv=None)` | exit code | nothing | parses argv and calls run |
+| `rows()` (`kit.stagereg_ext_freshmap`) | (rows, {}) | nothing | the stage registry's freshmap row |
 
 ## Inputs
 
@@ -269,6 +270,7 @@ usage: python -m kit.freshmap query [-h] [--cache CACHE] [--json]
 | `freshmap: no .../.../.zarray` | the volume has no array at that level | check `--volume` and `--level` |
 | `: not a folder or a tar` | a missing source path | check the path |
 | `a rasterising worker died (out of memory?): rerun with fewer --jobs` | a worker process was killed, usually for memory | rerun with fewer `--jobs`; nothing partial is kept as the map |
+| `URL: HTTP 403 Forbidden; not read as an empty chunk` (or another code) | the store refused the chunk, or kept answering 404 for a key it may hold, after `kit.s3retry` asked again | run it again later, or check the address; the map is not built on a guess. A bucket that forbids listing answers 403 for missing chunks too, so a sparse volume there stops here |
 
 ## How it works
 
@@ -296,6 +298,7 @@ Free CPU. Public PHerc0343, z 9,500 to 11,000: 432 chunks (246 empty or missing)
 
 ## History
 
+- 2026-12-25: a chunk the store refuses, or answers with a false 404, is an error instead of an empty chunk; listed as a stage option (on top of `ebd8502`).
 - 2026-11-25: First public version: build, summarise, show, query, index; `--boxes` and `--frame`; public PHerc0343 check run (`859fc14`).
 
 ## Related

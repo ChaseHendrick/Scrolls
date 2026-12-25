@@ -12,12 +12,12 @@ Checks that a model's output, an array or a saved map holds no NaN or Inf (and, 
 | Code | `kit/finite.py` |
 | Tests | `tests/test_finite.py` |
 | Needs | Python 3.10 or newer and numpy; tifffile for .tif, zarr for .zarr (both optional) |
-| Runs on | Any CPU; one pass over each map. Not measured beyond the tests (7 tests in about 0.02 s, 4-core cloud container, 2026-11-19) |
+| Runs on | Any CPU; one pass over each map. Not measured beyond the tests (9 tests, well under a second, 4-core cloud container, 2026-12-25) |
 | Network | None |
 | Writes | Nothing (prints only) |
 | Go-ahead | Not needed |
 | Released | Public `main` from the PR that adds this page (2026-11-19) |
-| Checked | 2026-11-19 against commit `a846745` |
+| Checked | 2026-12-25 against commit `ebd8502` |
 
 ## What it does
 
@@ -70,7 +70,7 @@ usage: python -m kit.finite check [-h] [--half] [--json] paths [paths ...]
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `paths` | required | saved maps: .npy, .npz (first array), .tif or .tiff, .zarr (first array) |
+| `paths` | required | saved maps: .npy, .npz (first array), .tif or .tiff, .zarr (first array); or a .json record, whose numbers are all checked |
 | `--half` | off | also refuse finite values past the fp16 range |
 | `--json` | off | print one JSON list, a record per file |
 
@@ -98,6 +98,8 @@ usage: python -m kit.finite sum [-h] --count COUNT --max MAX_VALUE
 | `timed(fn, *args, name='output', half=False, repeat=1, clock=time.perf_counter, check=None, **kw)` | (seconds per call, last output) | NonFinite | Checks every array in a tuple, list or dict output; torch tensors are moved to the host; `check=lambda: BUFFER` for a function that writes in place |
 | `sum_overflows(count, max_value, dtype='float16')` | bool | ValueError for an unknown dtype | True when count times max_value passes the dtype's largest finite value |
 | `load(path)` | array | ValueError for an unknown suffix | .npy is memory mapped |
+| `json_numbers(doc)` | list of floats | | Every number in a parsed JSON document, in document order; booleans, strings and null are not numbers, and an integer too large for a float counts as infinite |
+| `json_stats(path, half=False)` | dict | ValueError when the file is not JSON | `stats` over every number in a `.json` file at any depth, NaN and Infinity included; a document with no numbers is ok, and `why` says so |
 | `add_arguments(p)` | None | | the command line |
 | `run(args, say=print)` | exit code | | 0, 1 or 2 |
 | `main(argv=None)` | exit code | | |
@@ -135,6 +137,7 @@ Saved arrays of any shape and dtype: .npy, .npz (its first array), .tif or .tiff
 | `usage: ...` then `error: ...` on stderr, exit code 2 | A missing or wrong argument | Check the command against Commands and options |
 | `UNREADABLE PATH: ...: not .npy, .npz, .tif, .tiff or .zarr` | an unknown suffix | save the map as .npy or .tif |
 | `UNREADABLE PATH: No module named 'tifffile'` | the optional reader is not installed | install tifffile (or zarr), or save as .npy |
+| `UNREADABLE PATH: ...` for a `.json` file | the file is not JSON | write it again; NaN and Infinity themselves are read and refused as not finite |
 | `NonFinite: NAME: 3 NaN of 4096 values: no speed, score or map may be taken from it` | the output is broken | find the overflow (`python -m kit.finite sum`), move sums and means to fp32 on the host, rerun; never record the number |
 | `unknown --dtype 'int8': one of bfloat16, float16, float32, ...` (exit 2), or `ValueError: dtype 'int8': one of ...` from `sum_overflows` | an accumulator type it has no limit for | pass float16, bfloat16 or float32 (or their short names) |
 | `TypeError: not a numeric array (dtype ...): nothing to check` (`check`: exit 2) | the array holds strings or objects, not numbers | pass the numeric output array, not metadata |
@@ -146,7 +149,7 @@ Saved arrays of any shape and dtype: .npy, .npz (its first array), .tif or .tiff
 
 ## Cost and time
 
-Not measured beyond the tests (7 tests in about 0.02 s, 4-core cloud container, 19 Nov 2026). Reading a map costs one pass over it.
+Not measured beyond the tests (9 tests, well under a second, 4-core cloud container, 25 Dec 2026). Reading a map costs one pass over it.
 
 ## For agents
 
@@ -164,6 +167,7 @@ Not measured beyond the tests (7 tests in about 0.02 s, 4-core cloud container, 
 
 ## History
 
+- 2026-12-25: `check` reads `.json` records number by number (`json_numbers`, `json_stats`), so a NaN or Infinity in a saved score is refused (on top of `ebd8502`).
 - 2026-11-19: released to public Scrolls, on top of `a846745`.
 
 ## Related

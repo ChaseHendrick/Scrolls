@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2026-12-24",
+      "released": "2026-12-25",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -1305,6 +1305,18 @@
           "evidence": "[checks and controls](docs/tools/hecateprep.md#checks-and-controls)",
           "line": "Resamples a render to the 9.6 um stack the Hecate ink model reads, and puts its map back on the render's grid.",
           "area": "Ink maps and models"
+        },
+        {
+          "id": "vc3d-seat",
+          "name": "vc3d-seat: does a surface sit on a papyrus sheet",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Scores a stack of layers rendered along a traced surface: seated, unclear or not seated, and which of several candidate frames fits best. It catches a mesh rendered against the wrong scan, scale or transform, which looks plausible by eye. The seating score is a port from axiosdevs' MIT-licensed herculaneum-scroll-tools; standard library only. kit.vc3d_prep.frame_score uses it. Geometry, not a reading: a seated score does not show that a trace stays on one sheet.",
+          "command": "python -c \"from kit import vc3d_seat; help(vc3d_seat.seating)\"",
+          "page": "docs/tools/vc3d-seat.md",
+          "evidence": "[checks and controls](docs/tools/vc3d-seat.md#checks-and-controls), `tests/test_vc3d_seat.py`",
+          "line": "Scores whether a rendered surface sits on a papyrus sheet, and which candidate frame fits.",
+          "area": "Surfaces and tracing"
         }
       ],
       "where": "main"

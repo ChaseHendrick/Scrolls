@@ -59,9 +59,12 @@ import struct
 import sys
 import tarfile
 import time
+import urllib.error
 import urllib.request
 import zlib
 from pathlib import Path
+
+from . import s3retry
 
 VERSION = 1
 LEVEL = 2
@@ -353,19 +356,23 @@ class Chunks:
         self.compressor = meta.get("compressor")
 
     def _get(self, key):
+        """The key's bytes, or None when it is missing. S3 sometimes answers 404 for a key it holds, with another
+        code than NoSuchKey: kit.s3retry asks again, and a key that never answers is an error, not an empty chunk. A
+        403 says refused, not missing, so it is an error too."""
         if "://" not in self.base:
             p = Path(self.base) / str(self.level) / key
             return p.read_bytes() if p.exists() else None
         url = f"{self.base}/{self.level}/{key}"
         for i in range(RETRIES):
             try:
-                with urllib.request.urlopen(url, timeout=120) as r:
+                with s3retry.open_url(url, timeout=120, network=False) as r:
                     return r.read()
             except urllib.error.HTTPError as e:
-                if e.code in (403, 404):
+                if e.code == 404 and not s3retry.false_404(404, e.read() or b""):
                     return None
                 if e.code < 500 or i == RETRIES - 1:
-                    raise
+                    # not the HTTPError itself: it cannot be pickled back from a worker process
+                    raise FreshMapError(f"{url}: HTTP {e.code} {e.reason}; not read as an empty chunk") from None
             except (urllib.error.URLError, OSError, ConnectionError):
                 if i == RETRIES - 1:
                     raise
