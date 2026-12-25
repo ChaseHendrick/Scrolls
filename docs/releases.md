@@ -42,14 +42,19 @@ Every released tool, one line each; each name opens its guide. Generated from [`
 Command-line tools, benchmarks and script folders that run from a clone of this repository. [Guide](tools/cli.md). Open an area to see its tools.
 
 <details>
-<summary><b>Pipeline and agents</b> (4)</summary>
+<summary><b>Pipeline and agents</b> (9)</summary>
 
 | Tool | What it does |
 | --- | --- |
 | [drivers: background jobs that cannot die unnoticed](tools/drivers.md) | Runs background jobs that report themselves lost after a kill or reboot, and revives only the restartable ones. |
+| [kit vc3d: VC3D's tools with no display](tools/vc3d.md) | Finds VC3D's tools, runs them with no display, and self-tests a build on volumes with a known answer. |
+| [patchdrift: do your villa patches still apply](tools/patchdrift.md) | Tries your villa patches on villa's latest main and says which hunk of which patch fails. |
 | [Scan catalog and batch plans](tools/batch.md) | Lists released scan volumes, makes resumable batch plans and watches for new or changed inputs. |
 | [Scroll to ink in one command (experimental)](tools/scroll2ink.md) | Experimental: one command from a public scan and a seed point to an ink map with its reverse-depth control, stopping at a failed check. |
 | [Swap any stage by name](tools/stagereg.md) | Lists every option for each stage of reading a scroll, with its maker, license and maturity, so a workflow can swap any stage by name. |
+| [vc3d-bridge: the VC3D app from Python](tools/vc3d-bridge.md) | Starts the VC3D app with no display and calls its agent bridge from Python; tested on a stand-in app. |
+| [villacompat: Python that villa removed](tools/villacompat.md) | Keeps villa's normalize_robust and basic tifxyz code for scripts that must run on a villa after pull request 2440. |
+| [villawatch: villa pull requests against your branches](tools/villawatch.md) | Test-merges villa's open pull requests into your branches, without touching them, and lists the conflicts. |
 
 </details>
 
@@ -163,7 +168,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Data and downloads</b> (10)</summary>
+<summary><b>Data and downloads</b> (11)</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -175,6 +180,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [Public bucket downloader](tools/fetch.md) | Copies files under a public data bucket prefix to a local folder and skips complete files when resuming. |
 | [Published ink labels and model exposure](tools/labels.md) | Lists published ink label sets and the recorded training exposure of public ink models. |
 | [VC3D false-404 relay and cache repair](tools/vc3dfix.md) | Runs VC3D through a relay that retries false missing-file responses and checks its empty-chunk cache. |
+| [vc3d-catalog: links to the open data](tools/vc3d-catalog.md) | Turns the open-data catalog into links to scans, segments and meshes, and downloads public ink models with checked hashes. |
 | [volcodec: VolCodec lossless CT chunk codec](tools/volcodec.md) | Compresses CT chunks losslessly to a fraction of zlib's size, with a format check anyone can rerun. |
 | [voltransform: move points between scan volumes with the revision 2 transforms](tools/voltransform.md) | Moves points between scan volumes with the organizers' revision 2 transforms and skips superseded data. |
 
@@ -241,10 +247,11 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Releases and repository</b> (5)</summary>
+<summary><b>Releases and repository</b> (6)</summary>
 
 | Tool | What it does |
 | --- | --- |
+| [kithome: the folder kit writes to](tools/kithome.md) | Names the folder where kit vc3d unpacks VC3D; set KIT_HOME to move it. |
 | [mergedriver: git merge drivers for tables, registries and indexes](tools/mergedriver.md) | Stops git from reporting conflicts when two branches each add rows to the same table or index. |
 | [Recurring repository checks](tools/routines.md) | Lists and runs the registered recurring repository checks and records their status locally. |
 | [Release list and README generator](tools/releases.md) | Keeps the public release list, compact tool inventory and generated README section in step. |

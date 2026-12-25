@@ -1377,6 +1377,90 @@
           "evidence": "[checks and controls](docs/tools/trackcmp.md#checks-and-controls), `tests/test_trackcmp.py`",
           "line": "Compares, cuts and joins the surface-track files villa's spiral fit reads, without trusting their pickles.",
           "area": "Surfaces and tracing"
+        },
+        {
+          "id": "vc3d",
+          "name": "kit vc3d: VC3D's tools with no display",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Finds villa's VC3D command line tools (a build, the release AppImage, an unpacked container or the Mac app), runs one with no display and a capped number of threads, and self-tests a build: it renders and traces made-up volumes whose answer is known, fails a build that samples the nearest voxel or the wrong layer or ignores its grids, and reports the order its layers run in. The tracer check has a control that must miss. Standard library only. A pass checks the build, not any surface or ink map.",
+          "command": "python -m kit vc3d selftest",
+          "page": "docs/tools/vc3d.md",
+          "evidence": "[checks and controls](docs/tools/vc3d.md#checks-and-controls), `tests/test_vc3d.py`",
+          "line": "Finds VC3D's tools, runs them with no display, and self-tests a build on volumes with a known answer.",
+          "area": "Pipeline and agents"
+        },
+        {
+          "id": "vc3d-catalog",
+          "name": "vc3d-catalog: links to the open data",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Reads the Vesuvius Challenge open-data catalog and gives HTTPS links to a scroll's scans, predictions, segments, meshes in each scan's frame, and ink labels. It also downloads six public ink models and checks every file's hash; a file already there with other bytes is refused, not replaced. A Python library, standard library only.",
+          "command": "python -c \"from kit import vc3d_catalog as c; print(c.volumes(c.load('work/catalog'), 'PHerc0139')[0]['url'])\"",
+          "page": "docs/tools/vc3d-catalog.md",
+          "evidence": "[checks and controls](docs/tools/vc3d-catalog.md#checks-and-controls), `tests/test_vc3d_catalog.py`",
+          "line": "Turns the open-data catalog into links to scans, segments and meshes, and downloads public ink models with checked hashes.",
+          "area": "Data and downloads"
+        },
+        {
+          "id": "vc3d-bridge",
+          "name": "vc3d-bridge: the VC3D app from Python",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Starts villa's VC3D app with no display and its agent bridge on, sends it JSON-RPC requests over a Unix socket, and stops it again, after checking that the process still is the one it started. Experimental: tested on a stand-in app, with no recorded run against the real one. A Python library, standard library only, for Linux and macOS.",
+          "command": "python -c \"from kit import vc3d_bridge; help(vc3d_bridge.App)\"",
+          "page": "docs/tools/vc3d-bridge.md",
+          "evidence": "[checks and controls](docs/tools/vc3d-bridge.md#checks-and-controls), `tests/test_vc3d_bridge.py`",
+          "line": "Starts the VC3D app with no display and calls its agent bridge from Python; tested on a stand-in app.",
+          "area": "Pipeline and agents"
+        },
+        {
+          "id": "kithome",
+          "name": "kithome: the folder kit writes to",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "One rule for where a tool keeps its caches: KIT_HOME, else the source folder, else the working directory. kit vc3d uses it for the unpacked VC3D AppImage. A small Python library that writes nothing itself.",
+          "command": "python -c \"from kit import kithome; print(kithome.home())\"",
+          "page": "docs/tools/kithome.md",
+          "evidence": "[checks and controls](docs/tools/kithome.md#checks-and-controls), `tests/test_kithome.py`",
+          "line": "Names the folder where kit vc3d unpacks VC3D; set KIT_HOME to move it.",
+          "area": "Releases and repository"
+        },
+        {
+          "id": "patchdrift",
+          "name": "patchdrift: do your villa patches still apply",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Tries every patch file you give it on villa's latest main commit, in a small clone of its own, and gives each a status: applies, applies with an offset, already in villa, partly in villa, clean only by a three-way merge, blocked by another patch, or fails, with the failing hunks. Reads villa over anonymous git; never changes your patches or clones. A patch that applies still needs its own build and tests.",
+          "command": "python -m kit patchdrift PATCHES",
+          "page": "docs/tools/patchdrift.md",
+          "evidence": "[checks and controls](docs/tools/patchdrift.md#checks-and-controls), `tests/test_patchdrift.py`",
+          "line": "Tries your villa patches on villa's latest main and says which hunk of which patch fails.",
+          "area": "Pipeline and agents"
+        },
+        {
+          "id": "villacompat",
+          "name": "villacompat: Python that villa removed",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Keeps villa's normalize_robust and the basic part of vesuvius.tifxyz (read, write, normals and Catmull-Rom sampling at full resolution), which villa pull request 2440 deleted on 4 November 2026, for scripts that still import them. MIT, copied from villa at e2254ebe0 and checked against villa's own code. Needs numpy and tifffile, not villa. You change the import in your script yourself.",
+          "command": "python -c \"from kit import villacompat; help(villacompat.normalize_robust)\"",
+          "page": "docs/tools/villacompat.md",
+          "evidence": "[checks and controls](docs/tools/villacompat.md#checks-and-controls), `tests/test_villacompat.py`",
+          "line": "Keeps villa's normalize_robust and basic tifxyz code for scripts that must run on a villa after pull request 2440.",
+          "area": "Pipeline and agents"
+        },
+        {
+          "id": "villawatch",
+          "name": "villawatch: villa pull requests against your branches",
+          "released": "2026-12-25",
+          "version": "1.0",
+          "summary": "Test-merges villa's open pull requests into each branch of your own villa clone, without touching your branches or files, and lists which conflict and in which files; it can test your branches against villa main too. A conflict that already exists with villa main is not blamed on the other side. It reads villa over anonymous git, and adds refs under refs/villawatch/ and git objects to your clone. A clean merge can still break the build.",
+          "command": "python -m kit villawatch --villa CLONE --vs-main",
+          "page": "docs/tools/villawatch.md",
+          "evidence": "[checks and controls](docs/tools/villawatch.md#checks-and-controls), `tests/test_villawatch.py`",
+          "line": "Test-merges villa's open pull requests into your branches, without touching them, and lists the conflicts.",
+          "area": "Pipeline and agents"
         }
       ],
       "where": "main"

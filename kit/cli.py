@@ -1,4 +1,4 @@
-"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,seamjoin,tifxyz,tifxyzrescale,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,trackcmp,axispolish,windlabel-box,hopbench,meshaudit,snap,labelsnap,finesnap,ensemble,hecateprep,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,stale,integrity,volumeview,segzoo,fibers,fiberdensity,scroll2ink,vxsummary,zarrbox,expatlas,sentinel,volcodec,vc3dtheme,fiberqa,volpreview}.
+"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,patchdrift,villawatch,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,seamjoin,tifxyz,tifxyzrescale,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,trackcmp,axispolish,windlabel-box,hopbench,meshaudit,snap,labelsnap,finesnap,ensemble,hecateprep,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,stale,integrity,volumeview,segzoo,fibers,fiberdensity,scroll2ink,vxsummary,zarrbox,expatlas,sentinel,volcodec,vc3d,vc3dtheme,fiberqa,volpreview}.
 
 An installed package (pyproject.toml) has the same commands as console scripts: scrolls-workbench (every command;
 gate, releases and leaderboard read the repository's docs/ and README.md, so they need a clone), and scrolls-letterread,
@@ -1035,7 +1035,7 @@ def cmd_strokenet(args):
 # under "Other" (tests/test_cli_help.py fails on one).
 GROUPS = (
     ("Start and set up", ("start", "doctor", "prizes", "submitcheck", "plan", "cost", "help", "live", "style",
-                          "vc3dtheme")),
+                          "vc3d", "vc3dtheme")),
     ("Find and fetch public data", ("find", "labels", "centerline", "cite", "fetch", "s3relay", "vc3dcache",
                                     "volumeview", "segzoo", "fibers", "fiberdensity", "zarrbox", "sentinel", "volcodec", "fiberqa", "volpreview")),
     ("Segments and geometry", ("scroll2ink", "stages", "hardcases", "simfarm", "ink3dsynth", "hardink", "ink3daug", "tifxyz", "tifxyzrescale", "sheetview", "atlas", "atlascomm", "coverage", "stackcheck", "seamjoin",
@@ -1048,7 +1048,7 @@ GROUPS = (
                                            "leaderboard", "labelsuggest", "altrain")),
     ("Letters and text", ("letterread", "letterlines", "letterdemo", "greeklm")),
     ("Runs and records", ("run", "provenance", "compute", "routines", "drivers", "freeze", "reviewpin", "hubcall")),
-    ("villa pull requests and issues", ("prclock", "prtext", "villaports")),
+    ("villa pull requests and issues", ("prclock", "prtext", "villaports", "patchdrift", "villawatch")),
     ("This repository", ("releases", "spaceconnect", "vxsummary", "stale", "integrity")),
 )
 
@@ -1241,6 +1241,23 @@ def build_parser(prog="python -m kit", sub_progs=None):
     from . import vc3dtheme
     vc3dtheme.add_arguments(p)
     p.set_defaults(func=vc3dtheme.run)
+
+    p = sub.add_parser("patchdrift", help="do your villa patches still apply to villa's main branch (kit/patchdrift.py)")
+    from . import patchdrift
+    patchdrift.add_arguments(p)
+    p.set_defaults(func=patchdrift.run)
+
+    p = sub.add_parser("villawatch", help="does an open villa pull request conflict with one of your branches "
+                                          "(kit/villawatch.py)")
+    from . import villawatch
+    villawatch.add_arguments(p)
+    p.set_defaults(func=villawatch.run)
+
+    p = sub.add_parser("vc3d", help="find VC3D's command line tools, run them with no display, and self-test a build "
+                                    "(kit/vc3d.py)")
+    from . import vc3d
+    vc3d.build_parser(p)
+    p.set_defaults(func=vc3d.cmd_vc3d)
 
     from . import vc3dfix
     p = sub.add_parser("s3relay", help="run VC3D through a local relay that keeps S3's false 404s from blanking "
