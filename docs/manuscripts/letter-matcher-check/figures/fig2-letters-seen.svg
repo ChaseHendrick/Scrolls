@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" width="1000" height="400" font-family="Helvetica, Arial, sans-serif" font-size="14">
+<title>Different letters seen as more shapes are named, four inputs without ink</title>
+<rect width="1000" height="400" fill="#ffffff"/>
+<line x1="44.0" y1="344.0" x2="980.0" y2="344.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="36.0" y="349.0" text-anchor="end" fill="#5b5b5b" font-weight="400">0</text>
+<line x1="44.0" y1="266.5" x2="980.0" y2="266.5" stroke="#d9d9d9" stroke-width="1"/>
+<text x="36.0" y="271.5" text-anchor="end" fill="#5b5b5b" font-weight="400">6</text>
+<line x1="44.0" y1="189.0" x2="980.0" y2="189.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="36.0" y="194.0" text-anchor="end" fill="#5b5b5b" font-weight="400">12</text>
+<line x1="44.0" y1="111.5" x2="980.0" y2="111.5" stroke="#d9d9d9" stroke-width="1"/>
+<text x="36.0" y="116.5" text-anchor="end" fill="#5b5b5b" font-weight="400">18</text>
+<line x1="44.0" y1="34.0" x2="980.0" y2="34.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="36.0" y="39.0" text-anchor="end" fill="#5b5b5b" font-weight="400">24</text>
+<text x="44.0" y="366.0" text-anchor="middle" fill="#5b5b5b" font-weight="400">1</text>
+<text x="297.0" y="366.0" text-anchor="middle" fill="#5b5b5b" font-weight="400">10</text>
+<text x="550.1" y="366.0" text-anchor="middle" fill="#5b5b5b" font-weight="400">100</text>
+<text x="803.1" y="366.0" text-anchor="middle" fill="#5b5b5b" font-weight="400">1,000</text>
+<text x="980.0" y="366.0" text-anchor="end" fill="#5b5b5b" font-weight="400">5,000</text>
+<text x="44.0" y="394.0" text-anchor="start" fill="#5b5b5b" font-weight="400">Shapes named so far (log scale)</text>
+<text x="44.0" y="22.0" text-anchor="start" fill="#161616" font-weight="600">Different letters seen, out of 24</text>
+<polyline fill="none" stroke="#9a9a96" stroke-width="2.4" points="44.0,331.1 120.2,318.2 164.7,305.2 220.9,283.7 272.5,253.6 317.1,223.4 373.2,189.0 417.8,141.6 473.9,90.0 525.6,51.2 570.1,38.3 626.3,34.0 670.8,34.0 727.0,34.0 778.6,34.0 823.2,34.0 879.3,34.0 923.9,34.0 980.0,34.0"/>
+<line x1="620.0" y1="227.8" x2="650.0" y2="227.8" stroke="#9a9a96" stroke-width="3"/>
+<text x="660.0" y="232.8" text-anchor="start" fill="#161616" font-weight="400">Smooth noise</text>
+<polyline fill="none" stroke="#d3341f" stroke-width="2.4" points="44.0,331.1 120.2,318.2 164.7,305.2 220.9,283.7 272.5,249.3 317.1,210.5 373.2,163.2 417.8,141.6 473.9,94.3 525.6,51.2 570.1,42.6 626.3,38.3 670.8,34.0 727.0,34.0 778.6,34.0 823.2,34.0 879.3,34.0 923.9,34.0 980.0,34.0"/>
+<line x1="620.0" y1="251.8" x2="650.0" y2="251.8" stroke="#d3341f" stroke-width="3"/>
+<text x="660.0" y="256.8" text-anchor="start" fill="#161616" font-weight="400">Cracks</text>
+<polyline fill="none" stroke="#161616" stroke-width="2.4" stroke-dasharray="6 4" points="44.0,331.1 120.2,318.2 164.7,305.2 220.9,279.4 272.5,253.6 317.1,232.1 373.2,184.7 417.8,137.3 473.9,94.3 525.6,85.7 570.1,68.4 626.3,51.2 670.8,38.3 727.0,34.0 778.6,34.0 823.2,34.0 879.3,34.0 923.9,34.0 980.0,34.0"/>
+<line x1="620.0" y1="275.8" x2="650.0" y2="275.8" stroke="#161616" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="660.0" y="280.8" text-anchor="start" fill="#161616" font-weight="400">Random points</text>
+<polyline fill="none" stroke="#1f66b8" stroke-width="2.4" points="44.0,331.1 120.2,322.5 164.7,313.9 220.9,300.9 272.5,283.7 317.1,270.8 373.2,227.8 417.8,189.0 473.9,133.0 525.6,90.0 570.1,59.8 626.3,42.6 670.8,42.6 727.0,38.3 778.6,38.3 823.2,34.0 879.3,34.0 923.9,34.0 980.0,34.0"/>
+<line x1="620.0" y1="299.8" x2="650.0" y2="299.8" stroke="#1f66b8" stroke-width="3"/>
+<text x="660.0" y="304.8" text-anchor="start" fill="#161616" font-weight="400">Blank fibers</text>
+</svg>

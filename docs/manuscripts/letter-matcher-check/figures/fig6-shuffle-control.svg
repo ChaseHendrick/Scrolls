@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 220" width="1000" height="220" font-family="Helvetica, Arial, sans-serif" font-size="14">
+<title>The shuffled-voxel control, log scale</title>
+<rect width="1000" height="220" fill="#ffffff"/>
+<line x1="290.0" y1="20.0" x2="290.0" y2="180.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="290.0" y="204.0" text-anchor="middle" fill="#5b5b5b" font-weight="400">1</text>
+<line x1="427.2" y1="20.0" x2="427.2" y2="180.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="427.2" y="204.0" text-anchor="middle" fill="#5b5b5b" font-weight="400">10</text>
+<line x1="564.4" y1="20.0" x2="564.4" y2="180.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="564.4" y="204.0" text-anchor="middle" fill="#5b5b5b" font-weight="400">100</text>
+<line x1="701.5" y1="20.0" x2="701.5" y2="180.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="701.5" y="204.0" text-anchor="middle" fill="#5b5b5b" font-weight="400">1,000</text>
+<line x1="838.7" y1="20.0" x2="838.7" y2="180.0" stroke="#d9d9d9" stroke-width="1"/>
+<text x="838.7" y="204.0" text-anchor="middle" fill="#5b5b5b" font-weight="400">10,000</text>
+<text x="276.0" y="53.0" text-anchor="end" fill="#161616" font-weight="400">Published ratio, one scroll</text>
+<line x1="290.0" y1="48.0" x2="872.9" y2="48.0" stroke="#9a9a96" stroke-width="3"/>
+<circle cx="872.9" cy="48.0" r="7" fill="#9a9a96" stroke="#ffffff" stroke-width="1.2"/>
+<text x="886.9" y="53.0" text-anchor="start" fill="#161616" font-weight="600">17,739 to 1</text>
+<text x="276.0" y="101.0" text-anchor="end" fill="#161616" font-weight="400">Per surface, our reading, at most</text>
+<line x1="290.0" y1="96.0" x2="343.1" y2="96.0" stroke="#1f66b8" stroke-width="3"/>
+<circle cx="343.1" cy="96.0" r="7" fill="#1f66b8" stroke="#ffffff" stroke-width="1.2"/>
+<text x="357.1" y="101.0" text-anchor="start" fill="#161616" font-weight="600">2.4 to 1</text>
+<text x="276.0" y="149.0" text-anchor="end" fill="#161616" font-weight="400">Invented fibers, no ink</text>
+<line x1="290.0" y1="144.0" x2="442.8" y2="144.0" stroke="#d3341f" stroke-width="3"/>
+<line x1="442.8" y1="144.0" x2="458.8" y2="144.0" stroke="#d3341f" stroke-width="9"/>
+<circle cx="458.8" cy="144.0" r="7" fill="#d3341f" stroke="#ffffff" stroke-width="1.2"/>
+<text x="472.8" y="149.0" text-anchor="start" fill="#161616" font-weight="600">13 to 17 to 1</text>
+</svg>

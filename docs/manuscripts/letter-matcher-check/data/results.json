@@ -1,0 +1,200 @@
+{
+ "about": "The main numbers quoted in README.md. \"measured\" is ours, on made-up input or on the one fragment. \"published\" is copied from the authors' package. \"derived\" follows from the two.",
+ "measured": {
+  "first_n_with_all_24": {
+   "random points, mean 4.8": [
+    256,
+    251,
+    492
+   ],
+   "random points, 12 to 200": [
+    190,
+    202,
+    1501
+   ],
+   "smooth noise": [
+    83,
+    179,
+    111
+   ],
+   "fibers": [
+    492,
+    939,
+    147
+   ],
+   "cracks": [
+    288,
+    124,
+    67
+   ]
+  },
+  "figure1": {
+   "shapes": 70,
+   "letters": 17,
+   "labels_drawn": 16,
+   "seed": 6,
+   "size_mm": [
+    3.9,
+    2.4
+   ],
+   "chosen_from": "eight sheets (seeds 1 to 8): the one whose larger shapes, 25 points or more, got the most different letters"
+  },
+  "figure4": [
+   {
+    "name": "tau",
+    "width_mm": 0.05,
+    "nodes": 1534,
+    "shapes": 1,
+    "named": "tau",
+    "score": 0.68
+   },
+   {
+    "name": "tau",
+    "width_mm": 0.19,
+    "nodes": 92,
+    "shapes": 4,
+    "named": "zeta",
+    "score": 0.39
+   }
+  ],
+  "drawn_letters_right_percent": {
+   "small thin, clean sheet": [
+    60,
+    62
+   ],
+   "small thin, fibers": [
+    19,
+    42
+   ],
+   "real size, quarter resolution, clean sheet": [
+    40,
+    60
+   ],
+   "real size, quarter resolution, fibers": [
+    6,
+    11
+   ],
+   "real size, full resolution, clean sheet": [
+    0,
+    8
+   ],
+   "real size, full resolution, fibers": [
+    0,
+    8
+   ],
+   "three-scroll engine, quarter resolution, clean sheet": [
+    8,
+    15
+   ],
+   "three-scroll engine, quarter resolution, fibers": [
+    0,
+    10
+   ]
+  },
+  "fiber_shuffle_ratio": [
+   13,
+   17
+  ],
+  "mirrored_alphabet_wins_percent": {
+   "thin": [
+    84,
+    85
+   ],
+   "pen": [
+    45,
+    56
+   ]
+  },
+  "random_dots_score": {
+   "12": 0.4,
+   "3000": 0.84
+  },
+  "best_noise_score": 0.9,
+  "fiber_mix_distance": [
+   0.24,
+   0.28
+  ],
+  "other_grain_mix_distance": [
+   0.12,
+   0.62
+  ],
+  "drawn_letters_note": "Ink 40 gray levels above the sheet. Chance is 4.2 percent. Full resolution on fibers: runs of 0, 8 and 4 percent with a 0.19 mm pen. Full resolution on a clean sheet: two runs, 0 and 8 percent.",
+  "full_resolution_fiber_runs_percent": [
+   0,
+   8,
+   4
+  ],
+  "plain_bar_score": 0.97,
+  "fiber_shuffle_shapes_left": [
+   20,
+   23
+  ],
+  "other_scrolls_nearest_noise_distance": [
+   0.09,
+   0.17
+  ],
+  "fragment": {
+   "area_cm2": [
+    1.2,
+    1.7
+   ],
+   "engines": 5,
+   "settings": 13,
+   "mark_auc": 0.6,
+   "best": {
+    "auc": 0.547,
+    "ci95": [
+     0.516,
+     0.579
+    ],
+    "lower_bound_corrected": 0.5002,
+    "more_points_on_ink_percent": 12
+   },
+   "same_engine_other_order_auc": 0.543,
+   "same_engine_own_planes_auc": 0.551,
+   "contrast_filter_auc": 0.529,
+   "validity_check": {
+    "needed": 0.6,
+    "got": 0.53
+   },
+   "engines_with_all_24": 4,
+   "scan_letters": {
+    "right": 12,
+    "answers": 156,
+    "letters": 13
+   },
+   "perfect_thin_ink_right_of_17": [
+    6,
+    10
+   ],
+   "perfect_wide_ink_right_of_17_at_most": 3,
+   "planted_bright_ink_auc": {
+    "brightness": 0.92,
+    "package_engine": 0.55,
+    "package_engine_scan_shrunk_three_times": 0.73
+   }
+  }
+ },
+ "published": {
+  "shapes": 362733686,
+  "scrolls": 14,
+  "six_scroll_shapes": 339670008,
+  "shuffle_real_shapes": 2004506,
+  "shuffle_control_shapes": 113,
+  "shuffle_real_faces": 683642,
+  "three_scroll_shapes": {
+   "scroll a": 2136268,
+   "scroll b": 5704010,
+   "scroll c": 2112802
+  },
+  "voxels": 3248648978432,
+  "checker": {
+   "candidates": 439,
+   "accepted": 0,
+   "failed_on_size": 363
+  }
+ },
+ "derived": {
+  "control_faces_at_most": 94
+ }
+}

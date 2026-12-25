@@ -1,0 +1,34 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "blank-sheet",
+  "label": "Synthetic demo",
+  "alt": "Left: a made-up sheet of papyrus fibers with no ink. Right: the same sheet after the matcher, with red marks on the brightest fibers and sixteen red labels, each a Greek capital.",
+  "caption": "Synthetic demo: a made-up papyrus sheet with no ink, before and after a letter matcher that must name a letter for every shape. Of eight such sheets, the one whose larger shapes got the most different letters. No scan data.",
+  "license": "Apache-2.0",
+  "release_id": null,
+  "data": null,
+  "sources": [
+    "letter names come from the 24 letter templates of the checked package (CC BY-NC 4.0), which are not copied here"
+  ],
+  "outputs": [
+    {
+      "file": "blank-sheet.png",
+      "bytes": 208500,
+      "sha256": "bf2e3151329c9e82c5d30a1c90759e0d8b6abe976c9cbdded4ca052b03ff558e",
+      "width": 1704,
+      "height": 564,
+      "kind": "still",
+      "format": "png"
+    }
+  ],
+  "inputs": [],
+  "made": "2026-12-24",
+  "tool": {
+    "scripts": [
+      "figdata.py and repo.py (not released; they use our rebuild of the checked engine)"
+    ],
+    "base_commit": "8dc2af1949c0ca67e1226d3ff9c7da85bda605c5",
+    "scripts_clean": false
+  },
+  "command": "python3 figdata.py && python3 repo.py"
+}

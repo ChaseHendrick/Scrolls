@@ -1,0 +1,34 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "pen-width",
+  "label": "Synthetic demo",
+  "alt": "Left: a thin drawn tau, fully traced in red. Right: the same tau at pen width, with only a few red points at its ends.",
+  "caption": "Synthetic demo: the same drawn letter with a stroke 0.05 mm and 0.19 mm wide, on a made-up clean sheet. Red points are what the matcher marks. No scan data.",
+  "license": "Apache-2.0",
+  "release_id": null,
+  "data": null,
+  "sources": [
+    "letter names come from the 24 letter templates of the checked package (CC BY-NC 4.0), which are not copied here"
+  ],
+  "outputs": [
+    {
+      "file": "pen-width.png",
+      "bytes": 153190,
+      "sha256": "f87a27c3c08b86748a423034bf57c2c47393e9de122a985b9f6131c29b8593ac",
+      "width": 1224,
+      "height": 644,
+      "kind": "still",
+      "format": "png"
+    }
+  ],
+  "inputs": [],
+  "made": "2026-12-24",
+  "tool": {
+    "scripts": [
+      "figdata.py and repo.py (not released; they use our rebuild of the checked engine)"
+    ],
+    "base_commit": "8dc2af1949c0ca67e1226d3ff9c7da85bda605c5",
+    "scripts_clean": false
+  },
+  "command": "python3 figdata.py && python3 repo.py"
+}
