@@ -59,8 +59,8 @@
   ],
   "drawn_letters_right_percent": {
    "small thin, clean sheet": [
-    60,
-    62
+    48,
+    67
    ],
    "small thin, fibers": [
     19,
@@ -89,6 +89,18 @@
    "three-scroll engine, quarter resolution, fibers": [
     0,
     10
+   ]
+  },
+  "letter_place_given_right_percent": {
+   "package engine, real size, full resolution, pen 0.19 mm, fibers": 27,
+   "package engine, real size, full resolution, pen 0.19 mm, clean sheet": 48,
+   "three-scroll engine, quarter resolution": [
+    25,
+    56
+   ],
+   "three-scroll engine, quarter resolution, no ink": [
+    10,
+    17
    ]
   },
   "fiber_shuffle_ratio": [
@@ -163,6 +175,15 @@
     "answers": 156,
     "letters": 13
    },
+   "second_measure_same_tile_package_engine": {
+    "auc": 0.561,
+    "range_95": [
+     0.542,
+     0.583
+    ]
+   },
+   "planted_thin_ink_best_engine_auc": 0.5996,
+   "planted_bright_ink_other_engine_full_resolution_auc": 0.78,
    "perfect_thin_ink_right_of_17": [
     6,
     10

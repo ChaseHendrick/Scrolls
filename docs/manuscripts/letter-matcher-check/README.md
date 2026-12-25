@@ -1,6 +1,6 @@
 # Can a training-free matcher tell Greek letters from blank papyrus?
 
-An independent check of a letter-matching package dated 20 December 2026, on made-up data and one public papyrus fragment. Version 1, 24 December 2026. **Not peer reviewed.** Prepared with AI agents (Anthropic Claude); no human specialist has reviewed it.
+An independent check of a letter-matching package dated 20 December 2026, on made-up data and one public papyrus fragment. Version 2, 25 December 2026 (version 1: 24 December; [what changed](#changes)). **Not peer reviewed.** Prepared with AI agents (Anthropic Claude); no human specialist has reviewed it.
 
 ![Left: a made-up sheet of papyrus fibers with no ink. Right: the same sheet after the matcher, with red marks on the brightest fibers and sixteen red labels, each a Greek capital.](../../assets/letter-matcher-check/blank-sheet.png)
 
@@ -12,7 +12,7 @@ The package reports a scan of 14 Herculaneum scrolls with no trained model: 362.
 
 We read the code and reports, rebuilt the matching step in our own code, and ran that on made-up data and on one public fragment whose ink is known from an infrared photograph. We did not run the authors' programs, and we used no scan of a rolled scroll. The engine behind 94 percent of the shapes was not in the material we read, so we tested the closest ones we had.
 
-The engineering is careful and repeatable. But the matching step names a letter every time, so made-up papyrus fibers, cracks and plain noise also produce all 24 letters. On the three scrolls we could compare most closely, the published letter counts look like the counts we get from smooth noise. The engine shipped in the package does read shape on clean made-up sheets: it named 40 to 62 percent of drawn letters correctly when they were small and thin, or when the resolution was a quarter. At full resolution, with a realistic pen width and on made-up fibers, it named about 4 percent, which is chance. On the fragment, none of five rebuilt engines reached the mark we had set for finding ink; one showed a weak sign of it. A check we had written down beforehand failed there, so we show that test as a description, not as a verdict.
+The engineering is careful and repeatable. But the matching step names a letter every time, so made-up papyrus fibers, cracks and plain noise also produce all 24 letters. On the three scrolls we could compare most closely, the published letter counts look like the counts we get from smooth noise. The engine shipped in the package does read shape on clean made-up sheets: it named 40 to 67 percent of drawn letters correctly when they were small and thin, or when the resolution was a quarter. At full resolution, with a realistic pen width and on made-up fibers, the largest shape on a letter got the right name about 4 percent of the time, which is chance. When we gave it the exact outline of the drawn letter and joined only the points inside, it reached 27 percent; we have no ink-free comparison for that. On the fragment, none of five rebuilt engines reached the mark we had set for finding ink; one showed a weak sign of it, and the package's engine did so on a second measure. A check we had written down beforehand failed there, so we show that test as a description, not as a verdict.
 
 Some of the shapes could still be ink. Our tests cannot rule that out, and the published numbers cannot show it. We end with steps that could change that.
 
@@ -44,7 +44,7 @@ If the shapes were letters, their mix should follow the text. Instead, the mix p
 
 ![Bars show the share of each letter in smooth noise, dots show the published share for three scrolls. The dots sit near the tops of the bars for nearly every letter.](figures/fig3-letter-mix.svg)
 
-**Figure 3. Share of each letter.** Gray bars: smooth noise with no papyrus in it, 12 points or more per shape. Blue dots: the published counts for three scrolls that share one engine. When we added drawn letters to the noise, the mix hardly changed, so these counts say nothing about ink in either direction.
+**Figure 3. Share of each letter.** Gray bars: smooth noise with no papyrus in it and a grain of 1.2 to 2.5 voxels, 12 points or more per shape. Blue dots: the published counts for three scrolls that share one engine. When we added drawn letters to the noise, the mix hardly changed, so these counts say nothing about ink in either direction.
 
 These three scrolls hold about 3 percent of all shapes. For the other scrolls we tried, the match was looser or needed a different size cut, and we did not have the right engine for them.
 
@@ -54,26 +54,28 @@ These three scrolls hold about 3 percent of all shapes. For the other scrolls we
 
 **Figure 4. The same letter, two pen widths.** Left, a stroke 0.05 mm wide: traced, and named tau. Right, 0.19 mm, like a pen: almost nothing marked, and the largest shape is named zeta. Both are drawn 2.2 mm high on a clean sheet, much brighter than real carbon ink usually is. The package engine compares each point with neighbors up to 0.08 mm away, so the middle of a wide stroke looks flat to it. By our versions, the widest clean bar that leaves any mark is 0.06 to 0.11 mm in three engines and 0.19 mm in a fourth. A fifth marks only the edges of a wide bar.
 
-On clean sheets the matcher does read shape, and that deserves to be said clearly: 60 to 62 percent right for small, thin letters, and 40 to 60 percent for real-size letters at a quarter of the resolution. Chance is 4.2 percent. Fibers cut this to 19 to 42 and 6 to 11 percent. Real-size letters at full resolution came out near chance, with fibers or without.
+On clean sheets the matcher does read shape, and that deserves to be said clearly: 48 to 67 percent right for small, thin letters, and 40 to 60 percent for real-size letters at a quarter of the resolution. Chance is 4.2 percent. Fibers cut this to 19 to 42 and 6 to 11 percent. Real-size letters at full resolution came out near chance, with fibers or without, when we counted the largest shape on each letter.
 
-![Bars: small thin letters on a clean sheet 60 to 62 percent right, on fibers 19 to 42. Real size at quarter resolution 40 to 60 on a clean sheet, 6 to 11 on fibers. Real size at full resolution 0 to 8, on a clean sheet and on fibers. Chance is 4.2 percent.](figures/fig5-drawn-letters.svg)
+That count is strict, because a letter often breaks into many shapes. As a second look we gave the engine the exact outline of the drawn letter and joined only the points inside it. At full resolution, with a pen of 0.19 mm, it then named 27 percent right on fibers and 48 percent on a clean sheet (48 drawings each). We have no ink-free comparison for those two numbers. For the three-scroll engine at quarter resolution the same help gave 25 to 56 percent, against 10 to 17 percent on sheets without ink. So some of the letter's shape survives in the points, but this help is more than a real search would have.
 
-**Figure 5. Drawn letters named correctly.** The paler part of a bar is the range over stroke widths or runs. The ink is 40 gray levels brighter than the sheet. These are small tests, 24 to 144 drawings per result, with our rebuild of the package engine only. The full-resolution bar on fibers is three runs, 0, 8 and 4 percent. In the files we read, the authors did not run this engine at quarter resolution; the one they did run there scored 8 to 15 percent on a clean sheet and 0 to 10 on fibers.
+![Bars: small thin letters on a clean sheet 48 to 67 percent right, on fibers 19 to 42. Real size at quarter resolution 40 to 60 on a clean sheet, 6 to 11 on fibers. Real size at full resolution 0 to 8, on a clean sheet and on fibers. Chance is 4.2 percent.](figures/fig5-drawn-letters.svg)
+
+**Figure 5. Drawn letters named correctly.** Only the shape with the most points on the letter counts. The paler part of a bar is the range over stroke widths or runs. The ink is 40 gray levels brighter than the sheet; for the small thin letters the range also covers other brightness, 20 to 80. These are small tests, 24 to 144 drawings per result, with our rebuild of the package engine only. The full-resolution bar on fibers is three runs, 0, 8 and 4 percent. In the files we read, the authors did not run this engine at quarter resolution; the one they did run there scored 8 to 15 percent on a clean sheet and 0 to 10 on fibers.
 
 ### On a real fragment with known ink: at most a weak sign
 
 Fragment 1 of the challenge's open data lies open, and its ink is known from an infrared photograph. That is the easiest real case: the sheet is already flat, and the answer can be checked. We ran five rebuilt engines on 1.2 to 1.7 square centimeters of it, in 13 settings, some with help such as planes placed on the sheet. The score is the AUC: 0.50 is a coin flip, and we had set 0.60 as the mark for finding ink.
 
-**First, a warning.** One validity check in our plan failed: thin planted ink had to give the package's engine 0.60, and it gave 0.53. By that plan the whole test is void, so read these numbers as a description, not as a verdict. No engine or plain filter we tried on that thin ink reached 0.60, so the check itself may have been too hard.
+**First, a warning.** One validity check in our plan failed: thin planted ink had to give the package's engine 0.60, and it gave 0.53. By that plan the whole test is void, so read these numbers as a description, not as a verdict. We tried three engines and two plain filters on that thin ink. The best engine gave 0.5996, just under the mark, and the rest less, so the check itself may have been too hard.
 
 | Question | Result |
 | --- | --- |
-| Do the marked points sit on ink? | None of the 13 settings reached 0.60. By our rules twelve showed no sign of ink and one a weak one: AUC 0.547, points 12 percent more often on ink. The same engine came close to that in its other layer order (0.543) and on its own planes (0.551, an extra run). A plain contrast filter with no letter method did about as well (0.529). |
-| Is the weak sign solid? | Not very. Its 95 percent range is 0.516 to 0.579. Corrected for the number of tries, the lower bound is 0.5002. |
+| Do the marked points sit on ink? | None of the 13 settings reached 0.60. By our rules twelve showed no sign of ink and one a weak one: AUC 0.547, points 12 percent more often on ink. The same engine came close to that in its other layer order (0.543) and on its own planes (0.551, an extra run). On a second measure, which compares ink and bare papyrus only inside the same 2.5 mm tile, the package's engine also gave a weak sign (0.561, 95 percent range 0.542 to 0.583); we added that measure after its first result. On the first measure, a plain contrast filter with no letter method did about as well (0.529); on the second it gave 0.532, below the package's engine. |
+| Is the weak sign solid? | Not very. For the first one, the 95 percent range is 0.516 to 0.579. Corrected for the number of tries, the lower bound is 0.5002. |
 | Which letters come up? | All 24, in this one small piece, with four of the five engines. |
 | Are the letters right? | On the scan, for 13 whole letters, the package's engine was right in 12 of 156 answers, about what chance gives. |
 | And with perfect ink? | On a clean made-up sheet, with lines 0.04 mm wide along the middle of the same handwriting, two engines named 6 to 10 of 17 letters right, where chance is about 1. With ink as wide as the real strokes, the package's engine named at most 3 of 17. |
-| Could it have seen bright ink? | Bright ink planted at full pen width was seen by plain brightness (0.92) but hardly by the package's engine at full resolution (0.55), so there "no sign" does not mean "no ink". On the scan shrunk three times the same engine did see it (0.73). |
+| Could it have seen bright ink? | Bright ink planted at full pen width was seen by plain brightness (0.92) but hardly by the package's engine at full resolution (0.55), so there "no sign" does not mean "no ink". On the scan shrunk three times the same engine did see it (0.73), and another engine saw it at full resolution (0.78). |
 
 The fragment is data we had used in earlier work, and nothing was trained on it here. Which letter stands where on the fragment was decided by an AI agent looking at the public ink label, not by a papyrologist.
 
@@ -92,7 +94,7 @@ The authors ran several controls and reported the results, also those that did n
 | Looking at the best 24, one scroll | No clearly legible letters | Honest and useful. The readme for that scroll describes "dense papyrus fiber bundles, mineral bright inclusions, and sheet-fold delamination creases". |
 | Repeat runs and second programs | Pass | The numbers repeat. That is not the same as the letters being real. |
 
-The package holds more reports that are not marked for release. We left them out, also where they speak for the authors: one describes a noise control that is counted fairly, and it shows that the shapes are more than fine grain.
+The package holds more reports that are not marked for release. We left them out, also where they speak for the authors.
 
 In the files we read, we found no run on a text that has already been read, no blank papyrus, no mirrored or turned alphabet, no reversed depth, and no reader who did not know the answer.
 
@@ -109,7 +111,7 @@ In the files we read, we found no run on a text that has already been read, no b
 ## What is good
 
 - **The rounding fix is right.** The authors found that a graphics card and a processor disagreed on exact ties, and mended it with whole numbers. Our test gave their counts.
-- **The work is repeatable.** Fixed order, tie rules and checksums. The scoring step of our rebuild matched three printed scores to six decimals, all for shapes of one point.
+- **The work is repeatable.** Fixed order, tie rules and checksums.
 - **The scale is real.** About 3.2 trillion voxels on 14 scrolls.
 - **Their reports state the limit.** One calls its top scores "not a confirmed transcription". Another says plainly that the best shapes are not clearly legible letters.
 - **They published enough to be checked.** Without code and counts, this study would not exist.
@@ -134,13 +136,12 @@ We read the code and reports as text and wrote our own Python version of the mat
 - We did not run the authors' programs, so we could not compare our rebuild with them. Except for the one fragment, sheets, fibers, cracks and ink are invented. We cannot say how many shapes a rolled scroll's blank papyrus would give.
 - Figures 1, 4 and 5 and most of Figure 2 use our rebuild of the engine shipped in the package. In the files we read, the published counts come from other engines of the same family, not from this one.
 - The engines behind about 96 percent of the shapes were not in the material we read, the one for the six-scroll run among them. We used the closest one we had.
-- The noise in Figure 3 fits because its grain is about 1.5 to 2 voxels. With finer or coarser grain it lies 0.12 to 0.62 away. Our fiber sheets did not match the published mix as well either (0.24 to 0.28 away). For four other scrolls the nearest noise was 0.09 to 0.17 away, but we did not have the right engine for that comparison.
+- The noise in Figure 3 has a grain of 1.2 to 2.5 voxels. The fit is best at about 1.5 to 2. With finer or coarser grain it lies 0.12 to 0.62 away. Our fiber sheets did not match the published mix as well either (0.24 to 0.28 away). For four other scrolls the nearest noise was 0.09 to 0.17 away, but we did not have the right engine for that comparison.
 - Our ink-free inputs scored up to 0.900 and did not reach the very best scores in the package. The authors had many more tries, and a plain straight bar with no letter in it scores 0.97.
 - The fiber result in Figure 6 comes from one rebuilt engine, with 20 to 23 shapes left in each shuffled set.
 - Pen width and letter height are general knowledge, not measured here.
+- Two further tests, on harder made-up fakes and on a computer-made scroll without ink, were stopped before they were complete and will not be finished. We had seen part of their results by then, including main results; none are reported here, and nothing on this page rests on them.
 - Nothing here shows that any single shape is not ink.
-
-Two further tests, on harder made-up fakes and on a computer-made scroll without ink, are running. Their results will be added here whatever they say.
 
 ## Files and how to check them
 
@@ -159,6 +160,17 @@ python3 docs/manuscripts/letter-matcher-check/code/check_numbers.py
 Our Python version of the authors' engines is not in this folder. It follows their code closely, and their parts carry different terms: the package engine is marked MIT, the letter table CC BY-NC 4.0, and we found no license on the other two engines used for the main tests. This is a real limit. Every measured result here came from that version, the fragment test included, so from this folder you can check our arithmetic and redraw Figures 2, 3, 5 and 6, but you cannot repeat the measurements or redraw Figures 1 and 4.
 
 We leave the authors' names out on purpose: this page is about a method, not about people. If you are one of the authors and something here is wrong or unfair, please open an issue. We will correct the page and note the change here.
+
+## Changes
+
+**25 December 2026, version 2.** A second reading compared the page with our notes. It found results that speak for the method and were missing, and some wording that was too strong.
+
+- Added: the engine names 27 percent (fibers) and 48 percent (clean sheet) of real-size letters at full resolution when it is given the letter's exact outline.
+- Added: the package's engine also shows a weak sign of ink on the fragment on a second measure, and another engine saw planted bright ink at full resolution.
+- Added: the best engine missed the mark of the failed validity check by only 0.0004.
+- Changed: small thin letters on a clean sheet came out right 48 to 67 percent of the time. Version 1 said 60 to 62, and we could not trace that narrower range to a saved result.
+- Removed: two remarks that rested on reports we could not confirm as marked for release. Both spoke for the authors.
+- Corrected: version 1 said two further tests were running. They had been stopped, and they will not be finished. Version 1 promised to add their results; we no longer will.
 
 ## Sources
 
