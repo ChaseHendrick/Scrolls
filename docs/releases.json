@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2026-12-25",
+      "released": "2026-12-26",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -1665,6 +1665,54 @@
           "evidence": "[checks and controls](docs/tools/volcodec-compat.md#checks-and-controls), [recorded rows](docs/evidence/2026-10-18-volcodec-compat/rows.json)",
           "line": "Writes volcomp chunks to a target per chunk, such as a largest error; it missed its goal of 20 % smaller files.",
           "area": "Data and downloads"
+        },
+        {
+          "id": "traceqa",
+          "name": "traceqa: a growing trace, step by step",
+          "released": "2026-12-26",
+          "version": "1.0",
+          "summary": "Checks each saved step of a growing surface trace against the last good one and names any step with a jump, a fold, a self-contact, a shift onto another wrap or lost surface. It follows a folder while the tracer runs, checks a finished run, or sits inside your own tracer's loop, and says which step to go back to. It compares vertices, not triangles, and a slow drift onto another wrap can pass. Experimental; tested on made-up surfaces only.",
+          "command": "python -m kit traceqa scan SNAPSHOTS",
+          "page": "docs/tools/traceqa.md",
+          "evidence": "[checks and controls](docs/tools/traceqa.md#checks-and-controls)",
+          "line": "Checks every step of a growing surface trace and names the last good one to go back to.",
+          "area": "Surfaces and tracing"
+        },
+        {
+          "id": "predaudit",
+          "name": "predaudit: a surface prediction without labels",
+          "released": "2026-12-26",
+          "version": "1.0",
+          "summary": "Compares a surface prediction with its own scan on random blocks: is it on the bright sheets, does it form sheets, are there blocks with sheets but no prediction. Two controls move the prediction off the sheets and must score lower. It answers PASS, FAIL or VOID, and VOID means it cannot tell. A PASS does not say that every sheet is in the prediction, in the right place or apart from its neighbor. Experimental; tested on made-up sheets only.",
+          "command": "python3 -m kit.predaudit run SCAN.zarr PREDICTION.zarr --out AUDIT.json",
+          "page": "docs/tools/predaudit.md",
+          "evidence": "[checks and controls](docs/tools/predaudit.md#checks-and-controls)",
+          "line": "Checks a surface prediction against its own scan when there are no labels.",
+          "area": "Surfaces and tracing"
+        },
+        {
+          "id": "cubescore",
+          "name": "cubescore: surface predictions on labeled cubes",
+          "released": "2026-12-26",
+          "version": "1.0",
+          "summary": "Measures surface predictions on labeled cubes: Dice, how often neighboring sheets are joined, and how often a sheet is broken. It scores the brightest voxels and a grown label beside them as controls, gives an interval over cubes, and compares two predictions on the same cubes. It refuses a score when there is nothing to compare. The merge and fragment rules are Chris Scheirer's (Shribyr Labs, MIT). Experimental; tested on made-up cubes only.",
+          "command": "python -m kit cubescore score MANIFEST.json --out SCORE.json",
+          "page": "docs/tools/cubescore.md",
+          "evidence": "[checks and controls](docs/tools/cubescore.md#checks-and-controls)",
+          "line": "Scores surface predictions on labeled cubes: overlap, joined sheets and broken sheets.",
+          "area": "Scoring and controls"
+        },
+        {
+          "id": "mapscale",
+          "name": "mapscale: the scale of an ink map",
+          "released": "2026-12-26",
+          "version": "1.0",
+          "summary": "A small Python module that says whether an ink map is stored on 0 to 1, 0 to 255 or 0 to 65535, and refuses to guess when the file does not say. A cut written for one scale keeps nothing or everything on another without an error. It also converts maps to uint8 or 0 to 1 with one rounding rule. Tested on made-up arrays only.",
+          "command": "python -c \"import numpy as np; from kit import mapscale; print(mapscale.scale_of(np.load('MAP.npy')))\"",
+          "page": "docs/tools/mapscale.md",
+          "evidence": "[checks and controls](docs/tools/mapscale.md#checks-and-controls)",
+          "line": "Names the scale of an ink map, or refuses it, before a fixed cut goes wrong.",
+          "area": "Ink maps and models"
         }
       ],
       "where": "main"
