@@ -74,19 +74,22 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Surfaces and tracing</b> (30)</summary>
+<summary><b>Surfaces and tracing</b> (35)</summary>
 
 | Tool | What it does |
 | --- | --- |
 | [Autocrop: good regions of a spiral fit](tools/autocrop.md) | Keeps the regions of a villa spiral fit most likely on the right winding and writes them as relative windings, with controls. |
 | [Bounded surface correction (experimental)](tools/surfacefix.md) | Suggests bounded surface shifts using agreement between maps from two traces and keeps only shifts that pass its controls. |
+| [certify: the clean part of a trace](tools/certify.md) | Marks the cells of a trace that fail a check for holes, folds or crossings with surfaces you give, and finds the largest square without any. |
 | [defectbench: synthetic meshes with planted defects and known answers](tools/defectbench.md) | Scores mesh repairs and sheet-switch alarms on meshes whose defects are known. |
 | [fiberqa: checks for VC3D fibers](tools/fiberqa.md) | Finds hairpins, retraces, jumps and duplicates in VC3D fibers before they reach training. |
+| [flatcheck: distortion of a flattened surface](tools/flatcheck.md) | Shows where a flattening stretches, squeezes or slants the sheet, as numbers and as a map on the render. |
 | [freshmap: where a scroll's papyrus is still untraced](tools/freshmap.md) | Maps a scroll's untraced m7 papyrus by band, angle and radius, ranks targets and checks new meshes against it. |
 | [Label snap on a finer registered scan](tools/finesnap.md) | Snaps a label traced on a coarse scan onto the recto face seen in a finer, per-site registered scan of the same scroll. |
 | [Label snap onto the recto face](tools/labelsnap.md) | Moves a tifxyz surface label along its normals onto the recto face of its papyrus band, with an abstain mask and VC3D review points. |
 | [Mesh and cross-scan audit](tools/meshaudit.md) | Checks cross-scan transforms, mesh canvases and rendering depth against public catalog geometry. |
 | [mesh2tifxyz: a triangle mesh with no UV map to a tifxyz grid](tools/mesh2tifxyz.md) | Turns a triangle mesh with no UV map into a tifxyz grid for VC3D and villa's renderers. |
+| [meshqa: checks for traced surfaces and surface predictions](tools/meshqa.md) | Checks a traced surface for VC3D load faults and sheet switches, and a surface prediction for junk cubes. |
 | [Planted defect generator](tools/planted.md) | Plants sheet switches, holes and other defects into synthetic tifxyz surfaces with a known answer, to test checkers against. |
 | [Published segment coverage](tools/coverage.md) | Shows the heights and winding angles covered by published meshes and the gaps between them. |
 | [Relative winding consistency check](tools/windconsistency.md) | Passes relative winding counts only when every one is an integer and all of them can hold at once. |
@@ -108,6 +111,8 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [windchains: check a villa relative-winding file](tools/windchains.md) | Checks that the winding numbers in a villa relative-winding file can all hold at once. |
 | [Winding direction from the surface prediction](tools/slicechains.md) | Calls a scroll's winding direction (CW or ACW, the spiral fit's spiral_outward_sense) from its m7 surface prediction, with no labels. |
 | [Winding direction in one command](tools/winddir.md) | Finds a scroll's winding direction for the spiral fit from its public surface prediction and center line, with a table of 27 volumes. |
+| [windrules: winding rules without labels](tools/windrules.md) | Checks a trace or a winding count against rules every rolled sheet obeys, without labels; experimental. |
+| [windstack: order and spacing of numbered windings](tools/windstack.md) | Checks whether numbered windings lie about one sheet apart, and names the pairs that do not. |
 
 </details>
 

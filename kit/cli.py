@@ -1,4 +1,4 @@
-"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,patchdrift,villawatch,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,seamjoin,tifxyz,tifxyzrescale,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,trackcmp,axispolish,windlabel-box,hopbench,meshaudit,snap,labelsnap,finesnap,ensemble,hecateprep,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,stale,integrity,volumeview,segzoo,fibers,fiberdensity,scroll2ink,vxsummary,zarrbox,expatlas,sentinel,volcodec,vc3d,vc3dtheme,fiberqa,volpreview}.
+"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,patchdrift,villawatch,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,seamjoin,tifxyz,tifxyzrescale,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,trackcmp,axispolish,windlabel-box,hopbench,meshaudit,meshqa,flatcheck,windrules,windstack,snap,labelsnap,finesnap,ensemble,hecateprep,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,stale,integrity,volumeview,segzoo,fibers,fiberdensity,scroll2ink,vxsummary,zarrbox,expatlas,sentinel,volcodec,vc3d,vc3dtheme,fiberqa,volpreview}.
 
 An installed package (pyproject.toml) has the same commands as console scripts: scrolls-workbench (every command;
 gate, releases and leaderboard read the repository's docs/ and README.md, so they need a clone), and scrolls-letterread,
@@ -1040,7 +1040,8 @@ GROUPS = (
                                     "volumeview", "segzoo", "fibers", "fiberdensity", "zarrbox", "sentinel", "volcodec", "fiberqa", "volpreview")),
     ("Segments and geometry", ("scroll2ink", "stages", "hardcases", "simfarm", "ink3dsynth", "hardink", "ink3daug", "tifxyz", "tifxyzrescale", "sheetview", "atlas", "atlascomm", "coverage", "stackcheck", "seamjoin",
                                "uvgate", "windconsistency", "trackcmp", "axispolish",
-                               "windlabel-box", "hopbench", "overlap", "expatlas", "meshaudit", "surfacefix", "layers",
+                               "windlabel-box", "hopbench", "overlap", "expatlas", "meshaudit", "meshqa",
+                               "flatcheck", "windrules", "windstack", "surfacefix", "layers",
                                "snap", "labelsnap", "finesnap")),
     ("Ink maps: score, compare, control", ("auc", "verify", "hpscore", "rowscore", "collate", "ensemble",
                                            "hecateprep", "view",
@@ -1529,6 +1530,30 @@ def build_parser(prog="python -m kit", sub_progs=None):
         a.add_argument("--out", help="write the JSON result here")
         a.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_meshaudit)
+
+    from . import meshqa
+    p = sub.add_parser("meshqa", help="check a traced surface or a surface prediction: VC3D validity, sheet switches, "
+                                      "junk cubes, support (kit/meshqa.py)")
+    meshqa.build_parser(p)
+    p.set_defaults(func=meshqa.cmd_meshqa)
+
+    from . import flatcheck
+    p = sub.add_parser("flatcheck", help="how far a flattening stretches or slants the sheet, per triangle, with a map "
+                                         "(kit/flatcheck.py)")
+    flatcheck.build_parser(p)
+    p.set_defaults(func=flatcheck.cmd_flatcheck)
+
+    from . import windrules
+    p = sub.add_parser("windrules", help="rules every correct trace or winding count obeys, checked without labels "
+                                         "(kit/windrules.py)")
+    windrules.build_parser(p)
+    p.set_defaults(func=windrules.cmd_windrules)
+
+    from . import windstack
+    p = sub.add_parser("windstack", help="check that windings lie one sheet apart in the order of their names "
+                                         "(kit/windstack.py)")
+    windstack.build_parser(p)
+    p.set_defaults(func=windstack.cmd_windstack)
 
     p = sub.add_parser("surfacefix", help="experimental region flags and bounded, controlled surface corrections")
     actions = p.add_subparsers(dest="action", required=True)

@@ -2069,6 +2069,152 @@
    ]
   },
   {
+   "id": "certify",
+   "name": "certify",
+   "tagline": "the cells of a trace that no check faults, and its largest clean square",
+   "summary": "`python -m kit meshqa certify` marks every cell of a traced surface that fails a check (hole, fold, crossing, rival trace, steep against the prediction), reports the largest square with no failing cell, and can score the raw scan for fiber texture along the sheet.",
+   "status": "Experimental",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit meshqa certify"
+   ],
+   "imports": [
+    "from kit import certify"
+   ],
+   "code": [
+    {
+     "path": "kit/certify.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_certify.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "c98cf21"
+   },
+   "license": "The fold test and the fiber score are ports of MIT-licensed code, Copyright (c) 2026 Giovanni Pellerano ([source](https://github.com/evilaliv3/vesuvius-challenge-pipeline)): the notice is in the module's docstring and in [NOTICE](../../NOTICE). The rest is under this repository's [Apache License 2.0](../../LICENSE)",
+   "fields": {
+    "Id": "`certify`",
+    "Status": "Experimental",
+    "Kind": "kit command, kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit meshqa certify`, `from kit import certify`",
+    "Code": "`kit/certify.py`",
+    "Tests": "`tests/test_certify.py`",
+    "Needs": "Python 3.10 or newer, numpy. tifffile is optional: without it TIFFs are read by `kit/vc3d_io.py`. numcodecs for blosc, zstd or lz4 zarr chunks (the open-data volumes)",
+    "Runs on": "Any CPU. 0.8 to 5.7 s of CPU time on small made-up surfaces (measured 2026-10-16); see Cost and time",
+    "Network": "None for local inputs. With an `s3://` or `http(s)://` zarr for `--prediction` or `--ct`, anonymous GET requests to that host",
+    "Writes": "Nothing by default (prints only). `--fail-map OUT.tif`: that file. An existing file is refused without `--overwrite`, and an input file always",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2026-12-25. The same checks were already inside the public [AutoPipeline](autopipeline.md) releases since 2026-10-14",
+    "License": "The fold test and the fiber score are ports of MIT-licensed code, Copyright (c) 2026 Giovanni Pellerano ([source](https://github.com/evilaliv3/vesuvius-challenge-pipeline)): the notice is in the module's docstring and in [NOTICE](../../NOTICE). The rest is under this repository's [Apache License 2.0](../../LICENSE)",
+    "Checked": "2026-12-25 against commit `c98cf21`"
+   },
+   "page": "docs/tools/certify.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 23,
+     "end_line": 38,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 39,
+     "end_line": 50,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 51,
+     "end_line": 80,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 81,
+     "end_line": 95,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 96,
+     "end_line": 133,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 134,
+     "end_line": 173,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 174,
+     "end_line": 183,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 184,
+     "end_line": 206,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 207,
+     "end_line": 241,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 242,
+     "end_line": 245,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 246,
+     "end_line": 257,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 258,
+     "end_line": 267,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 268,
+     "end_line": 275,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 276,
+     "end_line": 279,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 280,
+     "end_line": 285,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "claimcheck",
    "name": "claimcheck",
    "tagline": "trace every README number to a pinned source",
@@ -2333,67 +2479,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 234,
+     "end_line": 238,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 235,
-     "end_line": 263,
-     "applicable": true
-    },
-    {
-     "name": "Inputs",
-     "start_line": 264,
+     "start_line": 239,
      "end_line": 267,
      "applicable": true
     },
     {
-     "name": "Outputs",
+     "name": "Inputs",
      "start_line": 268,
-     "end_line": 278,
+     "end_line": 271,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 272,
+     "end_line": 282,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 279,
-     "end_line": 292,
+     "start_line": 283,
+     "end_line": 296,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 293,
-     "end_line": 302,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 303,
+     "start_line": 297,
      "end_line": 306,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "Cost and time",
      "start_line": 307,
-     "end_line": 316,
+     "end_line": 310,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 311,
+     "end_line": 320,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 317,
-     "end_line": 324,
+     "start_line": 321,
+     "end_line": 328,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 325,
-     "end_line": 336,
+     "start_line": 329,
+     "end_line": 340,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 337,
-     "end_line": 343,
+     "start_line": 341,
+     "end_line": 347,
      "applicable": true
     }
    ]
@@ -6494,6 +6640,152 @@
      "name": "Related",
      "start_line": 173,
      "end_line": 175,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "flatcheck",
+   "name": "flatcheck",
+   "tagline": "how far a flattening stretches or slants the sheet, per triangle, with a map",
+   "summary": "`python -m kit flatcheck` scores a flattened tifxyz or a textured OBJ triangle by triangle (area, angle and stretch distortion, fold-overs) and can draw a per-pixel map on the render's canvas.",
+   "status": "Current",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit flatcheck",
+    "python -m kit.flatcheck"
+   ],
+   "imports": [
+    "from kit import flatcheck"
+   ],
+   "code": [
+    {
+     "path": "kit/flatcheck.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_flatcheck.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "c98cf21"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`flatcheck`",
+    "Status": "Current",
+    "Kind": "kit command, kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit flatcheck`, `python -m kit.flatcheck`, `from kit import flatcheck`",
+    "Code": "`kit/flatcheck.py`",
+    "Tests": "`tests/test_flatcheck.py`",
+    "Needs": "Python 3.10 or newer and numpy (`--help` runs without it). tifffile only for a TIFF that `kit/vc3d_io.py` cannot read",
+    "Runs on": "Any CPU. The 25 synthetic tests take under 1 s; run time on real meshes was not measured",
+    "Network": "None",
+    "Writes": "Nothing by default (prints the record). `--json`, `--map` and `--png` write those files. An existing file is refused without `--overwrite`, and an input file always",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2026-12-25; first published on the branch `release/sheet-checks-1.0.0`",
+    "Checked": "2026-12-25 against commit `c98cf21`"
+   },
+   "page": "docs/tools/flatcheck.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 33,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 34,
+     "end_line": 44,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 45,
+     "end_line": 63,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 64,
+     "end_line": 73,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 74,
+     "end_line": 101,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 102,
+     "end_line": 137,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 138,
+     "end_line": 146,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 147,
+     "end_line": 177,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 178,
+     "end_line": 220,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 221,
+     "end_line": 231,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 232,
+     "end_line": 237,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 238,
+     "end_line": 247,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 248,
+     "end_line": 255,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 256,
+     "end_line": 260,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 261,
+     "end_line": 266,
      "applicable": true
     }
    ]
@@ -14121,6 +14413,165 @@
      "name": "Related",
      "start_line": 344,
      "end_line": 353,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "meshqa",
+   "name": "meshqa",
+   "tagline": "check a traced mesh or a surface prediction before trusting it",
+   "summary": "`python -m kit meshqa` runs four checks on tifxyz meshes and surface predictions: VC3D loader validity and stale bbox, a winding audit for sheet switches, junk prediction cubes, and on-prediction support against chance.",
+   "status": "Current",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit meshqa validity",
+    "python -m kit meshqa windaudit",
+    "python -m kit meshqa predcubes",
+    "python -m kit meshqa support"
+   ],
+   "imports": [
+    "from kit import meshqa"
+   ],
+   "code": [
+    {
+     "path": "kit/meshqa.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/_surfio.py",
+     "symbols": []
+    },
+    {
+     "path": "kit/cli.py",
+     "symbols": [
+      "build_parser"
+     ]
+    }
+   ],
+   "tests": [
+    "tests/test_meshqa.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed: it reads local or public data and writes local files"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "c98cf21"
+   },
+   "license": "`validity` is a port of [tifxyz-repair](https://github.com/Nieuwlaar/tifxyz-repair) (MIT, Copyright (c) 2026 tifxyz-repair contributors); `windaudit` and `predcubes` are ports of [ScrollFiesta](https://github.com/Hob3rMallow/scrollfiesta_public) (MIT, Copyright (c) 2026 Ben Kyles). Both notices are in the module's docstring and in [NOTICE](../../NOTICE). The rest is under this repository's [Apache License 2.0](../../LICENSE)",
+   "fields": {
+    "Id": "`meshqa`",
+    "Status": "Current",
+    "Kind": "kit command, kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit meshqa validity`, `python -m kit meshqa windaudit`, `python -m kit meshqa predcubes`, `python -m kit meshqa support`, `from kit import meshqa`",
+    "Code": "`kit/meshqa.py`, `kit/_surfio.py`, `kit/cli.py` (`build_parser`)",
+    "Tests": "`tests/test_meshqa.py`",
+    "Needs": "Python 3.10 or newer, numpy (every action; imported only when an action runs, so `--help` works without it). tifffile is optional: without it TIFFs are read by `kit/vc3d_io.py`'s standard-library reader (single-sample pages only), and `predcubes` cannot read a `.tif` cube. numcodecs for blosc, zstd or lz4 zarr chunks (the open-data volumes). No villa or VC3D build is needed",
+    "Runs on": "Any CPU. On small synthetic inputs each action took 0.4 to 4 s of CPU (measured 2026-10-16, 4-core Xeon cloud container shared with other jobs; Cost and time has each)",
+    "Network": "None for local inputs. With an `s3://` or `http(s)://` zarr (`predcubes LOCATION`, `support PREDICTION`), anonymous GET requests to that host through `kit/vc3d_audit.py`; `s3://BUCKET/KEY` is read as `https://BUCKET.s3.amazonaws.com/KEY`",
+    "Writes": "Nothing by default (prints only). `validity --fix OUT`: a corrected copy of each tifxyz under OUT, built in a temporary folder `.NAME.*.meshqa-partial` beside OUT and renamed into place. `windaudit --png OUT.png`, `predcubes --csv FILE` and `--out FILE`: those files. An existing file is refused without `--overwrite`, and an input file always",
+    "Go-ahead": "Not needed: it reads local or public data and writes local files",
+    "Released": "Public `main` since 2026-12-25. The same checks were already inside the public [AutoPipeline](autopipeline.md) releases since 2026-10-14",
+    "License": "`validity` is a port of [tifxyz-repair](https://github.com/Nieuwlaar/tifxyz-repair) (MIT, Copyright (c) 2026 tifxyz-repair contributors); `windaudit` and `predcubes` are ports of [ScrollFiesta](https://github.com/Hob3rMallow/scrollfiesta_public) (MIT, Copyright (c) 2026 Ben Kyles). Both notices are in the module's docstring and in [NOTICE](../../NOTICE). The rest is under this repository's [Apache License 2.0](../../LICENSE)",
+    "Checked": "2026-12-25 against commit `c98cf21`"
+   },
+   "page": "docs/tools/meshqa.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 23,
+     "end_line": 37,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 38,
+     "end_line": 53,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 54,
+     "end_line": 89,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 90,
+     "end_line": 110,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 111,
+     "end_line": 233,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 234,
+     "end_line": 300,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 301,
+     "end_line": 312,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 313,
+     "end_line": 420,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 421,
+     "end_line": 485,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 486,
+     "end_line": 495,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 496,
+     "end_line": 508,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 509,
+     "end_line": 518,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 519,
+     "end_line": 526,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 527,
+     "end_line": 530,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 531,
+     "end_line": 539,
      "applicable": true
     }
    ]
@@ -30562,6 +31013,299 @@
      "name": "Related",
      "start_line": 262,
      "end_line": 268,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "windrules",
+   "name": "windrules",
+   "tagline": "rules every correct trace or winding count obeys, checked without labels",
+   "summary": "`python -m kit windrules` checks a traced surface, or a winding counter's labeled points, against rules a rolled papyrus obeys: windings nest, one turn is one spacing, no self-crossing, neighboring rows agree, no flat chords. It reads no labels and no CT.",
+   "status": "Experimental",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit windrules rules",
+    "python -m kit windrules trace",
+    "python -m kit windrules points",
+    "python -m kit windrules power"
+   ],
+   "imports": [
+    "from kit import windrules"
+   ],
+   "code": [
+    {
+     "path": "kit/windrules.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_windrules.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "c98cf21"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`windrules`",
+    "Status": "Experimental",
+    "Kind": "kit command, kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit windrules rules`, `python -m kit windrules trace`, `python -m kit windrules points`, `python -m kit windrules power`, `from kit import windrules`",
+    "Code": "`kit/windrules.py`",
+    "Tests": "`tests/test_windrules.py`",
+    "Needs": "Python 3.10 or newer, numpy. tifffile is optional: without it `trace` reads TIFFs with `kit/vc3d_io.py`. `power` uses `kit/planted.py`",
+    "Runs on": "Any CPU. `power --n 10` (80 surfaces) took 48 s of CPU time (measured 2026-12-25 in a shared cloud container)",
+    "Network": "None",
+    "Writes": "Nothing (prints only)",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2026-12-25",
+    "Checked": "2026-12-25 against commit `c98cf21`"
+   },
+   "page": "docs/tools/windrules.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 41,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 42,
+     "end_line": 56,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 57,
+     "end_line": 83,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 84,
+     "end_line": 93,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 94,
+     "end_line": 169,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 170,
+     "end_line": 186,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 187,
+     "end_line": 192,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 193,
+     "end_line": 214,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 215,
+     "end_line": 246,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 247,
+     "end_line": 256,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 257,
+     "end_line": 260,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 261,
+     "end_line": 270,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 271,
+     "end_line": 278,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 279,
+     "end_line": 282,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 283,
+     "end_line": 288,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "windstack",
+   "name": "windstack",
+   "tagline": "check that windings lie one sheet apart in the order of their names",
+   "summary": "`python -m kit windstack audit` takes a set of traced windings, inner to outer, and checks from mesh geometry alone that each lies about one sheet spacing outside the one before it. It names the pairs that do not.",
+   "status": "Current",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit windstack audit"
+   ],
+   "imports": [
+    "from kit import windstack"
+   ],
+   "code": [
+    {
+     "path": "kit/windstack.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_windstack.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "c98cf21"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`windstack`",
+    "Status": "Current",
+    "Kind": "kit command, kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit windstack audit`, `from kit import windstack`",
+    "Code": "`kit/windstack.py`",
+    "Tests": "`tests/test_windstack.py`",
+    "Needs": "Python 3.10 or newer, numpy. tifffile is optional: without it TIFFs are read with `kit/vc3d_io.py`",
+    "Runs on": "Any CPU. A real stack was not timed",
+    "Network": "None",
+    "Writes": "Nothing by default (prints one JSON line). `--out OUT`: the full record. An existing file is refused without `--overwrite`, and an input file always",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2026-12-25",
+    "Checked": "2026-12-25 against commit `c98cf21`"
+   },
+   "page": "docs/tools/windstack.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 42,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 43,
+     "end_line": 62,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 63,
+     "end_line": 72,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 73,
+     "end_line": 92,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 93,
+     "end_line": 107,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 108,
+     "end_line": 113,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 114,
+     "end_line": 142,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 143,
+     "end_line": 170,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 171,
+     "end_line": 181,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 182,
+     "end_line": 185,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 186,
+     "end_line": 195,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 196,
+     "end_line": 203,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 204,
+     "end_line": 207,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 208,
+     "end_line": 213,
      "applicable": true
     }
    ]
