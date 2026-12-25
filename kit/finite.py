@@ -13,15 +13,18 @@ line, for any array or saved map, and refuses before the number is written.
 
     python -m kit.finite check MAP.npy [MAP.tif ...] [--half] [--json]   # exit 0 finite, 1 not, 2 unreadable
     python -m kit.finite sum --count 2097152 --max 1.0 [--dtype float16] # exit 1 when the sum can overflow
+    python -m kit.finite check RUN/summary.json                          # every number in a JSON record
 
 Reads .npy and .npz with numpy, .tif/.tiff with tifffile and .zarr with zarr when they are installed; numpy is
-needed for arrays. Read-only.
+needed for arrays. In a .json file every number is checked, at any depth. Python's json module writes NaN, Infinity
+and -Infinity by default, which are not JSON: other readers refuse the file, and a score may hide there. Read-only.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -30,6 +33,7 @@ FP16_MAX = 65504.0
 DTYPE_MAX = {"float16": FP16_MAX, "fp16": FP16_MAX, "half": FP16_MAX, "bfloat16": 3.3895e38,
              "float32": 3.4028e38, "fp32": 3.4028e38}
 EXIT_OK, EXIT_FAIL, EXIT_INPUT = 0, 1, 2
+NO_NUMBERS = "no numbers in the JSON document"
 
 
 class NonFinite(ValueError):
@@ -174,6 +178,35 @@ def load(path):
     raise ValueError(f"{p}: not .npy, .npz, .tif, .tiff or .zarr")
 
 
+def json_numbers(doc):
+    """Every number in a parsed JSON document as a list of floats, in document order; booleans, strings and null are
+    not numbers. An integer too large for a float counts as infinite."""
+    out, stack = [], [doc]
+    while stack:
+        x = stack.pop()
+        if isinstance(x, dict):
+            stack.extend(reversed(list(x.values())))
+        elif isinstance(x, (list, tuple)):
+            stack.extend(reversed(x))
+        elif isinstance(x, (int, float)) and not isinstance(x, bool):
+            try:
+                out.append(float(x))
+            except OverflowError:
+                out.append(math.inf if x > 0 else -math.inf)
+    return out
+
+
+def json_stats(path, half=False):
+    """stats() over every number in a JSON file, NaN, Infinity and -Infinity included. A key given twice counts both
+    times. A document with no numbers is ok, and why says so; one that is not JSON raises ValueError."""
+    doc = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=lambda kv: [v for _, v in kv])
+    vals = json_numbers(doc)
+    if not vals:
+        return {"n": 0, "nan": 0, "inf": 0, "finite_fraction": 1.0, "min": None, "max": None, "absmax": None,
+                "constant": False, "fp16_over": 0, "ok": True, "why": NO_NUMBERS}
+    return stats(_np().asarray(vals, dtype=float), half)
+
+
 def add_arguments(p):
     a = p.add_subparsers(dest="action", required=True)
     c = a.add_parser("check", help="every file finite (exit 0), else 1; 2 when one cannot be read")
@@ -205,7 +238,8 @@ def run(args, say=print):
     out, code = [], EXIT_OK
     for path in args.paths:
         try:
-            s = stats(load(path), args.half)
+            s = (json_stats(path, args.half) if Path(path).suffix.lower() == ".json"
+                 else stats(load(path), args.half))
         except Exception as e:   # unreadable is its own exit code, never a pass
             out.append({"path": path, "error": str(e)})
             code = max(code, EXIT_INPUT)

@@ -1,13 +1,22 @@
 """kit.freshmap: classes, distances, boxes, mesh naming, tar filtering and query, on a small
 synthetic m7 volume (no network)."""
 
+import io
 import json
 import math
 import os
+import pickle
+import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
+import urllib.error
+import urllib.request
 from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 try:
     import numpy as np
@@ -16,8 +25,11 @@ try:
 except ImportError:  # pragma: no cover
     np = None
 
-from kit import freshmap as F
+import vc3d_fakes as fakes  # noqa: E402
 
+from kit import freshmap as F, s3retry  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
 LEVEL = 1          # synthetic m7 at level 1 (2 level-0 voxels a side)
 CH = 16            # chunk side
 SHAPE = (32, 32, 32)
@@ -207,6 +219,71 @@ class FreshMapTest(unittest.TestCase):
                     self.assertEqual([n for n, _ in F.find_meshes(["."], self.d / "cache")], ["unitA"])
         finally:
             os.chdir(here)
+
+    # -------------------------------------------------------- a remote volume
+
+    def served(self, **kw):
+        """A local S3-like server over the test's folder, reached without a proxy and with no waiting on retries."""
+        srv = fakes.S3LikeServer(self.d, **kw)
+        srv.__enter__()
+        self.addCleanup(srv.__exit__)
+        for p in (mock.patch.object(urllib.request, "urlopen", fakes.no_proxy_opener()),
+                  mock.patch.object(s3retry, "_backoff", lambda attempt: 0), mock.patch.object(F.time, "sleep")):
+            p.start()
+            self.addCleanup(p.stop)
+        return srv
+
+    def test_a_false_404_is_asked_again_and_a_missing_chunk_is_empty(self):
+        a = write_zarr(self.d / "remote.zarr")
+        (self.d / "remote.zarr" / str(LEVEL) / "1" / "1" / "1").unlink()
+        srv = self.served(false=2)                    # each key answers two false 404s before it is served
+        vol = F.Chunks(srv.url + "/remote.zarr", LEVEL)
+        self.assertEqual(vol.shape, SHAPE)
+        self.assertTrue(np.array_equal(vol.chunk(0, 0, 0), a[:CH, :CH, :CH]))
+        self.assertGreater(int(vol.chunk(0, 0, 0).sum()), 0)
+        self.assertIsNone(vol.chunk(1, 1, 1))         # NoSuchKey: missing, so it reads as fill
+
+    def test_a_key_that_only_gives_false_404s_is_an_error_not_empty(self):
+        write_zarr(self.d / "remote.zarr")
+        key = f"remote.zarr/{LEVEL}/0/0/0"
+        srv = self.served(false=0, always_false=[key])
+        vol = F.Chunks(srv.url + "/remote.zarr", LEVEL)
+        with self.assertRaisesRegex(F.FreshMapError, "not read as an empty chunk") as cm:
+            vol.chunk(0, 0, 0)
+        self.assertEqual(srv.hits[key], s3retry.TRIES)
+        back = pickle.loads(pickle.dumps(cm.exception))      # it has to cross from a worker process
+        self.assertEqual(str(back), str(cm.exception))
+
+    def test_a_refused_read_is_an_error_not_empty(self):
+        write_zarr(self.d / "remote.zarr")
+        srv = self.served(false=0)
+        vol = F.Chunks(srv.url + "/remote.zarr", LEVEL)
+
+        def refuse(req, timeout=None):
+            raise urllib.error.HTTPError(str(req), 403, "Forbidden", {}, io.BytesIO(b""))
+        with mock.patch.object(urllib.request, "urlopen", refuse):
+            with self.assertRaisesRegex(F.FreshMapError, "HTTP 403"):
+                vol.chunk(0, 0, 0)
+
+
+class StageTest(unittest.TestCase):
+    def test_the_stage_registry_lists_freshmap(self):
+        from kit import stagereg
+        row = stagereg.find("freshmap", "freshmap")
+        self.assertEqual((row["maturity"], row["source"]), ("experimental", "kit/stagereg_ext_freshmap.py"))
+        self.assertEqual(stagereg.pick("freshmap", "cli", "freshmap", env={})["name"], "freshmap")
+        self.assertIsNone(stagereg.default("freshmap", "cli"))
+        self.assertEqual([p for p in stagereg.check() if "freshmap" in p], [])
+        command = row["use"]["cli"]["command"]
+        self.assertEqual(command[:3], ["python3", "-m", "kit.freshmap"])
+        # a new process each time: nothing has loaded the extensions yet
+        for argv in (["list", "freshmap"], ["show", "freshmap", "freshmap"]):
+            p = subprocess.run([sys.executable, "-m", "kit", "stages", *argv], cwd=ROOT, text=True,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            self.assertEqual(p.returncode, 0, p.stdout)
+        if np is not None:
+            sub = next(x for x in F.build_parser()._actions if getattr(x, "choices", None))
+            self.assertIn(command[3], sub.choices)
 
 
 if __name__ == "__main__":

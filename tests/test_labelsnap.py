@@ -199,7 +199,7 @@ class CommandLineTest(unittest.TestCase):
         cls.out = cls.root / "out"
         cls.code, cls.text = cls.run_cli(["snap", "--merged", str(cls.root / "label"), "--volume", str(cls.root / "ladder.zarr"),
                                           "--out", str(cls.out), "--axis-point", "20", "12", "-400",
-                                          "--axis-dir", "1", "0", "0", "--self-check", "--ignore-halo", "2"])
+                                          "--axis-dir", "1", "0", "0", "--ignore-halo", "2"])
 
     @classmethod
     def tearDownClass(cls):
@@ -220,7 +220,7 @@ class CommandLineTest(unittest.TestCase):
         self.assertGreater(rec["review"]["regions"], 0)
         self.assertGreater(rec["label"]["voxels"]["surface"], 0)
         self.assertGreater(rec["label"]["voxels"]["ignore"], 0)
-        self.assertIn("self_check", rec)
+        self.assertNotIn("self_check", rec)
         code, text = self.run_cli(["check", str(self.out)])
         self.assertEqual(code, 0, text)
         xs, ys, zs, valid = snap.load_mesh(self.out / "snapped.tifxyz")
@@ -289,6 +289,40 @@ class CommandLineTest(unittest.TestCase):
             L.check_outputs = orig
         self.assertEqual(code, 1, text)
         self.assertIn("fail their own check", text)
+
+    def self_checked(self, name, *extra):
+        out = self.root / name
+        code, text = self.run_cli(["snap", *extra, str(self.root / "label"), "--volume",
+                                   str(self.root / "ladder.zarr"), "--out", str(out), "--axis-point", "20", "12",
+                                   "-400", "--axis-dir", "1", "0", "0", "--self-check", "--no-label"])
+        return out, code, text, json.loads((out / "labelsnap.json").read_text())["self_check"]
+
+    def test_a_failed_self_check_fails_snap_and_check(self):
+        """On merged bands with --merged the abstaining vertices do not return a planted shift, so the self-check
+        fails. It printed FAILED and exited 0, and check then said ok."""
+        out, code, text, sc = self.self_checked("out_sc_fail", "--merged")
+        self.assertIs(sc["passed"], False)
+        self.assertEqual(code, 1, text)
+        self.assertIn("self-check: FAILED", text)
+        self.assertIn("self-check did not pass: " + sc["why"][0], text)
+        code, text = self.run_cli(["check", str(out), "--json"])
+        self.assertEqual(code, 1, text)
+        rec = json.loads(text)
+        self.assertFalse(rec["ok"])
+        self.assertEqual(len(rec["problems"]), 1)
+
+    def test_a_passed_self_check_passes_and_a_damaged_one_does_not(self):
+        out, code, text, sc = self.self_checked("out_sc_pass")
+        self.assertIs(sc["passed"], True)
+        self.assertEqual(code, 0, text)
+        self.assertEqual(self.run_cli(["check", str(out)])[0], 0)
+        rec = json.loads((out / "labelsnap.json").read_text())
+        for damaged in (None, {}, {"passed": "yes", "why": None}):
+            with self.subTest(self_check=damaged):
+                (out / "labelsnap.json").write_text(json.dumps({**rec, "self_check": damaged}))
+                code, text = self.run_cli(["check", str(out)])
+                self.assertEqual(code, 1, text)
+                self.assertIn("no reason recorded", text)
 
     def test_window16_options_reach_the_snap(self):
         out = self.root / "out_w16"

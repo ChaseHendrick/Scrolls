@@ -146,20 +146,38 @@ def _read_xyz(surface):
     return [np.asarray(r.floats(), dtype=np.float32).reshape(h, w) for r in rasters]
 
 
+TRIM_MARK = "trim_over_zero.json"     # trim_over_zero leaves this in its out folder: the files it wrote there
+
+
+def _files(folder):
+    return sorted(p.relative_to(folder).as_posix() for p in Path(folder).rglob("*") if not p.is_dir())
+
+
+def _own_copy(out):
+    """Did trim_over_zero write this folder, with nothing added since? Only then may a new run replace it."""
+    try:
+        names = json.loads((out / TRIM_MARK).read_text(encoding="utf-8"))["files"]
+        return set(_files(out)) <= set(names) | {TRIM_MARK}
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
 def trim_over_zero(surface, ct, out, level=0, scale_segmentation=1.0, dilate=0, tile=256):
     """Copy a tifxyz to out with every vertex over CT value 0 (outside the scan or its mask) made invalid
     (x = y = z = -1, the tifxyz convention), plus `dilate` grid cells around each. The CT is read at `level`
-    by nearest voxel. Other files are copied; meta.json gets the new bbox. Returns counts."""
+    by nearest voxel. Other files are copied; meta.json gets the new bbox; trim_over_zero.json lists the files
+    written, so that a later run knows its own copy. Only such a copy, with no other file in it, is replaced: any
+    other folder that is not empty is refused and left as it is. Returns counts."""
     src, out = Path(surface), Path(out)
     if out.resolve() == src.resolve():
         raise PrepError("trim writes a copy: give an out folder other than the surface")
     if out.resolve() in src.resolve().parents:
         raise PrepError(f"trim replaces its out folder, and {out} holds the surface: give an out folder other than "
                         "the one holding it")
-    # an earlier copy in out is replaced (a run that trims again); a folder of anything else is left alone
-    if out.is_dir() and any(out.iterdir()) and not any((out / n).exists()
-                                                       for n in ("x.tif", "y.tif", "z.tif", "meta.json")):
-        raise PrepError(f"{out} holds files but is not a tifxyz surface, and trim replaces its out folder: give a "
+    if out.exists() and not out.is_dir():
+        raise PrepError(f"{out} is a file: give a new or empty folder")
+    if out.is_dir() and any(out.iterdir()) and not _own_copy(out):
+        raise PrepError(f"{out} holds files that trim did not write there, and trim replaces its out folder: give a "
                         "new or empty folder")
     X, Y, Z = _read_xyz(src)
     valid = (X != -1) & (Y != -1) & (Z != -1) & (X > 0)
@@ -203,6 +221,9 @@ def trim_over_zero(surface, ct, out, level=0, scale_segmentation=1.0, dilate=0, 
         pts = np.stack([X[keep], Y[keep], Z[keep]], axis=1)
         meta["bbox"] = [pts.min(axis=0).tolist(), pts.max(axis=0).tolist()]
         meta_path.write_text(json.dumps(meta, indent=1))
+    (out / TRIM_MARK).write_text(json.dumps({"surface": str(src), "level": level, "dilate": dilate,
+                                             "files": [n for n in _files(out) if n != TRIM_MARK]}, indent=1),
+                                 encoding="utf-8")
     n_valid, n_zero = int(valid.sum()), int((valid & zero).sum())
     return {"surface": str(src), "out": str(out), "level": level, "dilate": dilate, "valid_vertices": n_valid,
             "trimmed_vertices": n_zero, "kept_vertices": int(keep.sum()),

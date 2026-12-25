@@ -118,6 +118,14 @@ def _extensions():
     return _EXT[0]
 
 
+def _known(stage):
+    """Is stage a stage of the registry? An extension adds its stage when it is imported, so a name the core list
+    lacks loads the extensions before it is refused; a core name imports nothing."""
+    if stage not in STAGES:
+        _extensions()
+    return stage in STAGES
+
+
 def _extension_rows():
     rows, defaults = [], {}
     for mod in _extensions():
@@ -190,7 +198,7 @@ def options(stage=None, workflow=None):
 
 
 def find(stage, name):
-    if stage not in STAGES:
+    if not _known(stage):
         raise StageError(f"no stage {stage}; stages: {', '.join(STAGES)}")
     cat, _ = catalogue()
     r = cat.get((stage, name))
@@ -266,7 +274,7 @@ def uses(values):
         stage, name = stage.strip(), name.strip()
         if not sep or not stage or not name:
             raise StageError(f"--use {v!r}: give STAGE=NAME")
-        if stage not in STAGES:
+        if not _known(stage):
             raise StageError(f"--use {v!r}: no stage {stage}; stages: {', '.join(STAGES)}")
         if stage in out:
             raise StageError(f"--use names {stage} twice")
@@ -279,7 +287,10 @@ def picks(values, workflow, env=None, stages=None):
     env = os.environ if env is None else env
     named = uses(values)
     out = {s: pick(s, workflow, n, env) for s, n in named.items()}
-    for s in STAGES:
+    for k in env:
+        if k.startswith("KIT_STAGE_"):
+            _known(k[len("KIT_STAGE_"):].lower())
+    for s in list(STAGES):
         if s not in named and env.get(env_name(s)) and (stages is None or s in stages):
             out[s] = pick(s, workflow, None, env)          # recorded as picked by KIT_STAGE_<STAGE>
     return out
@@ -383,7 +394,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     try:
         if a.cmd == "list":
-            if a.stage and a.stage not in STAGES:
+            if a.stage and not _known(a.stage):
                 raise StageError(f"no stage {a.stage}; stages: {', '.join(STAGES)}")
             rows = options(a.stage, a.workflow)
             if a.json:

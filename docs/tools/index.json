@@ -6384,8 +6384,8 @@
     "text": "Not needed"
    },
    "checked": {
-    "date": "2026-11-19",
-    "commit": "a846745"
+    "date": "2026-12-25",
+    "commit": "ebd8502"
    },
    "license": null,
    "fields": {
@@ -6397,12 +6397,12 @@
     "Code": "`kit/finite.py`",
     "Tests": "`tests/test_finite.py`",
     "Needs": "Python 3.10 or newer and numpy; tifffile for .tif, zarr for .zarr (both optional)",
-    "Runs on": "Any CPU; one pass over each map. Not measured beyond the tests (7 tests in about 0.02 s, 4-core cloud container, 2026-11-19)",
+    "Runs on": "Any CPU; one pass over each map. Not measured beyond the tests (9 tests, well under a second, 4-core cloud container, 2026-12-25)",
     "Network": "None",
     "Writes": "Nothing (prints only)",
     "Go-ahead": "Not needed",
     "Released": "Public `main` from the PR that adds this page (2026-11-19)",
-    "Checked": "2026-11-19 against commit `a846745`"
+    "Checked": "2026-12-25 against commit `ebd8502`"
    },
    "page": "docs/tools/finite.md",
    "sections": [
@@ -6439,61 +6439,61 @@
     {
      "name": "Python API",
      "start_line": 91,
-     "end_line": 104,
+     "end_line": 106,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 105,
-     "end_line": 108,
+     "start_line": 107,
+     "end_line": 110,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 109,
-     "end_line": 130,
+     "start_line": 111,
+     "end_line": 132,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 131,
-     "end_line": 142,
+     "start_line": 133,
+     "end_line": 145,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 143,
-     "end_line": 146,
+     "start_line": 146,
+     "end_line": 149,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 147,
-     "end_line": 150,
+     "start_line": 150,
+     "end_line": 153,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 151,
-     "end_line": 160,
+     "start_line": 154,
+     "end_line": 163,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 161,
-     "end_line": 164,
+     "start_line": 164,
+     "end_line": 167,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 165,
-     "end_line": 168,
+     "start_line": 168,
+     "end_line": 172,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 169,
-     "end_line": 171,
+     "start_line": 173,
+     "end_line": 175,
      "applicable": true
     }
    ]
@@ -6840,6 +6840,10 @@
     {
      "path": "kit/freshmap.py",
      "symbols": []
+    },
+    {
+     "path": "kit/stagereg_ext_freshmap.py",
+     "symbols": []
     }
    ],
    "tests": [
@@ -6850,8 +6854,8 @@
     "text": "Not needed (free CPU, geometry and a public prediction only)"
    },
    "checked": {
-    "date": "2026-11-25",
-    "commit": "859fc14"
+    "date": "2026-12-25",
+    "commit": "ebd8502"
    },
    "license": null,
    "fields": {
@@ -6860,7 +6864,7 @@
     "Kind": "kit module",
     "Area": "Surfaces and tracing",
     "Run": "`python -m kit.freshmap build`, `python -m kit.freshmap query`, `python -m kit.freshmap show`, `python -m kit.freshmap summarise`, `python -m kit.freshmap index`",
-    "Code": "`kit/freshmap.py`",
+    "Code": "`kit/freshmap.py`; `kit/stagereg_ext_freshmap.py` lists it as the `freshmap` stage option",
     "Tests": "`tests/test_freshmap.py`",
     "Needs": "Python 3.10 or newer with numpy, scipy, tifffile and numcodecs; the scroll's m7 surface prediction (public for many scrolls) and your meshes as tifxyz folders or tars",
     "Runs on": "CPU. Public PHerc0343, z 9,500 to 11,000 (432 chunks, one mesh): 50 s with 8 jobs on a 4-core cloud container (measured 2026-11-25). A whole scroll with about 4,000 meshes: about 25 minutes with 4 jobs, peak about 3 GB",
@@ -6868,7 +6872,7 @@
     "Writes": "`build`: `OUT/` (summary.json, grid.npz, occ-read.bits, occ-traced.bits, meshes.json, unrolled.png, side.png) and the mesh cache (default `OUT/cache`)",
     "Go-ahead": "Not needed (free CPU, geometry and a public prediction only)",
     "Released": "Public on `main` since 2026-11-25 (version 1.0), in the Scrolls kit entry of the README's \"Released tools\" section ([`releases.json`](../releases.json))",
-    "Checked": "2026-11-25 against commit `859fc14`"
+    "Checked": "2026-12-25 against commit `ebd8502`"
    },
    "page": "docs/tools/freshmap.md",
    "sections": [
@@ -6905,61 +6909,61 @@
     {
      "name": "Python API",
      "start_line": 182,
-     "end_line": 218,
+     "end_line": 219,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 219,
-     "end_line": 225,
+     "start_line": 220,
+     "end_line": 226,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 226,
-     "end_line": 256,
+     "start_line": 227,
+     "end_line": 257,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 257,
-     "end_line": 272,
+     "start_line": 258,
+     "end_line": 274,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 273,
-     "end_line": 278,
+     "start_line": 275,
+     "end_line": 280,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 279,
-     "end_line": 282,
+     "start_line": 281,
+     "end_line": 284,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 283,
-     "end_line": 292,
+     "start_line": 285,
+     "end_line": 294,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 293,
-     "end_line": 296,
+     "start_line": 295,
+     "end_line": 298,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 297,
-     "end_line": 300,
+     "start_line": 299,
+     "end_line": 303,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 301,
-     "end_line": 304,
+     "start_line": 304,
+     "end_line": 307,
      "applicable": true
     }
    ]
@@ -11275,13 +11279,13 @@
     {
      "name": "History",
      "start_line": 286,
-     "end_line": 295,
+     "end_line": 296,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 296,
-     "end_line": 302,
+     "start_line": 297,
+     "end_line": 303,
      "applicable": true
     }
    ]
@@ -25771,6 +25775,280 @@
    ]
   },
   {
+   "id": "vc3d-landmarks",
+   "name": "vc3d-landmarks",
+   "tagline": "check a cross-scan transform against its landmarks and the CT",
+   "summary": "`kit.vc3d_landmarks` checks an affine matrix that carries points between two scans of one scroll against the landmark pairs it was fitted to, against the chain it was derived from and, optionally, against the CT itself.",
+   "status": "Current",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [],
+   "imports": [
+    "from kit import vc3d_landmarks"
+   ],
+   "code": [
+    {
+     "path": "kit/vc3d_landmarks.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_vc3d_landmarks.py",
+    "tests/test_snap_support.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "ebd8502"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`vc3d-landmarks`",
+    "Status": "Current",
+    "Kind": "kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`from kit import vc3d_landmarks`",
+    "Code": "`kit/vc3d_landmarks.py`",
+    "Tests": "`tests/test_vc3d_landmarks.py`, `tests/test_snap_support.py` (`as_matrix`, `invert`)",
+    "Needs": "Python 3.10 or newer, standard library only. `image_check` also needs numpy and the two scans as `kit.vc3d_region.Volume` objects",
+    "Runs on": "Any CPU. The quick start takes well under a second. `image_check` was not timed on real scans for this page",
+    "Network": "None, except that `image_check` reads chunks of a `Volume` opened from an address",
+    "Writes": "Nothing",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since October 2026, with [finesnap](finesnap.md), which reads and inverts its `--matrix` through it; this page since 25 December 2026",
+    "Checked": "2026-12-25 against commit `ebd8502`"
+   },
+   "page": "docs/tools/vc3d-landmarks.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 33,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 34,
+     "end_line": 46,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 47,
+     "end_line": 79,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 80,
+     "end_line": 91,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 92,
+     "end_line": 127,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 128,
+     "end_line": 136,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 137,
+     "end_line": 157,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 158,
+     "end_line": 175,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 176,
+     "end_line": 184,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 185,
+     "end_line": 188,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 189,
+     "end_line": 198,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 199,
+     "end_line": 202,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 203,
+     "end_line": 206,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 207,
+     "end_line": 213,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "vc3d-orient",
+   "name": "vc3d-orient",
+   "tagline": "decide which way a surface's normal points against the scroll's center",
+   "summary": "`kit.vc3d_orient` votes, once per patch, on whether a tifxyz surface's grid normal points away from the scroll's center or toward it, so VC3D stacks its layers in the usual order, and reads umbilicus files in villa's formats.",
+   "status": "Current",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [],
+   "imports": [
+    "from kit import vc3d_orient"
+   ],
+   "code": [
+    {
+     "path": "kit/vc3d_orient.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_vc3d_orient.py",
+    "tests/test_snap_support.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "ebd8502"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`vc3d-orient`",
+    "Status": "Current",
+    "Kind": "kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`from kit import vc3d_orient`",
+    "Code": "`kit/vc3d_orient.py`",
+    "Tests": "`tests/test_vc3d_orient.py`, `tests/test_snap_support.py` (umbilicus files)",
+    "Needs": "Python 3.10 or newer, standard library only (it reads TIFFs with `kit/vc3d_io.py`). No numpy, no VC3D",
+    "Runs on": "Any CPU. A 600 x 600 grid, 90,000 sampled vertices, took 1.6 s (measured 2026-12-25, 4-core Intel Xeon 2.3 GHz cloud container, made-up arc)",
+    "Network": "None",
+    "Writes": "Nothing",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since October 2026, with [snap](snap.md), which reads umbilicus files through it; this page since 25 December 2026",
+    "Checked": "2026-12-25 against commit `ebd8502`"
+   },
+   "page": "docs/tools/vc3d-orient.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 43,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 44,
+     "end_line": 78,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 79,
+     "end_line": 89,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 90,
+     "end_line": 104,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 105,
+     "end_line": 113,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 114,
+     "end_line": 135,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 136,
+     "end_line": 153,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 154,
+     "end_line": 164,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 165,
+     "end_line": 168,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 169,
+     "end_line": 178,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 179,
+     "end_line": 182,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 183,
+     "end_line": 186,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 187,
+     "end_line": 194,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "vc3d-plugins",
    "name": "vc3d-plugins",
    "tagline": "run Scrolls and community tools from VC3D's Plugins menu",
@@ -25911,6 +26189,282 @@
      "name": "Related",
      "start_line": 182,
      "end_line": 186,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "vc3d-prep",
+   "name": "vc3d-prep",
+   "tagline": "check seeds, stray prediction and frames, and trim surfaces over empty CT",
+   "summary": "`kit.vc3d_prep` does from Python what a person does by eye around a VC3D trace: is a seed on the surface prediction and on papyrus, where does the prediction lie over empty CT, which frame does a mesh sit on a sheet in, and which parts of a surface lie outside the scan.",
+   "status": "Current",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [],
+   "imports": [
+    "from kit import vc3d_prep"
+   ],
+   "code": [
+    {
+     "path": "kit/vc3d_prep.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_vc3d_prep.py",
+    "tests/test_snap_support.py",
+    "tests/test_sampling_memory.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "ebd8502"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`vc3d-prep`",
+    "Status": "Current",
+    "Kind": "kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`from kit import vc3d_prep`",
+    "Code": "`kit/vc3d_prep.py`",
+    "Tests": "`tests/test_vc3d_prep.py`; `sample_nearest` also in `tests/test_snap_support.py` and `tests/test_sampling_memory.py`",
+    "Needs": "Python 3.10 or newer and numpy; numcodecs for blosc or zstd zarr chunks. No VC3D",
+    "Runs on": "Any CPU. The quick start (64-voxel made-up volumes) takes about 1 s (4-core Intel Xeon 2.3 GHz cloud container, 2026-12-25). Not measured on real volumes for this page",
+    "Network": "None for local volumes. A `Volume` opened from an `https://` or `s3://` address is read chunk by chunk",
+    "Writes": "Only `trim_over_zero` writes: a trimmed copy in its `out` folder, with a `trim_over_zero.json` that lists its files. It replaces only such a copy, with nothing added since; any other folder that is not empty is refused. The surface itself is never changed",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since October 2026, with [snap](snap.md), which reads predictions through `sample_nearest`; this page since 25 December 2026",
+    "Checked": "2026-12-25 against commit `ebd8502`"
+   },
+   "page": "docs/tools/vc3d-prep.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 34,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 35,
+     "end_line": 48,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 49,
+     "end_line": 91,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 92,
+     "end_line": 102,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 103,
+     "end_line": 121,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 122,
+     "end_line": 131,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 132,
+     "end_line": 170,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 171,
+     "end_line": 189,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 190,
+     "end_line": 198,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 199,
+     "end_line": 202,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 203,
+     "end_line": 212,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 213,
+     "end_line": 216,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 217,
+     "end_line": 221,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 222,
+     "end_line": 228,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "vc3d-seat",
+   "name": "vc3d-seat",
+   "tagline": "score whether a surface sits on a papyrus sheet",
+   "summary": "`kit.vc3d_seat` scores a stack of layers rendered along a surface for whether the surface sits on a papyrus sheet: a seated, unclear or not seated verdict, a ranking of candidate frames, and the exploratory S_local score.",
+   "status": "Current",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [],
+   "imports": [
+    "from kit import vc3d_seat"
+   ],
+   "code": [
+    {
+     "path": "kit/vc3d_seat.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_vc3d_seat.py",
+    "tests/test_vc3d_prep.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "ebd8502"
+   },
+   "license": "`sheet_contrast`, `probe_gap` and the seating score are ported from [axiosdevs/herculaneum-scroll-tools](https://github.com/axiosdevs/herculaneum-scroll-tools) (MIT; its files were no longer reachable on 25 December 2026, so the port cannot be compared with the original there): the notice is in the module's docstring and in [NOTICE](../../NOTICE). The rest is under this repository's [Apache License 2.0](../../LICENSE)",
+   "fields": {
+    "Id": "`vc3d-seat`",
+    "Status": "Current",
+    "Kind": "kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`from kit import vc3d_seat`",
+    "Code": "`kit/vc3d_seat.py`",
+    "Tests": "`tests/test_vc3d_seat.py`; `tests/test_vc3d_prep.py` runs it through `frame_score`",
+    "Needs": "Python 3.10 or newer, standard library only. A stack to score: VC3D's `vc_render_tifxyz` from villa, or any sampler of the CT along the surface's normals",
+    "Runs on": "Any CPU. A 61 x 192 x 192 uint8 stack: `seating` 0.03 s, `s_local` 0.05 s (measured 2026-12-25, 4-core Intel Xeon 2.3 GHz cloud container, made-up stack)",
+    "Network": "None",
+    "Writes": "Nothing",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` from the change that adds this page (25 December 2026); copies shipped earlier inside the AutoPipeline release branches",
+    "License": "`sheet_contrast`, `probe_gap` and the seating score are ported from [axiosdevs/herculaneum-scroll-tools](https://github.com/axiosdevs/herculaneum-scroll-tools) (MIT; its files were no longer reachable on 25 December 2026, so the port cannot be compared with the original there): the notice is in the module's docstring and in [NOTICE](../../NOTICE). The rest is under this repository's [Apache License 2.0](../../LICENSE)",
+    "Checked": "2026-12-25 against commit `ebd8502`"
+   },
+   "page": "docs/tools/vc3d-seat.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 23,
+     "end_line": 32,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 33,
+     "end_line": 45,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 46,
+     "end_line": 84,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 85,
+     "end_line": 95,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 96,
+     "end_line": 114,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 115,
+     "end_line": 123,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 124,
+     "end_line": 150,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 151,
+     "end_line": 162,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 163,
+     "end_line": 171,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 172,
+     "end_line": 175,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 176,
+     "end_line": 185,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 186,
+     "end_line": 189,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 190,
+     "end_line": 193,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 194,
+     "end_line": 200,
      "applicable": true
     }
    ]
