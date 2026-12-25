@@ -2,9 +2,9 @@
 <title>Drawn letters named correctly, percent</title>
 <rect width="1000" height="338" fill="#ffffff"/>
 <text x="386.0" y="55.0" text-anchor="end" fill="#161616" font-weight="400">Small thin letters (0.84 mm), clean sheet</text>
-<rect x="400.0" y="40.0" width="300.0" height="20.0" rx="2" fill="#1f66b8" fill-opacity="1.0"/>
-<rect x="700.0" y="40.0" width="10.0" height="20.0" rx="2" fill="#1f66b8" fill-opacity="0.45"/>
-<text x="724.0" y="55.0" text-anchor="start" fill="#161616" font-weight="600">60 to 62 percent</text>
+<rect x="400.0" y="40.0" width="240.0" height="20.0" rx="2" fill="#1f66b8" fill-opacity="1.0"/>
+<rect x="640.0" y="40.0" width="95.0" height="20.0" rx="2" fill="#1f66b8" fill-opacity="0.45"/>
+<text x="749.0" y="55.0" text-anchor="start" fill="#161616" font-weight="600">48 to 67 percent</text>
 <text x="386.0" y="103.0" text-anchor="end" fill="#161616" font-weight="400">The same on fibers</text>
 <rect x="400.0" y="88.0" width="95.0" height="20.0" rx="2" fill="#1f66b8" fill-opacity="1.0"/>
 <rect x="495.0" y="88.0" width="115.0" height="20.0" rx="2" fill="#1f66b8" fill-opacity="0.45"/>

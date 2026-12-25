@@ -80,7 +80,13 @@ need("full resolution, alt text", f"full resolution {full[0]} to {full[1]}, on a
 runs = M["full_resolution_fiber_runs_percent"]
 need("full resolution, runs", "{}, {} and {} percent".format(*runs))
 truth("full resolution range does not match its runs", [min(runs), max(runs)] == full_f)
-need("full resolution, mean", f"about {sum(runs) / len(runs):.0f} percent, which is chance")
+need("full resolution, mean", f"about {sum(runs) / len(runs):.0f} percent of the time, which is chance")
+place = M["letter_place_given_right_percent"]
+at = "package engine, real size, full resolution, pen 0.19 mm, "
+need("place given, abstract", f"it reached {place[at + 'fibers']} percent")
+need("place given, text", f"named {place[at + 'fibers']} percent right on fibers and {place[at + 'clean sheet']} percent on a clean sheet")
+trio_p, trio_0 = place["three-scroll engine, quarter resolution"], place["three-scroll engine, quarter resolution, no ink"]
+need("place given, three-scroll engine", "{} to {} percent, against {} to {} percent on sheets without ink".format(*trio_p, *trio_0))
 need("three-scroll engine", f"{trio[0]} to {trio[1]} percent on a clean sheet and {trio_f[0]} to {trio_f[1]} on fibers")
 
 g = M["fragment"]
@@ -95,6 +101,10 @@ need("fragment, range", "95 percent range is {} to {}".format(*b["ci95"]))
 need("fragment, corrected bound", f"the lower bound is {b['lower_bound_corrected']}")
 need("fragment, validity", f"engine {g['validity_check']['needed']:.2f}, and it gave {g['validity_check']['got']}")
 truth("the validity check did pass, but the text says it failed", g["validity_check"]["got"] < g["validity_check"]["needed"])
+second = g["second_measure_same_tile_package_engine"]
+need("fragment, second measure", "({}, 95 percent range {} to {})".format(second["auc"], *second["range_95"]))
+need("fragment, thin ink, best engine", f"The best engine gave {g['planted_thin_ink_best_engine_auc']}, just under the mark")
+need("fragment, bright ink, other engine", f"another engine saw it at full resolution ({g['planted_bright_ink_other_engine_full_resolution_auc']})")
 need("fragment, letters", f"for {s['letters']} whole letters, the package's engine was right in {s['right']} of {s['answers']} answers")
 need("fragment, perfect ink", "named {} to {} of 17 letters right".format(*g["perfect_thin_ink_right_of_17"]))
 need("fragment, wide ink", f"at most {g['perfect_wide_ink_right_of_17_at_most']} of 17")
