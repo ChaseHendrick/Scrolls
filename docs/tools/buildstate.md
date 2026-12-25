@@ -12,7 +12,7 @@ Records each finished unit of a long build (tiles, rows, shards) with hashed out
 | Code | `kit/buildstate.py`, `kit/cli.py` (`build_parser`) |
 | Tests | `tests/test_buildstate.py` |
 | Needs | Python 3.10 or newer; standard library only |
-| Runs on | Inside your build, on Linux or macOS; not tried on Windows |
+| Runs on | Inside your build, on Linux; not tried on macOS or Windows |
 | Network | None |
 | Writes | The state folder, which must be new, empty or this build's own: `build.json`, `units/KEY.json`, the units' outputs and a merged file |
 | Go-ahead | Not needed |

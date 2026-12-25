@@ -338,7 +338,7 @@ def restore(key_dir, local_dir, say=_say):
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 os.replace(stage / rel, dst)
             read.append(shard.name)
-        except (OSError, EOFError, tarfile.TarError, ValueError) as exc:
+        except (OSError, EOFError, OverflowError, tarfile.TarError, ValueError) as exc:  # Overflow: a damaged timestamp
             corrupt.append(shard.name)
             say(f"skipped shard {shard.name}: {type(exc).__name__}: {exc}")
         finally:
@@ -398,8 +398,9 @@ def _write_key_file(key_dir, info):
 def save(key_dir, local_dir, restored=None, compact_at=COMPACT_AT, key_info=None, say=_say):
     """Write the cache files that are new since restore (restored is restore()'s result) as one shard named by
     their contents: tar in $TMPDIR, copy to a .part name in key_dir, rename. A shard of the same name already there
-    is left as it is, unless restore() found it corrupt. A writer that read compact_at shards or more writes every file instead and then removes the
-    shards it read (never ones written since by others). key_info, a dict, is written once as key_dir/key.json.
+    is left as it is, unless restore() found it corrupt. A writer that read compact_at shards or more, and still has
+    every file restore() gave it, writes every file instead and then removes the shards it read (never ones written
+    since by others). key_info, a dict, is written once as key_dir/key.json.
     When the new shard cannot be seen in the store afterwards at its full size, saved is False; before any shard is
     removed the new one is also read back and checked against its name. Never raises for a store error; returns {saved, reason, ...}."""
     t0, local_dir, key_dir = time.time(), Path(local_dir), Path(key_dir)
@@ -410,7 +411,7 @@ def save(key_dir, local_dir, restored=None, compact_at=COMPACT_AT, key_info=None
         say(f"{key_dir.name}: nothing new to save")
         return {"saved": False, "reason": "no new entries", "new_files": 0}
     read = restored.get("read") or []
-    compact = len(read) >= compact_at
+    compact = len(read) >= compact_at and all(r in now for r in base)       # else entries the command deleted would go
     rels = sorted(now) if compact else new
     tmp, existed, renamed = None, False, None
     try:
@@ -444,7 +445,7 @@ def save(key_dir, local_dir, restored=None, compact_at=COMPACT_AT, key_info=None
         landed = final.stat().st_size == size
     if landed and compact:                                      # the old shards go next, so read the new one back
         landed = False
-        with (contextlib.suppress(OSError, EOFError, ValueError, tarfile.TarError),
+        with (contextlib.suppress(OSError, EOFError, OverflowError, ValueError, tarfile.TarError),
               tempfile.TemporaryDirectory(prefix="compilecache-check-", dir=os.environ.get("TMPDIR")) as stage):
             _unpack(final, Path(stage))
             landed = True

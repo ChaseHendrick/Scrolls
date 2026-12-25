@@ -251,6 +251,63 @@ class Store(Base):
         self.assertFalse(any(p.name.startswith(".stage-") for p in local.iterdir()))
         self.assertTrue(any("skipped shard" in m for m in msgs))
 
+    @staticmethod
+    def damage_timestamp(shard):
+        """The point of the first timestamp becomes an 'e' (1766700000e125), a number far too large for a file."""
+        data = bytearray(shard.read_bytes())
+        data[data.index(b".", data.index(b" mtime="))] = ord("e")
+        shard.write_bytes(bytes(data))
+
+    def test_a_damaged_timestamp_is_a_corrupt_shard_in_restore(self):
+        self.job("good", {"inductor/good": "good"})
+        src = self.tmp / "src"
+        put(src, "inductor/e", "entry")
+        os.utime(src / "inductor/e", (1766700000.125, 1766700000.125))
+        bad = self.key_dir / f"shard-{C.content_digest(src, ['inductor/e'])}.tar"
+        C._tar(src, ["inductor/e"], bad)
+        self.damage_timestamp(bad)
+        (self.tmp / "stage").mkdir()
+        with self.assertRaises(OverflowError):                       # the damage is the one this test is about
+            C._unpack(bad, self.tmp / "stage")
+        r = C.restore(self.key_dir, self.tmp / "l", say=QUIET)
+        self.assertEqual((r["corrupt"], r["shards"], sorted(r["manifest"])), ([bad.name], 1, ["inductor/good"]))
+
+    def test_a_damaged_timestamp_in_the_compacted_shard_keeps_the_old_ones(self):
+        for i in range(3):
+            self.job(f"w{i}", {f"inductor/e{i}": str(i)})
+        old = sorted(p.name for p, _, _ in C.list_shards(self.key_dir))
+        local = self.tmp / "c"
+        r = C.restore(self.key_dir, local, say=QUIET)
+        put(local, "inductor/new", "new")
+        for rel in C.scan(local):
+            os.utime(local / rel, (1766700000.125, 1766700000.125))
+        place = C._place
+
+        def damaged(src, final):
+            out = place(src, final)
+            self.damage_timestamp(Path(final))
+            return out
+
+        with mock.patch.object(C, "_place", damaged):
+            s = C.save(self.key_dir, local, r, compact_at=3, say=QUIET)
+        self.assertEqual((s["saved"], s["removed"]), (False, []))
+        self.assertTrue(all((self.key_dir / x).is_file() for x in old))
+
+    def test_entries_the_command_deleted_stay_in_the_store(self):
+        """With a restored file gone, compaction would drop it from the store with the old shards."""
+        for i in range(3):
+            self.job(f"w{i}", {f"inductor/e{i}": str(i)})
+        old = sorted(p.name for p, _, _ in C.list_shards(self.key_dir))
+        local = self.tmp / "c"
+        r = C.restore(self.key_dir, local, say=QUIET)
+        (local / "inductor/e1").unlink()
+        put(local, "inductor/new", "new")
+        s = C.save(self.key_dir, local, r, compact_at=3, say=QUIET)
+        self.assertEqual((s["saved"], s["compacted"], s["removed"], s["files"]), (True, False, [], 1))
+        self.assertTrue(all((self.key_dir / x).is_file() for x in old))
+        after = C.restore(self.key_dir, self.tmp / "after", say=QUIET)
+        self.assertEqual(sorted(after["manifest"]), ["inductor/e0", "inductor/e1", "inductor/e2", "inductor/new"])
+
     def test_unsafe_members_refused(self):
         evil = self.tmp / "evil.tar"
         with tarfile.open(evil, "w") as tf:

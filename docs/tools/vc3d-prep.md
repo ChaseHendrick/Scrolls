@@ -212,7 +212,7 @@ The quick start took about 1 s on a 4-core Intel Xeon 2.3 GHz cloud container (2
 
 ## Tests
 
-`python3 -m unittest tests.test_vc3d_prep -v`: 14 tests on made-up 64-voxel volumes: seeds on, off and outside the prediction, papyrus, air and no contrast, the horizon classes, phantom cells at two levels and the refusals, frames that seat and that do not, normals, trimming and what trimming refuses to replace. Not covered: real CT, remote volumes, or the horizon thresholds.
+`python3 -m unittest tests.test_vc3d_prep -v`: 15 tests on made-up 64-voxel volumes: seeds on, off and outside the prediction, papyrus, air and no contrast, the horizon classes, phantom cells at two levels and the refusals, frames that seat and that do not, normals, trimming and what trimming refuses to replace. Not covered: real CT, remote volumes, or the horizon thresholds.
 
 ## History
 

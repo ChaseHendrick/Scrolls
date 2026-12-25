@@ -238,7 +238,7 @@ A watched folder that `measure` cannot read counts as 0 bytes.
 | `not an S3 bucket URL: URL` | `listing` reads S3 listings only | Give the bucket's S3 URL |
 | `URL has no .zarray (zarr v2 only)` | Not a zarr v2 level | Give the level's URL, ending in `/0` |
 | `URL: does not end in a level's name, such as /0` | The URL ends in `..` or another name that is no plain folder name | Give the level's URL |
-| `URL/.zarray: not JSON (...)`, `URL/.zarray: not a JSON object`, `URL/.zarray: shape is not three whole numbers of 0 or more: ...` or `URL/.zattrs: multiscales does not list levels with a path` | The volume's header has another form than an OME-Zarr v2 volume's | Check the URL |
+| `URL/.zarray: not JSON (...)`, `URL/.zarray: not a JSON object`, `URL/.zarray: shape is not three whole numbers of 0 or more: ...`, `URL/.zarray: chunks is not three whole numbers of 1 or more: ...` or `URL/.zattrs: multiscales does not list levels with a path` | The volume's header has another form than an OME-Zarr v2 volume's | Check the URL |
 | `URL/.zarray: dimension_separator 'S' is neither '.' nor '/'` | The level's header would put chunks at an unsafe path; nothing was written | Do not use that volume |
 | `URL/.zattrs names a level outside the volume or by an unsafe path: 'NAME'` | The volume's header holds an unsafe path; nothing was written | Do not use that volume |
 | `URL: no answer after N attempts` | No try succeeded | Run it again; check the network |

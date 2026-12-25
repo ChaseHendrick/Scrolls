@@ -12,7 +12,7 @@
 | Code | `kit/zio.py`, `kit/cli.py` (`build_parser`) |
 | Tests | `tests/test_zio.py` |
 | Needs | Python 3.10 or newer; `zstandard` for .zst (tested with 0.26.0), else `--codec xz` (standard library); numpy for `save_npy` and `load_npy`; tifffile and imagecodecs for `retiff`; numcodecs for `zarr_compressor()`; git for `unpacked` |
-| Runs on | Any CPU, on Linux or macOS; not tried on Windows |
+| Runs on | Any CPU, on Linux; not tried on macOS or Windows |
 | Network | None |
 | Writes | `pack`: `FILE.zst` and `FILE.zst.json` beside each packed file, then removes `FILE` (unless `--keep`). `unpack`: `FILE`, then removes the `.zst` and row it made (unless `--keep`). `retiff`: replaces a TIFF with a smaller one that has the same pixels. `save_npy`: `PATH.zst` and `PATH.zst.json`. `load_npy(..., mmap_mode=...)` of a packed file: one decompressed copy under `KIT_ZIO_CACHE`. `cat`, `verify`, `scan`, `unpacked`: nothing |
 | Go-ahead | Not needed: it works on local files |
