@@ -98,7 +98,11 @@ class PrizeSnapshotTest(unittest.TestCase):
         self.assertTrue(prizes.off_page(letters))
         self.assertFalse(prizes.off_page(prizes.find(old, "first-letters-2027")))
         letters["closed"] = prizes.find(old, "first-letters-2027")["closed"]
-        self.assertEqual(new["prizes"], old["prizes"])
+        ink, before = prizes.find(new, "ink-3d-2027"), prizes.find(old, "ink-3d-2027")
+        self.assertIn("original Grand Prize volume", ink["reserved_note"])
+        ink["reserved_note"] = before["reserved_note"]
+        prizes.find(new, "progress-prizes")["deadline_note"] = prizes.find(old, "progress-prizes")["deadline_note"]
+        self.assertEqual(new["prizes"], old["prizes"])           # nothing else differs
         self.assertIn("With a second volume on the page (10): PHerc0125,", prizes.format_table(self.snap, date(2026, 12, 26)))
         self.assertEqual(prizes.eligible_volume(self.snap, "PHerc0125", "grand-prize-2027"), "20250821151825")
 

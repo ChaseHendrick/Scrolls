@@ -5,7 +5,9 @@
 Changes on 25 Dec 2026, read on the page (the villa files above are those of 22 Dec and do not hold them):
 
 - **A second volume for ten Grand Prize scrolls**, reconstructed on 23 December 2026: PHerc0125, 0191, 0211, 0257, 0268, 0358, 0813, 1203, 1218 and 1447. The ids are in the snapshot (`other_volumes`).
+- **3D Ink Detection Prize, which volume counts.** A method may use any volume listed for a scroll. Evaluation is on the highest-z third of the original volume, the one listed first. The same physical region is reserved in every reconstruction, even where its z coordinates differ. See [its section](#3d-ink-detection-prize).
 - **First Letters is off the page**, closed since 24 December.
+- **Discord:** the page read on 26 December no longer says that you must be registered there.
 
 Change on 24 Dec 2026:
 
@@ -48,17 +50,17 @@ Key conditions (paraphrased; read the original):
 - Pipeline integrated in [VC3D](https://github.com/ScrollPrize/villa/tree/main/volume-cartographer), fully automated with at most 8 documented hours of human input.
 - Training datasets published under CC BY-NC 4.0, including every pseudo-labeling stage; seeds fixed and reported; experiment tracking (for example Weights & Biases) public.
 - Docker image to reproduce; false-positive mitigation; held-out validation on public ground truth.
-- Registered on the Discord at submission. No public disclosure before the official announcement.
+- No public disclosure before the official announcement.
 
 The organizers suggest a team: one person on whole-scroll segmentation (start with the [spiral fitting tutorial](https://scrollprize.org/tutorial_spiral)), one on ink detection.
 
 ## 3D Ink Detection Prize
 
-$150,000 for the best method that detects ink directly in the 3D CT volume, without a segmentation. Key conditions (paraphrased from the [page](https://scrollprize.org/prizes#3d-ink-detection-prize), read 22 Dec 2026; read the original):
+$150,000 for the best method that detects ink directly in the 3D CT volume, without a segmentation. Key conditions (paraphrased from the [page](https://scrollprize.org/prizes#3d-ink-detection-prize), read 26 Dec 2026; read the original):
 
 - At inference the method takes one crop of at most 2.5 mm per side (256^3 voxels at 9 µm is fine) and predicts ink in it, using only that crop: no segmentation, mesh or outside information, except an umbilicus file (the scroll center on each z slice), which is allowed as an extra input. Training may use larger patches. Intermediate predictions (surfaces, fibers) from the same crop are allowed, and so is simple blending of overlapping crops.
 - The same weights and settings run on every evaluation scroll; no per-scroll tuning. Since #2857 a method may combine several models or non-learned steps.
-- Evaluation is on the highest-z third of each 8 to 9 µm Grand Prize volume, plus any other scan of the same region. No data from those regions may be used for training in any form, nor any model trained on them; the exceptions are the DINOVOL checkpoints released on Hugging Face (#2836) and the [ATLAS-15k dataset](https://huggingface.co/datasets/Qualzz20/ATLAS-15k) (revision `fabd0c5`), only its patches outside those regions.
+- A method may use any volume listed for a scroll. Evaluation is on the highest-z third of each original 8 to 9 µm Grand Prize volume (listed first). In another reconstruction, use the same physical region, even if its z coordinates differ. No data from those regions, in any scan or reconstruction at any resolution, may be used for training in any form, nor any model trained on them; the exceptions are the DINOVOL checkpoints released on Hugging Face (#2836) and the [ATLAS-15k dataset](https://huggingface.co/datasets/Qualzz20/ATLAS-15k) (revision `fabd0c5`), only its patches outside those regions.
 - The page names [reader-v3](https://github.com/DomRusso2/reader-v3), [reader-v4](https://github.com/DomRusso2/reader-v4), [ink_9um](https://huggingface.co/scrollprize/ink_9um) and the [m7 surface model](https://huggingface.co/scrollprize/surface_m7_nnunet) as allowed, and weights pretrained on non-scroll data too.
 - A winning method is expected to show legible text in at least 5 reserved regions, each with at least ten consecutive letters on one line or across two lines. Among those, the most readable text wins; ink well localized to one sheet is strongly favored.
 - Submit code, weights, an inference script for a volume or z range, instructions, a write-up and every training region with coordinates. Code, weights and training data must be public under an open license by the deadline; non-commercial licenses such as CC BY-NC 4.0 are fine.
@@ -139,7 +141,7 @@ Read **24 October 2026** from [scrollprize.org/prizes](https://scrollprize.org/p
 | Under what license must datasets go out? | "Any dataset created or used to train ML models must be published publicly, under a CC-BY-NC 4.0 license." | 2027 Grand Prize |
 | Must my code be open when I submit? | "It does not have to be open source at the time of submission, but you have to make it open source under a permissive license to accept the prize." | Terms and Conditions |
 | Can I post my result before it is judged? | "Do not make your discovery public until winning the prize is officially announced." and, for First Letters, "As with the Grand Prize, you must not make your discovery public until the prize is officially announced." | Grand Prize, First Letters, Title |
-| Must I be on the Discord? | "To qualify, you must have registered on the Vesuvius Challenge Discord at the time of the submission." The First Letters and Title sections do not repeat it: Not stated for them; ask the organizers. | 2027 Grand Prize |
+| Must I be on the Discord? | "To qualify, you must have registered on the Vesuvius Challenge Discord at the time of the submission." (24 October; the page read on 26 December 2026 no longer says it.) The First Letters and Title sections do not repeat it: Not stated for them; ask the organizers. | 2027 Grand Prize |
 | Two teams qualify: who wins? | "In case there are multiple teams that submit qualifying results, the team that submitted first will win (independent of how long our assessment takes)." | 2027 Grand Prize |
 | How long until I hear back? | "We will acknowledge having received your submission within a week." | 2027 Grand Prize |
 | One Progress Prize form or many? | "If you make multiple small contributions in a month, for example improvements to tooling, please bundle them into a single submission. More substantial contributions (new methods, models or datasets) should each be submitted separately, unless they are closely coupled." (read 2026-11-11; [#2450](https://github.com/ScrollPrize/villa/pull/2450) replaced the earlier example, several bugfix PRs on the villa monorepo) | Progress Prizes |
