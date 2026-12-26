@@ -165,7 +165,7 @@ Prints one line per voting plane (unless `--quiet`), then a JSON summary. The `-
 | `could not read...:` after about 30 seconds | The host refused a chunk (403) or could not be reached, five times. A refused chunk is never read as empty | Check the network and the URL, then run again; with `--cache`, planes already read are kept |
 | `slicechains: no surface prediction at...(no.../.zarray)` | The URL or path is wrong | Check it against the volume's `representations/predictions/surfaces/` folder |
 | `slicechains: the store holds no chunk of any of the...planes, so there is nothing to call; check --m7, --line and --z-edges` | The planes lie outside the volume, or a local copy has no chunks there | Check the three inputs |
-| `the center line lies outside the volume at z...` | The line belongs to another volume or scale | Use the line of this volume, in level-0 voxels |
+| `the center line lies outside the volume at z...(y..., x...); check that it belongs to it` | The line belongs to another volume or scale | Use the line of this volume, in level-0 voxels |
 | a high `chunks_missing` | Blank parts of the scan, or a local copy that is not complete: the two look the same | Compare with the URL's own count |
 
 ## How it works
