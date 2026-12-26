@@ -127,7 +127,7 @@ def prize_scrolls(data_dir=None):
     table = {}
     for prize in snapshot.get("prizes", []):
         for entry in prize.get("eligible") or []:
-            for key in (entry.get("scroll"), entry.get("volume")):
+            for key in (entry.get("scroll"), entry.get("volume"), *(entry.get("other_volumes") or [])):
                 if key and key != "any":
                     table.setdefault(normalize_scroll(key), []).append(prize["id"])
     return table, snapshot.get("checked")
