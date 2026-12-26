@@ -170,11 +170,13 @@ def run(zarr_path, model_path, out_path, box, window, variant, stride=96, batch=
             pr = pr.cpu().numpy()[:, 0]
         for p, (y, xx) in zip(pr, pend_pos):
             if resume:
-                band["acc"][:, xx - c0:xx - c0 + PATCH] += p * wmap
-                band["w"][:, xx - c0:xx - c0 + PATCH] += wmap
+                w = min(PATCH, W - (xx - c0))
+                band["acc"][:, xx - c0:xx - c0 + w] += (p * wmap)[:, :w]
+                band["w"][:, xx - c0:xx - c0 + w] += wmap[:, :w]
             else:
-                acc[y - r0:y - r0 + PATCH, xx - c0:xx - c0 + PATCH] += p * wmap
-                wsum[y - r0:y - r0 + PATCH, xx - c0:xx - c0 + PATCH] += wmap
+                h, w = min(PATCH, H - (y - r0)), min(PATCH, W - (xx - c0))
+                acc[y - r0:y - r0 + h, xx - c0:xx - c0 + w] += (p * wmap)[:h, :w]
+                wsum[y - r0:y - r0 + h, xx - c0:xx - c0 + w] += wmap[:h, :w]
         n_run += len(pend_x)
         if fail_after_patches and n_run >= fail_after_patches:
             raise RuntimeError("simulated kill (fail_after_patches)")
@@ -194,7 +196,7 @@ def run(zarr_path, model_path, out_path, box, window, variant, stride=96, batch=
             band["acc"] = np.zeros((PATCH, W), np.float32)
             band["w"] = np.zeros((PATCH, W), np.float32)
             run0, skip0 = n_run, n_skip
-        strip = np.asarray(arr[:, y:y + PATCH, c0:c1])[order]  # (depth, 128, W)
+        strip = np.asarray(arr[:, y:y + PATCH, c0:max(c1, c0 + PATCH)])[order]  # (depth, 128, W or 128)
         for xx in xs:
             k += 1
             p = strip[:, :, xx - c0:xx - c0 + PATCH]
@@ -231,8 +233,9 @@ def run(zarr_path, model_path, out_path, box, window, variant, stride=96, batch=
         n_run = n_skip = 0
         for row, y in enumerate(ys):
             with np.load(row_file(row)) as d:
-                acc[y - r0:y - r0 + PATCH] += d["acc"]
-                wsum[y - r0:y - r0 + PATCH] += d["w"]
+                h = min(PATCH, H - (y - r0))
+                acc[y - r0:y - r0 + h] += d["acc"][:h]
+                wsum[y - r0:y - r0 + h] += d["w"][:h]
                 n_run += int(d["n_run"])
                 n_skip += int(d["n_skip"])
     out = np.zeros((H, W), np.uint8)
