@@ -1,0 +1,47 @@
+{
+  "schema": "scrolls-media/1",
+  "name": "side-by-side",
+  "label": "Real data render",
+  "alt": "Three columns for one mesh. The plane and cylinder grids have black jump marks along their edges and orange patches of wrong step length; mesh2tifxyz's grid has almost no jumps, some orange at its right edge and a few round holes. In the cut below, the first two grids leap between layers and the third follows them.",
+  "caption": "Real data render: the organizers' mesh of PHercMANBp winding w1 made into a tifxyz grid by a plane projection, a cylinder projection and mesh2tifxyz. Surface shape only: no CT, no labels, no ink. Vesuvius Challenge open data, CC BY-NC 4.0.",
+  "license": "CC BY-NC 4.0",
+  "release_id": null,
+  "data": {
+    "scan": "PHercMANBp",
+    "segment": "20251217233843-w1_20251217233843496",
+    "volume": "20251216152116",
+    "voxel_size": "2.399 um",
+    "labels": "none",
+    "credit": "Vesuvius Challenge open data, CC BY-NC 4.0"
+  },
+  "sources": [
+    "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHercMANBp/segments/20251217233843-w1_20251217233843496/mesh/intermediate/20251217233843-w1_20251217233843496_original.obj"
+  ],
+  "outputs": [
+    {
+      "file": "side-by-side.png",
+      "bytes": 240528,
+      "sha256": "c58fa66dc9717fdb44fe088214d0aa542257f347c2d718ba3aee0f89dad73b93",
+      "width": 1918,
+      "height": 1376,
+      "kind": "still",
+      "format": "png"
+    }
+  ],
+  "inputs": [
+    {
+      "file": "20251217233843-w1_20251217233843496_original.obj",
+      "sha256": "51529ed79710e2c6ee6ce61dce1204de33337777463c3a0701b0508d01bba8f8"
+    }
+  ],
+  "made": "2026-12-25",
+  "tool": {
+    "scripts": [
+      "common.py",
+      "mesh2tifxyz_compare.py"
+    ],
+    "scripts_sha256": "d446b74311094b89615ffb23705ca9f08ecb9eab9b7c4a3926ee099c156e722d",
+    "base_commit": "847d6855a179c43bea87c5fcd4f0b5ecf0a41842"
+  },
+  "command": "python scripts/media/mesh2tifxyz_compare.py MESH.obj docs/assets/mesh2tifxyz/side-by-side.png"
+}

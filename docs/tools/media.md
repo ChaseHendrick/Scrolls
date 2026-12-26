@@ -321,6 +321,16 @@ The six charts of the [rented GPU guide](../compute/rented-gpus.md), SVGs with n
 | `data` | required | The charts' numbers (JSON) |
 | `out_dir` | required | The folder for the SVGs; each sidecar `NAME.json` goes beside its SVG |
 
+### `python scripts/media/mesh2tifxyz_compare.py`
+
+Draws the side by side picture of the [mesh2tifxyz](mesh2tifxyz.md) page (one mesh gridded by a plane, a cylinder and the tool) and its sidecar. Needs numpy, scipy and matplotlib; the mesh's address is in the sidecar's `sources`.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `mesh` | required | the OBJ mesh, in voxels: PHercMANBp's winding w1, whose name is written on the picture |
+| `out` | required | the PNG to write; the sidecar goes beside it as `.json` |
+| `--step` | `20` | grid step in voxels of surface |
+
 ### `python scripts/media/relwind_chart.py`
 
 The two charts of the [winding-phase hints note](../logs/2026-10-25-winding-phase-hints.md), SVGs with no raster in them, each with a sidecar, from `docs/logs/2026-10-25-winding-phase-hints/data.json`: the exact share of hand-traced point pairs per seed and arm with the shifted-ladder control, and how pairs one winding apart were placed. Standard library only.
@@ -433,6 +443,7 @@ The sidecar (`common.write_sidecar`, schema `scrolls-media/1`):
 | `long dash in the chart text` | `barrier_chart.py`'s or `labelsnap_chart.py`'s data holds U+2014 or U+2013 | Rewrite the text without long dashes |
 | `NAME: long dash in the text` | A title, caption or label in `auc_figures.py` holds U+2014 or U+2013 | Rewrite that text without long dashes |
 | `NAME: the figure embeds a raster picture` | An `auc_figures.py` figure would carry an image inside the SVG | Draw it with vector shapes; public SVGs may not embed rasters |
+| `the plane map doubles no node on this mesh: nothing to compare at a cut` | `mesh2tifxyz_compare.py` picks its cut where the plane projection puts two layers on one node, and this mesh has none | Use a mesh with folds or turns |
 | `the chart holds a long dash or a raster picture` | The table `winddir_chart.py` read holds U+2014 or U+2013, or the SVG embeds an image | Rewrite the text; draw from shapes only |
 | `the chart embeds a raster picture` | The written SVG links or embeds a raster image | Draw it from shapes only |
 | `snap_media.py: refused under the public media rule: ...`, exit code 2 | `snap_media.py real` on a prize-eligible scroll or held-out labels, or any Model output aimed at `docs/assets/` | Use a scan on no prize list and an output folder outside `docs/assets/` |
@@ -548,6 +559,7 @@ Peak memory of a hero render was 1,687 MB (maximum resident set, the earlier len
 - 2026-10-18: after review of `c33e159`, the guards check sources and clips, not only labels (`common.input_guard`, `--meta` required under `docs/assets/`, no raw frames there, panels always a Synthetic demo), and `tests/test_repo.py` allows only Concept illustration and Synthetic demo there and requires a sidecar for every file. The heroes were remade with the reference's warm key light, low cameras and diagonal subjects, fibrous papyrus, spiral cross-sections and cards with a solid text band; the Scroll Text Reader hero no longer draws letters, boxes or bars, and StrokeNet's hero is withdrawn until its rework. The AutoPipeline clip was recaptured at 12 fps from the first stage with a pointer (`cursor`, `point`, `tap`, `glide`, `scrollto`, wall-clock `frames`), the umbilicus sweep redrawn in the scanner's fixed frame, and `encode.py` gained `--dither` and `--made-with`.
 - 2026-10-18: the public media rule ([`docs/media/README.md`](../media/README.md), set on Chase's delegation) replaced "only Concept illustrations and Synthetic demos": `common.write_guard` now also allows a Real data render of a public scan that is not prize-eligible and shows no held-out labels (`real_data_problems`, `prize_scrolls`, `eligible_prizes`), `common.size_guard` and `encode.py` hold every file there to 1920 px and 4 MB, `common.public_problems` checks every committed sidecar, `common.media_size` reads MP4 sizes too, the credit became "Vesuvius Challenge open data, CC BY-NC 4.0", `data.labels` is required and `data.segment` optional, and `hero.py` checks the rule before importing Pillow. The audit found every existing file conforming.
 - 2026-12-19: added `auc_figures.py` for the [auc](auc.md) page's seven figures.
+- 2026-12-25: added `mesh2tifxyz_compare.py` for the [mesh2tifxyz](mesh2tifxyz.md) page (on top of `2e09039`).
 - 2026-12-21: added `winddir_chart.py` for the [winddir](winddir.md) page (on top of `6cf5899`).
 - 2026-10-29: added `labelsnap_demo.py` and `labelsnap_chart.py` for the [labelsnap](labelsnap.md) and [finesnap](finesnap.md) pages.
 - 2026-10-28: added `barrier_demo.py` and `barrier_chart.py` for the contact barrier's page (`6bf0b4a`).

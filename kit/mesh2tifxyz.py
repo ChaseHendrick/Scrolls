@@ -51,7 +51,9 @@ ARAP_ITERS = 80
 SHELL_SHARE = 0.5
 SHELL_THICKNESS = 12.0
 FLIP_SHARE = 0.005
-TINY_FLIPS = 1e-4
+TINY_FLIPS = 1e-3    # a map with at most this share of its faces flipped may be ranked by stretch
+MAX_OVERLAP = 0.02   # and only when at most this share of its grid nodes is covered twice: such nodes become holes
+GOOD_ENERGY = 5e-3   # a flip-free map at or under this ARAP energy ends the search
 
 
 class MeshError(Exception):
@@ -943,7 +945,16 @@ def arap(ops, UV, iters=ARAP_ITERS, tol=1e-5, log=None):
                "steps": hist[:5] + (["..."] if len(hist) > 5 else [])}
 
 
-def parameterize(V, F, m_real, center, init="auto", iters=ARAP_ITERS, log=print):
+def overlap_share(V, F, UV, step=DEFAULT_STEP):
+    """Share of the grid nodes a map covers that two faces cover at different places of the sheet."""
+    try:
+        _, _, info = rasterize(V, F, UV, step)
+    except MeshError:                 # a map too large to grid cannot be the good one
+        return 1.0
+    return info["contested"] / max(info["contested"] + info["filled"], 1)
+
+
+def parameterize(V, F, m_real, center, init="auto", iters=ARAP_ITERS, log=print, step=DEFAULT_STEP):
     """UV (n, 2) in voxels of surface for the disk mesh (V, F), and a record."""
     np = _np()
     ops = Ops(V, F, m_real)
@@ -998,12 +1009,15 @@ def parameterize(V, F, m_real, center, init="auto", iters=ARAP_ITERS, log=print)
         ar["seconds"] = _r(time.time() - t0, 2)
         ar["start"] = name
         tried.append(ar)
-        # a handful of flipped faces (under 1 in 10,000) only empties the few nodes they cover: rank by energy
-        key = (ar["flipped_end"] > TINY_FLIPS * int(ops.real.sum()), ar["energy_end"], ar["flipped_end"])
+        # Flips alone do not show a map that lies over itself, and each node it covers twice is a hole in the
+        # grid. So rank by energy only maps with few flips and little overlap.
+        ar["overlap"] = _r(overlap_share(V, F[ops.real], UVa, step), 5)
+        good = ar["flipped_end"] <= TINY_FLIPS * int(ops.real.sum()) and ar["overlap"] <= MAX_OVERLAP
+        key = (not good, ar["energy_end"], ar["flipped_end"])
         if best is None or key < best[0]:
             best = (key, name, UVa)
-        if ar["flipped_end"] == 0:
-            break
+        if good and ar["flipped_end"] == 0 and ar["energy_end"] <= GOOD_ENERGY:
+            break                          # a clean, nearly isometric map: the second start cannot add much
     rec["arap_runs"] = tried
     rec["start"] = best[1]
     UV = best[2]
@@ -1283,7 +1297,7 @@ def convert_mesh(V, F, step=DEFAULT_STEP, center=None, side="auto", keep="larges
     Vd, Fd, m_real, src, drec = make_disk(V, F, center, log)
     rec["disk"] = drec
     try:
-        UV, prec = parameterize(Vd, Fd, m_real, center, init=init, iters=iters, log=log)
+        UV, prec = parameterize(Vd, Fd, m_real, center, init=init, iters=iters, log=log, step=step)
     except (RuntimeError, np.linalg.LinAlgError) as exc:
         raise MeshError("the unwrap failed (%s)" % exc) from exc
     rec["param"] = prec
