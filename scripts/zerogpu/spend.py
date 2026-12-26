@@ -22,7 +22,9 @@ quota left: every block must fit above the floor at the learned rate (the --rate
 run itself measured), and ZeroGPU must admit the call, which it does only while about 1.5 times the ask (one
 attach plus each block's --est-s estimate) is left. Every block is one ledger.jsonl row (z0, y0, x0, n, batch,
 wall_s and quota_before plus the block's own meta fields); a failed batch writes one batch_error row and its
-blocks stay to do; a rerun skips every block the ledger already covers, errored blocks included. The run stops
+blocks stay to do; a rerun skips every block the ledger already covers, errored blocks included. A block that the
+answer leaves out, or calls done without a whole file of its own in the zip, is lost: it is written in a "lost" row, sent once
+more at the end, and after a second loss left for a rerun, and the run then does not end as complete. The run stops
 at the floor, at the first quota refusal, after three failed batch calls in a row, or when the quota cannot be
 read (None, never a guess). --upload REPO uploads the run folder to that dataset repo with huggingface_hub's
 upload_folder; the private original refuses a bucket that is not private because ours must stay private, and
@@ -44,6 +46,7 @@ import shutil
 import sys
 import time
 import zipfile
+import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -53,6 +56,7 @@ ATTACH_S = 20.0            # one GPU attach per /blocks call, as our Space's dur
 ADMIT = 1.5                # ZeroGPU admits a call only while about 1.5 times its ask is left
 RATE_CAP_S = 120.0         # the learned per-block rate never rises past this
 MAX_CALL_FAILS = 3         # stop after this many batch calls in a row fail
+MAX_TRIES = 2              # a block whose result is lost is sent this many times in one run
 RESET_PAD_S = 90.0         # wake this long past the reset time, so the quota is really refreshed
 DEFAULT_MIN_CT = 0.02      # a block spec with no min_ct is sent with this
 QUOTA_TEXT = re.compile(r"exceeded your .{0,40}quota|gpu quota|zerogpu quota|quota exceeded|quota exhausted", re.I)
@@ -188,20 +192,119 @@ def done_keys(led):
     return done
 
 
+def block_key(b):
+    """(z0, y0, x0, n) of a block spec or of the Space's answer about it."""
+    return b["z0"], b["y0"], b["x0"], b["n"]
+
+
+def file_owners(led):
+    """({file name: block key} of the blocks a ledger calls done with a file, the blocks whose name a later one took)."""
+    owners, taken = {}, []
+    if os.path.exists(led):
+        with open(led) as fh:
+            rows = [json.loads(line) for line in fh]
+        for d in rows:
+            if "z0" in d and isinstance(d.get("file"), str) and d["file"]:
+                if owners.get(d["file"], block_key(d)) != block_key(d):
+                    taken.append(owners[d["file"]])
+                owners[d["file"]] = block_key(d)
+    return owners, taken
+
+
+def read_answers(meta_text):
+    """{block key: its entry} of the Space's meta json. An entry that names no block is left out, and of two entries for
+    one block a done one is kept. Raises when the text holds no list of blocks."""
+    answers = {}
+    entries = json.loads(meta_text)["blocks"]
+    if not isinstance(entries, list):
+        raise ValueError("the answer's blocks are no list")
+    for st in entries:
+        try:
+            key = block_key(st)
+            if key not in answers or (st.get("status") == "done" and answers[key].get("status") != "done"):
+                answers[key] = st
+        except (AttributeError, KeyError, TypeError):
+            continue
+    return answers
+
+
+def save_files(zfile, answers, blocks_dir, owners):
+    """Save the file of every done block. Returns ({block key: name in blocks_dir}, OSError or None): a block whose file
+    is not in the zip, is damaged or is named by two blocks is not in the dict. `owners` ({name: block key}) holds the
+    names taken by earlier blocks and is updated; a name taken by another block gets the block's place in front."""
+    names, saved = {}, {}
+    for key, st in answers.items():
+        if st.get("status") == "done" and isinstance(st.get("file"), str) and st["file"]:
+            names.setdefault(st["file"], []).append(key)
+    if not names:
+        return saved, None
+    try:
+        zf = zipfile.ZipFile(zfile)
+    except (zipfile.BadZipFile, OSError, TypeError, AttributeError):        # no zip, or none that can be read
+        return saved, None
+    with zf:
+        for member, keys in names.items():
+            name = re.split(r"[/\\]", member)[-1]
+            if len(keys) > 1 or name in ("", ".", ".."):
+                continue
+            if owners.get(name, keys[0]) != keys[0]:
+                name = "z{}_y{}_x{}_n{}_".format(*keys[0]) + name
+            part = Path(blocks_dir) / (name + ".part")
+            try:
+                data = zf.open(member)
+            except (KeyError, zipfile.BadZipFile, NotImplementedError, RuntimeError):
+                continue
+            try:
+                with data as src, open(part, "wb") as dst:
+                    shutil.copyfileobj(src, dst)
+                os.replace(part, Path(blocks_dir) / name)
+            except (zipfile.BadZipFile, zlib.error, EOFError):       # this file is damaged; the others may be whole
+                part.unlink(missing_ok=True)
+                continue
+            except OSError as e:
+                return saved, e
+            saved[keys[0]] = name
+            owners[name] = keys[0]
+    return saved, None
+
+
 def spend_window(jobs, run_dir, *, floor_s, max_batch, rate_s, est_s, api=None, client=None,
                  attach_s=ATTACH_S, admit=ADMIT, read_quota=None, say=print):
     """Call /blocks in batches sized to the quota left until the list is done, the floor is reached, the quota
     becomes unreadable or the calls keep failing. One ledger.jsonl row per block (plus the block's own meta
-    fields) and one row per failed batch. Returns the summary dict."""
+    fields), one row per failed batch and one "lost" row per batch with blocks that came back without a result.
+    Returns the summary dict."""
     read_quota = read_quota or DEFAULT_READ_QUOTA
     blocks_dir = Path(run_dir) / "blocks"
     blocks_dir.mkdir(parents=True, exist_ok=True)
     led = Path(run_dir) / "ledger.jsonl"
     done = done_keys(str(led))
-    todo = [b for b in jobs if (b["z0"], b["y0"], b["x0"], b["n"]) not in done]
-    summary = {"planned": len(jobs), "todo": len(todo), "done": 0, "air": 0, "error": 0, "batches": 0,
+    owners, taken = file_owners(str(led))
+    gone = taken + [key for name, key in owners.items() if not (blocks_dir / name).is_file()]
+    if gone:
+        say(f"{len(gone)} blocks are done in {led} but {blocks_dir} does not hold their files, first {gone[0]}; if you did "
+            "not move them, delete their rows to compute them again")
+    todo, tries = [], {}
+    for b in jobs:
+        if block_key(b) not in done and block_key(b) not in tries:          # a block listed twice is sent once
+            todo.append(b)
+            tries[block_key(b)] = 0
+    summary = {"planned": len(jobs), "todo": len(todo), "done": 0, "air": 0, "error": 0, "lost": 0, "batches": 0,
                "quota_spent_s": 0.0, "quota_left_s": None, "rate_s": float(rate_s), "stopped": None}
     fails = 0
+
+    def learn(before, n, raise_only=False):
+        """The quota seconds used since `before`, or None; counts them, and sets the rate from `n` blocks."""
+        q2 = read_quota(api)
+        if q2 is None:
+            return None
+        used = max(0.0, before - float(q2["remaining"]))
+        summary["quota_left_s"] = round(float(q2["remaining"]), 1)
+        summary["quota_spent_s"] = round(summary["quota_spent_s"] + used, 1)
+        rate = min(RATE_CAP_S, max(est_s, used / n))
+        summary["rate_s"] = max(summary["rate_s"], rate) if raise_only else rate
+        return used
+
     while todo:
         q = read_quota(api)
         if q is None:
@@ -224,13 +327,16 @@ def spend_window(jobs, run_dir, *, floor_s, max_batch, rate_s, est_s, api=None, 
         t0 = time.time()
         try:
             zpath, meta_text = client.predict(specs, api_name="/blocks")
+            answers = read_answers(meta_text)
+            zfile = zpath["path"] if isinstance(zpath, dict) else zpath
         except Exception as e:
             msg = f"{type(e).__name__}: {e}"[:400]
             with open(led, "a") as fh:
                 fh.write(json.dumps({"batch_error": msg, "n_blocks": len(batch),
-                                     "blocks": [[b["z0"], b["y0"], b["x0"], b["n"]] for b in batch],
+                                     "blocks": [block_key(b) for b in batch],
                                      "quota_before": remaining}) + "\n")
-            todo = batch + todo          # the call failed whole, so its blocks ran nothing and stay to do
+            todo = batch + todo          # no result was kept, so its blocks stay to do
+            learn(remaining, len(batch), raise_only=True)
             fails += 1
             if QUOTA_TEXT.search(msg):
                 summary["stopped"] = f"quota refusal: {msg[:200]}"
@@ -242,42 +348,50 @@ def spend_window(jobs, run_dir, *, floor_s, max_batch, rate_s, est_s, api=None, 
             continue
         fails = 0
         wall = round(time.time() - t0, 1)
-        meta = json.loads(meta_text)
-        zfile = zpath if isinstance(zpath, str) else zpath["path"]
-        with zipfile.ZipFile(zfile) as zf:
-            names = set(zf.namelist())
-            for st in meta.get("blocks", []):
-                if st.get("file") and st["file"] in names:
-                    with zf.open(st["file"]) as src, open(blocks_dir / st["file"], "wb") as dst:
-                        shutil.copyfileobj(src, dst)
-        q2 = read_quota(api)
-        used = None if q2 is None else max(0.0, remaining - float(q2["remaining"]))
+        saved, disk = save_files(zfile, answers, blocks_dir, owners)
         summary["batches"] += 1
-        for st in meta.get("blocks", []):
+        lost = []
+        for b in batch:
+            st = answers.get(block_key(b))
+            tries[block_key(b)] += 1
+            if st is None or (st.get("status") == "done" and st.get("file") and block_key(b) not in saved):
+                lost.append(b)
+                continue
             rec = {"z0": st["z0"], "y0": st["y0"], "x0": st["x0"], "n": st["n"], "batch": len(batch),
                    "wall_s": wall, "quota_before": remaining}
             if st.get("status") == "done":
                 rec.update({kk: vv for kk, vv in st.items() if kk != "status"})
+                if st.get("file"):
+                    rec["file"] = saved[block_key(b)]
                 if st.get("skipped"):
                     summary["air"] += 1
                 else:
                     summary["done"] += 1
             else:
-                rec["error"] = (st.get("error") or "error")[:300]
+                rec["error"] = str(st.get("error") or "error")[:300]
                 summary["error"] += 1
                 say("error block", (st["z0"], st["y0"], st["x0"], st["n"]), rec["error"][:160])
             with open(led, "a") as fh:
                 fh.write(json.dumps(rec) + "\n")
-        ran = sum(1 for st in meta.get("blocks", []) if st.get("status") == "done" and not st.get("skipped"))
-        if q2 is not None:
-            summary["quota_left_s"] = round(float(q2["remaining"]), 1)
-            if used is not None and used > 0:
-                summary["quota_spent_s"] = round(summary["quota_spent_s"] + used, 1)
-            if ran and used is not None:
-                summary["rate_s"] = min(RATE_CAP_S, max(est_s, used / ran))
+        if lost:
+            again = [b for b in lost if tries[block_key(b)] < MAX_TRIES]
+            todo += again
+            summary["lost"] += len(lost) - len(again)
+            with open(led, "a") as fh:
+                fh.write(json.dumps({"lost": [block_key(b) for b in lost], "again": len(again), "batch": len(batch),
+                                     "wall_s": wall, "quota_before": remaining}) + "\n")
+            say(f"{len(lost)} blocks came back without a result, first {block_key(lost[0])}; {len(again)} go again")
+        ran = sum(1 for st in answers.values() if st.get("status") == "done" and not st.get("skipped"))
+        used = learn(remaining, ran or len(batch), raise_only=not ran)     # empty blocks say nothing of a full one
         say(f"batch {summary['batches']}: {len(batch)} blocks, {ran} run, wall {wall} s, quota used "
             f"{used if used is None else round(used, 1)} s, left {summary['quota_left_s']} s, "
             f"rate {summary['rate_s']:.1f} s per block, {len(todo)} to go")
+        if disk is not None:                                  # more calls would lose their results too
+            summary["lost"] += sum(1 for b in lost if tries[block_key(b)] < MAX_TRIES)
+            summary["stopped"] = f"a file cannot be saved: {disk}"
+            break
+    if summary["lost"] and not summary["stopped"]:
+        summary["stopped"] = f"{summary['lost']} blocks have no result after {MAX_TRIES} tries; a rerun sends them again"
     return summary
 
 
@@ -300,7 +414,7 @@ def upload_run(run_dir, run_name=None, *, api=None, repo, prefix="jobs/zerogpu-s
 def handoff_text(summary, space, run_name, floor_s):
     """One paragraph to paste into a log or a handoff: what ran, what it cost, where it stopped."""
     return (f"{summary['planned']} blocks on {space}, run {run_name}: {summary['done']} done, "
-            f"{summary['air']} air-skipped, {summary['error']} errored, "
+            f"{summary['air']} air-skipped, {summary['error']} errored, {summary['lost']} without a result, "
             f"{summary['quota_spent_s']:.0f} s of ZeroGPU across {summary['batches']} batched /blocks calls, "
             f"{summary.get('quota_left_s')} s left at floor {floor_s:g} s; stopped: "
             f"{summary['stopped'] or 'block list complete'}. Whatever the Space computed is its own model "

@@ -585,25 +585,46 @@ def _tri(a, b, c):
     return 0.5 * (x[0] * x[0] + x[1] * x[1] + x[2] * x[2]) ** 0.5
 
 
-def grid_area(xs, ys, zs, h, w):
-    """Area (in the coordinates' units squared) of a row-major h x w grid of points, over every quad whose four
-    corners are valid (VC3D marks invalid points with -1), as two triangles per quad."""
-    def ok(i):
-        return xs[i] != -1 and ys[i] != -1 and zs[i] != -1
+def surface_points(xs, ys, zs, mask=None):
+    """One bool per point: whether it lies on the surface. As VC3D's loader decides (docs/tools/meshqa.md): not where a
+    coordinate is -1, where z is 0 or less, or where `mask` (one bool per point) is false; and never where a coordinate
+    is not finite, because such a point has no place."""
+    return [x != -1 and y != -1 and z != -1 and z > 0 and math.isfinite(x + y + z) and (mask is None or bool(mask[i]))
+            for i, (x, y, z) in enumerate(zip(xs, ys, zs))]
 
+
+def grid_area(xs, ys, zs, h, w, mask=None):
+    """Area (in the coordinates' units squared) of a row-major h x w grid of points, over every quad whose four
+    corners are surface_points, as two triangles per quad."""
+    ok = surface_points(xs, ys, zs, mask)
     area, quads = 0.0, 0
     for r in range(h - 1):
         for c in range(w - 1):
             i, j, k, m = r * w + c, r * w + c + 1, (r + 1) * w + c, (r + 1) * w + c + 1
-            if ok(i) and ok(j) and ok(k) and ok(m):
+            if ok[i] and ok[j] and ok[k] and ok[m]:
                 p = [(xs[n], ys[n], zs[n]) for n in (i, j, k, m)]
                 area += _tri(p[0], p[1], p[3]) + _tri(p[0], p[3], p[2])
                 quads += 1
     return area, quads
 
 
+def _mask_points(path, h, w):
+    """(one bool per point or None, what was done) for a mask.tif: a point stays when every mask pixel over it is 255
+    or more. A mask whose size is no whole multiple of the grid is ignored, as in VC3D."""
+    from . import vc3d_io
+    if not path.is_file():
+        return None, "none"
+    m = vc3d_io.read_tiff(path)
+    sy, sx = m.h // max(1, h), m.w // max(1, w)
+    if not sy or not sx or m.h != h * sy or m.w != w * sx:
+        return None, f"ignored: {m.h} x {m.w} pixels do not fit the grid of {h} x {w}"
+    return [all(m.data[(r * sy + i) * m.w + c * sx + j] >= 255 for i in range(sy) for j in range(sx))
+            for r in range(h) for c in range(w)], "applied"
+
+
 def tifxyz_area(path, voxel_um):
-    """Area of a tifxyz mesh (x.tif, y.tif, z.tif in voxels) in voxels squared and in cm2."""
+    """Area of a tifxyz mesh (x.tif, y.tif, z.tif in voxels, and mask.tif if there is one) in voxels squared and in
+    cm2."""
     from . import vc3d_io
     path = Path(path)
     r = {a: vc3d_io.read_tiff(path / f"{a}.tif") for a in "xyz"}
@@ -611,11 +632,13 @@ def tifxyz_area(path, voxel_um):
     if (r["y"].h, r["y"].w) != (h, w) or (r["z"].h, r["z"].w) != (h, w):
         raise StreamBenchError(f"{path}: x, y and z grids differ in shape")
     xs, ys, zs = (list(r[a].data) for a in "xyz")
-    area, quads = grid_area(xs, ys, zs, h, w)
-    valid = sum(1 for i in range(h * w) if xs[i] != -1 and ys[i] != -1 and zs[i] != -1)
+    mask, said = _mask_points(path / "mask.tif", h, w)
+    area, quads = grid_area(xs, ys, zs, h, w, mask)
+    if not math.isfinite(area):
+        raise StreamBenchError(f"{path}: the area is no finite number; a coordinate is far too large")
     cm = float(voxel_um) * 1e-4
-    return {"grid": [h, w], "points_valid": valid, "quads": quads, "area_vox2": round(area, 3),
-            "voxel_um": float(voxel_um), "area_cm2": round(area * cm * cm, 6)}
+    return {"grid": [h, w], "points_valid": sum(surface_points(xs, ys, zs, mask)), "mask": said, "quads": quads,
+            "area_vox2": round(area, 3), "voxel_um": float(voxel_um), "area_cm2": round(area * cm * cm, 6)}
 
 
 # ---------------------------------------------------------------- ratios

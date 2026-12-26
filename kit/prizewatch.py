@@ -5,8 +5,8 @@
 One GET of https://scrollprize.org/prizes. From the page text it takes the dollar amounts, the long dates ("June
 25th, 2027") and the 14-digit volume ids, and compares them with the snapshot kit uses (kit/prizes.py SNAPSHOT):
 every deadline, prize total, per-scroll amount and tier in the snapshot must appear on the page, every eligible
-volume in the snapshot must appear on it, every volume id on the page must be in the snapshot, and no snapshot
-deadline may have passed. With --state (the routine passes work/routines/prize-page.json, git-ignored) it also says
+volume in the snapshot (other_volumes too) must appear on it, every volume id on the page must be in the snapshot, and
+no snapshot deadline may have passed. A closed prize that has left the page (closed.off_page) is expected nowhere on it. With --state (the routine passes work/routines/prize-page.json, git-ignored) it also says
 what appeared or disappeared on the page since the last run.
 
 Exit 0 when the page and the snapshot agree and nothing changed; 3 when an agent should re-read the page, then add
@@ -75,6 +75,8 @@ def snapshot_expectations(snapshot):
     """What the snapshot says the page shows: [(prize id, kind, value)]."""
     out = []
     for p in snapshot["prizes"]:
+        if prizes.off_page(p):
+            continue
         pid = p["id"]
         if p.get("deadline"):
             out.append((pid, "date", datetime.fromisoformat(p["deadline"]).date().isoformat()))
@@ -89,6 +91,7 @@ def snapshot_expectations(snapshot):
         for e in p.get("eligible") or []:
             if VOLUME.fullmatch(str(e.get("volume", ""))):
                 out.append((pid, "volume", e["volume"]))
+            out += [(pid, "volume", v) for v in e.get("other_volumes") or []]
     return out
 
 
@@ -100,11 +103,11 @@ def compare(snapshot, seen, now):
         if value not in found[kind]:
             shown = f"{value:,} USD" if kind == "amount" else value
             problems.append(f"{pid}: the snapshot's {kind} {shown} is not on the page")
-    listed = {e.get("volume") for p in snapshot["prizes"] for e in p.get("eligible") or []}
+    listed = {value for _, kind, value in snapshot_expectations(snapshot) if kind == "volume"}
     for v in sorted(found["volume"] - listed):
         problems.append(f"the page names volume {v}, which the snapshot does not list (newly eligible?)")
     for p in snapshot["prizes"]:
-        if p.get("deadline") and datetime.fromisoformat(p["deadline"]) < now:
+        if p.get("deadline") and not prizes.off_page(p) and datetime.fromisoformat(p["deadline"]) < now:
             problems.append(f"{p['id']}: the snapshot's deadline {prizes.deadline_date(p).isoformat()} has passed; "
                             "the page should name the next one")
     return problems
