@@ -56,8 +56,11 @@ def read(path, missing_ok=False):
     """Bytes of a local path or an http(s) URL; None for a missing one (HTTP 404) when missing_ok. A refusal (403) is not
     a missing file: it is tried again like any other failure and then raises RuntimeError."""
     if not re.match(r'https?://', path):
-        if missing_ok and not os.path.exists(path): return None
-        with open(path, 'rb') as f: return f.read()
+        try:
+            with open(path.removeprefix('file://'), 'rb') as f: return f.read()
+        except FileNotFoundError:  # any other failure to read is not a missing file
+            if missing_ok: return None
+            raise
     err = None
     for k in range(5):
         try:
@@ -90,6 +93,8 @@ def read_plane(url, line, z, level=LEV, scale=2 ** LEV, meta=None):
     x0 = max(0, int((cx - R_L0) / scale) // ch[2]); x1 = min((sh[2] - 1) // ch[2], int((cx + R_L0) / scale) // ch[2])
     y0 = max(0, int((cy - R_L0) / scale) // ch[1]); y1 = min((sh[1] - 1) // ch[1], int((cy + R_L0) / scale) // ch[1])
     cl = [(j, i) for j in range(y0, y1 + 1) for i in range(x0, x1 + 1)]
+    if not cl:
+        raise SystemExit(f'the center line lies outside the volume at z {z} (y {cy:.0f}, x {cx:.0f}); check that it belongs to it')
     def get(c):
         b = read(f'{url}/{level}/' + sep.join(map(str, (cz, *c))), missing_ok=True)
         return None if b is None else np.frombuffer(codec.decode(b) if codec else b, np.uint8).reshape(ch)[oz].copy()
@@ -270,9 +275,11 @@ def main():
             d = np.load(f); img, o, c, n_ch, n_miss = d['img'], d['origin'], d['centre'], int(d['chunks']), int(d['missing'])
         else:
             img, o, c, n_ch, n_miss = read_plane(a.m7, line, z)
-            if f:  # under another name first, so that a stopped run leaves no half file to be read later
-                np.savez_compressed(f + '.part.npz', img=img, origin=o, centre=c, lev=LEV, chunks=n_ch, missing=n_miss)
-                os.replace(f + '.part.npz', f)
+            # a local copy may still be filled up, so its plane is kept only when whole
+            if f and (n_miss == 0 or re.match(r'https?://', a.m7)):
+                part = f'{f}.{os.getpid()}.part.npz'  # another name first: a stopped run leaves no half file to be read later
+                np.savez_compressed(part, img=img, origin=o, centre=c, lev=LEV, chunks=n_ch, missing=n_miss)
+                os.replace(part, f)
         cx, cy = c[0] / s - o[0], c[1] / s - o[1]
         if a.mirror: img, cx = img[:, ::-1], img.shape[1] - 1 - cx
         ch = plane_chains(img, cx, cy, a.pitch / s)

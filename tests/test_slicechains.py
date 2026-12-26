@@ -126,7 +126,8 @@ class Reading(unittest.TestCase):
         return json.loads(out.read_text())
 
     def test_a_shared_cache_does_not_give_one_scroll_the_planes_of_another(self):
-        cache = ("--cache", str(self.dir / "cache" / "new"))                # the folder does not exist yet
+        (self.dir / "cache").mkdir()
+        cache = ("--cache", str(self.dir / "cache"))
         a, b = self.store("a", "CW"), self.store("b", "ACW")
         self.assertEqual(self.go(a, "a", *cache)["call"], "CW")
         self.assertEqual(self.go(b, "b", *cache)["call"], "ACW")
@@ -136,6 +137,28 @@ class Reading(unittest.TestCase):
         self.line("a", 900, 900)
         self.go(a, "a", *cache)
         self.assertNotEqual(Handler.asked, [])                              # a corrected center line is not ignored
+
+    def test_a_new_cache_folder_is_made_and_a_partial_local_copy_is_not_kept_in_it(self):
+        self.store("a", "CW")
+        cache, lost = self.dir / "new" / "cache", self.dir / "a" / "1" / "0" / "0" / "0"
+        whole = lost.read_bytes()
+        lost.unlink()
+        self.assertEqual(self.go(self.dir / "a", "a", "--cache", str(cache))["chunks_missing"], 2)
+        self.assertEqual(list(cache.iterdir()), [])
+        lost.write_bytes(whole)                                             # the download is finished later
+        self.assertEqual(self.go(self.dir / "a", "a", "--cache", str(cache))["chunks_missing"], 0)
+        self.assertEqual(len(list(cache.iterdir())), 2)
+
+    def test_an_unreadable_file_and_a_line_outside_the_volume_stop_the_run(self):
+        self.store("a", "CW")
+        with mock.patch("builtins.open", side_effect=PermissionError(13, "no")), self.assertRaises(PermissionError):
+            self.mod.read("/some/chunk", missing_ok=True)
+        with self.assertRaises(OSError):
+            self.mod.read(str(self.dir / "a" / "1"), missing_ok=True)       # a folder where a chunk should be
+        self.assertTrue(self.mod.read(f"file://{self.dir}/a/1/.zarray"))
+        self.line("a", 90000, 90000)
+        with self.assertRaisesRegex(SystemExit, "outside the volume"):
+            self.go(self.dir / "a", "a")
 
     def test_a_refused_chunk_stops_the_run_and_is_not_cached(self):
         url, cache = self.store("a", "CW"), self.dir / "cache"

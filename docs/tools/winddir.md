@@ -166,6 +166,7 @@ The last line of standard output and the `--out` file hold `call` (`CW`, `ACW` o
 | `winddir: no public surface prediction and center line listed for...; give --m7 and --line` | the row has no inputs | give `--m7` and `--line` |
 | `winddir: the center line and --z-max leave no planes to read` | `--z-max` is below the center line's start | raise `--z-max`, or check that the line is in this volume |
 | `could not read...:` | the host failed or refused (403) five times; a refused chunk is never read as empty | check that your network lets the data host through, then run it again |
+| `the center line lies outside the volume at z...` | the line belongs to another volume or scale | use the line of this volume, in level-0 voxels |
 | `winddir: the store holds no chunk of any of the...planes, so there is nothing to call; check that the center line belongs to this volume` | the planes lie outside the volume, or a local copy has no chunks there | check both inputs |
 | `"call": "abstain"` with a high `chunks_missing` | a local copy that is not complete: a missing chunk is read as empty | compare with the count from the URL |
 | `give --scroll, or both --m7 and --line` | too few inputs, or both kinds | use one of the two forms |
