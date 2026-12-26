@@ -13148,7 +13148,7 @@
     "Run": "`python scripts/lasagnetta/preview.py --checkpoint release --ct CT --region Z0 Z1 Y0 Y1 X0 X1 --out DIR --name NAME [--self-check] [--tile 320 576 576]`, `python scripts/lasagnetta/selfcheck.py --checkpoint release --ct CT [--exit-code]`, `python scripts/lasagnetta/lite.py --ct CT --region Z0 Z1 Y0 Y1 X0 X1 --out DIR --name NAME [--build release|w24] [--device auto] [--precision auto] [--unit 768]`; in Python, `preview.load`, `preview.run`, `selfcheck.check`",
     "Code": "`scripts/lasagnetta/preview.py` (`run`, the streaming `FieldWriter`, and `resolve`, which fetches the release), `scripts/lasagnetta/selfcheck.py` (the self-check), `scripts/lasagnetta/lasnet.py` (the student nets and the averaging recipe), `scripts/lasagnetta/teacher.py` (villa's net in process), `scripts/lasagnetta/lgcommon.py` (zarr reading and the agreement metrics), `scripts/lasagnetta/lite.py` (Lasagnetta Lite: units, resume, devices and precision). Weights: [SharpMeow/lasagnetta](https://huggingface.co/SharpMeow/lasagnetta)",
     "Tests": "`tests/test_lasagnetta.py`, `tests/test_lasagnetta_lite.py`",
-    "Needs": "Python 3.10 or newer, `torch` (2.x), `numpy`, `numcodecs` (blosc chunks), `huggingface_hub` (to fetch the weights and villa's checkpoint). The self-check also needs a [villa](https://github.com/ScrollPrize/villa) checkout's `lasagna/` folder and its Python dependencies (`LASAGNETTA_VILLA`)",
+    "Needs": "Python 3.12 or newer for the install below, because the versions it pins need it; `torch` (2.x), `numpy`, `numcodecs` (blosc chunks), `huggingface_hub` (to fetch the weights and villa's checkpoint). The self-check also needs a [villa](https://github.com/ScrollPrize/villa) checkout's `lasagna/` folder and its Python dependencies (`LASAGNETTA_VILLA`)",
     "Runs on": "A CUDA GPU (bf16) or CPU. RTX Pro 6000, a 1024 x 2048 x 2048 region of PHerc0800 staged on local disk (27 Oct 2026): 44.9 s end to end, or 35.2 s with `--tile 320 576 576`, against 234.2 s for villa `predict3d` on the same GPU and region (0.1.0: 58.2 s). 4-core cloud CPU: a 512^3 region of PHerc0139 in 988 s at batch 1, 5.4 GB peak memory (25 Oct 2026). Self-check: about 50 s per volume on the RTX Pro 6000",
     "Network": "`huggingface.co` (the weights with `--checkpoint release`, villa's checkpoint `scrollprize/lasagna` for the self-check) and `vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` when `--ct` is an `s3://` path",
     "Writes": "`DIR/NAME.lasagna.json`, `DIR/NAME_{cos,grad_mag,nx,ny}.ome.zarr`, `DIR/preview.json`; with `--self-check`, `DIR/selfcheck.json`; the weights in `~/.cache/lasagnetta`; `selfcheck.py --out FILE` writes FILE",
@@ -13247,13 +13247,13 @@
     {
      "name": "History",
      "start_line": 282,
-     "end_line": 289,
+     "end_line": 290,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 290,
-     "end_line": 293,
+     "start_line": 291,
+     "end_line": 294,
      "applicable": true
     }
    ]
@@ -27237,7 +27237,7 @@
     "Run": "`python scripts/vc3d/torchscript_infer.py ZARR MODEL.pt OUT.npy --box R0,R1,C0,C1 [--slices 1,22] [--variant f|r|s] [--device cpu|cuda|mps] [--dtype fp32|bf16|fp16] [--resume]`; in Python, `torchscript_infer.run`",
     "Code": "`scripts/vc3d/torchscript_infer.py`",
     "Tests": "`tests/test_torchscript_infer_resume.py`",
-    "Needs": "Python 3.10 or newer, numpy, zarr (3.x), and torch with TorchScript: torch 2.15 or older, since torch 2.16 removed `torch.jit` (`requirements-lite.txt` pins 2.15.0). A TorchScript export of an ink checkpoint whose `meta.json` extra file names its `input_depth`",
+    "Needs": "Python 3.12 or newer for the install below, because the versions it pins need it; numpy, zarr (3.x), and torch with TorchScript: torch 2.15 or older, since torch 2.16 removed `torch.jit` (`requirements-lite.txt` pins 2.15.0). A TorchScript export of an ink checkpoint whose `meta.json` extra file names its `input_depth`",
     "Runs on": "CPU, CUDA or Apple MPS. Speed and memory with a real ink checkpoint: not measured here",
     "Network": "None (the surface volume and the model are local files)",
     "Writes": "`OUT.npy` (the map) and `OUT.npy.json` (settings and counts); while it runs, `OUT.npy.acc.sum.npy` and `OUT.npy.acc.w.npy` (memory-mapped blend sums), and with `--resume` the folder `OUT.npy.rows/`; all three are removed when the map is written",
@@ -27328,13 +27328,13 @@
     {
      "name": "History",
      "start_line": 146,
-     "end_line": 150,
+     "end_line": 151,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 151,
-     "end_line": 153,
+     "start_line": 152,
+     "end_line": 154,
      "applicable": true
     }
    ]

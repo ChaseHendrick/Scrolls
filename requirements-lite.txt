@@ -3,6 +3,8 @@
 #
 #   python3 -m pip install -r requirements-lite.txt
 #
+# It needs Python 3.12 or newer: numpy, scipy, zarr and numcodecs at these versions ask for it.
+#
 # CPU-only machines (no NVIDIA GPU) take the smaller CPU wheel of torch first:
 #
 #   python3 -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
