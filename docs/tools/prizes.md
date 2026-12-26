@@ -9,7 +9,7 @@
 | Kind | kit command, kit module |
 | Area | Planning and prizes |
 | Run | `python -m kit prizes`, `from kit import prizes` |
-| Code | `kit/prizes.py`, `kit/data/prizes-2026-12-24.json`, `kit/data/prizes-2026-12-22.json`, `kit/data/prizes-2026-12-06.json`, `kit/data/prizes-2026-11-11.json`, `kit/data/prizes-2026-11-03.json`, `kit/data/prizes-2026-10-11.json`, `kit/data/prizes-2026-10-06.json`, `kit/cli.py` (`cmd_prizes`) |
+| Code | `kit/prizes.py`, `kit/data/prizes-2026-12-25.json`, `kit/data/prizes-2026-12-24.json`, `kit/data/prizes-2026-12-22.json`, `kit/data/prizes-2026-12-06.json`, `kit/data/prizes-2026-11-11.json`, `kit/data/prizes-2026-11-03.json`, `kit/data/prizes-2026-10-11.json`, `kit/data/prizes-2026-10-06.json`, `kit/cli.py` (`cmd_prizes`) |
 | Tests | `tests/test_kit.py`, `tests/test_packaging.py`, `tests/test_cli_parser_cache.py` |
 | Needs | Python 3.10 or newer, standard library only (json, datetime, pathlib) |
 | Runs on | Any machine. 0.31 to 0.56 s per call for the table and 0.45 to 0.60 s for `--json`, almost all of it Python start-up and importing `kit.cli` (5 runs each, measured 2026-10-16, 4-core Xeon cloud container) |
@@ -88,7 +88,7 @@ It worked when the exit code is 0 and the first line names the snapshot date. On
 ## Checks and controls
 
 - **The live page is the control.** The snapshot is right only while it matches https://scrollprize.org/prizes. On 2026-11-11 this page's author fetched the live page: the Grand Prize section links only its Submission Form (https://forms.gle/wvNK7DkNKuRKjHJdA) and no email, the Progress Prizes line says "The next deadline is 11:59pm Pacific, November 30th, 2026!", and the eligible lists match villa's `prizeEligibility.json` at `f0e4410` volume for volume; `python -m kit.prizewatch` said the page agrees with the snapshot (13 amounts, dates 2026-11-30 and 2027-06-25, 21 volume ids).
-- **The tests pin the snapshot's arithmetic and counts** (`PrizeSnapshotTest`): the Grand Prize tiers add up to $1,000,000, First Letters per-scroll money times the maximum equals its total, there are 13 Grand Prize and 16 First Letters volumes, the six awarded scrolls are out of First Letters, the 3D prize reserves a third of every Grand Prize volume and PHerc1447 is only in the Grand Prize, every eligible zarr name starts with its volume id, and every voxel size is 8.64 or 9.362 um. They also check that First Letters prints as closed from the 24 December file and with its days left from the 22 December file, and that the two files differ in nothing else but a check date. A snapshot edited without updating the tests fails them.
+- **The tests pin the snapshot's arithmetic and counts** (`PrizeSnapshotTest`): the Grand Prize tiers add up to $1,000,000, First Letters per-scroll money times the maximum equals its total, there are 13 Grand Prize and 16 First Letters volumes, the six awarded scrolls are out of First Letters, the 3D prize reserves a third of every Grand Prize volume and PHerc1447 is only in the Grand Prize, every eligible zarr name starts with its volume id, and every voxel size is 8.64 or 9.362 um. They also check that First Letters prints as closed from the 24 December file and with its days left from the 22 December file, and that the two files differ in nothing else but a check date; and that the 25 December file adds only the second volumes, the 3D prize's words on which volume counts and the note that First Letters is off the page. A snapshot edited without updating the tests fails them.
 - **A stale deadline shows itself.** After a deadline, its line reads `deadline passed N days ago; re-check` instead of a count (for example `python -m kit prizes --today 2026-11-02` for the Progress Prizes line).
 
 Claim label: Sourced fact, for the amounts, deadlines and eligible volumes, copied from scrollprize.org/prizes and villa's `prizeEligibility.json` at commit `f0e44101` on 2026-11-11; days left is arithmetic on the machine's date.
@@ -117,10 +117,11 @@ print(prizes.format_table(snap))
 
 | Function | Returns | Raises | Notes |
 | --- | --- | --- | --- |
-| `load(path=SNAPSHOT)` | dict, the parsed snapshot (fields under Outputs) | `FileNotFoundError` for a missing file, `json.JSONDecodeError` for a broken one | `SNAPSHOT` is `kit/data/prizes-2026-12-24.json`; pass `prizes.DATA_DIR / "prizes-2026-12-22.json"` for the previous one |
+| `load(path=SNAPSHOT)` | dict, the parsed snapshot (fields under Outputs) | `FileNotFoundError` for a missing file, `json.JSONDecodeError` for a broken one | `SNAPSHOT` is `kit/data/prizes-2026-12-25.json`; pass `prizes.DATA_DIR / "prizes-2026-12-24.json"` for the previous one |
 | `deadline_date(prize)` | `datetime.date` | `KeyError` without `deadline`, `ValueError` for a malformed one | The date part of the ISO deadline, in the deadline's own time zone (Pacific) |
 | `days_left(prize, today=None)` | int, negative after the deadline | As `deadline_date` | `today` defaults to `date.today()`, the machine's local date. The deadline day itself gives 0 |
 | `closed(prize)` | dict, the prize's `closed` record (`date`, `source`, `page`, `eligible_list`), or `None` while it is open | Nothing | A closed prize keeps its last eligible list |
+| `off_page(prize)` | bool: a closed prize that the page no longer names (`closed.off_page`) | none | `kit.prizewatch` then expects nothing of it on the page |
 | `closed_note(prize)` | str, one sentence saying the prize is closed and who said so, or `""` while it is open | `KeyError` for a `closed` record without `source` | What [plan](plan.md), [submitcheck](submitcheck.md) and `kit run init` print |
 | `find(snapshot, prize_id)` | dict, the prize | `KeyError(prize_id)` for an unknown id | Ids in the current snapshot: `grand-prize-2027`, `first-letters-2027`, `first-title`, `progress-prizes` |
 | `eligible_entry(snapshot, scroll, prize_id='first-letters-2027')` | dict `{"scroll", "volume", "zarr", "voxel_um"}`, or `None` when the scroll is not eligible | `KeyError` for an unknown `prize_id` | Compares names through `normalize_scroll`. For a closed prize it answers from the last list. The `first-title` entry has only `scroll` and `volume` (`"any"`) |
@@ -135,12 +136,12 @@ Module constants: `DATA_DIR` (`kit/data`), `SNAPSHOT` (the current snapshot file
 
 | Input | Format | Notes |
 | --- | --- | --- |
-| The snapshot | JSON at `kit/data/prizes-2026-12-24.json` (`prizes.SNAPSHOT`), about 10 KB | Fixed: no option chooses another file. Its fields are listed under Outputs. Installed packages carry it as package data (`kit = ["data/*.json"]` in `pyproject.toml`) |
+| The snapshot | JSON at `kit/data/prizes-2026-12-25.json` (`prizes.SNAPSHOT`), about 10 KB | Fixed: no option chooses another file. Its fields are listed under Outputs. Installed packages carry it as package data (`kit = ["data/*.json"]` in `pyproject.toml`) |
 | `--today` | `YYYY-MM-DD` | Optional; the machine's local date otherwise |
 
 ## Outputs
 
-The table goes to stdout: a header line naming the snapshot date and source, then per prize a line of title (24 characters), amount (right-aligned in 14), deadline date and `N days left` or `deadline passed N days ago; re-check`, an indented goal line, an indented `Eligible (N): ...` line for the Grand Prize, and a blank line; for a closed prize, `closed` in the money column, the closing date, `takes no more entries`, a sentence naming the source, and `Last eligible list (N), kept for the public media rule: ...`; last, the snapshot's `note`.
+The table goes to stdout: a header line naming the snapshot date and source, then per prize a line of title (24 characters), amount (right-aligned in 14), deadline date and `N days left` or `deadline passed N days ago; re-check`, an indented goal line, an indented `Eligible (N): ...` line for the Grand Prize, then `With a second volume on the page (N): ...`, and a blank line; for a closed prize, `closed` in the money column, the closing date, `takes no more entries`, a sentence naming the source, and `Last eligible list (N), kept for the public media rule: ...`; last, the snapshot's `note`.
 
 With `--json`, the snapshot file as it is:
 
@@ -154,13 +155,13 @@ With `--json`, the snapshot file as it is:
 | `prizes[].id`, `.title`, `.goal`, `.submit` | str | Prize id (see `find`), title, one-sentence goal, submission address or form URL |
 | `prizes[].deadline` | str (ISO 8601 with offset) | Such as `2027-06-25T23:59:00-07:00` |
 | `prizes[].deadline_note` | str | Progress Prizes only: the deadline is monthly and this is the next one |
-| `prizes[].closed` | object | Only on a closed prize (First Letters since the 24 December snapshot): `date`, `source` (who announced it), `page` (what the prize page showed) and `eligible_list` (why the list is kept). Its money, deadline, `submit` and list are then the last ones the page showed |
+| `prizes[].closed` | object | Only on a closed prize (First Letters since the 24 December snapshot): `date`, `source` (who announced it), `page` (what the prize page showed), `eligible_list` (why the list is kept) and, once the page no longer names the prize, `off_page` (the date that was first seen). Its money, deadline, `submit` and list are then the last ones the page showed |
 | `prizes[].total_usd` | int (USD) | Total money; for First Letters the money on offer when the page was read |
 | `prizes[].tiers_usd` | object (USD) | Grand Prize places `1st` to `4th` |
 | `prizes[].per_scroll_usd`, `.max_scrolls` | int | First Letters money per scroll, and how many more scrolls can win |
 | `prizes[].awarded_count`, `.awarded[]` | int, list | First Letters awards already made: `scroll`, `volume`, `usd`, `date`, `winner`, `sources` (11 October snapshot only) |
 | `prizes[].total_usd_per_year`, `.monthly_best_usd`, `.typical_tiers_usd` | int, int, list of int (USD) | Progress Prizes money |
-| `prizes[].eligible[]` | list | `scroll`, `volume` (14-digit id, or `any`), `zarr` (the volume's folder name under `SCROLL/volumes/` in the bucket) and `voxel_um` (8.64 or 9.362) |
+| `prizes[].eligible[]` | list | `scroll`, `volume` (14-digit id, or `any`), `zarr` (the volume's folder name under `SCROLL/volumes/` in the bucket), `voxel_um` (8.64 or 9.362) and, where the page lists later reconstructions beside it, `other_volumes` (list of ids). `volume` stays the first one listed, and tools that plan a run use only that |
 | `bucket`, `bucket_checked` | str | `s3://vesuvius-challenge-open-data`, and the day its listing resolved the zarr names (2026-10-06) |
 
 | Exit code | Meaning |
@@ -177,7 +178,7 @@ With `--json`, the snapshot file as it is:
 | `ValueError: Invalid isoformat string: '16-10-2026'` and a traceback, exit code 1 | `--today` not written `YYYY-MM-DD` | Write the date as `2026-10-16` |
 | `ValueError: month must be in 1..12` (or `day is out of range for month`) and a traceback, exit code 1 | `--today` is not a real date | Give a real date |
 | `deadline passed N days ago; re-check` in a prize's line, exit code 0 | The snapshot is older than that deadline: for the Progress Prizes it names only the next monthly deadline | Read the live page and add a new snapshot (How it works) |
-| `FileNotFoundError: ... prizes-2026-12-24.json` and a traceback, exit code 1 | A copy of `kit/` without its `data/` folder | Run from a clone, or reinstall the package, which ships `kit/data/*.json` |
+| `FileNotFoundError: ... prizes-2026-12-25.json` and a traceback, exit code 1 | A copy of `kit/` without its `data/` folder | Run from a clone, or reinstall the package, which ships `kit/data/*.json` |
 | `KeyError: 'PRIZE_ID'` from `find`, `eligible_entry` or `eligible_volume` | An id not in the snapshot | Use one of the ids under Python API |
 | `BrokenPipeError` after `python -m kit prizes --json \| head` | The reader closed the pipe before the JSON ended | Harmless; write to a file instead |
 
@@ -215,6 +216,7 @@ python -m unittest tests.test_packaging.ConsoleScriptTest tests.test_cli_parser_
 
 ## History
 
+- 2026-12-26: the [25 December snapshot](../../kit/data/prizes-2026-12-25.json) becomes current: ten of the 13 Grand Prize scrolls list a second volume (`other_volumes`), the 3D Ink Detection Prize says that the original volume sets the evaluation region (`reserved_note`), and First Letters is off the page (`closed.off_page`). The public media rule covers the second volumes too, and still covers the 16 of First Letters. `kit.prizewatch` agrees with the file on the live page ([PR #495](https://github.com/ChaseHendrick/Scrolls/pull/495)).
 - 2026-12-24: the [24 December snapshot](../../kit/data/prizes-2026-12-24.json) becomes current: First Letters is closed, as the organizers announced that day; `kit prizes` prints it as closed (`closed`, `closed_note`). Everything else is as in the 22 December file, and the 16 volumes stay listed for the public media rule. The prize page still showed the prize open when last read that day, and `kit.prizewatch` agrees with the file.
 - 2026-12-22: the 22 December snapshot becomes current: the PHerc0358 First Letters award of 17 December, a maximum of 4 more scrolls ($200,000), 16 eligible volumes and the changed 3D Ink Detection Prize rules, from villa at `adbc99a`; `kit.prizewatch` agrees with it on the live page. PHerc0358 stays a Grand Prize scroll.
 - 2026-12-06: the 6 December snapshot becomes current: three more First Letters awards (PHerc0211 on 17 November, PHerc0846A and PHerc0846B on 24 November 2026), a maximum of 5 more scrolls ($250,000), 17 eligible volumes, the 3D Ink Detection Prize (`ink-3d-2027`) and the 31 December Progress deadline, from villa at `20d3626`; `kit.prizewatch` agrees with it on the live page.

@@ -251,6 +251,34 @@ class Area(unittest.TestCase):
         self.assertAlmostEqual(res["area_vox2"], 10000.0)
         self.assertAlmostEqual(res["area_cm2"], 0.01)   # 1 mm x 1 mm
 
+    def test_holes_count_as_no_surface_however_they_are_written(self):
+        from kit import vc3d_io
+        h, w = 12, 12
+        hole = [c >= 6 for r in range(h) for c in range(w)]                 # the right half is no surface
+        grid = {"x": [100.0 + 20 * c for r in range(h) for c in range(w)],
+                "y": [100.0 + 20 * r for r in range(h) for c in range(w)], "z": [50.0] * (h * w)}
+
+        def area(value=None, mask=None):
+            d = Path(tempfile.mkdtemp())
+            for a, v in grid.items():
+                v = v if value is None else [value if o else x for x, o in zip(v, hole)]
+                vc3d_io.write_tiff(d / f"{a}.tif", vc3d_io.Raster(h, w, "f32", array.array("f", v)))
+            if mask:
+                k, m = mask
+                px = [0 if hole[(r // k) * w + c // k] else 255 for r in range(h * k) for c in range(w * k)]
+                px = px[:h * k * (w * k + m)] if m >= 0 else px[:h * k * w * k + m * w * k]
+                vc3d_io.write_tiff(d / "mask.tif", vc3d_io.Raster(len(px) // (w * k), w * k, "u8", array.array("B", px)))
+            return sb.tifxyz_area(d, voxel_um=10.0)
+
+        want = area(-1.0)
+        self.assertEqual((want["points_valid"], want["quads"], want["area_vox2"], want["mask"]), (72, 55, 22000.0, "none"))
+        for value in (0.0, float("nan"), float("inf")):
+            self.assertEqual(area(value), want, value)
+        for k in (1, 2):                                                     # VC3D also reads a mask of twice the size
+            self.assertEqual(area(mask=(k, 0)), {**want, "mask": "applied"})
+        self.assertEqual(area(mask=(1, -1))["quads"], 121)                   # one row short: VC3D ignores it too
+        self.assertIn("ignored", area(mask=(1, -1))["mask"])
+
 
 
 class Prefetch(unittest.TestCase):

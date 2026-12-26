@@ -1,4 +1,4 @@
-"""Check a growing surface trace at every step (sheet jumps, folds, self-contact, wrong winding, lost surface) and name
+"""Check a growing surface trace at every step (sheet jumps, folds, crossings, wrong winding, lost surface) and name
 the last good step to go back to, instead of finding the bad patch after the run.
 
   python3 -m kit traceqa check GOOD NEW [--pitch P --umbilicus Y,X | --umbilicus-file U.json] [--json]
@@ -18,13 +18,15 @@ grid of shape (H, W, 3) in z, y, x order with NaN where the surface has no verte
     grid = guard.offer(grid)      # the new grid if it passes, else the last good one (guard.last says why)
 
 Checks, on the vertices NEW adds or moves. Each threshold is a fraction of the good snapshot's median edge (step), of
-the sheet pitch or of a vertex count, so one setting fits scans of any voxel size:
+the sheet pitch or of a vertex count, so it does not depend on the voxel size:
   jump      a grid edge at a new vertex longer than --jump (3.0) x the median edge
-  fold      a new vertex whose normal points against the normals of its old grid neighbors (of its new ones where it
-            has no old one), or against the normal 2 or 3 grid steps away along a row or column; the step fails when
-            more than --fold-max (0.02) of the judged vertices fold
-  cross     a new vertex within --cross (0.5) x median edge of a vertex more than 3 grid steps away: the surface
-            touches itself. Vertices are compared, not the triangles between them
+  fold      a new vertex whose normal is turned by more than 120 degrees from the normals of its old grid neighbors
+            (of its new ones where it has no old one), or from the normal 2 or 3 grid steps away along a row or
+            column; the step fails when more than --fold-max (0.1) of the judged vertices fold, or when a connected line
+            of folds runs over more than half of the surface's rows or columns (--fold-max 1 turns both off)
+  cross     the surface passes through itself: a grid edge cuts a triangle more than 3 grid steps away (the edge or the
+            triangle is new), or a new vertex lies on top of one that far away. Neighboring wraps that touch are no
+            fault; new vertices within --cross (0.5) x median edge of another part are only counted (near)
   winding   with a center line and --pitch: a grid edge at a new vertex whose ends differ in radius by more than
             --wind (0.5) x pitch: one end lies on another wrap
   lost      more than --lost-max (0.5) of the good snapshot's vertices are gone
@@ -45,15 +47,20 @@ from pathlib import Path
 
 from . import _surfio
 
-DEFAULTS = {"jump": 3.0, "fold_max": 0.02, "cross": 0.5, "wind": 0.5, "lost_max": 0.5}
+DEFAULTS = {"jump": 3.0, "fold_max": 0.1, "cross": 0.5, "wind": 0.5, "lost_max": 0.5}
 NEAR = ((-1, 0), (1, 0), (0, -1), (0, 1))
 FOLD_REACH = (2, 3)      # grid steps over which a normal must not turn against itself: beside a crease the direct
                          # neighbors mostly lie on the same side, so they alone would hide the fold
+FOLD_COS = -0.5          # normals further apart than 120 degrees: a wrinkle of a real sheet turns less, a fold back 180
+FOLD_LINE = (0.5, 5)      # a connected line of folds over more than this share of the surface's rows (or columns), and
+                         # more than this many of them, is a sheet folded back: a wrinkle ends sooner
+ON_TOP = 0.01            # median edges: a vertex this close to another part of the surface lies on it
 OK, BAD, NOTHING = "OK", "BAD", "NOTHING"
 EXIT = {OK: 0, BAD: 1, NOTHING: 3}
 EXAMPLES = 50            # most examples of each fault kept in a result
 APART = 3                # grid steps: vertices this close in the grid may lie close in space
 PAIRS = 2_000_000        # candidate pairs measured at once by the cross check
+MANY = 10_000            # crossings found before the search stops: a crushed surface has millions
 
 
 class TraceError(ValueError):
@@ -286,6 +293,107 @@ def _contacts(np, g, valid, moved, lim):
     return np.concatenate([at[a], at[partner[a]]], axis=1)
 
 
+def _pairs(pair_blocks, refused, a, b, r):
+    """pair_blocks over all of `a`, in halves where it refuses a search as too large."""
+    try:
+        yield from pair_blocks(a, b, r)
+    except refused:
+        if len(a) < 2:
+            raise
+        half = len(a) // 2
+        yield from _pairs(pair_blocks, refused, a[:half], b, r)
+        for i, j in _pairs(pair_blocks, refused, a[half:], b, r):
+            yield i + half, j
+
+
+def _fold_line(np, folds, valid):
+    """The longest connected line of folded vertices: (grid steps, share of the surface's rows or columns)."""
+    spans = [max(1, int(np.ptp(np.flatnonzero(valid.any(axis=1 - k)))) + 1) for k in (0, 1)] if valid.any() else [1, 1]
+    left, best = set(map(tuple, np.argwhere(folds).tolist())), (0, 0.0)
+    while left:
+        line = [left.pop()]
+        for i, j in line:
+            for near in ((i + a, j + b) for a in (-1, 0, 1) for b in (-1, 0, 1)):
+                if near in left:
+                    left.remove(near)
+                    line.append(near)
+        for k in (0, 1):
+            n = max(v[k] for v in line) - min(v[k] for v in line) + 1
+            if n > FOLD_LINE[1]:
+                best = max(best, (n, round(n / spans[k], 4)), key=lambda x: x[1])
+    return best
+
+
+def _passes(np, g, valid, moved, longest):
+    """[i, j, a, b] for each grid edge from (i, j) that cuts one of the two triangles of the quad at (a, b), more than
+    APART grid steps away, when a vertex of the edge or of the quad is moved. A quad with one vertex missing has one
+    triangle. Edges and quads longer than `longest` are left out: they are a fault of their own (jump). The search stops
+    after MANY."""
+    from .certify import CertifyError, pair_blocks
+    h, w = valid.shape
+    index = np.stack(np.meshgrid(np.arange(h), np.arange(w), indexing="ij"), axis=-1)
+    none = np.zeros((0, 4), np.int64)
+    edges = []
+    for d in ((1, 0), (0, 1)):
+        ok = valid[:h - d[0], :w - d[1]] & valid[d[0]:, d[1]:]
+        at = index[:h - d[0], :w - d[1]][ok]
+        edges.append(np.concatenate([at, at + d], axis=1))
+    edges = np.concatenate(edges)
+    corners = np.stack([valid[:-1, :-1], valid[:-1, 1:], valid[1:, :-1], valid[1:, 1:]], axis=-1)
+    use = corners.sum(axis=-1) >= 3
+    quads, corners = index[:-1, :-1][use], corners[use]
+    if not len(edges) or not len(quads):
+        return none
+    p, q = g[edges[:, 0], edges[:, 1]], g[edges[:, 2], edges[:, 3]]
+    around = [(0, 0), (0, 1), (1, 0), (1, 1)]
+    corner = np.stack([g[quads[:, 0] + a, quads[:, 1] + b] for a, b in around], axis=1)
+    for gone, stand_in in ((0, 1), (1, 3), (2, 3), (3, 1)):      # then one of the two triangles below has no area
+        corner[~corners[:, gone], gone] = corner[~corners[:, gone], stand_in]
+    new_e = moved[edges[:, 0], edges[:, 1]] | moved[edges[:, 2], edges[:, 3]]
+    new_q = np.any([moved[quads[:, 0] + a, quads[:, 1] + b] for a, b in around], axis=0)
+    mid, half = (p + q) / 2, np.linalg.norm(q - p, axis=1) / 2
+    center = corner.mean(axis=1)
+    reach = np.linalg.norm(corner - center[:, None], axis=2).max(axis=1)
+    long_e, long_q = half > 1.5 * np.median(half), reach > 1.5 * np.median(reach)
+    hits = [none]
+    try:
+        sizes = ((~long_e, ~long_q), (long_e, np.ones_like(long_q)), (~long_e, long_q))      # few long ones: apart
+        ages = ((new_e, np.ones_like(new_q)), (~new_e, new_q))                               # never old against old
+        for (es, qs), (age_e, age_q) in ((x, y) for x in sizes for y in ages):
+            es = np.flatnonzero(es & age_e & (2 * half <= longest))
+            qs = np.flatnonzero(qs & age_q & (reach <= longest))
+            if not len(es) or not len(qs):
+                continue
+            far = half[es].max() + reach[qs].max()                   # leave out what lies outside the other's box
+            es = es[((mid[es] >= center[qs].min(axis=0) - far) & (mid[es] <= center[qs].max(axis=0) + far)).all(axis=1)]
+            if not len(es):
+                continue
+            qs = qs[((center[qs] >= mid[es].min(axis=0) - far) & (center[qs] <= mid[es].max(axis=0) + far)).all(axis=1)]
+            if not len(qs):
+                continue
+            for a, b in _pairs(pair_blocks, CertifyError, mid[es], center[qs], far):
+                a, b = es[a], qs[b]
+                gap = np.maximum(quads[b] - edges[a, 2:], edges[a, :2] - quads[b] - 1).max(axis=1)
+                keep = (gap > APART) & (np.linalg.norm(mid[a] - center[b], axis=1) <= half[a] + reach[b])
+                a, b = a[keep], b[keep]
+                way, hit = q[a] - p[a], np.zeros(len(a), bool)
+                for i0, i1, i2 in ((0, 1, 2), (3, 2, 1)):          # Moeller and Trumbore: does the edge cut the triangle
+                    e1, e2 = corner[b, i1] - corner[b, i0], corner[b, i2] - corner[b, i0]
+                    s = p[a] - corner[b, i0]
+                    n = np.cross(way, e2)
+                    det = (e1 * n).sum(axis=1)
+                    m = np.cross(s, e1)
+                    with np.errstate(divide="ignore", invalid="ignore"):   # det 0: they are parallel
+                        u, v, t = (s * n).sum(axis=1) / det, (way * m).sum(axis=1) / det, (e2 * m).sum(axis=1) / det
+                        hit |= (det != 0) & (u >= 0) & (v >= 0) & (u + v <= 1) & (t >= 0) & (t <= 1)
+                hits.append(np.concatenate([edges[a[hit], :2], quads[b[hit]]], axis=1))
+                if sum(map(len, hits)) >= MANY:
+                    return np.concatenate(hits)
+    except CertifyError as exc:
+        raise TraceError(f"cannot look for a crossing: {exc}") from exc
+    return np.concatenate(hits)
+
+
 def check_step(good, new, pitch=None, umbilicus=None, cfg=None):
     """Judge NEW against GOOD (None: the first snapshot, judged against itself). Returns a dict: `verdict` OK, BAD or
     NOTHING, `ok`, `faults` (the names of the checks that failed), `why`, counts and examples."""
@@ -305,7 +413,7 @@ def check_step(good, new, pitch=None, umbilicus=None, cfg=None):
         edge = median_edge(new) if vn.any() else float("nan")
     out = {"verdict": NOTHING, "ok": False, "faults": [], "why": None, "vertices": int(vn.sum()), "new": 0,
            "new_alone": 0, "edge": edge if math.isfinite(edge) else None, "edges_judged": 0, "winding_judged": False,
-           "jump": [], "n_jump": 0, "fold": 0.0, "n_fold": 0, "fold_judged": 0, "cross": [], "n_cross": 0,
+           "jump": [], "n_jump": 0, "fold": 0.0, "n_fold": 0, "fold_judged": 0, "fold_line": 0.0, "cross": [], "n_cross": 0, "n_near": 0,
            "winding": [], "n_winding": 0, "lost": 0.0, "n_lost": int((vg & ~vn).sum())}
     if vg.any():
         out["lost"] = round(out["n_lost"] / int(vg.sum()), 4)
@@ -348,21 +456,27 @@ def check_step(good, new, pitch=None, umbilicus=None, cfg=None):
     out["new_alone"] = int((moved & ~any_near).sum())
     out["winding_judged"] = bool(r is not None and out["edges_judged"])
     around = np.where(np.linalg.norm(old_sum, axis=-1, keepdims=True) > 0, old_sum, new_sum)
-    judged = moved & np.isfinite(nn).all(-1) & (np.linalg.norm(around, axis=-1) > 0)
+    size = np.linalg.norm(around, axis=-1)
+    judged = moved & np.isfinite(nn).all(-1) & (size > 0)
     unit = np.nan_to_num(nn)
-    against = (around * unit).sum(-1) < 0
+    against = (around * unit).sum(-1) < FOLD_COS * size
     for d in NEAR:
         for k in FOLD_REACH:
             if k < vn.shape[0 if d[0] else 1]:
-                against |= (_side(np, unit, (d[0] * k, d[1] * k), 0.0) * unit).sum(-1) < 0
+                against |= (_side(np, unit, (d[0] * k, d[1] * k), 0.0) * unit).sum(-1) < FOLD_COS
     folds = judged & against
-    share = folds.sum() / max(1, judged.sum())
-    cross = _contacts(np, new, vn, moved, cfg["cross"] * edge) if moved.any() else []
+    share, line = folds.sum() / max(1, judged.sum()), _fold_line(np, folds, vn)[1]
+    cross = np.zeros((0, 4), np.int64)
+    if moved.any() and cfg["cross"]:
+        out["n_near"] = len(_contacts(np, new, vn, moved, cfg["cross"] * edge))
+        cross = np.concatenate([_contacts(np, new, vn, moved, ON_TOP * edge),
+                                _passes(np, new, vn, moved, cfg["jump"] * edge)])
     out.update(jump=jumps[:EXAMPLES], n_jump=len(jumps), winding=winds[:EXAMPLES], n_winding=len(winds),
-               fold=round(float(share), 4), n_fold=int(folds.sum()), fold_judged=int(judged.sum()),
+               fold=round(float(share), 4), n_fold=int(folds.sum()), fold_judged=int(judged.sum()), fold_line=line,
                cross=[[int(v) for v in row] for row in cross[:EXAMPLES]], n_cross=len(cross))
+    folded = share > cfg["fold_max"] or (line > FOLD_LINE[0] and cfg["fold_max"] < 1)
     out["faults"] += [k for k, hit in (("jump", jumps), ("cross", len(cross)), ("winding", winds),
-                                       ("fold", share > cfg["fold_max"])) if hit]
+                                       ("fold", folded)) if hit]
     if out["faults"]:
         out["verdict"] = BAD
     elif not out["new"]:
@@ -378,10 +492,11 @@ def summary(r):
     """One line about a check_step result."""
     alone = f", {r['new_alone']} of them with no grid neighbor" if r["new_alone"] else ""
     if r["verdict"] == OK:
-        return f"OK ({r['new']} new vertices{alone})"
+        near = f", {r['n_near']} near another part of the surface" if r["n_near"] else ""
+        return f"OK ({r['new']} new vertices{alone}{near})"
     if r["verdict"] == NOTHING:
         return f"NOTHING judged: {r['why']}"
-    said = {"fold": f"fold share {r['fold']} ({r['n_fold']} vertices)", "lost": f"lost {r['n_lost']} vertices "
+    said = {"fold": f"fold share {r['fold']} ({r['n_fold']} vertices, a line over {r['fold_line']} of the surface)", "lost": f"lost {r['n_lost']} vertices "
             f"(share {r['lost']})", **{k: f"{k} {r[f'n_{k}']}" for k in ("jump", "cross", "winding")}}
     return "BAD: " + ", ".join(said[k] for k in r["faults"])
 
@@ -564,9 +679,10 @@ def _common(c):
     u.add_argument("--umbilicus", help="Y,X of a straight center line")
     u.add_argument("--umbilicus-file", help="JSON list of [z, y, x] center points")
     c.add_argument("--jump", type=float, default=DEFAULTS["jump"], help="longest edge, in median edges")
-    c.add_argument("--fold-max", type=float, default=DEFAULTS["fold_max"], help="largest share of folded vertices")
+    c.add_argument("--fold-max", type=float, default=DEFAULTS["fold_max"], help="largest share of folded vertices; 1 turns the fold check off")
     c.add_argument("--cross", type=float, default=DEFAULTS["cross"],
-                   help="closest approach of two parts of the surface, in median edges (0: off)")
+                   help="count new vertices this close to another part of the surface, in median edges; it "
+                   "is no fault (0: this count and the search for crossings are off)")
     c.add_argument("--wind", type=float, default=DEFAULTS["wind"],
                    help="largest change of radius along an edge, in pitches")
     c.add_argument("--lost-max", type=float, default=DEFAULTS["lost_max"],

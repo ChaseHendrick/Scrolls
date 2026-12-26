@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPEND = os.path.abspath(os.path.join(HERE, "..", "scripts", "zerogpu", "spend.py"))
@@ -336,6 +337,133 @@ class TestSpendWindow(unittest.TestCase):
         zpath, meta, _ = make_response(self.d.name, [dict(block(0), status="done")])
         summary = self.spend([block(0)], FakeSpace([(zpath, meta)]), quota_at([quota(2000.0), quota(1990.0)]))
         self.assertEqual(summary["rate_s"], 16.0)
+
+    def answer(self, name, sts, files):
+        """(zip path, meta) of one answer, with only `files` in the zip."""
+        zpath = str(Path(self.d.name) / name)
+        with zipfile.ZipFile(zpath, "w") as zf:
+            for f in files:
+                zf.writestr(f, f"bytes of {f}")
+        return zpath, json.dumps({"blocks": sts})
+
+    def test_lost_blocks_go_again_and_are_never_called_done(self):
+        jobs = [block(z) for z in (0, 100, 200, 300)]
+        sts = [dict(block(z), status="done", file=f"{z}.npy") for z in (0, 100, 200, 300)]
+        said = []
+        # The first answer names one block, whose file is not in the zip; the second brings two of the four.
+        space = FakeSpace([self.answer("1.zip", sts[:1], []), self.answer("2.zip", sts[:2], ["0.npy", "100.npy"])])
+        summary = self.spend(jobs, space, fixed_quota(2000.0), say=lambda *a: said.append(" ".join(map(str, a))))
+        self.assertEqual([len(c[1]) for c in space.calls], [4, 4])           # sent twice, not for ever
+        self.assertEqual((summary["done"], summary["lost"]), (2, 2))
+        self.assertIn("2 blocks have no result after 2 tries", summary["stopped"])
+        self.assertNotIn("complete", SP.handoff_text(summary, "a/b", "run", 150.0))
+        self.assertIn("came back without a result", " ".join(said))
+        rows = ledger_rows(self.run_dir)
+        self.assertEqual([r["lost"] for r in rows if "lost" in r],
+                         [[[z, 10, 20, 64] for z in (0, 100, 200, 300)], [[200, 10, 20, 64], [300, 10, 20, 64]]])
+        self.assertEqual(sorted(p.name for p in (Path(self.run_dir) / "blocks").iterdir()), ["0.npy", "100.npy"])
+        space = FakeSpace([self.answer("3.zip", sts[2:], ["200.npy", "300.npy"])])    # a rerun sends just these
+        summary = self.spend(jobs, space, fixed_quota(2000.0))
+        self.assertEqual([b["z0"] for b in space.calls[0][1]], [200, 300])
+        self.assertEqual((summary["done"], summary["lost"], summary["stopped"]), (2, 0, None))
+        (Path(self.run_dir) / "blocks" / "0.npy").unlink()                    # a ledger that names a missing file
+        self.spend(jobs, FakeSpace([]), fixed_quota(2000.0), say=said.append)
+        self.assertIn("1 blocks are done in", said[-1])
+
+    def test_an_answer_that_cannot_be_read_is_a_failed_batch(self):
+        good = self.answer("ok.zip", [dict(block(0), status="done", file="0.npy")], ["0.npy"])
+        for bad in ((good[0], "not json"), (good[0], json.dumps({"other": 1})), (good[0], json.dumps({"blocks": 3}))):
+            with TemporaryDirectory() as d:
+                self.run_dir = d
+                space = FakeSpace([bad, good])
+                summary = self.spend([block(0)], space, fixed_quota(2000.0))
+                self.assertEqual((summary["done"], summary["stopped"], len(space.calls)), (1, None, 2))
+                self.assertIn("batch_error", ledger_rows(d)[0])
+
+    def test_one_bad_entry_or_damaged_file_does_not_send_the_good_blocks_again(self):
+        sts = [None, {"z0": 0}, dict(block(0), status="done", file="0.npy"), dict(block(100), status="done", file="100.npy"),
+               dict(block(200), status="error", error={"why": 1}), dict(block(0), status="error", error="late")]
+        path, meta = self.answer("1.zip", sts, ["0.npy", "100.npy"])
+        raw = bytearray(Path(path).read_bytes())
+        raw[raw.index(b"bytes of 100.npy")] ^= 1                             # its checksum no longer fits
+        Path(path).write_bytes(raw)
+        again = self.answer("2.zip", [dict(block(100), status="done", file="100.npy")], ["100.npy"])
+        space = FakeSpace([(path, meta), again])
+        summary = self.spend([block(0), block(100), block(200)], space, fixed_quota(2000.0))
+        self.assertEqual([b["z0"] for b in space.calls[1][1]], [100])
+        self.assertEqual((summary["done"], summary["error"], summary["lost"], summary["stopped"]), (2, 1, 0, None))
+        self.assertEqual((Path(self.run_dir) / "blocks" / "100.npy").read_text(), "bytes of 100.npy")
+        with TemporaryDirectory() as d:                                      # no zip at all: its file is lost
+            self.run_dir = d
+            space = FakeSpace([(__file__, again[1])] * 2)
+            self.assertEqual(self.spend([block(100)], space, fixed_quota(2000.0))["lost"], 1)
+
+    def test_two_blocks_never_share_one_file(self):
+        def st(z):
+            return dict(block(z), status="done", file="out.npy")
+        jobs = [block(0), block(100)]
+        space = FakeSpace([self.answer("1.zip", [st(0)], ["out.npy"]), self.answer("2.zip", [st(100)], ["out.npy"])])
+        self.assertEqual(self.spend(jobs, space, fixed_quota(2000.0), max_batch=1)["done"], 2)
+        self.assertEqual([r["file"] for r in ledger_rows(self.run_dir)], ["out.npy", "z100_y10_x20_n64_out.npy"])
+        self.assertEqual(len(list((Path(self.run_dir) / "blocks").iterdir())), 2)
+        with TemporaryDirectory() as d:                                      # in one zip nobody can say whose it is
+            self.run_dir = d
+            space = FakeSpace([self.answer(f"{i}.zip", [st(0), st(100)], ["out.npy"]) for i in (3, 4)])
+            self.assertEqual((self.spend(jobs, space, fixed_quota(2000.0))["lost"], len(space.calls)), (2, 2))
+
+    def test_a_rerun_keeps_the_names_of_earlier_blocks(self):
+        def st(z):
+            return dict(block(z), status="done", file="out.npy", error=None)
+        for z in (0, 100):
+            self.spend([block(z)], FakeSpace([self.answer(f"{z}.zip", [st(z)], ["out.npy"])]), fixed_quota(2000.0))
+        self.assertEqual(len(list((Path(self.run_dir) / "blocks").iterdir())), 2)
+        led = Path(self.run_dir) / "ledger.jsonl"                            # an older version let the second overwrite
+        led.write_text(led.read_text().replace("z100_y10_x20_n64_", ""))
+        said = []
+        self.spend([block(0)], FakeSpace([]), fixed_quota(2000.0), say=said.append)
+        self.assertIn("1 blocks are done in", said[0])
+        self.assertIn("(0, 10, 20, 64)", said[0])
+
+    def test_empty_answers_and_failed_calls_teach_the_rate(self):
+        jobs = [block(z) for z in range(0, 1000, 100)]
+        space = FakeSpace([self.answer("1.zip", [], []), self.answer("2.zip", [], [])])
+        summary = self.spend(jobs, space, quota_at([quota(2000.0), quota(1000.0), quota(1000.0), quota(200.0), quota(200.0)]))
+        self.assertEqual([len(c[1]) for c in space.calls], [10, 8])          # 100 s a block: eight fit above the floor
+        self.assertIn("no block fits", summary["stopped"])
+        self.assertEqual(summary["quota_spent_s"], 1800.0)
+        with TemporaryDirectory() as d:                                      # empty blocks do not make full ones cheap
+            self.run_dir = d
+            air = [dict(block(z), status="done", skipped="air") for z in range(0, 1000, 100)]
+            space = FakeSpace([self.answer("a.zip", [], []), (None, json.dumps({"blocks": air[:8]})), self.answer("b.zip", [], [])])
+            summary = self.spend(jobs, space, quota_at([quota(2000.0), quota(1000.0), quota(1000.0), quota(998.0), quota(998.0),
+                                                        quota(900.0), quota(900.0)]))
+            self.assertEqual((summary["air"], summary["batches"], summary["rate_s"]), (8, 3, 100.0))
+        with TemporaryDirectory() as d:
+            self.run_dir = d
+            space = FakeSpace([ValueError("boom"), self.answer("3.zip", [], [])])
+            self.spend(jobs, space, quota_at([quota(2000.0), quota(1000.0), quota(1000.0), quota(160.0), quota(140.0)]))
+            self.assertEqual(len(space.calls[1][1]), 8)
+
+    def test_a_full_disk_stops_the_run(self):
+        good = self.answer("ok.zip", [dict(block(0), status="done", file="0.npy")], ["0.npy"])
+        space = FakeSpace([good, good, good])
+        with mock.patch.object(SP.shutil, "copyfileobj", side_effect=OSError(28, "No space left on device")):
+            summary = self.spend([block(0)], space, fixed_quota(2000.0))
+        self.assertIn("a file cannot be saved", summary["stopped"])
+        self.assertEqual((len(space.calls), summary["lost"], summary["done"]), (1, 1, 0))
+
+    def test_a_file_name_with_folders_is_saved_in_the_run_folder(self):
+        sts = [dict(block(0), status="done", file="../out.npy")]
+        self.assertEqual(self.spend([block(0)], FakeSpace([self.answer("1.zip", sts, ["../out.npy"])]),
+                                    fixed_quota(2000.0))["done"], 1)
+        self.assertFalse((Path(self.run_dir) / "out.npy").exists())
+        self.assertTrue((Path(self.run_dir) / "blocks" / "out.npy").is_file())
+        self.assertEqual(ledger_rows(self.run_dir)[0]["file"], "out.npy")
+
+    def test_a_block_listed_twice_is_sent_once(self):
+        space = FakeSpace([self.answer("1.zip", [dict(block(0), status="done")], [])])
+        summary = self.spend([block(0), block(0)], space, fixed_quota(2000.0))
+        self.assertEqual((len(space.calls[0][1]), summary["done"], summary["stopped"]), (1, 1, None))
 
     def test_air_and_error_blocks_count_and_ledger_their_verdicts(self):
         sts = [dict(block(0), status="done", skipped="air"),

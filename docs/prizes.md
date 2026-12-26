@@ -1,6 +1,13 @@
 # Open prizes
 
-**Snapshot checked 2026-12-24** from the [scrollprize.org/prizes](https://scrollprize.org/prizes) page body (not the homepage card) and its source [`34_prizes.md`](https://github.com/ScrollPrize/villa/blob/adbc99aab32a9b3c960b4da54c25d2ccc8247433/scrollprize.org/docs/34_prizes.md) and [`prizeEligibility.json`](https://github.com/ScrollPrize/villa/blob/adbc99aab32a9b3c960b4da54c25d2ccc8247433/scrollprize.org/src/data/prizeEligibility.json) at villa commit `adbc99aab32a` (read 22 Dec 2026). Machine-readable copy: [`../kit/data/prizes-2026-12-24.json`](../kit/data/prizes-2026-12-24.json), whose amounts, deadlines and volumes `python -m kit.prizewatch` found on the live page on 24 Dec 2026. Earlier snapshots are kept: [`prizes-2026-12-22.json`](../kit/data/prizes-2026-12-22.json) (the same amounts, deadlines and volumes, with First Letters open), [`prizes-2026-12-06.json`](../kit/data/prizes-2026-12-06.json) (17 First Letters volumes including PHerc0358, a maximum of 5 more scrolls, $250,000), [`prizes-2026-11-11.json`](../kit/data/prizes-2026-11-11.json) (20 First Letters volumes, a maximum of 8 more scrolls, $400,000, no 3D prize, Progress deadline 30 Nov 2026), [`prizes-2026-11-03.json`](../kit/data/prizes-2026-11-03.json) (the same, with the Grand Prize by email and a Progress deadline of 31 Oct 2026), [`prizes-2026-10-11.json`](../kit/data/prizes-2026-10-11.json) (a maximum of 9, $450,000, 21 volumes including PHerc0306B) and [`prizes-2026-10-06.json`](../kit/data/prizes-2026-10-06.json) (a maximum of 10, $500,000, 22 volumes including PHerc0343). The live page wins on any disagreement, with one exception today: First Letters is marked closed here from the organizers' announcement, which the page did not show yet. Eligible lists change: PHerc. 1447 left First Letters on 24 Sep 2026 when the team found text in it ([villa #1887](https://github.com/ScrollPrize/villa/pull/1887)), and each First Letters award takes its scroll off the list.
+**Snapshot checked 2026-12-25** from the [scrollprize.org/prizes](https://scrollprize.org/prizes) page body (not the homepage card) and its source [`34_prizes.md`](https://github.com/ScrollPrize/villa/blob/adbc99aab32a9b3c960b4da54c25d2ccc8247433/scrollprize.org/docs/34_prizes.md) and [`prizeEligibility.json`](https://github.com/ScrollPrize/villa/blob/adbc99aab32a9b3c960b4da54c25d2ccc8247433/scrollprize.org/src/data/prizeEligibility.json) at villa commit `adbc99aab32a` (read 22 Dec 2026). Machine-readable copy: [`../kit/data/prizes-2026-12-25.json`](../kit/data/prizes-2026-12-25.json), whose amounts, deadlines and volumes `python -m kit.prizewatch` found on the live page on 26 Dec 2026. Earlier snapshots are kept: [`prizes-2026-12-24.json`](../kit/data/prizes-2026-12-24.json) (one volume a scroll, First Letters closed but still on the page), [`prizes-2026-12-22.json`](../kit/data/prizes-2026-12-22.json) (the same amounts, deadlines and volumes, with First Letters open), [`prizes-2026-12-06.json`](../kit/data/prizes-2026-12-06.json) (17 First Letters volumes including PHerc0358, a maximum of 5 more scrolls, $250,000), [`prizes-2026-11-11.json`](../kit/data/prizes-2026-11-11.json) (20 First Letters volumes, a maximum of 8 more scrolls, $400,000, no 3D prize, Progress deadline 30 Nov 2026), [`prizes-2026-11-03.json`](../kit/data/prizes-2026-11-03.json) (the same, with the Grand Prize by email and a Progress deadline of 31 Oct 2026), [`prizes-2026-10-11.json`](../kit/data/prizes-2026-10-11.json) (a maximum of 9, $450,000, 21 volumes including PHerc0306B) and [`prizes-2026-10-06.json`](../kit/data/prizes-2026-10-06.json) (a maximum of 10, $500,000, 22 volumes including PHerc0343). The live page wins on any disagreement. Eligible lists change: PHerc. 1447 left First Letters on 24 Sep 2026 when the team found text in it ([villa #1887](https://github.com/ScrollPrize/villa/pull/1887)), and each First Letters award takes its scroll off the list.
+
+Changes on 25 Dec 2026, read on the page (the villa files above are those of 22 Dec and do not hold them):
+
+- **A second volume for ten Grand Prize scrolls**, reconstructed on 23 December 2026: PHerc0125, 0191, 0211, 0257, 0268, 0358, 0813, 1203, 1218 and 1447. The ids are in the snapshot (`other_volumes`).
+- **3D Ink Detection Prize, which volume counts.** A method may use any volume listed for a scroll. Evaluation is on the highest-z third of the original volume, the one listed first. The same physical region is reserved in every reconstruction, even where its z coordinates differ. See [its section](#3d-ink-detection-prize).
+- **First Letters is off the page**, closed since 24 December.
+- **Discord:** the page read on 26 December no longer says that you must be registered there.
 
 Change on 24 Dec 2026:
 
@@ -19,7 +26,7 @@ Changes from 11 Nov to 6 Dec 2026:
 
 The Grand Prize and the PHerc. Paris 4 title are unchanged. On 6 Dec 2026 the page's frontmatter, which feeds the homepage card, still said First Letters "Max 10 scrolls"; the body text, which sets the terms, says 5 more.
 
-Label: **Sourced fact** (see [`NOVELTY.md`](NOVELTY.md)). The closing of First Letters rests on the organizers' announcement of 24 December 2026 and on the prize's [submission form](https://forms.gle/TM5ao8GwC2mDrdLk9), which was closed when read that day; the prize page did not show it yet when last read that day.
+Label: **Sourced fact** (see [`NOVELTY.md`](NOVELTY.md)). The closing of First Letters rests on the organizers' announcement of 24 December 2026 and on the prize's [submission form](https://forms.gle/TM5ao8GwC2mDrdLk9), which was closed when read that day; the prize page has not named the prize since 25 December.
 
 ## Summary
 
@@ -33,7 +40,7 @@ Label: **Sourced fact** (see [`NOVELTY.md`](NOVELTY.md)). The closing of First L
 
 ## 2027 Grand Prize
 
-Fully unroll and make readable one of 13 scans: PHerc0125, 0191, 0211, 0257, 0268, 0358, 0800, 0813, 0826, 1203, 1218, 1447, 1545.
+Fully unroll and make readable one of 13 scans: PHerc0125, 0191, 0211, 0257, 0268, 0358, 0800, 0813, 0826, 1203, 1218, 1447, 1545. Ten of them list a second volume since 25 December 2026 (see the changes above).
 
 Key conditions (paraphrased; read the original):
 
@@ -43,17 +50,17 @@ Key conditions (paraphrased; read the original):
 - Pipeline integrated in [VC3D](https://github.com/ScrollPrize/villa/tree/main/volume-cartographer), fully automated with at most 8 documented hours of human input.
 - Training datasets published under CC BY-NC 4.0, including every pseudo-labeling stage; seeds fixed and reported; experiment tracking (for example Weights & Biases) public.
 - Docker image to reproduce; false-positive mitigation; held-out validation on public ground truth.
-- Registered on the Discord at submission. No public disclosure before the official announcement.
+- No public disclosure before the official announcement.
 
 The organizers suggest a team: one person on whole-scroll segmentation (start with the [spiral fitting tutorial](https://scrollprize.org/tutorial_spiral)), one on ink detection.
 
 ## 3D Ink Detection Prize
 
-$150,000 for the best method that detects ink directly in the 3D CT volume, without a segmentation. Key conditions (paraphrased from the [page](https://scrollprize.org/prizes#3d-ink-detection-prize), read 22 Dec 2026; read the original):
+$150,000 for the best method that detects ink directly in the 3D CT volume, without a segmentation. Key conditions (paraphrased from the [page](https://scrollprize.org/prizes#3d-ink-detection-prize), read 26 Dec 2026; read the original):
 
 - At inference the method takes one crop of at most 2.5 mm per side (256^3 voxels at 9 µm is fine) and predicts ink in it, using only that crop: no segmentation, mesh or outside information, except an umbilicus file (the scroll center on each z slice), which is allowed as an extra input. Training may use larger patches. Intermediate predictions (surfaces, fibers) from the same crop are allowed, and so is simple blending of overlapping crops.
 - The same weights and settings run on every evaluation scroll; no per-scroll tuning. Since #2857 a method may combine several models or non-learned steps.
-- Evaluation is on the highest-z third of each 8 to 9 µm Grand Prize volume, plus any other scan of the same region. No data from those regions may be used for training in any form, nor any model trained on them; the exceptions are the DINOVOL checkpoints released on Hugging Face (#2836) and the [ATLAS-15k dataset](https://huggingface.co/datasets/Qualzz20/ATLAS-15k) (revision `fabd0c5`), only its patches outside those regions.
+- A method may use any volume listed for a scroll. Evaluation is on the highest-z third of each original 8 to 9 µm Grand Prize volume (listed first). In another reconstruction, use the same physical region, even if its z coordinates differ. No data from those regions, in any scan or reconstruction at any resolution, may be used for training in any form, nor any model trained on them; the exceptions are the DINOVOL checkpoints released on Hugging Face (#2836) and the [ATLAS-15k dataset](https://huggingface.co/datasets/Qualzz20/ATLAS-15k) (revision `fabd0c5`), only its patches outside those regions.
 - The page names [reader-v3](https://github.com/DomRusso2/reader-v3), [reader-v4](https://github.com/DomRusso2/reader-v4), [ink_9um](https://huggingface.co/scrollprize/ink_9um) and the [m7 surface model](https://huggingface.co/scrollprize/surface_m7_nnunet) as allowed, and weights pretrained on non-scroll data too.
 - A winning method is expected to show legible text in at least 5 reserved regions, each with at least ten consecutive letters on one line or across two lines. Among those, the most readable text wins; ink well localized to one sheet is strongly favored.
 - Submit code, weights, an inference script for a volume or z range, instructions, a write-up and every training region with coordinates. Code, weights and training data must be public under an open license by the deadline; non-commercial licenses such as CC BY-NC 4.0 are fine.
@@ -134,7 +141,7 @@ Read **24 October 2026** from [scrollprize.org/prizes](https://scrollprize.org/p
 | Under what license must datasets go out? | "Any dataset created or used to train ML models must be published publicly, under a CC-BY-NC 4.0 license." | 2027 Grand Prize |
 | Must my code be open when I submit? | "It does not have to be open source at the time of submission, but you have to make it open source under a permissive license to accept the prize." | Terms and Conditions |
 | Can I post my result before it is judged? | "Do not make your discovery public until winning the prize is officially announced." and, for First Letters, "As with the Grand Prize, you must not make your discovery public until the prize is officially announced." | Grand Prize, First Letters, Title |
-| Must I be on the Discord? | "To qualify, you must have registered on the Vesuvius Challenge Discord at the time of the submission." The First Letters and Title sections do not repeat it: Not stated for them; ask the organizers. | 2027 Grand Prize |
+| Must I be on the Discord? | "To qualify, you must have registered on the Vesuvius Challenge Discord at the time of the submission." (24 October; the page read on 26 December 2026 no longer says it.) The First Letters and Title sections do not repeat it: Not stated for them; ask the organizers. | 2027 Grand Prize |
 | Two teams qualify: who wins? | "In case there are multiple teams that submit qualifying results, the team that submitted first will win (independent of how long our assessment takes)." | 2027 Grand Prize |
 | How long until I hear back? | "We will acknowledge having received your submission within a week." | 2027 Grand Prize |
 | One Progress Prize form or many? | "If you make multiple small contributions in a month, for example improvements to tooling, please bundle them into a single submission. More substantial contributions (new methods, models or datasets) should each be submitted separately, unless they are closely coupled." (read 2026-11-11; [#2450](https://github.com/ScrollPrize/villa/pull/2450) replaced the earlier example, several bugfix PRs on the villa monorepo) | Progress Prizes |

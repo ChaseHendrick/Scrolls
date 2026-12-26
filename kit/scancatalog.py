@@ -113,8 +113,9 @@ def snapshot_prizes(snapshot):
     out = {}
     for prize in (snapshot or {}).get("prizes", []):
         for e in prize.get("eligible", []) or []:
-            if e.get("volume"):
-                out.setdefault(str(e["volume"]), []).append(prize["id"])
+            for volume in (e.get("volume"), *(e.get("other_volumes") or [])):
+                if volume:
+                    out.setdefault(str(volume), []).append(prize["id"])
     return out
 
 
