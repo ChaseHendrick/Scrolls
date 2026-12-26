@@ -241,7 +241,7 @@ The self-check record (`selfcheck.json`, `--out`):
 | `--unit 96 must be a multiple of 128, so units own whole output chunks` (`lite.py`) | A unit off the output chunk grid | Use a multiple of 128 that is also a multiple of the core |
 | `... holds other settings: use another --out or --name, or remove ...` (`lite.py`) | A rerun with other settings into a half-finished run | Use another `--out`, or remove the folders the message names (`NAME.lite` and the four `NAME_*.ome.zarr`) to start over |
 | `...ome.zarr: a field of an earlier run, which would mix with this one; use another --out or --name, or remove it` (`lite.py`) | The field is there but its `NAME.lite` folder is gone, so nobody can tell its settings | Use another `--out` or `--name`, or remove the folders it names |
-| `... says units are finished, but their field is not all there; remove...to start over` (`lite.py`) | The field, or a part of it, was removed and `NAME.lite` was kept | Remove the folders it names |
+| `... says units are finished, but their field is not all there; remove ... to start over` (`lite.py`) | The field, or one of its four folders, was removed and `NAME.lite` was kept | Remove the folders it names |
 | `...: not the published lasagnetta-....pt` (`lite.py`) | A downloaded weight file does not match its sha256 | Remove it from `~/.cache/lasagnetta` and rerun |
 
 ## How it works
