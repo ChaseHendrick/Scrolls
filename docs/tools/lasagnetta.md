@@ -11,7 +11,7 @@ A student of villa's lasagna net that writes a lasagna field preview about 5 tim
 | Run | `python scripts/lasagnetta/preview.py --checkpoint release --ct CT --region Z0 Z1 Y0 Y1 X0 X1 --out DIR --name NAME [--self-check] [--tile 320 576 576]`, `python scripts/lasagnetta/selfcheck.py --checkpoint release --ct CT [--exit-code]`, `python scripts/lasagnetta/lite.py --ct CT --region Z0 Z1 Y0 Y1 X0 X1 --out DIR --name NAME [--build release\|w24] [--device auto] [--precision auto] [--unit 768]`; in Python, `preview.load`, `preview.run`, `selfcheck.check` |
 | Code | `scripts/lasagnetta/preview.py` (`run`, the streaming `FieldWriter`, and `resolve`, which fetches the release), `scripts/lasagnetta/selfcheck.py` (the self-check), `scripts/lasagnetta/lasnet.py` (the student nets and the averaging recipe), `scripts/lasagnetta/teacher.py` (villa's net in process), `scripts/lasagnetta/lgcommon.py` (zarr reading and the agreement metrics), `scripts/lasagnetta/lite.py` (Lasagnetta Lite: units, resume, devices and precision). Weights: [SharpMeow/lasagnetta](https://huggingface.co/SharpMeow/lasagnetta) |
 | Tests | `tests/test_lasagnetta.py`, `tests/test_lasagnetta_lite.py` |
-| Needs | Python 3.10 or newer, `torch` (2.x), `numpy`, `numcodecs` (blosc chunks), `huggingface_hub` (to fetch the weights and villa's checkpoint). The self-check also needs a [villa](https://github.com/ScrollPrize/villa) checkout's `lasagna/` folder and its Python dependencies (`LASAGNETTA_VILLA`) |
+| Needs | Python 3.12 or newer for the install below, because the versions it pins need it; `torch` (2.x), `numpy`, `numcodecs` (blosc chunks), `huggingface_hub` (to fetch the weights and villa's checkpoint). The self-check also needs a [villa](https://github.com/ScrollPrize/villa) checkout's `lasagna/` folder and its Python dependencies (`LASAGNETTA_VILLA`) |
 | Runs on | A CUDA GPU (bf16) or CPU. RTX Pro 6000, a 1024 x 2048 x 2048 region of PHerc0800 staged on local disk (27 Oct 2026): 44.9 s end to end, or 35.2 s with `--tile 320 576 576`, against 234.2 s for villa `predict3d` on the same GPU and region (0.1.0: 58.2 s). 4-core cloud CPU: a 512^3 region of PHerc0139 in 988 s at batch 1, 5.4 GB peak memory (25 Oct 2026). Self-check: about 50 s per volume on the RTX Pro 6000 |
 | Network | `huggingface.co` (the weights with `--checkpoint release`, villa's checkpoint `scrollprize/lasagna` for the self-check) and `vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` when `--ct` is an `s3://` path |
 | Writes | `DIR/NAME.lasagna.json`, `DIR/NAME_{cos,grad_mag,nx,ny}.ome.zarr`, `DIR/preview.json`; with `--self-check`, `DIR/selfcheck.json`; the weights in `~/.cache/lasagnetta`; `selfcheck.py --out FILE` writes FILE |
@@ -239,7 +239,9 @@ The self-check record (`selfcheck.json`, `--out`):
 | `decision: villa` with `spots_scored` under 8 | Too little papyrus near the region | Widen `--region`, or run villa |
 | `--unit 100 must be a multiple of the tile core 192, so units share one tile lattice` (`lite.py`) | A unit off the tile lattice | Use a multiple of the core: `768` for tile 256, `128` for tile 96 |
 | `--unit 96 must be a multiple of 128, so units own whole output chunks` (`lite.py`) | A unit off the output chunk grid | Use a multiple of 128 that is also a multiple of the core |
-| `... holds other settings: use another --out or --name, or remove ...` (`lite.py`) | A rerun with other settings into a half-finished run | Use another `--out`, or remove the `NAME.lite` folder to start over |
+| `... holds other settings: use another --out or --name, or remove ...` (`lite.py`) | A rerun with other settings into a half-finished run | Use another `--out`, or remove the folders the message names (`NAME.lite` and the four `NAME_*.ome.zarr`) to start over |
+| `...ome.zarr: a field of an earlier run, which would mix with this one; use another --out or --name, or remove it` (`lite.py`) | The field is there but its `NAME.lite` folder is gone, so nobody can tell its settings | Use another `--out` or `--name`, or remove the folders it names |
+| `... says units are finished, but their field is not all there; remove ... to start over` (`lite.py`) | The field, or one of its four folders, was removed and `NAME.lite` was kept | Remove the folders it names |
 | `...: not the published lasagnetta-....pt` (`lite.py`) | A downloaded weight file does not match its sha256 | Remove it from `~/.cache/lasagnetta` and rerun |
 
 ## How it works
@@ -267,7 +269,7 @@ The streaming writer hides almost all of the write; what is left is the three st
 
 - **Command:** `python scripts/lasagnetta/preview.py --checkpoint release --ct CT --region Z0 Z1 Y0 Y1 X0 X1 --out DIR --name NAME --self-check`
 - **Parse:** the last stdout line is JSON: `preview.json` on success, the self-check record (without rows) on exit 3; `DIR/selfcheck.json` has every spot.
-- **Rerun:** safe; it overwrites the chunks it writes under DIR.
+- **Rerun:** safe with the same region: `preview.py` writes every chunk of the region again and removes those that are now empty. Give another region another `--name` or DIR, because chunks outside the region stay. `lite.py` resumes a run with the same settings and refuses others; it does not compare `--levels`, `--base-shape` and `--batch`, so keep those too, because fewer levels leave the old coarse ones on disk. Do not give both tools one name.
 - **Success:** exit 0 and `DIR/NAME.lasagna.json` present; with `--self-check`, `self_check.decision` is `student`.
 - **Not a pass:** a preview made without `--self-check` on a new scan type; a self-check with `spots_scored` under 8 (it falls back by design).
 - **Go-ahead:** Nothing.
@@ -279,6 +281,8 @@ The streaming writer hides almost all of the write; what is left is the three st
 
 ## History
 
+- 2026-12-26: the page says Python 3.12 or newer. It said 3.10, where `requirements-lite.txt` cannot be installed (on top of `6972f9b`).
+- 2026-12-26: a rerun under the same name removes chunks that are now empty. Before, their old values stayed in the new field. `lite.py` told you to remove only `NAME.lite` to start over, which left the old field in place; it now names every folder to remove and does not start while an old field is there (on top of `6972f9b`). Fields made in a fresh folder are not affected.
 - 2026-10-25: release 0.1.0 (`94a0e27`): the code, the self-check and the weights on Hugging Face.
 - 2026-10-27: release 0.1.1 ([#236](https://github.com/ChaseHendrick/Scrolls/pull/236)): a streaming field writer, GPU pyramid, overlapped copies and reads, and `--tile`, `--pyramid` and `--no-stream`; the same weights and recipe. 5.2x faster than villa `predict3d` end to end, 6.6x with `--tile 320 576 576` (0.1.0: 4.0x). Tagged `lasagnetta-v0.1.1` with a [GitHub release](https://github.com/ChaseHendrick/Scrolls/releases/tag/lasagnetta-v0.1.1), not marked Latest.
 

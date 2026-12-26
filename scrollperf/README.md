@@ -82,9 +82,12 @@ The JSON records behind the tables are in [`results/`](results/); each merged st
 
 ## Install
 
+From a clone of this repository:
+
 ```bash
-pip install -e "scrollperf[gpu,stream]"      # torch and triton for the kernels; requests, aiohttp, fsspec for streaming
-pip install -e "scrollperf[nnunet]"          # only to compare against nnU-Net v2's predictor
+cd scrollperf                                # the commands below run in this folder
+pip install -e ".[gpu,stream]"               # torch and triton for the kernels; requests, aiohttp, fsspec for streaming
+pip install -e ".[nnunet]"                   # only to compare against nnU-Net v2's predictor
 ```
 
 Python 3.10 or newer. The kernels need a CUDA GPU (tested on NVIDIA T4, sm75); their tests also run on CPU through Triton's interpreter (`TRITON_INTERPRET=1`, set automatically by the tests when no GPU is present).

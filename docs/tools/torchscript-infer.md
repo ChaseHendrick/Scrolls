@@ -11,7 +11,7 @@
 | Run | `python scripts/vc3d/torchscript_infer.py ZARR MODEL.pt OUT.npy --box R0,R1,C0,C1 [--slices 1,22] [--variant f\|r\|s] [--device cpu\|cuda\|mps] [--dtype fp32\|bf16\|fp16] [--resume]`; in Python, `torchscript_infer.run` |
 | Code | `scripts/vc3d/torchscript_infer.py` |
 | Tests | `tests/test_torchscript_infer_resume.py` |
-| Needs | Python 3.10 or newer, numpy, zarr (3.x), and torch with TorchScript: torch 2.15 or older, since torch 2.16 removed `torch.jit` (`requirements-lite.txt` pins 2.15.0). A TorchScript export of an ink checkpoint whose `meta.json` extra file names its `input_depth` |
+| Needs | Python 3.12 or newer for the install below, because the versions it pins need it; numpy, zarr (3.x), and torch with TorchScript: torch 2.15 or older, since torch 2.16 removed `torch.jit` (`requirements-lite.txt` pins 2.15.0). A TorchScript export of an ink checkpoint whose `meta.json` extra file names its `input_depth` |
 | Runs on | CPU, CUDA or Apple MPS. Speed and memory with a real ink checkpoint: not measured here |
 | Network | None (the surface volume and the model are local files) |
 | Writes | `OUT.npy` (the map) and `OUT.npy.json` (settings and counts); while it runs, `OUT.npy.acc.sum.npy` and `OUT.npy.acc.w.npy` (memory-mapped blend sums), and with `--resume` the folder `OUT.npy.rows/`; all three are removed when the map is written |
@@ -90,7 +90,7 @@ python scripts/vc3d/torchscript_infer.py ZARR MODEL OUT --box R0,R1,C0,C1 [optio
 
 ## Inputs
 
-The surface volume (uint8 layers in a zarr group this zarr reads) and a TorchScript model taking (batch, 1, depth, 128, 128) float32 and giving logits at, or resized to, 128 x 128.
+The surface volume (uint8 layers in a zarr group this zarr reads) and a TorchScript model taking (batch, 1, depth, 128, 128) float32 and giving logits at, or resized to, 128 x 128. The box may be smaller than 128 on a side: the patch then also reads the surface beside the box, and 0 past the volume's edge.
 
 ## Outputs
 
@@ -141,10 +141,12 @@ Not measured with a real ink checkpoint. The tests (a tiny model on a 600 x 520 
 
 ## Tests
 
-`python -m unittest tests.test_torchscript_infer_resume -v` (needs torch 2.15 or older, numpy and zarr). A tiny traced model on a synthetic zarr: kills inside rows at four points, and two kills in a row, each resume to the same bytes as an unbroken `--resume` run; a run stopped after two rows resumes the same; a plain run is within one uint8 step of a `--resume` run; other settings are refused; patches with no surface stay 0. Not covered: a real ink checkpoint, CUDA and MPS.
+`python -m unittest tests.test_torchscript_infer_resume -v` (needs torch 2.15 or older, numpy and zarr). A tiny traced model on a synthetic zarr: kills inside rows at four points, and two kills in a row, each resume to the same bytes as an unbroken `--resume` run; a run stopped after two rows resumes the same; a plain run is within one uint8 step of a `--resume` run; other settings are refused; a box under 128 on a side gives the same map as the corner of a larger one; patches with no surface stay 0. Not covered: a real ink checkpoint, CUDA and MPS.
 
 ## History
 
+- 2026-12-26: the page says Python 3.12 or newer. It said 3.10, where `requirements-lite.txt` cannot be installed (on top of `6972f9b`).
+- 2026-12-26: a box under 128 on a side works. Before, it stopped with `ValueError: operands could not be broadcast together` once the first batch had run. Maps of larger boxes are unchanged (on top of `6972f9b`).
 - 2026-12-18: on public `main`, with `--resume` (per-row files combined in row order) and the torch 2.15 note; earlier copies are in the AutoPipeline release branches (`603fe14`).
 
 ## Related

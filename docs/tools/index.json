@@ -1813,7 +1813,7 @@
     "Run": "`python -m kit run all`, `python -m kit run watch`, `python -m kit run catalog`, `from kit import autobatch, scancatalog`",
     "Code": "`kit/autobatch.py`, `kit/scancatalog.py`, `kit/cli.py` (`cmd_batch`)",
     "Tests": "`tests/test_autobatch.py`",
-    "Needs": "Python 3.10 or newer, standard library only. Reads `kit/data/modal-rates.json` (through [cloudcost](cloudcost.md)) and the prizes snapshot `kit/data/prizes-2026-12-24.json`. Launching an approved scan needs the released AutoPipeline package (`scrolls-kit`), which this tool does not call",
+    "Needs": "Python 3.10 or newer, standard library only. Reads `kit/data/modal-rates.json` (through [cloudcost](cloudcost.md)) and the prizes snapshot `kit/data/prizes-2026-12-25.json`. Launching an approved scan needs the released AutoPipeline package (`scrolls-kit`), which this tool does not call",
     "Runs on": "Any CPU. A dry run of a 5-volume synthetic catalog took 0.19 s (measured 2026-10-16, cloud container). A catalog of the real bucket: Not measured; it is a few hundred small HTTPS requests",
     "Network": "`run catalog`, `run watch`, and `run all` with `--refresh` or with no saved catalog: anonymous HTTPS GETs of `https://vesuvius-challenge-open-data.s3.amazonaws.com/metadata.json`, the bucket's S3 listing (root and each `SAMPLE/volumes/`) and `https://scrollprize.org/prizes` (skipped by `run catalog --no-live-prizes`). `run all` and `run watch` also GET each in-bucket volume's `.zattrs`, and `0/.zarray` when the shape is missing, once (cached). `dl.ash2txt.org` is refused. Nothing is posted",
     "Writes": "`run catalog`: `--out` only (default `work/autobatch/catalog.json`). `run all` and `run watch`: under `--state` (default `work/autobatch/`, git-ignored): `catalog.json`, `plan.json`, `plan.md`, `batch-ledger.csv`, `approval.json`, `scans/SAMPLE/VOLUME/status.json` and `settings.json`, `zattrs/` caches. `run all --status` writes nothing",
@@ -13148,7 +13148,7 @@
     "Run": "`python scripts/lasagnetta/preview.py --checkpoint release --ct CT --region Z0 Z1 Y0 Y1 X0 X1 --out DIR --name NAME [--self-check] [--tile 320 576 576]`, `python scripts/lasagnetta/selfcheck.py --checkpoint release --ct CT [--exit-code]`, `python scripts/lasagnetta/lite.py --ct CT --region Z0 Z1 Y0 Y1 X0 X1 --out DIR --name NAME [--build release|w24] [--device auto] [--precision auto] [--unit 768]`; in Python, `preview.load`, `preview.run`, `selfcheck.check`",
     "Code": "`scripts/lasagnetta/preview.py` (`run`, the streaming `FieldWriter`, and `resolve`, which fetches the release), `scripts/lasagnetta/selfcheck.py` (the self-check), `scripts/lasagnetta/lasnet.py` (the student nets and the averaging recipe), `scripts/lasagnetta/teacher.py` (villa's net in process), `scripts/lasagnetta/lgcommon.py` (zarr reading and the agreement metrics), `scripts/lasagnetta/lite.py` (Lasagnetta Lite: units, resume, devices and precision). Weights: [SharpMeow/lasagnetta](https://huggingface.co/SharpMeow/lasagnetta)",
     "Tests": "`tests/test_lasagnetta.py`, `tests/test_lasagnetta_lite.py`",
-    "Needs": "Python 3.10 or newer, `torch` (2.x), `numpy`, `numcodecs` (blosc chunks), `huggingface_hub` (to fetch the weights and villa's checkpoint). The self-check also needs a [villa](https://github.com/ScrollPrize/villa) checkout's `lasagna/` folder and its Python dependencies (`LASAGNETTA_VILLA`)",
+    "Needs": "Python 3.12 or newer for the install below, because the versions it pins need it; `torch` (2.x), `numpy`, `numcodecs` (blosc chunks), `huggingface_hub` (to fetch the weights and villa's checkpoint). The self-check also needs a [villa](https://github.com/ScrollPrize/villa) checkout's `lasagna/` folder and its Python dependencies (`LASAGNETTA_VILLA`)",
     "Runs on": "A CUDA GPU (bf16) or CPU. RTX Pro 6000, a 1024 x 2048 x 2048 region of PHerc0800 staged on local disk (27 Oct 2026): 44.9 s end to end, or 35.2 s with `--tile 320 576 576`, against 234.2 s for villa `predict3d` on the same GPU and region (0.1.0: 58.2 s). 4-core cloud CPU: a 512^3 region of PHerc0139 in 988 s at batch 1, 5.4 GB peak memory (25 Oct 2026). Self-check: about 50 s per volume on the RTX Pro 6000",
     "Network": "`huggingface.co` (the weights with `--checkpoint release`, villa's checkpoint `scrollprize/lasagna` for the self-check) and `vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` when `--ct` is an `s3://` path",
     "Writes": "`DIR/NAME.lasagna.json`, `DIR/NAME_{cos,grad_mag,nx,ny}.ome.zarr`, `DIR/preview.json`; with `--self-check`, `DIR/selfcheck.json`; the weights in `~/.cache/lasagnetta`; `selfcheck.py --out FILE` writes FILE",
@@ -13217,43 +13217,43 @@
     {
      "name": "Failure modes",
      "start_line": 228,
-     "end_line": 244,
+     "end_line": 246,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 245,
-     "end_line": 252,
+     "start_line": 247,
+     "end_line": 254,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 253,
-     "end_line": 265,
+     "start_line": 255,
+     "end_line": 267,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 266,
-     "end_line": 275,
+     "start_line": 268,
+     "end_line": 277,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 276,
-     "end_line": 279,
+     "start_line": 278,
+     "end_line": 281,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 280,
-     "end_line": 286,
+     "start_line": 282,
+     "end_line": 290,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 287,
-     "end_line": 290,
+     "start_line": 291,
+     "end_line": 294,
      "applicable": true
     }
    ]
@@ -17601,6 +17601,10 @@
      "symbols": []
     },
     {
+     "path": "kit/data/prizes-2026-12-25.json",
+     "symbols": []
+    },
+    {
      "path": "kit/data/prizes-2026-12-24.json",
      "symbols": []
     },
@@ -17655,7 +17659,7 @@
     "Kind": "kit command, kit module",
     "Area": "Planning and prizes",
     "Run": "`python -m kit prizes`, `from kit import prizes`",
-    "Code": "`kit/prizes.py`, `kit/data/prizes-2026-12-24.json`, `kit/data/prizes-2026-12-22.json`, `kit/data/prizes-2026-12-06.json`, `kit/data/prizes-2026-11-11.json`, `kit/data/prizes-2026-11-03.json`, `kit/data/prizes-2026-10-11.json`, `kit/data/prizes-2026-10-06.json`, `kit/cli.py` (`cmd_prizes`)",
+    "Code": "`kit/prizes.py`, `kit/data/prizes-2026-12-25.json`, `kit/data/prizes-2026-12-24.json`, `kit/data/prizes-2026-12-22.json`, `kit/data/prizes-2026-12-06.json`, `kit/data/prizes-2026-11-11.json`, `kit/data/prizes-2026-11-03.json`, `kit/data/prizes-2026-10-11.json`, `kit/data/prizes-2026-10-06.json`, `kit/cli.py` (`cmd_prizes`)",
     "Tests": "`tests/test_kit.py`, `tests/test_packaging.py`, `tests/test_cli_parser_cache.py`",
     "Needs": "Python 3.10 or newer, standard library only (json, datetime, pathlib)",
     "Runs on": "Any machine. 0.31 to 0.56 s per call for the table and 0.45 to 0.60 s for `--json`, almost all of it Python start-up and importing `kit.cli` (5 runs each, measured 2026-10-16, 4-core Xeon cloud container)",
@@ -17701,61 +17705,61 @@
     {
      "name": "Python API",
      "start_line": 109,
-     "end_line": 133,
+     "end_line": 134,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 134,
-     "end_line": 140,
+     "start_line": 135,
+     "end_line": 141,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 141,
-     "end_line": 171,
+     "start_line": 142,
+     "end_line": 172,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 172,
-     "end_line": 183,
+     "start_line": 173,
+     "end_line": 184,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 184,
-     "end_line": 192,
+     "start_line": 185,
+     "end_line": 193,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 193,
-     "end_line": 196,
+     "start_line": 194,
+     "end_line": 197,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 197,
-     "end_line": 206,
+     "start_line": 198,
+     "end_line": 207,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 207,
-     "end_line": 215,
+     "start_line": 208,
+     "end_line": 216,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 216,
-     "end_line": 226,
+     "start_line": 217,
+     "end_line": 228,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 227,
-     "end_line": 234,
+     "start_line": 229,
+     "end_line": 236,
      "applicable": true
     }
    ]
@@ -17804,7 +17808,7 @@
     "Run": "`python -m kit.prizewatch`, `from kit import prizewatch`",
     "Code": "`kit/prizewatch.py`",
     "Tests": "`tests/test_prizewatch.py`, `tests/test_routines.py`",
-    "Needs": "Python 3.10 or newer (`requires-python` in `pyproject.toml`), standard library only (urllib, html, re, json, hashlib). The prize snapshot, `kit/data/prizes-2026-12-24.json`, read through `kit.prizes`. HTTPS access to scrollprize.org; urllib uses the proxy in `HTTPS_PROXY` when one is set",
+    "Needs": "Python 3.10 or newer (`requires-python` in `pyproject.toml`), standard library only (urllib, html, re, json, hashlib). The prize snapshot, `kit/data/prizes-2026-12-25.json`, read through `kit.prizes`. HTTPS access to scrollprize.org; urllib uses the proxy in `HTTPS_PROXY` when one is set",
     "Runs on": "Any machine with network. 0.36 to 0.59 s per call with `--state` and 0.27 to 0.36 s with `--json` (5 runs each), peak resident memory about 23 MB (measured 2026-10-17, 4-core Intel Xeon @ 2.80GHz cloud container, Python 3.13.16, through the container's HTTPS proxy; the page was 55,590 bytes of HTML that day)",
     "Network": "One HTTPS GET of `https://scrollprize.org/prizes` (`URL`), or of `--url`, with the User-Agent `scrolls-kit-prizewatch` and a 20 s timeout. No other host; it sends nothing but the request",
     "Writes": "Nothing, unless `--state FILE`: then it rewrites FILE, creating its folders, after every successful fetch, whatever the result. The `prize-page` routine passes `work/routines/prize-page.json`, which is git-ignored",
@@ -17895,13 +17899,13 @@
     {
      "name": "History",
      "start_line": 229,
-     "end_line": 233,
+     "end_line": 234,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 234,
-     "end_line": 240,
+     "start_line": 235,
+     "end_line": 241,
      "applicable": true
     }
    ]
@@ -19202,7 +19206,7 @@
     "Run": "`python -m kit run init`, `python -m kit run status`, `python -m kit run cost`, `python -m kit run record`, `python -m kit run check`, `python -m kit run list`, `from kit import ledger`",
     "Code": "`kit/ledger.py`, `templates/experiment.json`, `experiments/README.md`, `kit/cli.py` (`cmd_run`)",
     "Tests": "`tests/test_kit.py`, `tests/test_verify.py`",
-    "Needs": "Python 3.10 or newer, standard library only. `run init` reads the dated prize snapshot `kit/data/prizes-2026-12-24.json` through `kit/prizes.py`",
+    "Needs": "Python 3.10 or newer, standard library only. `run init` reads the dated prize snapshot `kit/data/prizes-2026-12-25.json` through `kit/prizes.py`",
     "Runs on": "Any CPU. Each action took about 0.13 s wall on a one-record ledger, almost all of it Python start-up (measured 2026-10-16, 4-core cloud container, synthetic record). `run record` hashes every `--file` in full, so it grows with file size; not measured on large files",
     "Network": "None",
     "Writes": "`experiments/SLUG/run.json` (or `ROOT/SLUG/run.json` with `--root`): `init` creates it and its folder; `status`, `cost` and `record` rewrite it in place. `check` and `list` write nothing",
@@ -26013,61 +26017,61 @@
     {
      "name": "Python API",
      "start_line": 163,
-     "end_line": 182,
+     "end_line": 183,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 183,
-     "end_line": 190,
+     "start_line": 184,
+     "end_line": 191,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 191,
-     "end_line": 219,
+     "start_line": 192,
+     "end_line": 220,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 220,
-     "end_line": 248,
+     "start_line": 221,
+     "end_line": 251,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 249,
-     "end_line": 257,
+     "start_line": 252,
+     "end_line": 260,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 258,
-     "end_line": 261,
+     "start_line": 261,
+     "end_line": 264,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 262,
-     "end_line": 271,
+     "start_line": 265,
+     "end_line": 274,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 272,
-     "end_line": 275,
+     "start_line": 275,
+     "end_line": 278,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 276,
-     "end_line": 279,
+     "start_line": 279,
+     "end_line": 283,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 280,
-     "end_line": 285,
+     "start_line": 284,
+     "end_line": 289,
      "applicable": true
     }
    ]
@@ -27233,7 +27237,7 @@
     "Run": "`python scripts/vc3d/torchscript_infer.py ZARR MODEL.pt OUT.npy --box R0,R1,C0,C1 [--slices 1,22] [--variant f|r|s] [--device cpu|cuda|mps] [--dtype fp32|bf16|fp16] [--resume]`; in Python, `torchscript_infer.run`",
     "Code": "`scripts/vc3d/torchscript_infer.py`",
     "Tests": "`tests/test_torchscript_infer_resume.py`",
-    "Needs": "Python 3.10 or newer, numpy, zarr (3.x), and torch with TorchScript: torch 2.15 or older, since torch 2.16 removed `torch.jit` (`requirements-lite.txt` pins 2.15.0). A TorchScript export of an ink checkpoint whose `meta.json` extra file names its `input_depth`",
+    "Needs": "Python 3.12 or newer for the install below, because the versions it pins need it; numpy, zarr (3.x), and torch with TorchScript: torch 2.15 or older, since torch 2.16 removed `torch.jit` (`requirements-lite.txt` pins 2.15.0). A TorchScript export of an ink checkpoint whose `meta.json` extra file names its `input_depth`",
     "Runs on": "CPU, CUDA or Apple MPS. Speed and memory with a real ink checkpoint: not measured here",
     "Network": "None (the surface volume and the model are local files)",
     "Writes": "`OUT.npy` (the map) and `OUT.npy.json` (settings and counts); while it runs, `OUT.npy.acc.sum.npy` and `OUT.npy.acc.w.npy` (memory-mapped blend sums), and with `--resume` the folder `OUT.npy.rows/`; all three are removed when the map is written",
@@ -27324,13 +27328,13 @@
     {
      "name": "History",
      "start_line": 146,
-     "end_line": 149,
+     "end_line": 151,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 150,
-     "end_line": 152,
+     "start_line": 152,
+     "end_line": 154,
      "applicable": true
     }
    ]
@@ -27339,7 +27343,7 @@
    "id": "traceqa",
    "name": "traceqa",
    "tagline": "check a growing trace at every step",
-   "summary": "`python -m kit traceqa` checks each snapshot of a growing surface trace for jumps, folds, self-contact, a shift onto another wrap and lost surface, and names the last good one to go back to.",
+   "summary": "`python -m kit traceqa` checks each snapshot of a growing surface trace for jumps, folds, places where it passes through itself, a shift onto another wrap and lost surface, and names the last good one to go back to.",
    "status": "Experimental",
    "kind": [
     "kit command",
@@ -27411,73 +27415,73 @@
     {
      "name": "Checks and controls",
      "start_line": 86,
-     "end_line": 109,
+     "end_line": 115,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 110,
-     "end_line": 194,
+     "start_line": 116,
+     "end_line": 200,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 195,
-     "end_line": 218,
-     "applicable": true
-    },
-    {
-     "name": "Inputs",
-     "start_line": 219,
+     "start_line": 201,
      "end_line": 224,
      "applicable": true
     },
     {
-     "name": "Outputs",
+     "name": "Inputs",
      "start_line": 225,
-     "end_line": 253,
+     "end_line": 230,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 231,
+     "end_line": 261,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 254,
-     "end_line": 290,
+     "start_line": 262,
+     "end_line": 299,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 291,
-     "end_line": 298,
+     "start_line": 300,
+     "end_line": 307,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 299,
-     "end_line": 302,
+     "start_line": 308,
+     "end_line": 311,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 303,
-     "end_line": 312,
+     "start_line": 312,
+     "end_line": 321,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 313,
-     "end_line": 320,
+     "start_line": 322,
+     "end_line": 329,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 321,
-     "end_line": 324,
+     "start_line": 330,
+     "end_line": 334,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 325,
-     "end_line": 330,
+     "start_line": 335,
+     "end_line": 340,
      "applicable": true
     }
    ]
@@ -33895,7 +33899,7 @@
     "Needs": "Python 3.10 or newer. Standard library only, except a live run: `huggingface_hub` and `gradio_client` for the Space calls, the quota read and the upload (written against huggingface_hub 2.4.0 and gradio_client 2.7.2; the quota read falls back to the Hub's REST endpoint when huggingface_hub predates 2.0). A Hugging Face token that can read the ZeroGPU quota (the Billing: read billing usage permission) and reach the Space",
     "Runs on": "Any machine with Python and access to huggingface.co; the GPU work runs on the Space's ZeroGPU, not locally. Local wall time is one `/blocks` call's wait per batch, minutes at most. The window it spends is 2,400 s a day on our PRO account. The per-block cost defaults come from our private run of 26 Nov 2026: about 22 quota s per block",
     "Network": "huggingface.co only: the Space's `/blocks` endpoint through gradio_client, the ZeroGPU quota (huggingface_hub's `get_zero_gpu_quota`, else the Hub's REST endpoint), one Space runtime wake call, and with `--upload` the dataset upload. `--dry-run` uses none",
-    "Writes": "`RUN_DIR/blocks/` (one file per block the Space returned, from the response zip), `RUN_DIR/ledger.jsonl` (one row per block, one `batch_error` row per failed batch), `RUN_DIR/summary.json`; with `--upload`, the same folder under `jobs/zerogpu-spend/RUN_NAME` in that dataset repo. The script itself reads and writes no scan data",
+    "Writes": "`RUN_DIR/blocks/` (one file per block the Space returned, from the response zip), `RUN_DIR/ledger.jsonl` (one row per block, one `batch_error` row per failed batch, one `lost` row per batch with lost blocks), `RUN_DIR/summary.json`; with `--upload`, the same folder under `jobs/zerogpu-spend/RUN_NAME` in that dataset repo. The script itself reads and writes no scan data",
     "Go-ahead": "Not needed to run it, but the daily window belongs to the account whose token it uses, so tell everyone who shares that quota; past the daily quota Hugging Face bills, which the floor is there to prevent",
     "Released": "Public with this pull request (branch `claude/zerogpu-spend-public-1130`, 30 Nov 2026), not on `main` yet",
     "Checked": "2026-11-30 against commit `65a88a6`"
@@ -33923,67 +33927,67 @@
     {
      "name": "Checks and controls",
      "start_line": 63,
-     "end_line": 78,
+     "end_line": 79,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 79,
-     "end_line": 109,
+     "start_line": 80,
+     "end_line": 110,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 110,
-     "end_line": 115,
+     "start_line": 111,
+     "end_line": 116,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 116,
-     "end_line": 137,
+     "start_line": 117,
+     "end_line": 140,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 138,
-     "end_line": 165,
+     "start_line": 141,
+     "end_line": 172,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 166,
-     "end_line": 174,
+     "start_line": 173,
+     "end_line": 181,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 175,
-     "end_line": 178,
+     "start_line": 182,
+     "end_line": 185,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 179,
-     "end_line": 188,
+     "start_line": 186,
+     "end_line": 195,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 189,
-     "end_line": 192,
+     "start_line": 196,
+     "end_line": 199,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 193,
-     "end_line": 196,
+     "start_line": 200,
+     "end_line": 204,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 197,
-     "end_line": 200,
+     "start_line": 205,
+     "end_line": 208,
      "applicable": true
     }
    ]

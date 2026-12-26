@@ -1556,7 +1556,7 @@ def build_parser(prog="python -m kit", sub_progs=None):
     p.set_defaults(func=windstack.cmd_windstack)
 
     from . import traceqa
-    p = sub.add_parser("traceqa", help="check a growing trace at every step (jumps, folds, self-contact, winding) and "
+    p = sub.add_parser("traceqa", help="check a growing trace at every step (jumps, folds, crossings, winding) and "
                                        "name the last good one (kit/traceqa.py)")
     traceqa.add_arguments(p)
 
