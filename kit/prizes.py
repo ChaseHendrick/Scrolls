@@ -2,7 +2,8 @@
 
 The snapshot is a copy of https://scrollprize.org/prizes and villa's
 ``prizeEligibility.json`` on the date in its ``checked`` field. The live page wins
-when they disagree.
+when they disagree. An eligible entry's ``volume`` is the scan the prize was announced on; ``other_volumes`` are later
+reconstructions the page lists beside it.
 """
 
 import json
@@ -10,7 +11,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 DATA_DIR = Path(__file__).parent / "data"
-SNAPSHOT = DATA_DIR / "prizes-2026-12-24.json"
+SNAPSHOT = DATA_DIR / "prizes-2026-12-25.json"
 DATA_BROWSER = "https://scrollprize.org/data_browser/"
 
 
@@ -42,6 +43,11 @@ def closed(prize):
     clears a scroll for public pictures.
     """
     return prize.get("closed") or None
+
+
+def off_page(prize):
+    """True once a closed prize has left the prize page (``closed.off_page`` holds the date it was first seen gone)."""
+    return bool((closed(prize) or {}).get("off_page"))
 
 
 def closed_note(prize):
@@ -104,6 +110,9 @@ def format_table(snapshot, today=None):
         if prize["eligible"] and prize["eligible"][0]["volume"] != "any":
             names = ", ".join(e["scroll"] for e in prize["eligible"])
             rows.append(f"    Eligible ({len(prize['eligible'])}): {names}")
+            more = [e["scroll"] for e in prize["eligible"] if e.get("other_volumes")]
+            if more:
+                rows.append(f"    With a second volume on the page ({len(more)}): {', '.join(more)}")
         rows.append("")
     rows.append(snapshot["note"])
     return "\n".join(rows)

@@ -107,6 +107,21 @@ class ResumeTest(unittest.TestCase):
             T.run(str(self.zarr), self.model, str(out), self.box, self.win, "r", stride=96, batch=5,
                   threads=2, log_every=0, resume=True)
 
+    def test_a_box_smaller_than_a_patch(self):
+        """One patch reads past the box, so the map is the corner of what a 128 box gives."""
+        def go(name, box, resume):
+            out = self.tmp / name
+            T.run(str(self.zarr), self.model, str(out), box, self.win, "f", stride=96, batch=5, threads=2, log_every=0,
+                  resume=resume)
+            return np.load(out)
+        for resume in (False, True):
+            for h, w in ((100, 300), (300, 100), (100, 100)):
+                want = go("big.npy", (0, max(h, 128), 0, max(w, 128)), resume)
+                got = go("small.npy", (0, h, 0, w), resume)
+                self.assertEqual(got.shape, (h, w))
+                self.assertLessEqual(int(np.abs(want[:h, :w].astype(int) - got).max()), 1, (h, w, resume))
+        self.assertEqual(go("edge.npy", (560, 600, 480, 520), False).shape, (40, 40))      # past the volume: padded with 0
+
     def test_empty_region_left_zero(self):
         out = self.tmp / "e.npy"
         self.go(out)

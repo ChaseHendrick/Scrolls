@@ -8,6 +8,7 @@ import math
 import os
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 try:
@@ -26,6 +27,17 @@ def patch(h=12, w=12, r0=200.0, pitch=40.0, step=10.0):
     th = j * step / r0
     r = r0 + pitch * th / (2 * math.pi)
     return np.stack([10 + i * step, 500 + r * np.sin(th), 500 + r * np.cos(th)], axis=-1)
+
+
+def wraps(pitch, turns=2.5, h=12, r0=400.0, step=20.0, noise=0.0, seed=0):
+    """A whole spiral of several turns: neighboring wraps lie `pitch` apart, on a grid of `step`."""
+    b, th = pitch / (2 * math.pi), [0.0]
+    while th[-1] < turns * 2 * math.pi:
+        th.append(th[-1] + step / (r0 + b * th[-1]))
+    th = np.array(th)
+    r, one = r0 + b * th, np.ones((h, 1))
+    g = np.stack([np.arange(h)[:, None] * step * np.ones(len(th)), 3000 + one * r * np.sin(th), 3000 + one * r * np.cos(th)], -1)
+    return g + np.random.default_rng(seed).normal(0, noise, g.shape) if noise else g
 
 
 def grown():
@@ -84,11 +96,131 @@ class StepTest(unittest.TestCase):
         self.assertIn("jump", r["faults"])
         self.assertIn("winding", r["faults"])
 
-    def test_cross_named(self):
+    def test_wraps_that_touch_are_not_a_crossing(self):
+        for pitch in (15.0, 9.5, 8.2, 5.0):        # published meshes: wraps about 8 voxels apart on a grid of 20
+            g = wraps(pitch)
+            half = g.copy()
+            half[:, g.shape[1] // 2:] = np.nan
+            for good in (None, half):
+                r = self.faults(good, g)
+                self.assertEqual((r["verdict"], r["n_cross"]), ("OK", 0), (pitch, traceqa.summary(r)))
+                self.assertEqual(r["n_near"] > 0, pitch < 10)            # counted, and no fault
+            guard = traceqa.Guard()
+            guard.offer(half)
+            self.assertIs(guard.offer(g), g)
+        self.assertIn("near", traceqa.summary(r))
+        self.assertEqual(self.faults(None, wraps(8.2, noise=1.0))["n_cross"], 0)
+
+    def test_a_wrap_that_passes_through_another_is_a_crossing(self):
+        g = wraps(8.2)
+        turn = int(np.argmin(np.abs(np.linalg.norm(g[0, 60:] - g[0, 10], axis=-1)))) + 60      # one turn after column 10
+        bad = g.copy()
+        c = bad[:, turn - 3:turn + 4, 1:] - 3000
+        bad[:, turn - 3:turn + 4, 1:] = 3000 + c * (1 - 14 / np.linalg.norm(c, axis=-1, keepdims=True))   # 14 in: past it
+        half = bad.copy()
+        half[:, turn - 6:] = np.nan
+        for good in (None, half):
+            r = self.faults(good, bad, cfg={"jump": 99, "fold_max": 1})
+            self.assertEqual(r["faults"], ["cross"])
+            for i, j, a, b in r["cross"]:
+                self.assertGreater(abs(j - b), 60)
+        old = bad.copy()                            # the new part is good, the old part passes through it: still seen
+        old[:, :30] = np.nan
+        self.assertIn("cross", self.faults(old, bad, cfg={"jump": 99, "fold_max": 1})["faults"])
+        self.assertGreater(self.faults(None, wraps(5.0, noise=2.0))["n_cross"], 100)
+        self.assertNotIn("cross", self.faults(None, bad, cfg={"cross": 0})["faults"])
+
+    def test_passes_match_a_plain_search(self):
+        rng = np.random.default_rng(1)
+        g = rng.random((9, 10, 3)) * 40
+        g[rng.random((9, 10)) < 0.1] = np.nan
+        v = np.isfinite(g).all(-1)
+        moved = v & (rng.random((9, 10)) < 0.5)
+
+        def meets(p, q, a, b, c):                   # the ends lie on both sides, and the line passes inside the triangle
+            n = np.cross(b - a, c - a)
+            s, t = np.dot(p - a, n), np.dot(q - a, n)
+            if s * t >= 0:
+                return False
+            x = p + (q - p) * s / (s - t)
+            return len({np.dot(np.cross(k - m, x - m), n) > 0 for m, k in ((a, b), (b, c), (c, a))}) == 1
+
+        want = set()
+        for i, j in np.argwhere(v):
+            for di, dj in ((1, 0), (0, 1)):
+                k, m = i + di, j + dj
+                if k >= 9 or m >= 10 or not v[k, m]:
+                    continue
+                for a in range(8):
+                    for b in range(9):
+                        whole = v[a:a + 2, b:b + 2]
+                        if whole.sum() < 3 or max(a - k, i - a - 1, b - m, j - b - 1) <= 3:
+                            continue
+                        if not (moved[i, j] or moved[k, m] or moved[a:a + 2, b:b + 2].any()):
+                            continue
+                        c = [g[a, b], g[a, b + 1], g[a + 1, b], g[a + 1, b + 1]]
+                        tris = (c[:3], c[:0:-1]) if whole.all() else ([p for p in c if np.isfinite(p).all()],)
+                        if any(meets(g[i, j], g[k, m], *tri) for tri in tris):
+                            want.add((i, j, a, b))
+        self.assertGreater(len(want), 10)
+        self.assertEqual({tuple(int(x) for x in row) for row in traceqa._passes(np, g, v, moved, 1e9)}, want)
+
+    def test_a_vertex_on_top_of_another_part_is_a_crossing(self):
         good, new = grown()
-        new[2, 11] = new[2, 2] + 1.0
+        new[2, 11] = new[2, 2]
         r = self.faults(good, new, cfg={"jump": 99, "fold_max": 1})
-        self.assertEqual((r["faults"], r["cross"]), (["cross"], [[2, 11, 2, 2]]))
+        self.assertEqual(r["faults"], ["cross"])
+        self.assertIn([2, 11, 2, 2], r["cross"])
+
+    def test_small_wrinkles_are_not_a_fold(self):
+        g = patch(40, 60, r0=2000.0)
+        good = g.copy()
+        good[:, 40:] = np.nan
+        for i in range(6, 38, 10):                 # four short wrinkles: they turned a published mesh's step to BAD
+            g[i:i + 3, 46:49, 2] += [0, 25, 0]
+        r = self.faults(good, g, cfg={"jump": 99})
+        self.assertEqual(r["faults"], [])
+        self.assertLess(r["fold"], 0.01)
+
+    def test_a_fold_across_the_surface_is_seen_in_a_large_step(self):
+        def back(rows, half=False):                 # 200 new columns; the last 100 run back 6 above the others
+            i, j = np.meshgrid(np.arange(rows) * 10.0, np.arange(240) * 10.0, indexing="ij")
+            g = np.stack([i, 0 * i, j], -1)
+            part = g[:rows // 3 if half else rows, 140:]
+            part[..., 2] = 1390 - (part[..., 2] - 1396.3)
+            part[..., 1] = 6
+            good = g.copy()
+            good[:, 40:] = np.nan
+            return good, g
+        good, g = back(40)
+        for a, b in ((good, g), (good.swapaxes(0, 1), g.swapaxes(0, 1))):
+            r = self.faults(a, b)
+            self.assertEqual((r["faults"], r["fold_line"]), (["fold"], 1.0))
+            self.assertLess(r["fold"], 0.05)
+        good, g = back(40, half=True)               # a third of the rows: torn free at its lower rim, which `jump` names
+        self.assertEqual(self.faults(good, g)["faults"], ["jump"])
+
+    def test_a_crushed_patch_is_bad_and_quickly_so(self):
+        i, j = np.meshgrid(np.arange(200) * 10.0, np.arange(300) * 10.0, indexing="ij")
+        g = np.stack([i, 0 * i, j], -1)
+        good = g.copy()
+        good[:, 150:] = np.nan
+        g[:120, 150:270] = g[0, 149] + np.random.default_rng(0).random((120, 120, 3)) * 3
+        with mock.patch("kit.certify.MAX_PAIRS", 10_000_000):                # over the limit of one search
+            r = self.faults(good, g)
+        self.assertIn("cross", r["faults"])
+        self.assertIn("jump", r["faults"])
+        self.assertGreaterEqual(r["n_cross"], traceqa.MANY)
+
+    def test_a_crossing_beside_holes_is_seen(self):
+        s = np.arange(60) * 10.0                    # a flat sheet, and one that comes back down through it
+        x = np.where(s < 300, s, 603.0 - s)
+        y = np.where(s < 300, 0.0, 60 - (s - 300) * 0.4)
+        g = np.stack([np.arange(20)[:, None] * 10.0 + 0 * s, y + np.zeros((20, 1)), x + np.zeros((20, 1))], -1)
+        g[::2, ::2] = np.nan                        # every square has lost one vertex
+        good = g.copy()
+        good[:, 30:] = np.nan
+        self.assertIn("cross", self.faults(good, g, cfg={"jump": 99, "fold_max": 1})["faults"])
 
     def test_cross_matches_a_plain_search(self):
         rng = np.random.default_rng(0)

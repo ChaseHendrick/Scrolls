@@ -86,10 +86,28 @@ class CompareTest(unittest.TestCase):
         new = prizes.load(prizes.DATA_DIR / "prizes-2026-12-24.json")
         self.assertEqual(prizewatch.snapshot_expectations(old), prizewatch.snapshot_expectations(new))
 
-    def test_real_snapshot_expectations_cover_every_prize(self):
+    def test_a_prize_off_the_page_is_expected_nowhere_and_second_volumes_are(self):
+        second = "20261223000001"
+        snap = json.loads(json.dumps(SNAPSHOT))
+        listed = next(e for p in snap["prizes"] for e in p.get("eligible") or [])
+        page = PAGE.replace(listed["volume"], f"{listed['volume']} {second}")
+        self.assertIn(second, " ".join(prizewatch.check(page, snap, NOW)[1]["problems"]))
+        listed["other_volumes"] = [second]
+        self.assertEqual(prizewatch.check(page, snap, NOW)[0], 0)
+        self.assertIn(f"volume {second} is not on the page", " ".join(prizewatch.check(PAGE, snap, NOW)[1]["problems"]))
+        gone = {"id": "gone", "title": "Gone", "deadline": "2026-01-01T00:00:00-08:00", "total_usd": 123,
+                "eligible": [{"scroll": "PHerc0001", "volume": "20200101000000"}], "closed": {"date": "2026-01-01"}}
+        snap["prizes"].append(gone)
+        self.assertEqual(len(prizewatch.check(page, snap, NOW)[1]["problems"]), 4)   # closed, but still expected there
+        gone["closed"]["off_page"] = "2026-01-02"
+        self.assertEqual(prizewatch.check(page, snap, NOW)[0], 0)
+        back = prizewatch.check(page + "20200101000000", snap, NOW)[1]["problems"]     # listed again: worth a look
+        self.assertEqual(len(back), 1)
+
+    def test_real_snapshot_expectations_cover_every_prize_on_the_page(self):
         kinds = {(pid, kind) for pid, kind, _ in prizewatch.snapshot_expectations(prizes.load())}
         for p in prizes.load()["prizes"]:
-            self.assertIn((p["id"], "date"), kinds)
+            self.assertEqual((p["id"], "date") in kinds, not prizes.off_page(p))
 
 
 class MainTest(unittest.TestCase):
