@@ -354,7 +354,7 @@ def gif_physics(np, out, scale=3):
 def _slice_truth(d, z):
     from kit import scrollsim2 as s2
     doc = json.loads((d / "truth.json").read_text())
-    sc = s2.Scroll2(doc["params"] if "params" in doc else dict(MEDIUM))
+    sc = s2.Scroll2(dict({"seam_fix": 0}, **(doc["params"] if "params" in doc else MEDIUM)))    # not named: made before it existed
     return sc, sc.truth_block(z, z + 1, 0, sc.Y, 0, sc.X, kinds=("contact", "uvw"))
 
 

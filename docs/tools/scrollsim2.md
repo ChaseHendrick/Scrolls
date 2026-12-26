@@ -29,7 +29,7 @@ What works today:
 - **Block-by-block rendering.** Every block renders with a halo that covers each filter, and noise is a hash of the voxel's position, so any block size gives the same volume bit for bit (test). Blocks that hold no sheet are detected and skipped. Workers write chunk-aligned blocks in parallel, each write is checked on disk, and a stopped run resumes where it left off.
 - **Exact truth.** `truth/labels.zarr` holds every sheet voxel's winding number (plus 1; 0 is air), numbered from the center line with one step across a fixed half-plane, with a pyramid of the same levels as the CT (each cell takes its most common nonzero label). `--truth contact,uvw` adds a contact map (each sheet voxel apart from its neighbor or pressed against it) and material coordinates (u along the sheet, v up the roll, w across the sheet); ScrollSim 4 adds `turn` (a continuous turn coordinate, gaps included) and `kolle` (kollesis joins and their glue band). `--surfaces` writes the whole sheet's center and recto surfaces as tifxyz, each with `winding.npy`, the winding number of every vertex. `truth.json` records the parameters, turns, center line and render timings, and the same parameters always rebuild the same scroll.
 
-- **CT scan model** (version 2 of the output, 2026-11-18). All off by default, so a release-1 render is unchanged bit for bit. `--scan synchrotron` and `--scan lab` switch on a starting set; `--set` tunes each part:
+- **CT scan model** (version 2 of the output, 2026-11-18). All off by default, so with `seam_fix` 0 a release-1 render is unchanged bit for bit. `--scan synchrotron` and `--scan lab` switch on a starting set; `--set` tunes each part:
   - *Partial volume*: `supersample` averages sub-samples into each voxel.
   - *Phase contrast and Paganin retrieval* (`phase_mm`, `energy_kev`, `db_object`, `db_recon`, `voxel_um`): propagation adds edge contrast and the retrieval removes it with an assumed delta over beta. When the sheet's true value is higher than the assumed one, a bright rim stays at sheet edges; lower, and the edges blur. Without retrieval (`db_recon` 0) the raw fringes stay.
   - *Noise spectrum* (`nps`): noise summed from seven frequency bands, so it can be white, smooth, or ramp-shaped like filtered back-projection noise. `python -m kit.scrollsim2 nps CT.npy` measures a real crop's spectrum without labels and prints the matching `--set nps=[...]`.
@@ -135,7 +135,7 @@ Checks (`tests/test_scrollsim2_crush.py`, each able to fail): output to rolled t
 
 ### What's new in 4.0
 
-Measured with `python scripts/scrollsim4/measure.py` on one 32 x 320 x 320 synthetic scroll per arm (seed 21, joins and glue on), 4-core cloud container, 4 Dec 2026, while other tests ran (times are rough); [record](../evidence/2026-12-04-scrollsim4/measure.json). Every number is a property of the simulator, not of any real scroll.
+Measured with `python scripts/scrollsim4/measure.py` on one 32 x 320 x 320 synthetic scroll per arm (seed 21, joins and glue on), 4-core cloud container, 4 Dec 2026, while other tests ran (times are rough); [record](../evidence/2026-12-04-scrollsim4/measure.json). The rolls have the older layout (`seam_fix` 0), as do the pictures on this page. Every number is a property of the simulator, not of any real scroll.
 
 | Feature | Check | Round (affine squash, the control) | Stadium (crushed, no buckle) | `--preset crushed` | `--preset folded` |
 | --- | --- | --- | --- | --- | --- |
@@ -152,7 +152,7 @@ Reading: the stadium keeps thickness and length exactly where the affine squash 
 
 ### Scanner-style quantization
 
-Off by default (`quant` 0): the CT is the float render rounded and clipped to 0 to 255, as in every release before, bit for bit. With `--set quant=1` the render goes through the chain a scan's release goes through instead: the float gray values are windowed to 16 bit by two percentiles, then windowed again to 8 bit, with a gamma and optional dithering.
+Off by default (`quant` 0): the CT is the float render rounded and clipped to 0 to 255, as in every release before (with `seam_fix` 0, bit for bit). With `--set quant=1` the render goes through the chain a scan's release goes through instead: the float gray values are windowed to 16 bit by two percentiles, then windowed again to 8 bit, with a gamma and optional dithering.
 
 - Float to 16 bit: the `quant_lo` and `quant_hi` percentiles of a fixed probe map to 0 and 65,535, clipped. Sourced fact: the Vesuvius Challenge FAQ (https://scrollprize.org/faq, read 2026-12-05) says its 16-bit `.tif` slices map the raw float range to 0 to 2^16 - 1 with "the 0.01 percentile and 99.99 percentile as the window min and max" for the fragments and later scans, and 0.1 and 99.9 for Scrolls 1 and 2, and that the minimum was not clamped at zero, so air stays gray and noisy. The defaults 0.01 and 99.99 follow it.
 - 16 bit to 8 bit: the `quant_lo8` and `quant_hi8` percentiles of the probe's 16-bit values map to 0 and 1, clipped, raised to `quant_gamma` (scikit-image names the two steps `rescale_intensity` and `adjust_gamma`: https://scikit-image.org/docs/stable/api/skimage.exposure.html, read 2026-12-05), times 255, plus `quant_dither` times a uniform value in -0.5 to 0.5 hashed by voxel position, then rounded and clipped. These values are assumptions: the FAQ does not state how the 8-bit OME-Zarr volumes are windowed. The defaults 0 and 100 keep the whole 16-bit range (a plain divide by 257), gamma 1, no dither.
@@ -679,6 +679,7 @@ None from disk. Parameters come from `--preset` (`smoke`, 64 x 208 x 208; `pilot
 | `pitch`, `pitch_sd` | 14, 0.12 | winding spacing where windings lie apart, and its relative smooth variation |
 | `thick`, `thick_sd` | 7, 0.15 | winding thickness (two plies) and its variation |
 | `contact_share`, `zone`, `touch` | 0.45, 150, 0.85 | share of interfaces pressed together, the contact field's correlation length, spacing at full contact as a share of thickness |
+| `seam_fix` | 1 | 1: the first turn grows by the second turn's gap, so the radius has no step where turns join; 0: the older layout |
 | `delam`, `holes` | 1.5, 0.02 | largest ply separation, share of the sheet missing |
 | `flat`, `flat_core` | 0, 0 | crushed scroll (ScrollSim 4): length of the flat core as a share of the box's smaller side, or in voxels when `flat_core` is above 0; needs `squash` 1 and `alpha` below 0 (0: off) |
 | `buckle`, `buckle_len`, `overturn`, `overturn_len` | 0, 160, 0, 60 | crushed only: buckling shear across the stack and overturning shear along it (voxels) and their wavelengths |
@@ -917,6 +918,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; Scrol
 
 ## History
 
+- 2026-12-26: on `d9ff198`: `seam_fix` 1 by default: the sheet no longer jumps where one turn joins the next. `--set seam_fix=0` rebuilds an older record. A `truth.json` whose `params` do not name `seam_fix` was made with 0; pass it when you rebuild from one; test `ScrollSim2SeamTest`.
 - 2026-12-05: scanner-style quantization (`14df7fa`; `quant`, off by default and unchanged bit for bit at 0): a float to 16-bit percentile window measured once on a fixed probe, a 16 to 8-bit window with gamma and position-hashed dither, seeded variation; `truth.json` gains `quantization` when on. Tests: `tests/test_scrollsim2_quant.py`.
 - 2026-12-04: ScrollSim 4.0 truth (`ecae5f9`): `make --truth turn` (continuous turn coordinate) and `--truth kolle` (kollesis truth), `kolle_glue` and `kolle_glue_w` (glue band, off by default, unchanged bit for bit at 0); measured table in What's new in 4.0.
 - 2026-12-04: ScrollSim 4 ([PR 426](https://github.com/ChaseHendrick/Scrolls/pull/426)): crushed and folded scrolls (`flat`, `flat_core`, `buckle`, `overturn` and their lengths; presets `crushed` and `folded`), off by default and unchanged bit for bit at `flat` 0; `truth.json` gains `crush`. simfarm released alongside.

@@ -44,7 +44,9 @@ import time
 
 from . import scrollsim2 as s2
 
-VERSION = 3                    # 3 (21 Dec 2026): the text block sits in the middle of the page (center_page)
+VERSION = 4                    # 4 (24 Dec 2026): the sheets have no break where turns join (scrollsim2 seam_fix 1), and the
+                               # manifest names seam_fix; a version 1 to 3 shard was made with 0
+                               # 3 (21 Dec 2026): the text block sits in the middle of the page (center_page)
                                # 2 (Dec 2026): ink_reach, the ink-eligible mask, on every crop
 CROP = 256                     # the prize's largest crop edge, voxels
 MIN_SHEET = 0.12               # least share of sheet voxels a crop holds (coarse check before rendering)
@@ -495,7 +497,7 @@ def shard(out, first, scrolls, crops=4, crop=CROP, twin_share=0.5, workers=1, re
     t0 = time.time()
     done = []
     man = {"tool": "ink3dsynth", "version": VERSION, "scrollsim2_code_sha256": s2.code_sha256(),
-           "code_sha256": _sha(__file__), "first": first, "scrolls": scrolls, "crops_per_scroll": crops,
+           "seam_fix": int(s2.DEFAULTS["seam_fix"]), "code_sha256": _sha(__file__), "first": first, "scrolls": scrolls, "crops_per_scroll": crops,
            "crop": crop, "twin_share": twin_share, "w_share": w_share, "real": real, "reach": bool(reach),
            "complete": False,
            "texture_scans": [texture] if texture else [],

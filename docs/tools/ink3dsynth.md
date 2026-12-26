@@ -217,7 +217,8 @@ Parameters only. With `--real`: a texture library `.npz` from `python -m kit.scr
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `tool`, `version` | str, int | `ink3dsynth`, 1 |
+| `tool`, `version` | str, int | `ink3dsynth`, 4 |
+| `seam_fix` | int | The scrollsim2 layout of the sheets: 1 since version 4; not named before, when it was 0 |
 | `code_sha256`, `scrollsim2_code_sha256` | str | The code that rendered |
 | `first`, `scrolls`, `crops_per_scroll`, `crop`, `twin_share`, `w_share`, `real` | | The request |
 | `complete`, `stopped_early` | bool | All scrolls done; stopped by `--stop-s` |
@@ -283,6 +284,7 @@ Measured 2026-12-04 on one core of a 4-core cloud container: a one-scroll shard 
 
 ## History
 
+- 2026-12-26: on `d9ff198`: version 4: the sheets have no break where turns join (scrollsim2 `seam_fix` 1), and the manifest names `seam_fix`; a version 1 to 3 shard was made with 0.
 - 2026-12-21: version 3 ([#471](https://github.com/ChaseHendrick/Scrolls/pull/471)): the text block is centered on the page (`center_page`), so height in a crop no longer hints at ink. The same seed gives a different page than version 2; do not mix the two in one shard set.
 - 2026-12-18: version 2 (`2800b52` plus this change): `ink_reach` (the ink-eligible mask) on every crop, `reach_scroll`, `leakcheck` and `leak_report`; `check` validates the mask. kit/scrollsim2.py untouched.
 - 2026-12-04: released publicly with ScrollSim 4 (`99fe291` plus this change): crops, twins, `w4`, the opt-in `--hard` box choice and `kit.hardink` hard-case crops; the ink strength range is a plain decade (0.1 to 1).
