@@ -1,5 +1,7 @@
 # Preregistration: does a finer tile stride remove the tile grid? (14 October 2026)
 
+> Note of 26 December 2026, not part of the preregistration: the run script and the spec linked in the next paragraph are not in this repository, so those two links do not open. The text below is unchanged. The recorded sha256 of this file, `8bce02fec79ad0f128abd899a7387eae7ea1a12633ff8810e8158532c0f2d3e8`, is that of the file without this note and the empty line after it.
+
 Private; public data only. Written and committed before any render exists. Code: [`scripts/strokenet/gridpilot.py`](../../scripts/strokenet/gridpilot.py) (the readout) and [`scripts/strokenet/modal_gridpilot.py`](../../scripts/strokenet/modal_gridpilot.py) (the run); tests in `tests/test_gridpilot.py`. Spec: [`../compute/modal-specs/2026-10-14-gridpilot.md`](../compute/modal-specs/2026-10-14-gridpilot.md). Chase chose "Run pilot" on the card in thread "StrokeNet" (14 October 2026, 15:35 UTC).
 
 ## Why
