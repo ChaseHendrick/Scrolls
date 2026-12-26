@@ -1,4 +1,5 @@
-"""File rules shared by the surface checks (kit meshqa, meshqa certify, flatcheck, windrules, windstack).
+"""File rules shared by the surface checks (kit meshqa, meshqa certify, flatcheck, windrules, windstack) and by
+traceqa, predaudit and cubescore.
 
 check_outputs   called before any work: an output may not be a file of the input (by any name or link), may not be
                 given twice, and may not replace an existing file unless the caller says overwrite.

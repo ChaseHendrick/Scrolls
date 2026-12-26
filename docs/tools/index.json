@@ -2780,67 +2780,67 @@
     {
      "name": "Commands and options",
      "start_line": 85,
-     "end_line": 242,
+     "end_line": 244,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 243,
-     "end_line": 271,
+     "start_line": 245,
+     "end_line": 273,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 272,
-     "end_line": 275,
+     "start_line": 274,
+     "end_line": 277,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 276,
-     "end_line": 286,
+     "start_line": 278,
+     "end_line": 288,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 287,
-     "end_line": 300,
+     "start_line": 289,
+     "end_line": 302,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 301,
-     "end_line": 310,
+     "start_line": 303,
+     "end_line": 312,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 311,
-     "end_line": 314,
+     "start_line": 313,
+     "end_line": 316,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 315,
-     "end_line": 324,
+     "start_line": 317,
+     "end_line": 326,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 325,
-     "end_line": 332,
+     "start_line": 327,
+     "end_line": 334,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 333,
-     "end_line": 344,
+     "start_line": 335,
+     "end_line": 346,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 345,
-     "end_line": 351,
+     "start_line": 347,
+     "end_line": 353,
      "applicable": true
     }
    ]
@@ -4016,6 +4016,152 @@
      "name": "Related",
      "start_line": 204,
      "end_line": 210,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "cubescore",
+   "name": "cubescore",
+   "tagline": "score surface predictions on labeled cubes",
+   "summary": "`python -m kit cubescore` measures surface predictions against labeled cubes: Dice, merged and broken sheets, two controls that no model is behind, and intervals over cubes. It also compares two predictions cube by cube.",
+   "status": "Experimental",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Scoring and controls",
+   "commands": [
+    "python -m kit cubescore score",
+    "python -m kit cubescore compare"
+   ],
+   "imports": [
+    "from kit import cubescore"
+   ],
+   "code": [
+    {
+     "path": "kit/cubescore.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_cubescore.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "284f5ad2"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`cubescore`",
+    "Status": "Experimental",
+    "Kind": "kit command, kit module",
+    "Area": "Scoring and controls",
+    "Run": "`python -m kit cubescore score`, `python -m kit cubescore compare`, `from kit import cubescore`",
+    "Code": "`kit/cubescore.py`",
+    "Tests": "`tests/test_cubescore.py`",
+    "Needs": "Python 3.10 or newer, numpy. tifffile for TIFF cubes. scipy is optional and faster; the zarr package only for zarrs that `kit/vc3d_io.py` cannot read",
+    "Runs on": "Any CPU",
+    "Network": "None",
+    "Writes": "Nothing by default (prints a table). `--out OUT`: the result as JSON. An existing file is refused without `--overwrite`, and an input file always",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2026-12-26",
+    "Checked": "2026-12-25 against commit `284f5ad2`, an earlier public `main`; the tool itself came after that commit"
+   },
+   "page": "docs/tools/cubescore.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 37,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 38,
+     "end_line": 48,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 49,
+     "end_line": 87,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 88,
+     "end_line": 105,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 106,
+     "end_line": 182,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 183,
+     "end_line": 228,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 229,
+     "end_line": 252,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 253,
+     "end_line": 282,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 283,
+     "end_line": 404,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 405,
+     "end_line": 414,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 415,
+     "end_line": 418,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 419,
+     "end_line": 428,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 429,
+     "end_line": 436,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 437,
+     "end_line": 440,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 441,
+     "end_line": 446,
      "applicable": true
     }
    ]
@@ -14849,6 +14995,142 @@
    ]
   },
   {
+   "id": "mapscale",
+   "name": "mapscale",
+   "tagline": "name an ink map's scale, or refuse it",
+   "summary": "`kit.mapscale` says whether an ink map or a surface prediction is stored on 0 to 1, 0 to 255 or 0 to 65535, and refuses to guess when the file does not say. It also converts maps to 0 to 1 or uint8.",
+   "status": "Current",
+   "kind": [
+    "kit module"
+   ],
+   "area": "Ink maps and models",
+   "commands": [],
+   "imports": [
+    "from kit import mapscale"
+   ],
+   "code": [
+    {
+     "path": "kit/mapscale.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_mapscale.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "284f5ad2"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`mapscale`",
+    "Status": "Current",
+    "Kind": "kit module",
+    "Area": "Ink maps and models",
+    "Run": "`from kit import mapscale`",
+    "Code": "`kit/mapscale.py`",
+    "Tests": "`tests/test_mapscale.py`",
+    "Needs": "Python 3.10 or newer, numpy",
+    "Runs on": "Any CPU",
+    "Network": "None",
+    "Writes": "Nothing",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2026-12-26",
+    "Checked": "2026-12-25 against commit `284f5ad2`, an earlier public `main`; the tool itself came after that commit"
+   },
+   "page": "docs/tools/mapscale.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 39,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 40,
+     "end_line": 47,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 48,
+     "end_line": 71,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 72,
+     "end_line": 81,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 82,
+     "end_line": 92,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 93,
+     "end_line": 96,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 97,
+     "end_line": 106,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 107,
+     "end_line": 127,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 128,
+     "end_line": 131,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 132,
+     "end_line": 135,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 136,
+     "end_line": 145,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 146,
+     "end_line": 153,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 154,
+     "end_line": 157,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 158,
+     "end_line": 162,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "media",
    "name": "media",
    "tagline": "make release heroes, clips and captures that say what they show",
@@ -17147,6 +17429,151 @@
      "name": "Related",
      "start_line": 225,
      "end_line": 228,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "predaudit",
+   "name": "predaudit",
+   "tagline": "check a surface prediction without labels",
+   "summary": "`python3 -m kit.predaudit run` compares a surface prediction with its own scan on random blocks: is it on the bright sheets, does it form sheets, and are there blocks with sheets in the scan but no prediction. It needs no labels and answers PASS, FAIL or VOID.",
+   "status": "Experimental",
+   "kind": [
+    "kit entry point",
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python3 -m kit.predaudit run"
+   ],
+   "imports": [
+    "from kit import predaudit"
+   ],
+   "code": [
+    {
+     "path": "kit/predaudit.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_predaudit.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "284f5ad2"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`predaudit`",
+    "Status": "Experimental",
+    "Kind": "kit entry point, kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python3 -m kit.predaudit run`, `from kit import predaudit`",
+    "Code": "`kit/predaudit.py`",
+    "Tests": "`tests/test_predaudit.py`",
+    "Needs": "Python 3.10 or newer, numpy; numcodecs for zarrs compressed with blosc, zstd or lz4",
+    "Runs on": "Any CPU",
+    "Network": "None for local zarrs; anonymous reads for https locations",
+    "Writes": "Nothing by default (prints the full record). `--out FILE`: writes it there and prints only the verdict. An existing file is refused without `--overwrite`, and an input file always",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2026-12-26",
+    "Checked": "2026-12-25 against commit `284f5ad2`, an earlier public `main`; the tool itself came after that commit"
+   },
+   "page": "docs/tools/predaudit.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 39,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 40,
+     "end_line": 49,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 50,
+     "end_line": 62,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 63,
+     "end_line": 82,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 83,
+     "end_line": 113,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 114,
+     "end_line": 135,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 136,
+     "end_line": 142,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 143,
+     "end_line": 182,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 183,
+     "end_line": 208,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 209,
+     "end_line": 218,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 219,
+     "end_line": 222,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 223,
+     "end_line": 232,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 233,
+     "end_line": 240,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 241,
+     "end_line": 244,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 245,
+     "end_line": 250,
      "applicable": true
     }
    ]
@@ -26904,6 +27331,153 @@
      "name": "Related",
      "start_line": 150,
      "end_line": 152,
+     "applicable": true
+    }
+   ]
+  },
+  {
+   "id": "traceqa",
+   "name": "traceqa",
+   "tagline": "check a growing trace at every step",
+   "summary": "`python -m kit traceqa` checks each snapshot of a growing surface trace for jumps, folds, self-contact, a shift onto another wrap and lost surface, and names the last good one to go back to.",
+   "status": "Experimental",
+   "kind": [
+    "kit command",
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit traceqa check",
+    "python -m kit traceqa scan",
+    "python -m kit traceqa watch"
+   ],
+   "imports": [
+    "from kit import traceqa"
+   ],
+   "code": [
+    {
+     "path": "kit/traceqa.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_traceqa.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2026-12-25",
+    "commit": "284f5ad2"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`traceqa`",
+    "Status": "Experimental",
+    "Kind": "kit command, kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit traceqa check`, `python -m kit traceqa scan`, `python -m kit traceqa watch`, `from kit import traceqa`",
+    "Code": "`kit/traceqa.py`",
+    "Tests": "`tests/test_traceqa.py`",
+    "Needs": "Python 3.10 or newer, numpy. tifffile is optional",
+    "Runs on": "Any CPU",
+    "Network": "None",
+    "Writes": "`check` and `scan`: nothing. `watch`: `DIR/rollback.json` when a snapshot is bad, the `--events` file, and with `--quarantine` it moves bad snapshots to `DIR/_rejected/`. Existing files are refused without `--overwrite`",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2026-12-26",
+    "Checked": "2026-12-25 against commit `284f5ad2`, an earlier public `main`; the tool itself came after that commit"
+   },
+   "page": "docs/tools/traceqa.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 39,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 40,
+     "end_line": 50,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 51,
+     "end_line": 85,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 86,
+     "end_line": 109,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 110,
+     "end_line": 194,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 195,
+     "end_line": 218,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 219,
+     "end_line": 224,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 225,
+     "end_line": 253,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 254,
+     "end_line": 290,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 291,
+     "end_line": 298,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 299,
+     "end_line": 302,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 303,
+     "end_line": 312,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 313,
+     "end_line": 320,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 321,
+     "end_line": 324,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 325,
+     "end_line": 330,
      "applicable": true
     }
    ]

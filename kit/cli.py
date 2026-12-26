@@ -1,4 +1,4 @@
-"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,patchdrift,villawatch,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,seamjoin,tifxyz,tifxyzrescale,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,trackcmp,axispolish,windlabel-box,hopbench,meshaudit,meshqa,flatcheck,windrules,windstack,snap,labelsnap,finesnap,ensemble,hecateprep,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,buildstate,streambench,backoff,zio,stale,integrity,volumeview,segzoo,fibers,fiberdensity,scroll2ink,vxsummary,zarrbox,expatlas,sentinel,volcodec,vc3d,vc3dtheme,fiberqa,volpreview}.
+"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,patchdrift,villawatch,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,seamjoin,tifxyz,tifxyzrescale,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,trackcmp,axispolish,windlabel-box,hopbench,meshaudit,meshqa,flatcheck,windrules,windstack,traceqa,cubescore,snap,labelsnap,finesnap,ensemble,hecateprep,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,buildstate,streambench,backoff,zio,stale,integrity,volumeview,segzoo,fibers,fiberdensity,scroll2ink,vxsummary,zarrbox,expatlas,sentinel,volcodec,vc3d,vc3dtheme,fiberqa,volpreview}.
 
 An installed package (pyproject.toml) has the same commands as console scripts: scrolls-workbench (every command;
 gate, releases and leaderboard read the repository's docs/ and README.md, so they need a clone), and scrolls-letterread,
@@ -1041,7 +1041,7 @@ GROUPS = (
     ("Segments and geometry", ("scroll2ink", "stages", "hardcases", "simfarm", "ink3dsynth", "hardink", "ink3daug", "tifxyz", "tifxyzrescale", "sheetview", "atlas", "atlascomm", "coverage", "stackcheck", "seamjoin",
                                "uvgate", "windconsistency", "trackcmp", "axispolish",
                                "windlabel-box", "hopbench", "overlap", "expatlas", "meshaudit", "meshqa",
-                               "flatcheck", "windrules", "windstack", "surfacefix", "layers",
+                               "flatcheck", "windrules", "windstack", "traceqa", "cubescore", "surfacefix", "layers",
                                "snap", "labelsnap", "finesnap")),
     ("Ink maps: score, compare, control", ("auc", "verify", "hpscore", "rowscore", "collate", "ensemble",
                                            "hecateprep", "view",
@@ -1554,6 +1554,17 @@ def build_parser(prog="python -m kit", sub_progs=None):
                                          "(kit/windstack.py)")
     windstack.build_parser(p)
     p.set_defaults(func=windstack.cmd_windstack)
+
+    from . import traceqa
+    p = sub.add_parser("traceqa", help="check a growing trace at every step (jumps, folds, self-contact, winding) and "
+                                       "name the last good one (kit/traceqa.py)")
+    traceqa.add_arguments(p)
+
+    from . import cubescore
+    p = sub.add_parser("cubescore", help="score surface predictions on labeled cubes: Dice, sheet merges and "
+                                         "fragments, controls, paired comparisons (kit/cubescore.py)")
+    cubescore.build_parser(p)
+    p.set_defaults(func=cubescore.cmd_cubescore)
 
     p = sub.add_parser("surfacefix", help="experimental region flags and bounded, controlled surface corrections")
     actions = p.add_subparsers(dest="action", required=True)

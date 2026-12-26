@@ -167,6 +167,8 @@ Each command's `--help` line, its actions, its handler and the page that documen
 | `flatcheck` | none | `cmd_flatcheck` in `kit/flatcheck.py` | [flatcheck](flatcheck.md) | how far a flattening stretches or slants the sheet, per triangle, with a map (kit/flatcheck.py) |
 | `windrules` | `rules`, `trace`, `points`, `power` | `cmd_windrules` in `kit/windrules.py` | [windrules](windrules.md) | rules every correct trace or winding count obeys, checked without labels (kit/windrules.py) |
 | `windstack` | `audit` | `cmd_windstack` in `kit/windstack.py` | [windstack](windstack.md) | check that windings lie one sheet apart in the order of their names (kit/windstack.py) |
+| `traceqa` | `check`, `scan`, `watch` | `run` in `kit/traceqa.py` | [traceqa](traceqa.md) | check a growing trace at every step (jumps, folds, self-contact, winding) and name the last good one (kit/traceqa.py) |
+| `cubescore` | `score`, `compare` | `cmd_cubescore` in `kit/cubescore.py` | [cubescore](cubescore.md) | score surface predictions on labeled cubes: Dice, sheet merges and fragments, controls, paired comparisons (kit/cubescore.py) |
 | `surfacefix` | `prepare`, `apply` | `cmd_surfacefix` | [surfacefix](surfacefix.md) | experimental region flags and bounded, controlled surface corrections |
 | `provenance` | `write`, `check` | `cmd_provenance` | [provenance](provenance.md) | who ran what, when, from which inputs: a record and one digest |
 | `compute` | none | `cmd_compute` | [compute](compute.md) | machine time per run, from provenance records (GENChase-style ledger) |

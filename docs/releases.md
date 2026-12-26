@@ -74,7 +74,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Surfaces and tracing</b> (36)</summary>
+<summary><b>Surfaces and tracing</b> (38)</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -91,6 +91,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [mesh2tifxyz: a triangle mesh with no UV map to a tifxyz grid](tools/mesh2tifxyz.md) | Turns a triangle mesh with no UV map into a tifxyz grid for VC3D and villa's renderers. |
 | [meshqa: checks for traced surfaces and surface predictions](tools/meshqa.md) | Checks a traced surface for VC3D load faults and sheet switches, and a surface prediction for junk cubes. |
 | [Planted defect generator](tools/planted.md) | Plants sheet switches, holes and other defects into synthetic tifxyz surfaces with a known answer, to test checkers against. |
+| [predaudit: a surface prediction without labels](tools/predaudit.md) | Checks a surface prediction against its own scan when there are no labels. |
 | [Published segment coverage](tools/coverage.md) | Shows the heights and winding angles covered by published meshes and the gaps between them. |
 | [Relative winding consistency check](tools/windconsistency.md) | Passes relative winding counts only when every one is an integer and all of them can hold at once. |
 | [Relative windings in a box](tools/windlabel-box.md) | Grows chains of sheet crossings around a point and writes villa's relative_windings.json for a spiral fit, with a VC3D plugin. |
@@ -105,6 +106,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [Surface overlap and map comparison](tools/overlap.md) | Checks whether traced surfaces cover the same sheet and compares their labels or ink maps with controls. |
 | [tifxyzrescale: a tifxyz mesh's scale from its measured grid step](tools/tifxyzrescale.md) | Sets a tifxyz mesh's declared scale to its measured grid step, so renders are not stretched. |
 | [Touching-sheets benchmark](tools/hopbench.md) | Plants sheet hops at real contacts between PHerc0139's hand-traced windings and measures how often a one-sheet check misses them. |
+| [traceqa: a growing trace, step by step](tools/traceqa.md) | Checks every step of a growing surface trace and names the last good one to go back to. |
 | [tracerspeed: villa's autoreg_mesh inference without repeated work](tools/tracerspeed.md) | Decodes villa's autoreg_mesh model faster with the same ids, and checks that on your villa checkout. |
 | [trackcmp: compare, cut and join surface-track sets](tools/trackcmp.md) | Compares, cuts and joins the surface-track files villa's spiral fit reads, without trusting their pickles. |
 | [UV overlap gate](tools/uvgate.md) | Checks a flattened sheet's UV triangles for any overlap, with exact arithmetic, plus coverage. |
@@ -118,7 +120,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Ink maps and models</b> (9)</summary>
+<summary><b>Ink maps and models</b> (10)</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -128,6 +130,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [hecateprep: input for the Hecate ink model](tools/hecateprep.md) | Resamples a render to the 9.6 um stack the Hecate ink model reads, and puts its map back on the render's grid. |
 | [Ink map ensemble](tools/ensemble.md) | Combines ink maps of the same surface by weighted score or pixel rank, keeping only pixels predicted by every input. |
 | [Mac ink inference and verification scripts](tools/mac-w045.md) | Runs public ink-model checks on a Mac with reverse-depth controls. |
+| [mapscale: the scale of an ink map](tools/mapscale.md) | Names the scale of an ink map, or refuses it, before a fixed cut goes wrong. |
 | [ScrollSim 3.1 crop loader and dataset card](tools/simink3dload.md) | Training patches from the ScrollSim 3.1 synthetic 3D ink crops (numpy or PyTorch), test split refused, and a checked dataset card. |
 | [ScrollSim 3.1: a 3D ink benchmark](tools/simink3d.md) | Synthetic scroll crops at 256^3 and 9 um with exact voxel ink and sheet truth, a scorer with controls that can fail, and published baseline scores. |
 | [v8in ink model runner](tools/v8in-run.md) | Runs the released v8in ink model on layer images, including an optional reduced-precision Mac GPU mode. |
@@ -135,7 +138,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Scoring and controls</b> (19)</summary>
+<summary><b>Scoring and controls</b> (20)</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -144,6 +147,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [Acquisition recipe fidelity against a finer reference scan](tools/sqrecipe.md) | Compares two CT acquisitions of one scroll region by region against a finer reference scan; one frozen PASS on PHerc0332, CT against CT. |
 | [Controlled benchmark gate](tools/gate.md) | Checks recorded benchmark scores against the declared pass rules and required controls. |
 | [Controlled ink AUC scoring](tools/auc.md) | Scores an ink map against labeled ink and background with a reverse-depth control; kit.aucreport adds curves, AP, tiles and a shifted-label null. |
+| [cubescore: surface predictions on labeled cubes](tools/cubescore.md) | Scores surface predictions on labeled cubes: overlap, joined sheets and broken sheets. |
 | [finite: refuse speeds, scores and maps taken from NaN or Inf output](tools/finite.md) | Refuses any speed, score or map taken from model output that holds NaN or Inf, and flags fp16 sums that would overflow. |
 | [framecheck: is a render in the frame of its mesh and its CT](tools/framecheck.md) | Catches renders made in the wrong frame: wrong scan, voxel size, shift or swapped render. |
 | [Ink map agreement check](tools/verify.md) | Checks whether two ink maps of the same input agree while requiring a deliberately different control to fail. |

@@ -289,7 +289,7 @@ rep = meshqa.wind_audit("MESH", umbilicus="umbilicus.json", pitch="auto")
 | `build_parser(p)` | The parser | Nothing | Adds the five actions to `p` (certify's from `kit/certify.py`) |
 | `cmd_meshqa(args)` | Exit code | Nothing for `MeshQAError`, `CertifyError` and `OSError`, which it prints | What `python -m kit meshqa` runs |
 
-`kit/_surfio.py`, the file rules that `meshqa`, `certify`, `flatcheck` and `windstack` share:
+`kit/_surfio.py`, the file rules that `meshqa`, `certify`, `flatcheck`, `windstack`, `traceqa`, `predaudit` and `cubescore` share:
 
 | Function | Returns | Raises | Notes |
 | --- | --- | --- | --- |
