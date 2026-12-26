@@ -119,6 +119,39 @@ class LiteTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.lite(out, unit=256)
 
+    def test_starting_over_leaves_nothing_of_the_old_field(self):
+        out = self.tmp / "over"
+        self.lite(out)
+        with self.assertRaises(SystemExit) as e:
+            self.lite(out, unit=256)
+        for g in P.GROUPS:                                   # the message names all there is to remove
+            self.assertIn(f"syn_{g}.ome.zarr", str(e.exception))
+        shutil.rmtree(out / "syn.lite")
+        with self.assertRaises(SystemExit) as e:             # only the state folder removed: the old field would mix in
+            self.lite(out)
+        self.assertIn("syn_cos.ome.zarr", str(e.exception))
+        self.assertFalse((out / "syn.lite").exists())
+        for g in P.GROUPS:
+            shutil.rmtree(out / f"syn_{g}.ome.zarr")
+        self.lite(out)
+        self.assertEqual(tree(out), tree(self.ref))
+
+    def test_a_finished_unit_without_its_field_is_refused(self):
+        out = self.tmp / "half"
+        self.lite(out, stop_after=1)
+        shutil.rmtree(out / "syn_nx.ome.zarr")
+        with self.assertRaises(SystemExit) as e:
+            self.lite(out)
+        self.assertIn("not all there", str(e.exception))
+
+    def test_a_chunk_that_became_empty_is_removed(self):
+        full = {g: np.full_like(v, 200) for g, v in self.res.items()}
+        region = [(0, 256)] * 3
+        out = self.tmp / "emptier"
+        for res in (full, self.res):                         # preview.py twice under one name, the second one emptier
+            P.write_field(out, "syn", res, region, 0, list(SHAPE), levels=3)
+        self.assertEqual(tree(out), tree(self.ref))
+
     def test_air_left_as_fill(self):
         cos = self.res["cos"]                           # tiles whose whole input lies in x >= 160 are skipped: cos x >= 96
         self.assertFalse(cos[:, :, 96:].any(), "tiles with no CT must be skipped and left as fill")
