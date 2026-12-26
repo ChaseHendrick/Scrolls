@@ -167,6 +167,58 @@ class MeshToTifxyzTest(unittest.TestCase):
         with self.assertRaises(m.MeshError):
             m.convert_mesh(Vs, Fs, side="keep", **QUIET)
 
+    def _pick(self, results):
+        """the start parameterize keeps when each start's refinement ends as RESULTS says: (flipped, energy)"""
+        from unittest import mock
+        m = self.m
+        V, F = self._grid_quad(41, 41, 4.0)           # 3,200 faces: TINY_FLIPS allows 3 flipped
+        runs = iter(results)
+
+        def fake(ops, UV, iters=0, tol=0, log=None):
+            flipped, energy = next(runs)
+            return UV, {"flipped_end": flipped, "energy_end": energy}
+        with mock.patch.object(m, "arap", fake):
+            _, rec = m.parameterize(V, F, len(F), None, log=lambda *_: None)
+        ran = [r["start"] for r in rec["arap_runs"]]
+        return ran, rec["start"]
+
+    def test_a_few_flips_beat_a_badly_stretched_map(self):
+        # winding w1 of PHercMANBp: 79 flipped faces at energy 0.013 lost to none flipped at 3.3
+        ran, kept = self._pick([(3, 0.013), (0, 3.3)])
+        self.assertEqual(kept, ran[0])
+        ran, kept = self._pick([(4, 0.013), (0, 3.3)])          # over TINY_FLIPS: the flip-free map
+        self.assertEqual(kept, ran[1])
+
+    def test_a_stretched_flip_free_map_does_not_end_the_search(self):
+        ran, kept = self._pick([(0, 1.26), (2, 0.0096)])        # its winding w4
+        self.assertEqual((len(ran), kept), (2, ran[1]))
+        ran, _ = self._pick([(0, 0.004), (0, 0.001)])
+        self.assertEqual(len(ran), 1)
+
+    def test_a_map_that_covers_itself_loses(self):
+        """A strip with a strongly ruffled edge, unwrapped for real: LSCM ends with 7 flipped faces and little stretch,
+        but it lies over itself and its grid keeps an eighth of the sheet. The correct step share alone would pick it."""
+        m = self.m
+        s, v = np.meshgrid(np.arange(161) * 8.0, np.arange(33) * 8.0)
+        V, F = self._grid_quad(161, 33, 8.0)
+        V[:, 1] = (500 + 150 * (v / v.max()) ** 2 * np.sin(2 * np.pi * 16 * s / s.max())).ravel()
+        _, _, rec, _ = m.convert_mesh(V, F, step=8.0, side="keep", **QUIET)
+        runs = {r["start"]: r for r in rec["param"]["arap_runs"]}
+        self.assertLessEqual(runs["lscm"]["flipped_end"], m.TINY_FLIPS * len(F))
+        self.assertGreater(runs["lscm"]["overlap"], 0.5)
+        self.assertLess(runs["lscm"]["energy_end"], runs["tutte"]["energy_end"])
+        self.assertEqual(rec["param"]["start"], "tutte")
+        self.assertGreater(rec["grid"]["mesh_covered_share"], 0.85)
+
+    def test_check_numbers_at_its_edges(self):
+        m = self.m
+        m.check_numbers(1e-3, 0, 0)
+        for step in (0, -1, float("inf"), float("nan")):
+            self.assertRaisesRegex(m.MeshError, "--step must be", m.check_numbers, step)
+        self.assertRaisesRegex(m.MeshError, "--iters must be", m.check_numbers, 20, -1)
+        for tol in (-0.5, float("nan")):
+            self.assertRaisesRegex(m.MeshError, "--contested-tol must be", m.check_numbers, 20, 1, tol)
+
     def test_max_step_stops_before_a_flip(self):
         m = self.m
         V = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0]], float)
@@ -287,6 +339,7 @@ class MeshToTifxyzTest(unittest.TestCase):
                 self.refused(conv + ["--obj-out", td / "notes"], "exists (--force to overwrite)")
                 self.refused(["bench", flat, "--out", td / "notes"], "exists (--force to overwrite)")
                 self.refused(["bench", flat, "--out", td / "gone" / "b.json"], "no such folder")
+                self.refused(["bench", flat, "--out", td / "full", "--force"], "exists and is not a file")
                 self.refused(conv + ["--obj-out", td / "out" / "x.tif"], "is part of OUT")
                 self.refused(conv + ["--obj-out", td / "gone" / "uv.obj"], "no such folder")
                 self.refused(conv + ["--obj-out", td / "out"], "is part of OUT")

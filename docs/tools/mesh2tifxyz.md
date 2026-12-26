@@ -94,6 +94,48 @@ This tool left 0 contested nodes on 7 of the 10 meshes and 3, 4 and 31 on the ot
 
 Claim label: Model output (tool measures on the named meshes); Interpretation for whether a grid is good enough for a given render.
 
+### Side by side on PHercMANBp
+
+![One organizers' mesh made into a tifxyz grid by a plane projection, a cylinder projection and mesh2tifxyz: the first two jump between layers](../assets/mesh2tifxyz/side-by-side.png)
+
+*Real data render: the organizers' mesh of PHercMANBp winding w1. Surface shape only: no CT, no labels, no ink. Vesuvius Challenge open data, CC BY-NC 4.0.*
+
+On this mesh a plane or a cylinder makes the grid jump between layers of the sheet about 300 times, and this tool's grid jumps 3 times. This tool leaves 2,009 nodes empty where its map lies over itself, and keeps more fold cells and pinches than the projections do, because it follows folds that they skip. The mesh was named before any result was seen (the first in the bucket's list), and the place of the cut is chosen by the script, [`scripts/media/mesh2tifxyz_compare.py`](../../scripts/media/mesh2tifxyz_compare.py).
+
+All 11 `*_original.obj` meshes of PHercMANBp ([source](https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/index.html#PHercMANBp/segments/)) were measured on 2026-12-25 at step 20 (Model output of the tool; geometry only). Each cell is plane / cylinder / stored UV / this tool; "-" means the method does not apply.
+
+| Mesh | Contested nodes | Jump edges | Pinch edges | Fold cells | Edges within 10% | Mesh covered (%) |
+| --- | --- | --- | --- | --- | --- | --- |
+| w1 (`20251217233843`) | 5765 / 5721 / 0 / 2009 | 293 / 303 / 0 / 3 | 0 / 0 / 171 / 118 | 264 / 274 / 5062 / 2906 | 0.9335 / 0.8733 / 0.8391 / 0.9363 | 92.4 / 92.5 / 99.3 / 96.5 |
+| w2 (`20251217234605`) | 57155 / 56842 / 0 / 0 | 3065 / 3191 / 4130 / 429 | 0 / 0 / 7703 / 1697 | 2454 / 2556 / 76295 / 49515 | 0.8871 / 0.7795 / 0.1785 / 0.3254 | 44.6 / 44.7 / 98.4 / 98.7 |
+| w0 (`20251218010446`) | 345 / - / 0 / 98 | 48 / - / 10 / 0 | 0 / - / 51 / 9 | 49 / - / 423 / 277 | 0.9625 / - / 0.9405 / 0.9951 | 99.0 / - / 99.6 / 99.4 |
+| w3 (`20251218211706`) | 1773 / 1820 / 0 / 934 | 179 / 186 / 5 / 3 | 0 / 0 / 154 / 18 | 126 / 111 / 1437 / 641 | 0.9251 / 0.5227 / 0.8993 / 0.9844 | 97.2 / 96.9 / 99.4 / 97.9 |
+| w4 (`20251218212128`) | 2924 / 2833 / 0 / 662 | 231 / 238 / 25 / 4 | 0 / 0 / 602 / 36 | 175 / 189 / 2983 / 1528 | 0.9008 / 0.5876 / 0.8194 / 0.9654 | 95.0 / 94.8 / 99.3 / 98.1 |
+| w5 (`20251218212713`) | 2870 / 2827 / 0 / 719 | 250 / 270 / 7 / 8 | 0 / 0 / 101 / 65 | 223 / 244 / 4215 / 2350 | 0.8758 / 0.8667 / 0.8176 / 0.9568 | 95.0 / 94.9 / 99.4 / 98.0 |
+| w8 (`20251219211451`) | 27 / 2478 / 0 / 0 | 19 / 2422 / 0 / 0 | 0 / 13560 / 13 / 0 | 11 / 591 / 80 / 30 | 0.8705 / 0.1241 / 0.8897 / 0.9888 | 97.5 / 95.1 / 98.6 / 98.3 |
+| w7 (`20251220012955`) | 676 / 622 / 0 / 180 | 74 / 163 / 162 / 2 | 0 / 3685 / 22 / 17 | 55 / 43 / 758 / 544 | 0.9101 / 0.3294 / 0.8856 / 0.9774 | 96.5 / 96.4 / 98.6 / 98.2 |
+| w6 (`20251220015639`) | 2750 / - / 0 / 145 | 108 / - / 880 / 1 | 0 / - / 51 / 37 | 160 / - / 2771 / 2259 | 0.8958 / - / 0.4853 / 0.9232 | 90.2 / - / 96.9 / 98.2 |
+| w6 (`20251222204911`) | 2 / 50 / 0 / 0 | 0 / 3806 / 0 / 0 | 0 / 10101 / 2 / 0 | 2 / 73 / 4 / 0 | 0.9014 / 0.1744 / 0.9162 / 0.9991 | 99.1 / 97.0 / 99.5 / 99.2 |
+| w7 (`20251222223312`) | 13 / 13 / 0 / 0 | 0 / 0 / 3 / 0 | 0 / 0 / 6 / 0 | 6 / 4 / 118 / 30 | 0.9029 / 0.6123 / 0.8834 / 0.9942 | 98.4 / 98.5 / 98.8 / 98.7 |
+
+- Against the plane and the cylinder, this tool had no more contested nodes and no more jumps on any of the 11, and more edges within 10 percent on 10. It had more fold cells on 9 of the 11.
+- **w2 is a miss.** Only a third of its edges are within 10 percent. Its closer map is over both limits below (1,160 flipped faces of 793,838, and 5.6 percent of its nodes covered twice), so the tool keeps a stretched one. That map covers 98.7 percent of the mesh against 44.6 for the plane. Read `edges_within_10pct` and `mesh_covered_share` together before you render: either one alone can look good on a bad grid.
+- These meshes have UVs of their own, which gave no contested node and the best cover on 9 of 11. When a mesh has such UVs, use them.
+
+**The choice between two maps changed on 2026-12-25 because of this comparison.** Before, a map with more than 1 flipped face in 10,000 lost to any map under that, however stretched, and a map with no flips ended the search. Now a map may keep up to 1 in 1,000 (`TINY_FLIPS`) when at most 2 percent of its grid nodes are covered twice (`MAX_OVERLAP`), and a map with no flips ends the search only when it is close to isometric (`GOOD_ENERGY`). The meshes it changed, before to after:
+
+| Mesh | Jump edges | Edges within 10% | Mesh covered (%) | Flipped faces kept |
+| --- | --- | --- | --- | --- |
+| w1 (`20251217233843`) | 862 to 3 | 0.2853 to 0.9363 | 97.1 to 96.5 | 0 to 79 |
+| w3 (`20251218211706`) | 898 to 3 | 0.5246 to 0.9844 | 96.6 to 97.9 | 0 to 75 |
+| w4 (`20251218212128`) | 1663 to 4 | 0.222 to 0.9654 | 94.9 to 98.1 | 0 to 99 |
+| w5 (`20251218212713`) | 1216 to 8 | 0.4044 to 0.9568 | 94.6 to 98.0 | 0 to 80 |
+| w8 (`20251219211451`) | 0 to 0 | 0.9631 to 0.9888 | 98.3 to 98.3 | 0 to 4 |
+| w7 (`20251220012955`) | 0 to 2 | 0.7142 to 0.9774 | 98.7 to 98.2 | 0 to 22 |
+| w6 (`20251220015639`) | 113 to 1 | 0.5259 to 0.9232 | 98.2 to 98.2 | 0 to 44 |
+
+It has a cost: on w1 and on the larger w7 a little less of the mesh is covered, and w7 gained 2 jumps. The overlap limit is there because flips alone do not show a map that lies over itself: on a made-up strip with a strongly ruffled edge, a map with 7 flipped faces in 10,240 covered 0.13 of the sheet, and the map kept now covers 0.91 (`test_a_map_that_covers_itself_loses`). All three limits were set after seeing these meshes, so this table is no fresh test of them. The table of 2026-11-06 above was made before the change and was not measured again.
+
 ## Commands and options
 
 ### `python -m kit.mesh2tifxyz convert`
@@ -124,7 +166,7 @@ usage: python -m kit.mesh2tifxyz convert [-h] [--center X Y]
 | `--json` | off | print the full record as JSON (progress lines off) |
 | `--init` | `auto` | the unwrap's start: `auto` tries the winding-angle cylinder (with a center), LSCM (when the cylinder is not usable) and Tutte, and keeps the best |
 | `--all-pieces` | off | convert every piece (OUT_1, OUT_2, ...) instead of only the largest; a piece that cannot be converted is recorded with its error, the rest go on and the exit code is 1 |
-| `--contested-tol` | `2` | a grid node two faces put more than this many voxels apart is a hole |
+| `--contested-tol` | `2` | a grid node two faces put more than this many voxels apart is a hole; the choice between two maps (`MAX_OVERLAP`) always uses 2, whatever is given here |
 | `--obj-out OBJ_OUT` | none | also write the cleaned mesh with its new UVs (voxels) as OBJ, in OUT or elsewhere; ignored when `--all-pieces` finds several pieces |
 | `--uuid` | mesh name | meta.json uuid |
 | `--force` | off | overwrite a non-empty OUT (files of other names in it stay) and an existing `--obj-out` file; an input is never overwritten |
@@ -214,6 +256,7 @@ usage: python -m kit.mesh2tifxyz bench [-h] [--center X Y]
 | `max_step(ops, UV, D)` | float | | first flip along D of a good face |
 | `arap(ops, UV, iters)` | `(UV, record)` | | plain then guarded ARAP |
 | `parameterize(V, F, m_real, center, init)` | `(UV, record)` | `MeshError` | starts and ARAP |
+| `overlap_share(V, F, UV, step=20)` | a share, 0 to 1 | none | grid nodes a map covers at two places of the sheet; 1 when the map is too large to grid |
 | `orient_uv(V, UV, theta)` | UV | | rows along z, columns along theta |
 | `prepare(V, F, UV, center, side, keep)` | `(V, F, UV, center, record)` | `MeshError` | clean, center, side |
 | `plain_uv(V, F, kind, center)` | UV or None | | the plane and cylinder baselines |
@@ -241,7 +284,7 @@ A Wavefront OBJ (`v`, optional `vt` and `vn`, `f` with `v`, `v/vt`, `v//vn` or `
 | `center` | object or null | the center line used: source and points, with the estimate's `radial_cos2` |
 | `shell_share`, `side` | number, object | the shell test and the side kept with its share of the area |
 | `disk` | object | boundary loops in, loops around the center, seam angle, holes filled, Euler characteristic after |
-| `param` | object | each start's flips and ARAP energy, the ARAP runs (iterations, energy, flipped faces at start and end), `start`, `flipped_after` |
+| `param` | object | each start's flips and ARAP energy, the ARAP runs (iterations, energy, flipped faces at start and end, `overlap`: the share of its grid nodes covered twice), `start`, `flipped_after` |
 | `raster` | object | grid height and width, step, filled and contested nodes |
 | `uv` | object | map distortion (see Checks and controls) |
 | `grid` | object | grid measures (see Checks and controls) |
@@ -277,7 +320,7 @@ A Wavefront OBJ (`v`, optional `vt` and `vn`, `f` with `v`, `v/vt`, `v//vn` or `
 | `--obj-out PATH is the input PATH; give another file` (or `--out`), `the output PATH is the input PATH; give another OUT` | An output would replace the mesh or the center line file; `--force` does not lift this | Give another path |
 | `--obj-out PATH exists (--force to overwrite)` (or `--out`) | The file exists | Give another file or pass `--force` |
 | `--obj-out PATH exists and is not a file`, `--obj-out PATH: no such folder`, `--obj-out PATH is part of OUT; give another file` (or `--out`) | The path cannot hold the file | Give another file |
-| `contested` above 0 or `flipped_after` above 0 in the record | Faces still overlap in the map (a fold the unwrap could not open) | The nodes there are holes; check `fold cells`, try `--init tutte` or more `--iters` |
+| `contested` above 0 or `flipped_after` above 0 in the record | Faces overlap in the map, or a few are turned over (a fold the unwrap could not open) | Only the `contested` nodes are holes; a flipped face can keep its nodes. Check `contested`, `fold cells` and `mesh_covered_share`, then try `--init tutte` or more `--iters` |
 | `the mesh is closed (no boundary); pick one side of the shell (--side) or cut it first` | The mesh has no boundary loop (a closed shell kept whole, for example with `--side keep`) | Rerun with `--side outer` or `--side inner` (and `--center` if no center line is found) |
 | `kit mesh2tifxyz needs numpy and scipy: pip install numpy scipy` | numpy is missing | Install both, then rerun |
 | `kit mesh2tifxyz needs scipy: pip install scipy` | scipy is missing | Install it, then rerun |
@@ -289,7 +332,7 @@ A Wavefront OBJ (`v`, optional `vt` and `vn`, `f` with `v`, `v/vt`, `v//vn` or `
 3. One side (`shell_test`, `pick_side`): a sampled face counts as two-sided when a face within max(12, 6 median edges) voxels behind it faces the other way; over half (`SHELL_SHARE` 0.5) means a shell. Faces are split by the sign of normal dot radial direction, smoothed by 4 rounds of neighbor majority, and the largest piece of the chosen side kept.
 4. Disk (`make_disk`): boundary loops whose winding number around the center is over 0.5 in size are ring ends; with two or more, the mesh is cut along the half plane at the angle crossed by the fewest faces (72 candidates). Other loops but the longest are filled with fans to their centroid; these faces carry weight 1e-4 of their area and are never rasterized. If the Euler characteristic is still not 1, libigl's `cut_to_disk` and `cut_mesh` cut the handles.
 5. Starts (`parameterize`): the winding-angle cylinder (u = median radius times theta unwrapped breadth first, v = z), LSCM (two farthest boundary vertices pinned; skipped when the cylinder has at most `FLIP_SHARE` 0.5 percent flipped faces) and Tutte (uniform weights, boundary on an ellipse with the start's aspect), each mirrored to the majority orientation and scaled to the mesh's area. The two best (flips under the limit by energy, then by flips) are refined.
-6. ARAP (`arap`): local closest rotations and one global solve of the cotangent system with vertex 0 pinned (factored once). First the plain iteration, which usually opens the few folds a start has (on the 1.7M-face shell of PHerc0139 w027 it went from 68 flipped faces to 0 in 5 iterations); if faces are still flipped, a guarded iteration whose step stops at 0.9 of the first root of any good face's Jacobian determinant (`max_step`), so good faces never flip and flipped ones may unflip. Each step is halved up to 12 times until the energy drops; at most `ARAP_ITERS` 80 iterations, stopping when the energy drops less than 1e-5 relative. Of the two best starts, the result with flips under `TINY_FLIPS` (1 in 10,000 faces) and the lower energy wins.
+6. ARAP (`arap`): local closest rotations and one global solve of the cotangent system with vertex 0 pinned (factored once). First the plain iteration, which usually opens the few folds a start has (on the 1.7M-face shell of PHerc0139 w027 it went from 68 flipped faces to 0 in 5 iterations); if faces are still flipped, a guarded iteration whose step stops at 0.9 of the first root of any good face's Jacobian determinant (`max_step`), so good faces never flip and flipped ones may unflip. Each step is halved up to 12 times until the energy drops; at most `ARAP_ITERS` 80 iterations, stopping when the energy drops less than 1e-5 relative. Of the two best starts, the lower energy wins among results with at most `TINY_FLIPS` (1 in 1,000) faces flipped and at most `MAX_OVERLAP` (2 percent) of their grid nodes covered twice; without one, the lower energy wins. The second start is skipped when the first ends good, with no flip and an energy of at most `GOOD_ENERGY` 0.005.
 7. Orient (`orient_uv`): rotate so z grows down the rows and theta along the columns.
 8. Rasterize (`rasterize`): nodes every step on a lattice centered in the UV box; a node inside a face (barycentric tolerance 1e-7) gets the barycentric point; a node two faces put more than `CONTESTED_TOL` 2 voxels apart is a hole.
 
@@ -304,17 +347,18 @@ Measured 2026-11-06 in a 4-core cloud container (CPU only): 0.3 to 0.7 s for the
 - **Command:** `python -m kit.mesh2tifxyz convert MESH.obj OUT --json`; `python -m kit.mesh2tifxyz info MESH.obj --json` first for topology.
 - **Parse:** `pieces[0].raster.contested`, `pieces[0].grid.singular_share`, `pieces[0].grid.edges_within_10pct`, `pieces[0].grid.mesh_covered_share`, `pieces[0].param.flipped_after`, `pieces[0].side`, `pieces[0].disk`.
 - **Rerun:** safe and deterministic; a non-empty OUT needs `--force` and is overwritten.
-- **Success:** exit 0, `contested` 0 or a handful, `flipped_after` 0, `singular_share` 0, `mesh_covered_share` near 0.98 or more at step 20.
+- **Success:** exit 0, `contested` 0 or a small share of the nodes, `flipped_after` 0 or under 1 in 1,000 faces, `singular_share` near 0, `edges_within_10pct` over 0.9 and `mesh_covered_share` near 0.98 or more at step 20.
 - **Not a pass:** a clean grid of a mesh that crosses sheets (the tool keeps the mesh's geometry); a two-sided shell split about a wrong center (check `center` and `side.kept_share_area` near 0.5).
 - **Go-ahead:** Nothing.
 - **Never:** call a grid a reading, or a tidy grid proof that the mesh follows one sheet.
 
 ## Tests
 
-`python -m unittest tests.test_mesh2tifxyz -v` (17 tests, about 12 s): OBJ reading with polygons and UVs, cleaning, a flat sheet converted exactly, a synthetic spiral with a Z fold (0 contested against over 20 for the plane projection, unrolled length within 2 percent), center estimation and its refusal on a flat patch, a ring cut along one seam (width within 3 percent of the circumference), a hole kept empty, a two-sided shell split to one side, the flip-step root, the CLI writing a tifxyz folder, the exit code when `--all-pieces` skips a piece, the one-line refusal of broken meshes, center lines and options, and that no file is overwritten unasked. Not covered: libigl's handle cut, meshes over a million faces.
+`python -m unittest tests.test_mesh2tifxyz -v` (21 tests, about 12 s): OBJ reading with polygons and UVs, cleaning, a flat sheet converted exactly, a synthetic spiral with a Z fold (0 contested against over 20 for the plane projection, unrolled length within 2 percent), center estimation and its refusal on a flat patch, a ring cut along one seam (width within 3 percent of the circumference), a hole kept empty, a map with a few flips kept over a far more stretched one, a stretched map with no flips not ending the search, a ruffled strip whose map lies over itself losing, the number checks at their edges, a two-sided shell split to one side, the flip-step root, the CLI writing a tifxyz folder, the exit code when `--all-pieces` skips a piece, the one-line refusal of broken meshes, center lines and options, and that no file is overwritten unasked. Not covered: libigl's handle cut, meshes over a million faces.
 
 ## History
 
+- 2026-12-25: a few flipped faces no longer lose to a far more stretched map, unless the map lies over itself; side by side comparison on PHercMANBp added (measured on `2e09039`).
 - 2026-12-25: first public release, prepared from commit `c98cf21`. The tool was written and measured on 2026-11-06.
 
 ## Related
