@@ -10,7 +10,8 @@ What changes against `preview.py` (same weights, same recipe, same tile lattice,
   as one whole-region run, so every output voxel comes from the same tile with the same input. Memory holds one
   unit's products and one tile slab, whatever the region's size.
 - Resume. Each finished unit writes its finest-level chunks and then a marker, `DIR/NAME.lite/units/I.json`; a rerun
-  with the same settings skips finished units, and refuses to continue a run made with other settings.
+  with the same settings skips finished units, and refuses to continue a run made with other settings or to write into
+  a field whose settings are gone.
 - Empty tiles. A tile whose CT has no voxel above 0 (outside a masked scan) is skipped and left as fill, as
   `preview.py` and villa's predict3d skip them.
 - Pyramid. The coarser levels are pooled at the end from the finest level on disk, in slabs of z rows, with the same
@@ -178,12 +179,21 @@ def run(a, log=print, net=None):
     base_shape = a.base_shape or [n * 2 ** a.input_level for n in meta["shape"]]
     region = [list(r) for r in P.round_region(list(zip(a.region[::2], a.region[1::2])), meta["shape"])]
     state = Path(a.out) / f"{a.name}.lite"
-    (state / "units").mkdir(parents=True, exist_ok=True)
     settings = settings_of(a, region, device, precision)
     sf = state / "settings.json"
+    old = [str(p) for g in P.GROUPS if (p := Path(a.out) / f"{a.name}_{g}.ome.zarr").exists()]
     if sf.exists() and json.loads(sf.read_text()) != settings:
-        raise SystemExit(f"{sf} holds other settings: use another --out or --name, or remove {state}")
-    sf.write_text(json.dumps(settings, indent=1) + "\n")
+        raise SystemExit(f"{sf} holds other settings: use another --out or --name, or remove {' '.join([str(state), *old])}")
+    if not sf.exists() and old:
+        raise SystemExit(f"{' '.join(old)}: a field of an earlier run, which would mix with this one; use another --out or "
+                         "--name, or remove it")
+    if len(old) < len(P.GROUPS) and any((state / "units").glob("*.json")):
+        raise SystemExit(f"{state} says units are finished, but their field is not all there; remove "
+                         f"{' '.join([str(state), *old])} to start over")
+    (state / "units").mkdir(parents=True, exist_ok=True)
+    part = sf.with_name("settings.json.part")                       # whole or not at all: a kill here must not stop a resume
+    part.write_text(json.dumps(settings, indent=1) + "\n")
+    os.replace(part, sf)
     net = net if net is not None else load(a.build, device, precision)
     us = units(region, a.unit)
     t0, done, skipped = time.perf_counter(), 0, 0

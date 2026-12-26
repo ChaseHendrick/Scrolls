@@ -146,7 +146,7 @@ def _eligible():
     names = set()
     for prize in json.loads(snaps[-1].read_text(encoding="utf-8")).get("prizes", []):
         for entry in prize.get("eligible") or []:
-            for key in (entry.get("scroll"), entry.get("volume")):
+            for key in (entry.get("scroll"), entry.get("volume"), *(entry.get("other_volumes") or [])):
                 if key and key != "any":
                     names.add(_normalize_scroll(key))
     return names

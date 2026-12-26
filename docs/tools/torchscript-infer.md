@@ -90,7 +90,7 @@ python scripts/vc3d/torchscript_infer.py ZARR MODEL OUT --box R0,R1,C0,C1 [optio
 
 ## Inputs
 
-The surface volume (uint8 layers in a zarr group this zarr reads) and a TorchScript model taking (batch, 1, depth, 128, 128) float32 and giving logits at, or resized to, 128 x 128.
+The surface volume (uint8 layers in a zarr group this zarr reads) and a TorchScript model taking (batch, 1, depth, 128, 128) float32 and giving logits at, or resized to, 128 x 128. The box may be smaller than 128 on a side: the patch then also reads the surface beside the box, and 0 past the volume's edge.
 
 ## Outputs
 
@@ -141,11 +141,12 @@ Not measured with a real ink checkpoint. The tests (a tiny model on a 600 x 520 
 
 ## Tests
 
-`python -m unittest tests.test_torchscript_infer_resume -v` (needs torch 2.15 or older, numpy and zarr). A tiny traced model on a synthetic zarr: kills inside rows at four points, and two kills in a row, each resume to the same bytes as an unbroken `--resume` run; a run stopped after two rows resumes the same; a plain run is within one uint8 step of a `--resume` run; other settings are refused; patches with no surface stay 0. Not covered: a real ink checkpoint, CUDA and MPS.
+`python -m unittest tests.test_torchscript_infer_resume -v` (needs torch 2.15 or older, numpy and zarr). A tiny traced model on a synthetic zarr: kills inside rows at four points, and two kills in a row, each resume to the same bytes as an unbroken `--resume` run; a run stopped after two rows resumes the same; a plain run is within one uint8 step of a `--resume` run; other settings are refused; a box under 128 on a side gives the same map as the corner of a larger one; patches with no surface stay 0. Not covered: a real ink checkpoint, CUDA and MPS.
 
 ## History
 
 - 2026-12-26: the page says Python 3.12 or newer. It said 3.10, where `requirements-lite.txt` cannot be installed (on top of `6972f9b`).
+- 2026-12-26: a box under 128 on a side works. Before, it stopped with `ValueError: operands could not be broadcast together` once the first batch had run. Maps of larger boxes are unchanged (on top of `6972f9b`).
 - 2026-12-18: on public `main`, with `--resume` (per-row files combined in row order) and the torch 2.15 note; earlier copies are in the AutoPipeline release branches (`603fe14`).
 
 ## Related

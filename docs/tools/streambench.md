@@ -171,7 +171,8 @@ usage: python -m kit streambench area [-h] --voxel-um VOXEL_UM [--out OUT]
 | `prefetch(surface, level_url, dest, margin=16, workers=64, get=None, scale_segmentation=1.0)` | record | `StreamBenchError`, `OSError` | Writes the sparse OME-Zarr |
 | `surface_chunks(surface, zarray, margin=16, scale_segmentation=1.0)` | (sorted chunk indices, info) | `vc3d_audit.AuditError` | The chunks `prefetch` fetches |
 | `tifxyz_area(path, voxel_um)` | dict | `StreamBenchError`, `vc3d_io.IOFormatError` | |
-| `grid_area(xs, ys, zs, h, w)` | (area, quads) | nothing | Only quads with four valid corners |
+| `grid_area(xs, ys, zs, h, w, mask=None)` | (area, quads) | nothing | Only quads with four valid corners |
+| `surface_points(xs, ys, zs, mask=None)` | list of bool | nothing | Which points lie on the surface: the rule under Inputs |
 | `ratios(run, baseline, area_cm2=None, items=None, item_name='fiber')` | dict | nothing | A `measure` record against a `listing` record: bytes, disk, and per cm2 |
 | `Sampler(pid, watch=(), every=1.0, rss=tree_rss, cgroup=cgroup_memory, size=dir_bytes)` | a sampler | nothing | `start()`, `stop()`, and the peaks as attributes |
 | `net_bytes(path='/proc/net/dev')`, `tree_rss(root, proc='/proc')`, `cgroup_memory(root='/sys/fs/cgroup')`, `dir_bytes(path)` | bytes, or None | nothing | The probes |
@@ -186,7 +187,7 @@ usage: python -m kit streambench area [-h] --voxel-um VOXEL_UM [--out OUT]
 - `manifest`: a folder. `compare`: JSON files from `manifest`.
 - `listing`: a zarr v2 level on S3 (`https://BUCKET.s3.REGION.amazonaws.com/...` or `s3://...`). The box is in that level's voxels, z y x, end not included.
 - `prefetch`: a tifxyz surface in the voxels of level 0, and the URL of a zarr v2 level 0.
-- `area`: a tifxyz folder with `x.tif`, `y.tif` and `z.tif` (-1 marks an invalid point) and the voxel size in um.
+- `area`: a tifxyz folder with `x.tif`, `y.tif` and `z.tif`, and the voxel size in um. As in VC3D, a point is no surface where x is -1, where z is 0 or less, or where `mask.tif` is under 255. A point whose y is -1, or that is not finite, is none either. A `mask.tif` may be a whole multiple of the grid's size; at another size it is ignored, as VC3D does, and `mask` says so.
 
 ## Outputs
 
@@ -204,7 +205,7 @@ The record of `measure` holds the whole command line, so pass secrets through th
 | `verdict`, `why`, `diff`, `control_differs` | | `compare` |
 | `level_objects`, `level_bytes`, `box_objects`, `box_bytes`, `complete` | | `listing` |
 | `chunks`, `fetched`, `not_stored`, `bytes`, `seconds`, `samples_outside` | | `prefetch` |
-| `area_cm2`, `area_vox2`, `points_valid`, `quads` | | `area` |
+| `area_cm2`, `area_vox2`, `points_valid`, `quads`, `mask` | | `area`; `mask` is `none`, `applied` or `ignored: ...` |
 
 A watched folder that `measure` cannot read counts as 0 bytes.
 
@@ -243,6 +244,8 @@ A watched folder that `measure` cannot read counts as 0 bytes.
 | `URL/.zattrs names a level outside the volume or by an unsafe path: 'NAME'` | The volume's header holds an unsafe path; nothing was written | Do not use that volume |
 | `URL: no answer after N attempts` | No try succeeded | Run it again; check the network |
 | `PATH: x, y and z grids differ in shape` | A broken tifxyz | Check the files |
+| `PATH/mask.tif: expected one sample per pixel, found N`, or another TIFF error naming `mask.tif` | A mask in a form this reader does not take, such as RGB; no area is given, because VC3D might use that mask | Save the mask as one 8-bit channel |
+| `PATH: the area is no finite number; a coordinate is far too large` | A point lies so far away that the area overflows | Check the files |
 | `manifest of DIR does not match its own digest` | The manifest was edited | Write it again from the folder |
 | `manifests built with different --exclude globs cannot be compared` | Different `--exclude` lists | Write all of them with the same globs |
 
@@ -275,6 +278,7 @@ The prefetch above moved 42 MB in 18 s (25 December 2026, cloud container, 64 wo
 
 ## History
 
+- 2026-12-26: `area` leaves out every point that VC3D leaves out. Before, only -1 marked a hole, so a mesh with a `mask.tif`, or with 0 or NaN in its holes, got a wrong area: about 2 times too large on a made-up mesh whose right half is a hole, more on others, or not a number. Meshes that mark holes with -1 alone keep their area (on top of `6972f9b`).
 - 2026-12-25: first public version ([CHANGELOG](../../CHANGELOG.md)).
 
 ## Related
