@@ -146,14 +146,14 @@ A script, not a package.
 
 ## Outputs
 
-The last line of standard output and the `--out` file hold `call` (`CW`, `ACW` or `abstain`), `confidence` (`high` from 20 votes and a 0.9 share, else `moderate`), `reason` when it abstained, the votes `CW` and `ACW`, `planes`, `planes_voting`, `mirror_flips` and `shuffled`.
+The last line of standard output and the `--out` file hold `call` (`CW`, `ACW` or `abstain`), `confidence` (`high` from 20 votes and a 0.9 share, else `moderate`), `reason` when it abstained, the votes `CW` and `ACW`, `planes`, `planes_voting`, `mirror_flips` and `shuffled`. `chunks` and `chunks_missing` count the chunks asked for and those the store does not hold, which are read as empty.
 
 `--spec` writes `schema_version`, `volume_uuid`, the `scroll` block (`name`, `voxel_size_um`, `spiral_outward_sense`) and `umbilicus`. Add your own `lasagna`, `fiber_directions` and `winding_inference` entries. The fit's object store must declare the same volume. villa's own `load_input_manifest` (main at `adbc99aa`, 21 December 2026) read the PHerc0343 file without errors; no fit was run.
 
 | Exit code | Meaning |
 | --- | --- |
 | `0` | ran, whatever the call |
-| `1` | an input is missing or unreadable |
+| `1` | an input is missing, refused or unreadable, or the store holds no chunk of any plane |
 | `2` | wrong arguments, or `--spec` would write over a file |
 
 ## Failure modes
@@ -165,8 +165,9 @@ The last line of standard output and the `--out` file hold `call` (`CW`, `ACW` o
 | `winddir:...is not in...; give --m7 and --line` | the scroll was not run | give `--m7` and `--line` |
 | `winddir: no public surface prediction and center line listed for...; give --m7 and --line` | the row has no inputs | give `--m7` and `--line` |
 | `winddir: the center line and --z-max leave no planes to read` | `--z-max` is below the center line's start | raise `--z-max`, or check that the line is in this volume |
-| `could not read...:` | the host failed five times | run it again later |
-| `"call": "abstain"` with 0 votes on a scroll that looks sound | a network that blocks the data host: refused chunks (403) are read as empty | open one chunk URL in a browser, then run again on another network |
+| `could not read...:` | the host failed or refused (403) five times; a refused chunk is never read as empty | check that your network lets the data host through, then run it again |
+| `winddir: the store holds no chunk of any of the...planes, so there is nothing to call; check that the center line belongs to this volume` | the planes lie outside the volume, or a local copy has no chunks there | check both inputs |
+| `"call": "abstain"` with a high `chunks_missing` | a local copy that is not complete: a missing chunk is read as empty | compare with the count from the URL |
 | `give --scroll, or both --m7 and --line` | too few inputs, or both kinds | use one of the two forms |
 | `--planes and --workers must be at least 1` | zero or less was given | use 1 or more |
 | `--spec needs --name and --voxel-um for inputs that are not in the table` | the fit needs both | add them |
@@ -196,10 +197,11 @@ The last line of standard output and the `--out` file hold `call` (`CW`, `ACW` o
 
 ## Tests
 
-`python -m unittest tests.test_winddir -v`: both directions called end to end from small local zarrs at both levels, rings and blank planes abstain, the two checks withdraw a call, the spec holds villa's required fields and is never overwritten, and every table row follows the rule. They do not touch the network.
+`python -m unittest tests.test_winddir -v`: both directions called end to end from small local zarrs at both levels, rings and blank planes abstain, the two checks withdraw a call, the spec holds villa's required fields and is never overwritten, a refused chunk stops the run, missing chunks are counted, and every table row follows the rule. They do not touch the network.
 
 ## History
 
+- 2026-12-26: a refused chunk (403) stops the run; it was read as empty papyrus before. Missing chunks are counted in the output. The rule and the table are unchanged, and the table was not run again; its runs did not record refused chunks (on top of `6972f9b`).
 - 2026-12-21: first version, 1.1 of the slicechains method (on top of `6cf5899`). A plane with no sheet pieces no longer stops a run.
 
 ## Related

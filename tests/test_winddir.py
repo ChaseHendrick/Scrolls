@@ -34,7 +34,7 @@ class WindDir(unittest.TestCase):
         scale = 2 if level == 1 else 4
         root = Path(folder) / name / str(level)
         root.mkdir(parents=True)
-        ch, codec = 256, w.numcodecs.Blosc()
+        ch, codec = 256, w.sc.numcodecs.Blosc()
         h, wd = img.shape
         (root / ".zarray").write_text(json.dumps({"shape": [16, h, wd], "chunks": [16, ch, ch], "dtype": "|u1",
                                                   "compressor": codec.get_config(), "dimension_separator": "/"}))
@@ -134,15 +134,35 @@ class WindDir(unittest.TestCase):
         from unittest import mock
         w, body = self.w, mock.MagicMock()
         body.__enter__.return_value.read.side_effect = [http.client.IncompleteRead(b"ab", 5), b"whole"]
-        with mock.patch.object(w.time, "sleep"), mock.patch.object(w.urllib.request, "urlopen", return_value=body):
+        with mock.patch.object(w.sc.time, "sleep"), mock.patch.object(w.sc.urllib.request, "urlopen", return_value=body):
             self.assertEqual(w.read("https://example.org/0/1"), b"whole")
         gone = urllib.error.HTTPError("https://example.org/0/1", 404, "gone", {}, None)
-        with mock.patch.object(w.urllib.request, "urlopen", side_effect=gone) as u:
+        with mock.patch.object(w.sc.urllib.request, "urlopen", side_effect=gone) as u:
             self.assertIsNone(w.read("https://example.org/0/1", missing_ok=True))
             self.assertEqual(u.call_count, 1)
-        with mock.patch.object(w.time, "sleep"), mock.patch.object(w.urllib.request, "urlopen", side_effect=OSError("x")):
+        with mock.patch.object(w.sc.time, "sleep"), mock.patch.object(w.sc.urllib.request, "urlopen", side_effect=OSError("x")):
             with self.assertRaisesRegex(RuntimeError, "could not read"):
                 w.read("https://example.org/0/1")
+
+    def test_a_refused_chunk_is_not_an_empty_one(self):
+        from unittest import mock
+        w = self.w
+        no = urllib.error.HTTPError("https://example.org/0/1", 403, "Forbidden", {}, None)
+        with mock.patch.object(w.sc.time, "sleep"), mock.patch.object(w.sc.urllib.request, "urlopen", side_effect=no) as u:
+            with self.assertRaisesRegex(RuntimeError, "403"):
+                w.read("https://example.org/0/1", missing_ok=True)
+            self.assertEqual(u.call_count, 5)
+
+    def test_missing_chunks_are_counted_and_a_store_without_any_is_no_abstention(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as d:
+            m7, line = self.store(d, "CW")
+            (m7 / "1" / "0" / "0" / "0").unlink()
+            r = self.go(d, m7, line)
+            self.assertEqual((r["call"], r["chunks_missing"]), ("CW", 3))       # one chunk, read for three planes
+            shutil.rmtree(m7 / "1" / "0")
+            with self.assertRaisesRegex(SystemExit, "no chunk"):
+                self.go(d, m7, line)
 
     def test_wrong_arguments_are_refused(self):
         for argv in ([], ["--scroll", "PHerc0343", "--m7", "a", "--line", "b"], ["--m7", "a"],
