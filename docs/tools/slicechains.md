@@ -192,11 +192,11 @@ Measured: 72 s for 24 planes of PHerc0343 on a 4-core cloud container (2026-11-1
 
 ## Tests
 
-`python -m unittest tests.test_slicechains -v`: each synthetic sense votes its own way, the mirror flips the vote, closed rings do not vote, and the `--selftest` CLI passes. The rest use a made-up prediction and a stand-in host on this machine: two scrolls in one cache folder, a corrected center line, refused and missing chunks, both chunk name forms and a local path. They touch no real data.
+`python -m unittest tests.test_slicechains -v`: each synthetic sense votes its own way, the mirror flips the vote, closed rings do not vote, and the `--selftest` CLI passes. The rest use a made-up prediction and a stand-in host on this machine: two scrolls in one cache folder, a corrected center line, refused and missing chunks, false and cut-off 404 answers, both chunk name forms and a local path. They touch no real data.
 
 ## History
 
-- 2026-12-26: four faults in how planes are read, mended; the rule is unchanged. A shared `--cache` folder gave one scroll the planes of another, so a call could be the opposite of the true one. A refused chunk (403) was read as empty papyrus. Stores with `.` in their chunk names read as empty. A local path did not work. On 24 planes of PHerc0841 the old and the new code gave the same record for every plane. The blind test of November used a cache folder of its own for each scroll, so the first fault cannot have touched it. Its runs did not record refused chunks. It was not repeated, and its counts stay as published (on top of `6972f9b`).
+- 2026-12-26: four faults in how planes are read, mended; the rule is unchanged. A shared `--cache` folder gave one scroll the planes of another, so a call could be the opposite of the true one. A refused chunk (403), or one with a [false 404](s3retry.md), was read as empty papyrus. Stores with `.` in their chunk names read as empty. A local path did not work. On 24 planes of PHerc0841 the old and the new code gave the same record for every plane. The blind test of November used a cache folder of its own for each scroll, so the first fault cannot have touched it. Its runs did not record refused chunks. It was not repeated, and its counts stay as published (on top of `6972f9b`).
 - 2026-12-21: a plane with no sheet pieces gives no chains instead of stopping the run; every recorded vote is unchanged (on top of `6cf5899`).
 - 2026-11-17: released v1.0, the rule of the blind test (16 Nov 2026) ([#358](https://github.com/ChaseHendrick/Scrolls/pull/358), `5760897`).
 

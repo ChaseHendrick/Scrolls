@@ -165,7 +165,7 @@ The last line of standard output and the `--out` file hold `call` (`CW`, `ACW` o
 | `winddir:...is not in...; give --m7 and --line` | the scroll was not run | give `--m7` and `--line` |
 | `winddir: no public surface prediction and center line listed for...; give --m7 and --line` | the row has no inputs | give `--m7` and `--line` |
 | `winddir: the center line and --z-max leave no planes to read` | `--z-max` is below the center line's start | raise `--z-max`, or check that the line is in this volume |
-| `could not read...:` | the host failed or refused (403) five times; a refused chunk is never read as empty | check that your network lets the data host through, then run it again |
+| `could not read...:` | the host failed or refused (403) five times, or gave a [false 404](s3retry.md) ten times; such a chunk is never read as empty | check that your network lets the data host through, then run it again |
 | `the center line lies outside the volume at z...(y..., x...); check that it belongs to it` | the line belongs to another volume or scale | use the line of this volume, in level-0 voxels |
 | `winddir: the store holds no chunk of any of the...planes, so there is nothing to call; check that the center line belongs to this volume` | the planes lie outside the volume, or a local copy has no chunks there | check both inputs |
 | `"call": "abstain"` with a high `chunks_missing` | a local copy that is not complete: a missing chunk is read as empty | compare with the count from the URL |
@@ -202,7 +202,7 @@ The last line of standard output and the `--out` file hold `call` (`CW`, `ACW` o
 
 ## History
 
-- 2026-12-26: a refused chunk (403) stops the run; it was read as empty papyrus before. Missing chunks are counted in the output. The rule and the table are unchanged, and the table was not run again; its runs did not record refused chunks (on top of `6972f9b`).
+- 2026-12-26: a refused chunk (403) stops the run; it was read as empty papyrus before, as was a [false 404](s3retry.md), which is now asked again. Missing chunks are counted in the output. The rule and the table are unchanged, and the table was not run again; its runs did not record refused chunks (on top of `6972f9b`).
 - 2026-12-21: first version, 1.1 of the slicechains method (on top of `6cf5899`). A plane with no sheet pieces no longer stops a run.
 
 ## Related

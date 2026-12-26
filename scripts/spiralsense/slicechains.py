@@ -67,13 +67,16 @@ def read(path, missing_ok=False):
         try:
             with urllib.request.urlopen(path, timeout=90) as r: return r.read()
         except urllib.error.HTTPError as e:
-            code = re.search(rb'<Code>\s*(\w+)', e.read() or b'') if e.code == 404 else None
-            if e.code == 404 and (code is None or code[1] == b'NoSuchKey'):
-                if missing_ok: return None
-                raise
-            err = f'{e} ({code[1].decode()})' if code else e
-            if code:
-                false += 1; time.sleep(min(2.0, 0.1 * 2 ** false)); continue
+            err = e
+            if e.code == 404:
+                try: code = re.search(rb'<Code>\s*([\w.-]+)\s*</Code>', e.read() or b'')
+                except (OSError, http.client.HTTPException): code = False  # an answer cut short says nothing: ask again
+                if code is None or code and code[1] == b'NoSuchKey':
+                    if missing_ok: return None
+                    raise
+                if code:
+                    err = f'{e} ({code[1].decode()})'
+                    false += 1; time.sleep(min(2.0, 0.1 * 2 ** false)); continue
         except (OSError, http.client.HTTPException) as e:  # a cut-off body is an HTTPException
             err = e
         failed += 1; time.sleep(2 * failed)

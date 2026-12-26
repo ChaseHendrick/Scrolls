@@ -189,6 +189,13 @@ class Reading(unittest.TestCase):
         Handler.false, Handler.code, Handler.asked = 1, b"NoSuchKey", []
         self.assertIsNone(self.mod.read(f"{url}/1/0/0/0", missing_ok=True))
         self.assertEqual(len(Handler.asked), 1)
+        cut = [self.mod.urllib.error.HTTPError(url, 404, "Not Found", {}, None) for _ in range(5)]
+        for e in cut:
+            e.read = mock.Mock(side_effect=ConnectionResetError("cut"))
+        with mock.patch.object(self.mod.urllib.request, "urlopen", side_effect=cut) as asked, \
+                self.assertRaisesRegex(RuntimeError, "404"):
+            self.mod.read(url, missing_ok=True)                              # a 404 cut short is no missing chunk
+        self.assertEqual(asked.call_count, 5)
 
     def test_chunk_names_follow_the_separator_of_the_store(self):
         self.assertEqual(self.go(self.store("a", "ACW", sep="."), "a")["call"], "ACW")
