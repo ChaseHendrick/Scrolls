@@ -54,25 +54,29 @@ def centre_at(pts, z):
 _META = {}
 def read(path, missing_ok=False):
     """Bytes of a local path or an http(s) URL; None for a missing one (HTTP 404) when missing_ok. A refusal (403) is not
-    a missing file: it is tried again like any other failure and then raises RuntimeError."""
+    a missing file: it is tried again like any other failure and then raises RuntimeError. So is a 404 whose S3 error body
+    names another code than NoSuchKey: S3 has answered that for chunks that exist (docs/tools/s3retry.md)."""
     if not re.match(r'https?://', path):
         try:
             with open(path.removeprefix('file://'), 'rb') as f: return f.read()
         except FileNotFoundError:  # any other failure to read is not a missing file
             if missing_ok: return None
             raise
-    err = None
-    for k in range(5):
+    err, false, failed = None, 0, 0
+    while failed < 5 and false < 10:  # up to a third of connections got a false 404, so it is given more tries
         try:
             with urllib.request.urlopen(path, timeout=90) as r: return r.read()
         except urllib.error.HTTPError as e:
-            if e.code == 404:
+            code = re.search(rb'<Code>\s*(\w+)', e.read() or b'') if e.code == 404 else None
+            if e.code == 404 and (code is None or code[1] == b'NoSuchKey'):
                 if missing_ok: return None
                 raise
-            err = e
+            err = f'{e} ({code[1].decode()})' if code else e
+            if code:
+                false += 1; time.sleep(min(2.0, 0.1 * 2 ** false)); continue
         except (OSError, http.client.HTTPException) as e:  # a cut-off body is an HTTPException
             err = e
-        time.sleep(2 * (k + 1))
+        failed += 1; time.sleep(2 * failed)
     raise RuntimeError(f'could not read {path}: {err}')
 
 def _meta(url, level=LEV):

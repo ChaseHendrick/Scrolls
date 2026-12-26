@@ -60,14 +60,22 @@ class SliceChains(unittest.TestCase):
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
-    """A stand-in data host: 404 for a missing chunk, 403 for every chunk while `refuse` is set."""
-    refuse, asked = False, []
+    """A stand-in data host: 404 for a missing chunk, 403 for every chunk while `refuse` is set, and for the first `false`
+    chunk requests the 404 S3 has given for chunks that exist, with `code` in its body."""
+    refuse, asked, false, code = False, [], 0, b"NoSuchBucket"
 
     def do_GET(self):
         if not self.path.endswith(".zarray"):
             Handler.asked.append(self.path)
             if Handler.refuse:
                 return self.send_error(403)
+            if Handler.false > 0:
+                Handler.false -= 1
+                body = b"<Error><Code>" + Handler.code + b"</Code></Error>"
+                self.send_response(404)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                return self.wfile.write(body)
         super().do_GET()
 
     def log_message(self, *a):
@@ -84,7 +92,7 @@ class Reading(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.dir = Path(tmp.name)
-        Handler.refuse, Handler.asked = False, []
+        Handler.refuse, Handler.asked, Handler.false, Handler.code = False, [], 0, b"NoSuchBucket"
         srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=str(self.dir)))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(srv.server_close)
@@ -169,6 +177,18 @@ class Reading(unittest.TestCase):
         self.assertEqual(list(cache.iterdir()), [])
         Handler.refuse = False
         self.assertEqual(self.go(url, "a", "--cache", str(cache))["call"], "CW")
+
+    def test_a_false_404_is_asked_again_and_a_true_one_is_not(self):
+        url = self.store("a", "CW")
+        whole = self.go(url, "a")
+        Handler.false = 3
+        self.assertEqual({**self.go(url, "a"), "secs": 0}, {**whole, "secs": 0})   # nothing blank or counted missing
+        Handler.false = 10 ** 6
+        with self.assertRaisesRegex(RuntimeError, "404.*NoSuchBucket"):
+            self.go(url, "a")
+        Handler.false, Handler.code, Handler.asked = 1, b"NoSuchKey", []
+        self.assertIsNone(self.mod.read(f"{url}/1/0/0/0", missing_ok=True))
+        self.assertEqual(len(Handler.asked), 1)
 
     def test_chunk_names_follow_the_separator_of_the_store(self):
         self.assertEqual(self.go(self.store("a", "ACW", sep="."), "a")["call"], "ACW")

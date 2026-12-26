@@ -144,7 +144,7 @@ Prints one line per voting plane (unless `--quiet`), then a JSON summary. The `-
 | `totals.CW`, `totals.ACW` | int | pooled votes (with `--symmetric`, stored plus flipped mirrored) |
 | `totals.planes_voting` | int | planes with at least one vote |
 | `totals.unvoting_wound_chains` | int | chains of a full turn whose sign did not hold on 0.6 of their overlap |
-| `chunks`, `chunks_missing` | int | chunks asked for over all planes, and those the store does not hold (HTTP 404, or no such file); they are read as empty, as zarr defines it. `rows[]` has both per plane |
+| `chunks`, `chunks_missing` | int | chunks asked for over all planes, and those the store does not hold (HTTP 404 with no other S3 error code than NoSuchKey, or no such file); they are read as empty, as zarr defines it. `rows[]` has both per plane |
 | `rule` | object | the constants used |
 | `planes`, `planes_dropped`, `secs` | int, int, float | planes used, planes dropped by `--skip-z`, wall seconds |
 | `rows[].chains[]` | list | per chain: `turns`, `gain_l0` (median radius change over one turn, level-0 voxels; positive is CW), `consistency`, `r_median_l0`, `vote` |
@@ -162,7 +162,7 @@ Prints one line per voting plane (unless `--quiet`), then a JSON summary. The `-
 | `usage: ...` then `error: ...` on stderr, exit code 2 | A missing or wrong argument | Check the command against Commands and options |
 | `"call": "abstain"` with few votes | Crushed core or wrong pitch: few chains make a full turn | Widen `--z-edges`, add `--planes`, check `--pitch` |
 | `"call": "abstain"` with many votes on both sides | Center line off the scroll's center | Check the center line against the scan |
-| `could not read...:` after about 30 seconds | The host refused a chunk (403) or could not be reached, five times. A refused chunk is never read as empty | Check the network and the URL, then run again; with `--cache`, planes already read are kept |
+| `could not read...:` after about 30 seconds | The host refused a chunk (403) or could not be reached, five times, or gave a [false 404](s3retry.md) ten times. Such a chunk is never read as empty | Check the network and the URL, then run again; with `--cache`, planes already read are kept |
 | `slicechains: no surface prediction at...(no.../.zarray)` | The URL or path is wrong | Check it against the volume's `representations/predictions/surfaces/` folder |
 | `slicechains: the store holds no chunk of any of the...planes, so there is nothing to call; check --m7, --line and --z-edges` | The planes lie outside the volume, or a local copy has no chunks there | Check the three inputs |
 | `the center line lies outside the volume at z...(y..., x...); check that it belongs to it` | The line belongs to another volume or scale | Use the line of this volume, in level-0 voxels |
