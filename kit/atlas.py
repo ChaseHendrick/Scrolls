@@ -115,7 +115,7 @@ def prize_lists():
     table = {}
     for prize in snap.get("prizes", []):
         for entry in prize.get("eligible") or []:
-            for key in (entry.get("scroll"), entry.get("volume")):
+            for key in (entry.get("scroll"), entry.get("volume"), *(entry.get("other_volumes") or [])):
                 if key and key != "any":
                     table.setdefault(norm_scroll(key), set()).add(prize["id"])
     return {k: sorted(v) for k, v in table.items()}
