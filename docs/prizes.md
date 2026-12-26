@@ -1,6 +1,11 @@
 # Open prizes
 
-**Snapshot checked 2026-12-24** from the [scrollprize.org/prizes](https://scrollprize.org/prizes) page body (not the homepage card) and its source [`34_prizes.md`](https://github.com/ScrollPrize/villa/blob/adbc99aab32a9b3c960b4da54c25d2ccc8247433/scrollprize.org/docs/34_prizes.md) and [`prizeEligibility.json`](https://github.com/ScrollPrize/villa/blob/adbc99aab32a9b3c960b4da54c25d2ccc8247433/scrollprize.org/src/data/prizeEligibility.json) at villa commit `adbc99aab32a` (read 22 Dec 2026). Machine-readable copy: [`../kit/data/prizes-2026-12-24.json`](../kit/data/prizes-2026-12-24.json), whose amounts, deadlines and volumes `python -m kit.prizewatch` found on the live page on 24 Dec 2026. Earlier snapshots are kept: [`prizes-2026-12-22.json`](../kit/data/prizes-2026-12-22.json) (the same amounts, deadlines and volumes, with First Letters open), [`prizes-2026-12-06.json`](../kit/data/prizes-2026-12-06.json) (17 First Letters volumes including PHerc0358, a maximum of 5 more scrolls, $250,000), [`prizes-2026-11-11.json`](../kit/data/prizes-2026-11-11.json) (20 First Letters volumes, a maximum of 8 more scrolls, $400,000, no 3D prize, Progress deadline 30 Nov 2026), [`prizes-2026-11-03.json`](../kit/data/prizes-2026-11-03.json) (the same, with the Grand Prize by email and a Progress deadline of 31 Oct 2026), [`prizes-2026-10-11.json`](../kit/data/prizes-2026-10-11.json) (a maximum of 9, $450,000, 21 volumes including PHerc0306B) and [`prizes-2026-10-06.json`](../kit/data/prizes-2026-10-06.json) (a maximum of 10, $500,000, 22 volumes including PHerc0343). The live page wins on any disagreement, with one exception today: First Letters is marked closed here from the organizers' announcement, which the page did not show yet. Eligible lists change: PHerc. 1447 left First Letters on 24 Sep 2026 when the team found text in it ([villa #1887](https://github.com/ScrollPrize/villa/pull/1887)), and each First Letters award takes its scroll off the list.
+**Snapshot checked 2026-12-25** from the [scrollprize.org/prizes](https://scrollprize.org/prizes) page body (not the homepage card) and its source [`34_prizes.md`](https://github.com/ScrollPrize/villa/blob/adbc99aab32a9b3c960b4da54c25d2ccc8247433/scrollprize.org/docs/34_prizes.md) and [`prizeEligibility.json`](https://github.com/ScrollPrize/villa/blob/adbc99aab32a9b3c960b4da54c25d2ccc8247433/scrollprize.org/src/data/prizeEligibility.json) at villa commit `adbc99aab32a` (read 22 Dec 2026). Machine-readable copy: [`../kit/data/prizes-2026-12-25.json`](../kit/data/prizes-2026-12-25.json), whose amounts, deadlines and volumes `python -m kit.prizewatch` found on the live page on 26 Dec 2026. Earlier snapshots are kept: [`prizes-2026-12-24.json`](../kit/data/prizes-2026-12-24.json) (one volume a scroll, First Letters closed but still on the page), [`prizes-2026-12-22.json`](../kit/data/prizes-2026-12-22.json) (the same amounts, deadlines and volumes, with First Letters open), [`prizes-2026-12-06.json`](../kit/data/prizes-2026-12-06.json) (17 First Letters volumes including PHerc0358, a maximum of 5 more scrolls, $250,000), [`prizes-2026-11-11.json`](../kit/data/prizes-2026-11-11.json) (20 First Letters volumes, a maximum of 8 more scrolls, $400,000, no 3D prize, Progress deadline 30 Nov 2026), [`prizes-2026-11-03.json`](../kit/data/prizes-2026-11-03.json) (the same, with the Grand Prize by email and a Progress deadline of 31 Oct 2026), [`prizes-2026-10-11.json`](../kit/data/prizes-2026-10-11.json) (a maximum of 9, $450,000, 21 volumes including PHerc0306B) and [`prizes-2026-10-06.json`](../kit/data/prizes-2026-10-06.json) (a maximum of 10, $500,000, 22 volumes including PHerc0343). The live page wins on any disagreement. Eligible lists change: PHerc. 1447 left First Letters on 24 Sep 2026 when the team found text in it ([villa #1887](https://github.com/ScrollPrize/villa/pull/1887)), and each First Letters award takes its scroll off the list.
+
+Changes on 25 Dec 2026, read on the page (the villa files above are those of 22 Dec and do not hold them):
+
+- **A second volume for ten Grand Prize scrolls**, reconstructed on 23 December 2026: PHerc0125, 0191, 0211, 0257, 0268, 0358, 0813, 1203, 1218 and 1447. The ids are in the snapshot (`other_volumes`).
+- **First Letters is off the page**, closed since 24 December.
 
 Change on 24 Dec 2026:
 
@@ -19,7 +24,7 @@ Changes from 11 Nov to 6 Dec 2026:
 
 The Grand Prize and the PHerc. Paris 4 title are unchanged. On 6 Dec 2026 the page's frontmatter, which feeds the homepage card, still said First Letters "Max 10 scrolls"; the body text, which sets the terms, says 5 more.
 
-Label: **Sourced fact** (see [`NOVELTY.md`](NOVELTY.md)). The closing of First Letters rests on the organizers' announcement of 24 December 2026 and on the prize's [submission form](https://forms.gle/TM5ao8GwC2mDrdLk9), which was closed when read that day; the prize page did not show it yet when last read that day.
+Label: **Sourced fact** (see [`NOVELTY.md`](NOVELTY.md)). The closing of First Letters rests on the organizers' announcement of 24 December 2026 and on the prize's [submission form](https://forms.gle/TM5ao8GwC2mDrdLk9), which was closed when read that day; the prize page has not named the prize since 25 December.
 
 ## Summary
 
@@ -33,7 +38,7 @@ Label: **Sourced fact** (see [`NOVELTY.md`](NOVELTY.md)). The closing of First L
 
 ## 2027 Grand Prize
 
-Fully unroll and make readable one of 13 scans: PHerc0125, 0191, 0211, 0257, 0268, 0358, 0800, 0813, 0826, 1203, 1218, 1447, 1545.
+Fully unroll and make readable one of 13 scans: PHerc0125, 0191, 0211, 0257, 0268, 0358, 0800, 0813, 0826, 1203, 1218, 1447, 1545. Ten of them list a second volume since 25 December 2026 (see the changes above).
 
 Key conditions (paraphrased; read the original):
 
