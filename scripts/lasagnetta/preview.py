@@ -326,14 +326,16 @@ class LevelWriter:
         self.o = [a for a, _ in region_out]
 
     def chunk(self, arr, i, j, k):
-        """Write the chunk whose corner is voxel (i, j, k) of the region's array: 1, or 0 when it is all fill."""
+        """Write the chunk whose corner is voxel (i, j, k) of the region's array: 1, or 0 when it is all fill. A file an
+        earlier run left for an all-fill chunk is removed, or its old values would stay in the new field."""
         block = np.zeros((CHUNK,) * 3, np.uint8)
         part = arr[i:i + CHUNK, j:j + CHUNK, k:k + CHUNK]
         block[:part.shape[0], :part.shape[1], :part.shape[2]] = part
-        if not block.any():
-            return 0
         key = [(self.o[0] + i) // CHUNK, (self.o[1] + j) // CHUNK, (self.o[2] + k) // CHUNK]
         f = self.d / "/".join(map(str, key))
+        if not block.any():
+            f.unlink(missing_ok=True)
+            return 0
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_bytes(self.codec.encode(np.ascontiguousarray(block)))
         return 1
