@@ -133,6 +133,17 @@ class LabelTest(unittest.TestCase):
                 self.assertTrue(vxsummary._is_eligible(e["scroll"], blocked))
                 self.assertTrue(scroll2ink.eligible_prizes(e["scroll"]))
 
+    def test_a_second_volume_of_a_prize_scroll_is_refused_by_its_id(self):
+        from kit import atlas, prizes, scancatalog, vxsummary
+        snap = prizes.load()
+        second = [v for p in snap["prizes"] for e in p["eligible"] for v in e.get("other_volumes") or []]
+        self.assertEqual(len(second), 10)
+        for v in second:
+            self.assertTrue(common.eligible_prizes(v, common.prize_scrolls()[0]))
+            self.assertTrue(atlas.lists_for("", v, atlas.prize_lists()))
+            self.assertTrue(vxsummary._is_eligible(v, vxsummary._eligible()))
+            self.assertEqual(scancatalog.snapshot_prizes(snap)[v], ["grand-prize-2027"])
+
     def test_a_sidecar_is_checked_against_the_rule(self):
         self.assertEqual(common.public_problems(sidecar(GOOD)), [])
         self.assertEqual(common.public_problems(sidecar(REAL)), [])
