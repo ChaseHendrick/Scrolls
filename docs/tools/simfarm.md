@@ -266,7 +266,7 @@ Renders the same 16 synthetic patches in five layouts (Storage quantization) and
 | Function | Returns | Raises | Notes |
 | --- | --- | --- | --- |
 | `load_spec(spec)` | the checked spec dict, defaults filled | `FarmError` | SPEC is a dict or a path to a JSON file; it draws item 0 to refuse a bad scrollsim2 parameter early |
-| `spec_sha(s)` | str | | SHA-256 of a spec, leaving out fields added after the first public release (`LATER_FIELDS`) while they hold their default, so a dataset planned by earlier code still resumes, indexes and loads |
+| `spec_sha(s)` | str | | SHA-256 of a spec, leaving out fields added after the first public release (`LATER_FIELDS`) while they hold their default, so a dataset planned by earlier code still resumes, indexes and loads. Resume it with the scrollsim2 code it was planned with (`scrollsim2_code_sha256` in the manifest): `run` does not check |
 | `get_item(man, i)` | dict | `FarmError` when I lies outside the plan | Item I from a listed manifest, or drawn from the spec for a streamed plan; the same dict either way |
 | `pack_size(man)` | int | | Items per shard file (`pack`, 1 by default) |
 | `n_units(man)` | int | | Shard files in the dataset: one per item, or one per `pack` items |
@@ -608,6 +608,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; simfa
 
 ## History
 
+- 2026-12-26: on `d9ff198`: sheets have no break where turns join (scrollsim2 `seam_fix` 1); each patch item's record names `seam_fix`. A `simfarm` set planned before this change must be finished with the older code or planned again: `run` does not refuse it, and would mix the two layouts.
 - 2026-12-05: the dataset card gains a Gray values section, the panel `hist` draws (`b25b611`).
 - 2026-12-05: `estimate` reports `jit` and times the numba path when kit.simjit's kernels are on (`0e17e96`).
 - 2026-12-05: `ablate` and the spec field `off`: matched variants with one scrollsim2 stage switched off each, recorded in the manifest and described on the card (`18a6233`).

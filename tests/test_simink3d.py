@@ -34,6 +34,11 @@ class SpecTest(unittest.TestCase):
                 b.check_spec(dict(p, **bad))
         self.assertEqual(b.check_spec(dict(p)), p)
 
+    def test_published_crops_keep_the_layout_they_were_made_with(self):
+        from kit import simink3d as si
+        for crop in si.crops("test") + si.crops("train"):
+            self.assertEqual(si.params(crop)["seam_fix"], 0)
+
     def test_crops_fixed_and_seeds_apart(self):
         b = self.b
         test = b.crops("test")

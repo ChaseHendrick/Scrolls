@@ -90,6 +90,9 @@ BASE = {
     "end_full": 0.5,           # share of tears that cut the whole height; the rest are lens shaped in z
     "end_taper": 20.0,         # taper of a tear's edge, voxels along the sheet
     "end_inherit": 0.3,        # share of a sag that the windings further out inherit
+    "seam_fix": 1,             # 1: the first turn grows by the second turn's gap, so the radius has no step where one
+                               # turn joins the next (theta = 2 pi k). 0: the layout of every render before 24 Dec
+                               # 2026, whose sheets all break along one ray; pass it to rebuild an older record
     "end_sag": 0.0,            # 0 to 1: how far the next winding outward drops into the gap a tear leaves
     "squash": 0.5,             # minor over major axis of the global crush (1: round)
     # Crushed and folded scrolls (ScrollSim 4). flat or flat_core above 0 replaces the affine squash (squash must be
@@ -1048,7 +1051,8 @@ class Roll:
                 back[ANG:] = (gap - g2)[:-ANG] * (1 - float(p["end_inherit"]))   # so the sag fades outward
                 gap = g2 + back
             R = np.empty((n, self.nz))
-            R[:ANG] = r0 + pitch * th[:ANG, None] / (2 * math.pi)
+            first = gap[ANG:ANG + 1] if int(p["seam_fix"]) else pitch    # the step the next turn will add
+            R[:ANG] = r0 + first * th[:ANG, None] / (2 * math.pi)
             for t in range(1, turns):
                 R[t * ANG:(t + 1) * ANG] = R[(t - 1) * ANG:t * ANG] + gap[t * ANG:(t + 1) * ANG]
             over = np.flatnonzero(R[:, zin].max(1) > rmax)

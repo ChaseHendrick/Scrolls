@@ -117,6 +117,23 @@ SCAN = dict(TINY, noise=0.0, phase_mm=220.0, db_object=2000.0, nps=[1.0, 2.0, 1.
 
 
 @unittest.skipUnless(HAVE, "needs numpy and scipy")
+class ScrollSim2SeamTest(unittest.TestCase):
+    """seam_fix (Dec 2026): the sheet must not jump where one turn joins the next (theta = 2 pi k)."""
+
+    def step(self, **over):
+        import numpy as np
+        from kit import scrollsim2 as s2
+        sc = s2.Scroll2(s2.params(dict({"seed": 3, "shape": [64, 320, 320], "squash": 1.0, "warp": 0.0, "contact_share": 0.9}, **over)))
+        th, z = 2 * np.pi * np.arange(1, 6), np.full(5, 32.0)
+        a, b, c, d = (sc.R_at(th + i * sc.dth, z) for i in (-2, -1, 0, 1))
+        return float(np.median(np.abs((c - b) - ((b - a) + (d - c)) / 2)))
+
+    def test_no_step_by_default_and_the_old_layout_on_request(self):
+        self.assertLess(self.step(), 0.1)
+        self.assertGreater(self.step(seam_fix=0), 1.0)
+
+
+@unittest.skipUnless(HAVE, "needs numpy and scipy")
 class ScrollSim2ScanModelTest(unittest.TestCase):
     def test_scan_presets_and_refusals(self):
         from kit import scrollsim2 as s2
@@ -220,7 +237,9 @@ class ScrollSim2ScanModelTest(unittest.TestCase):
         cup = sc._cup_field()
         self.assertAlmostEqual(float(cup.max()), 1.0, places=6)
         ny, nx = cup.shape[1:]
-        self.assertGreater(float(cup[:, ny // 2, nx // 2].mean()), float(cup[:, ny // 2, 1].mean()) + 0.3)
+        gy, gx = np.mgrid[0:ny, 0:nx]
+        r = np.hypot(gy / (ny // 2) - 1, gx / (nx // 2) - 1)
+        self.assertGreater(float(cup[:, r < 0.2].mean()), float(cup[:, r >= 0.8].mean()) + 0.4)    # middle against rim
         a, lab, _ = sc.scan_block(16, 32, 0, 160, 0, 160)
         b, _, _ = s2.Scroll2(dict(TINY, noise=0.0, rings=0.0, bias=0.0)).scan_block(16, 32, 0, 160, 0, 160)
         sheet = lab > 0
