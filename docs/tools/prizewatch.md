@@ -21,7 +21,7 @@
 
 ## What it does
 
-The Vesuvius Challenge's open prizes change: PHerc1447 left First Letters on 24 September 2026 (the rulebook's rule 4), and after the awards of 8 October, 2 November, 17 November, 24 November and 17 December 2026 the page offered First Letters for a maximum of 4 more scrolls instead of 10, and on 24 December 2026 the organizers announced that First Letters is over; the page dropped it a day later and listed a second volume for ten Grand Prize scrolls ([prizes](prizes.md)). kit keeps a dated copy of the page as JSON, the prize snapshot (`kit/data/prizes-2026-12-25.json`, `prizes.SNAPSHOT`), which `kit prizes`, `kit plan` and `kit run init` read. The rulebook asks every agent to re-check prizes before acting on them and to add a new dated snapshot in `kit/data/` when the page changes (rule 4 of [AI-AGENTS.md](../AI-AGENTS.md)). This tool is the daily backup for that rule: the `prize-page` routine of [routines](routines.md) runs it at session start and in the daily workflow.
+The Vesuvius Challenge's open prizes change: PHerc1447 left First Letters on 24 September 2026 (the rulebook's rule 4), and after the awards of 8 October, 2 November, 17 November, 24 November and 17 December 2026 the page offered First Letters for a maximum of 4 more scrolls instead of 10, and on 24 December 2026 the organizers announced that First Letters is over; the page dropped it a day later and listed a second volume for ten Grand Prize scrolls ([prizes](prizes.md)). kit keeps a dated copy of the page as JSON, the prize snapshot (`kit/data/prizes-2026-12-25.json`, `prizes.SNAPSHOT`), which `kit prizes`, `kit plan` and `kit run init` read. The rulebook asks every agent to re-check prizes before acting on them and to add a new dated snapshot in `kit/data/` when the page changes (rule 4 of [AI-AGENTS.md](../AI-AGENTS.md)). This tool is the backup for that rule: the `prize-page` routine of [routines](routines.md) runs it at session start and in the workflow after every merge.
 
 It makes one GET of the page, takes the visible text (scripts and styles dropped, tags removed, entities decoded), and picks out three kinds of fact: dollar amounts (`$1,000,000`, `$200k`, `$1 million`), long dates (`June 25th, 2027`, `Sept 1, 2027`) and 14-digit volume ids starting with `20`. Then it checks the snapshot against them: every deadline date, every prize total, per-scroll amount, best monthly amount and tier in the snapshot must appear among the page's amounts and dates; every eligible volume in the snapshot must appear on the page; every volume id on the page must be in the snapshot; and no deadline in the snapshot may have passed. With `--state` it also keeps what the page showed and reports what appeared or disappeared since the last run.
 
@@ -205,7 +205,7 @@ The comparison follows the rulebook's rule 4 (re-check prizes, add a new dated s
 
 ## Cost and time
 
-Measured 2026-10-17 in a 4-core Intel Xeon @ 2.80GHz cloud container (16 GB memory), Python 3.13.16, through the container's HTTPS proxy: 0.36 to 0.59 s per call with `--state` and 0.27 to 0.36 s with `--json` (5 runs each), peak resident memory about 23 MB; as the `prize-page` routine it took 0.6 to 1.0 s on three runs the same day. Most of it is the one fetch of a 55,590-byte page. It rents nothing and runs anywhere with network; in the daily workflow it runs on GitHub's free runners for public repositories.
+Measured 2026-10-17 in a 4-core Intel Xeon @ 2.80GHz cloud container (16 GB memory), Python 3.13.16, through the container's HTTPS proxy: 0.36 to 0.59 s per call with `--state` and 0.27 to 0.36 s with `--json` (5 runs each), peak resident memory about 23 MB; as the `prize-page` routine it took 0.6 to 1.0 s on three runs the same day. Most of it is the one fetch of a 55,590-byte page. It rents nothing and runs anywhere with network; in the workflow it runs on GitHub's free runners for public repositories.
 
 ## For agents
 
@@ -235,7 +235,7 @@ python -m unittest tests.test_routines.RegistryTest -v
 ## Related
 
 - [prizes](prizes.md): the snapshot this tool checks, and how to add a new one.
-- [routines](routines.md): the `prize-page` routine, at session start and in the daily workflow.
+- [routines](routines.md): the `prize-page` routine, at session start and in the workflow after every merge.
 - [batch](batch.md): `python -m kit run catalog`, which reads the live page for each bucket volume's prize.
 - [prizes.md](../prizes.md): the prize terms in prose.
 - [AI-AGENTS.md](../AI-AGENTS.md): rule 4, re-check prizes before acting on them.

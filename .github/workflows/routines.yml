@@ -1,8 +1,8 @@
-name: Daily routines
+name: Routines
 
 on:
-  schedule:
-    - cron: '23 7 * * *'
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -11,10 +11,11 @@ permissions:
 jobs:
   routines:
     # The public routines marked "ci" in docs/routines.json (kit/routines.py: the live prize page against the
-    # snapshot, the prize table, the release list page, the leaderboard page, the staleness check) and the whole
-    # unit test suite, once a day on GitHub's free runners for public repositories. No secrets and a read-only
-    # token: nothing is posted, uploaded, pushed or launched. A failed check fails the job, so GitHub notifies
-    # the owner by email. Private work never runs here.
+    # snapshot, the prize table, the release list page, the leaderboard page, the staleness check), after every
+    # merge to main and by hand, on GitHub's free runners for public repositories. Nothing here runs on a clock.
+    # The unit tests run after every merge too, in check.yml. No secrets and a read-only token: nothing is posted,
+    # uploaded, pushed or launched. A failed check fails the job, so GitHub notifies the owner by email. Private
+    # work never runs here.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -26,6 +27,3 @@ jobs:
           python-version: '3.13'
       - name: Routines marked ci (attention counts as a failure here)
         run: python -m kit routines run --ci --strict
-      - name: Unit tests
-        if: always()
-        run: python -m unittest discover -s tests -v

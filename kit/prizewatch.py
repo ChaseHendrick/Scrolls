@@ -1,4 +1,4 @@
-"""Daily backup check of the live prize page against the dated prize snapshot. Read-only; standard library only.
+"""Backup check of the live prize page against the dated prize snapshot. Read-only; standard library only.
 
   python3 -m kit.prizewatch [--url URL] [--snapshot FILE] [--state FILE] [--timeout S] [--today YYYY-MM-DD] [--json]
 

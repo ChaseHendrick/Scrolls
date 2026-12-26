@@ -1,6 +1,6 @@
 # routines: recurring read-only repository checks that any agent runs at session start
 
-`python -m kit routines` runs the repository's recurring read-only checks, listed in `docs/routines.json`, whichever agent or account opens the clone, keeps each result in the ignored `work/routines/`, and is what the daily GitHub Actions check runs.
+`python -m kit routines` runs the repository's recurring read-only checks, listed in `docs/routines.json`, whichever agent or account opens the clone, keeps each result in the ignored `work/routines/`, and is what the GitHub Actions check after every merge runs.
 
 | Field | Value |
 | --- | --- |
@@ -13,10 +13,10 @@
 | Tests | `tests/test_routines.py`, `tests/test_routines_workflow.py` |
 | Needs | Python 3.10 or newer (`requires-python` in `pyproject.toml`), standard library only. A clone of this repository, since the registry `docs/routines.json` is read next to `kit/`. `git` on the PATH for the handoff's age in `check handoff` (without it that line says git cannot say). Each routine has its own needs: `autopipeline-watch` needs the network ([batch](batch.md)) |
 | Runs on | Any machine. `list`, `due`, `status` and `check handoff` took 0.11 to 0.15 s each (5 runs each), and `run --due` of six of the seven registered routines (all but `autopipeline-watch`) took 2.46 s wall, `prize-page` 0.6 s and `repo-tests` 1.2 s of it (measured 2026-10-17, 4-core Intel Xeon @ 2.80GHz cloud container, Python 3.13.16). `autopipeline-watch`: Not measured. `stale`, added 2026-10-18, took 0.94 s wall on its own ([stale](stale.md)) |
-| Network | None for `list`, `due`, `status` and `check`. `run` contacts only what its routines contact: `prize-page` makes one HTTPS GET of `https://scrollprize.org/prizes` ([prizewatch](prizewatch.md)); `autopipeline-watch` reads `vesuvius-challenge-open-data.s3.amazonaws.com` and `https://scrollprize.org/prizes` ([batch](batch.md)); `prizes`, `releases`, `leaderboard`, `stale`, `handoff` and `repo-tests` contact nothing. The daily workflow runs on GitHub's runner and fetches `actions/checkout` and `actions/setup-python` there |
+| Network | None for `list`, `due`, `status` and `check`. `run` contacts only what its routines contact: `prize-page` makes one HTTPS GET of `https://scrollprize.org/prizes` ([prizewatch](prizewatch.md)); `autopipeline-watch` reads `vesuvius-challenge-open-data.s3.amazonaws.com` and `https://scrollprize.org/prizes` ([batch](batch.md)); `prizes`, `releases`, `leaderboard`, `stale`, `handoff` and `repo-tests` contact nothing. The workflow runs on GitHub's runner and fetches `actions/checkout` and `actions/setup-python` there |
 | Writes | `list`, `due`, `status` and `check` write nothing. `run` writes in `work/routines/` (git-ignored by `/work/` in `.gitignore`), or in `--state DIR`: `state.json`, `summary.md`, `run.lock` while it runs, and with `--background` it appends to `last-run.log`; `.state.PID.tmp` and `.summary.PID.tmp` are renamed into place. The routines write their own files: `prize-page` rewrites `work/routines/prize-page.json`, and `autopipeline-watch` writes under `work/autobatch/` ([batch](batch.md)). With `GITHUB_STEP_SUMMARY` set, as in GitHub Actions, the summary is also appended to that file |
 | Go-ahead | Not needed. Routines only check: the registry refuses any command that would post, upload, push, release or start Modal (`OUTWARD`), and every routine runs with credential variables removed from its environment |
-| Released | On public `main` since [PR #100](https://github.com/ChaseHendrick/Scrolls/pull/100) merged on 2026-10-17 at 01:31 UTC (`fecd2bb`; first commit `5aed6e7` on branch `claude/project-thread-8zzi1i`, 2026-10-16). GitHub runs scheduled workflows on the default branch, so the daily workflow runs from `main`. The `stale` routine is on branch `claude/stale-guard` (`d882f33`) until that branch merges. Scrolls-private keeps an identical copy of the module with its own registry |
+| Released | On public `main` since [PR #100](https://github.com/ChaseHendrick/Scrolls/pull/100) merged on 2026-10-17 at 01:31 UTC (`fecd2bb`; first commit `5aed6e7` on branch `claude/project-thread-8zzi1i`, 2026-10-16). The workflow runs from `main` after every merge. The `stale` routine is on branch `claude/stale-guard` (`d882f33`) until that branch merges. Scrolls-private keeps an identical copy of the module with its own registry |
 | Guide | [AI-AGENTS.md, "Session start: repository routines"](../AI-AGENTS.md#session-start-repository-routines) |
 | Checked | 2026-10-18 against commit `d882f33` (the routine list and the workflow comment; the rest of the page as checked on 2026-10-17 against `1b620c6`) |
 
@@ -26,11 +26,11 @@ Chase moves between Claude accounts, ChatGPT and Codex during a day, sometimes e
 
 A **routine** is one such check: a read-only command with a name, a cadence (`daily` or `weekly`, counted in UTC dates) and a timeout, listed in the registry [`docs/routines.json`](../routines.json) with a line on why the repository calls for it. `python -m kit routines run --due` runs the routines that are due, one after another, each in its own process group, with credential variables removed from its environment and a timeout that stops the whole group. It records each result as `ok`, `attention` (exit 3: something for an agent to look at), `skipped` (exit 75, offline, a missing third-party module, or a required file not here yet), `fail` or `timeout` in `work/routines/state.json`, and writes `work/routines/summary.md`, a table followed by the output of every routine that needs a look. `status` prints the same from the state file.
 
-Three entry points start it. The Claude Code SessionStart hook in [`.claude/settings.json`](../../.claude/settings.json) runs `python3 -m kit routines run --due --background`, which returns at once and never fails the session (the hook ends with `exit 0`). The rulebook ([AI-AGENTS.md](../AI-AGENTS.md#session-start-repository-routines)) tells every other agent, such as Codex or ChatGPT, to run `python3 -m kit routines run --due` and read `python3 -m kit routines status` at session start. The daily workflow [`.github/workflows/routines.yml`](../../.github/workflows/routines.yml) runs the routines marked `ci` with `--strict`, then the whole unit test suite, on GitHub's runners with a read-only token and no secrets; GitHub states that "For public repositories, GitHub Actions minutes remain free" ([GitHub docs](https://docs.github.com/en/billing/concepts/product-billing/github-actions), read 2026-10-17), and the workflow's comment says a failed job makes GitHub notify the owner by email.
+Three entry points start it. The Claude Code SessionStart hook in [`.claude/settings.json`](../../.claude/settings.json) runs `python3 -m kit routines run --due --background`, which returns at once and never fails the session (the hook ends with `exit 0`). The rulebook ([AI-AGENTS.md](../AI-AGENTS.md#session-start-repository-routines)) tells every other agent, such as Codex or ChatGPT, to run `python3 -m kit routines run --due` and read `python3 -m kit routines status` at session start. The workflow [`.github/workflows/routines.yml`](../../.github/workflows/routines.yml) runs the routines marked `ci` with `--strict` after every merge to `main` and when started by hand, while `check.yml` runs the whole unit test suite, on GitHub's runners with a read-only token and no secrets; GitHub states that "For public repositories, GitHub Actions minutes remain free" ([GitHub docs](https://docs.github.com/en/billing/concepts/product-billing/github-actions), read 2026-10-17), and the workflow's comment says a failed job makes GitHub notify the owner by email.
 
 One routine is built in: `python -m kit routines check handoff` compares the sizes of `AGENTS.md` and `docs/HANDOFF.md` with the byte limits in `tests/test_repo.py` and says how long ago `docs/HANDOFF.md` was last committed.
 
-It does not fix anything, post, comment, open issues, upload, push or start Modal. A row marked attention means an agent reads that routine's output and acts by hand, for example by adding a new prize snapshot. It is not a scheduler: nothing runs until a session starts or the workflow fires. A routine's result is the exit code of another tool, not a finding: `ok` says only that the command exited 0.
+It does not fix anything, post, comment, open issues, upload, push or start Modal. A row marked attention means an agent reads that routine's output and acts by hand, for example by adding a new prize snapshot. It is not a scheduler: nothing runs until a session starts or something is merged, so between those a change of the prize page goes unnoticed. A routine's result is the exit code of another tool, not a finding: `ok` says only that the command exited 0.
 
 ### The registered routines
 
@@ -45,13 +45,13 @@ At commit `d882f33`, `docs/routines.json` lists eight, all daily:
 | `stale` | 120 s | yes | `kit stale` | Live pages and registries that no longer hold: handoff rows unchanged for a week, branches the handoff names that are gone or quietly merged, retired names, dead relative links, `docs/MAP.md` rows and routines still waiting for a tool ([stale](stale.md)). In the workflow's depth-1 checkout the branch check skips and an age finding can appear only after that many days without a commit on `main` |
 | `autopipeline-watch` | 300 s | no | `kit run watch --exit-code` | New or changed open-data bucket volumes, queued and priced in dry run; it launches nothing ([batch](batch.md)). Not in the workflow: a runner keeps no state, so every volume would look new |
 | `handoff` | 60 s | no | `kit routines check handoff` | `AGENTS.md` and `docs/HANDOFF.md` sizes and the handoff's age |
-| `repo-tests` | 300 s | no | `unittest tests.test_repo` | Size limits, no long dashes, relative links, the map and documented commands (the workflow runs the whole suite instead) |
+| `repo-tests` | 300 s | no | `unittest tests.test_repo` | Size limits, no long dashes, relative links, the map and documented commands (`check.yml` runs the whole suite after every merge) |
 
 ## When to use it
 
 - At the start of every session, whichever agent you are: `python3 -m kit routines run --due` (add `--background` to keep working), then `python3 -m kit routines status`, and act on any row marked attention, fail or timeout (the rulebook's session-start section).
 - To rerun one check now, due or not: `python3 -m kit routines run --name NAME`.
-- To reproduce a failed daily workflow on your machine: `python3 -m kit routines run --ci --strict`.
+- To reproduce a failed workflow on your machine: `python3 -m kit routines run --ci --strict`.
 - To add a recurring check: add an entry to `docs/routines.json` (fields under Inputs) and its command to `READ_ONLY` in `tests/test_routines.py`, never to one account's scheduler.
 - Before ending a session, to see that the handoff is current and under its limit: `python3 -m kit routines check handoff`.
 
@@ -98,7 +98,7 @@ A second `run --due` printed `kit routines: nothing is due`. It worked when `run
 - **A routine can fail, and the run says so.** On 2026-10-17 the `handoff` routine needed a look because `AGENTS.md` was 19,746 of its 20,000-byte limit (within the 0.9 warning fraction), and `python3 -m kit routines run --name handoff --strict` exited 1; without `--strict` the run exits 0 and records `attention`. The tests drive a fake routine through each outcome (`test_results_state_and_summary`: ok, attention, fail, timeout and two kinds of skipped) and pin the exit codes of `run` with and without `--strict` (`test_fail_and_strict_exit_codes`).
 - **The registry guard can refuse.** `test_bad_entries_are_refused` checks that 20 bad entries are refused, among them a command that is not `{python} -m`, `pip install`, `kit hfsync`, `kit.submission_release`, `releases render`, `run all --approve`, `kit zerogpu` and an absolute or `..` path in `requires`, plus a doubled name and a registry without a `routines` list. `test_repo_registry_loads_and_holds_only_read_only_commands` fails when the real registry gains a command not in the test's `READ_ONLY` list, so a new routine needs someone to look at it.
 - **Timeouts and credentials.** `test_timeout_stops_the_whole_process_group` starts a child that starts a grandchild, and checks both are gone after a 2 s timeout. `test_child_environment_has_no_credentials` and `test_a_routine_cannot_see_a_token` check that `GITHUB_TOKEN`, `KIT_ALLOW_MODAL` and other credential names never reach a routine.
-- **The workflow stays read-only.** `tests/test_routines_workflow.py` checks the daily schedule and the hand trigger, `contents: read`, no `write` permission, no `secrets.`, no `pull_request_target`, `persist-credentials: false`, the `--ci --strict` step and the test step.
+- **The workflow stays read-only.** `tests/test_routines_workflow.py` checks the start after a merge and by hand, that no workflow has a clock, `contents: read`, no `write` permission, no `secrets.`, no `pull_request_target`, `persist-credentials: false`, the `--ci --strict` step, and that `check.yml` runs the tests after a merge.
 - **What a pass does not show.** `skipped` is not a pass: an offline machine, a missing third-party module, a required file not here yet, or a prize page that answers with an HTTP error (which [prizewatch](prizewatch.md) reports as exit 75) all record `skipped`, which never fails a run, even with `--strict`. A `fail` or `timeout` counts as done for that UTC day, so `--due` does not retry it until the next day; read `status`.
 
 Claim label: None. The tool reports the exit codes of other tools; each routine's output carries its own claim, such as [prizewatch](prizewatch.md)'s comparison of the live page (Sourced fact).
@@ -162,11 +162,11 @@ With none of `--due`, `--ci` and `--name`, it runs every routine in the registry
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `--due` | off | Only the routines due now (rules under How it works). Not with `--ci` |
-| `--ci` | off | The routines marked `"ci": true`, due or not; what the daily workflow runs. Not with `--due` |
+| `--ci` | off | The routines marked `"ci": true`, due or not; what the workflow runs. Not with `--due` |
 | `--name NAME` | none | Run this routine now, due or not. Repeatable, run in the order given. Wins over `--due` and `--ci`. An unknown name stops with exit 2 |
 | `--background` | off | Start the run as a detached process with its output appended to `STATE/last-run.log`, print `kit routines: started in the background: NAMES.` (when anything is selected) and the `--brief` status from before the run, and exit 0 at once. The SessionStart hook uses it. `--strict` is not passed to the background run |
 | `--budget BUDGET` | none | Seconds. Start no routine after this much time has passed since the run began; the ones not started print `left for next time` and stay due. A routine already running is not cut short (its own timeout does that) |
-| `--strict` | off | Exit 1 when any routine needed attention, as well as on fail and timeout. The daily workflow uses it |
+| `--strict` | off | Exit 1 when any routine needed attention, as well as on fail and timeout. The workflow uses it |
 
 ### `python -m kit routines check`
 
@@ -252,7 +252,7 @@ Each routine in the registry:
 | `command` | list of non-empty str | `{python}` (replaced by the running interpreter), `-m`, then `kit`, `kit.MODULE` or `unittest`, then arguments; no argument may be a word of `OUTWARD`, such as `push`, `upload`, `post`, `submit`, `release`, `render`, `add`, `modal` or `--approve` |
 | `why` | str | Not empty: where the repository calls for the check |
 | `requires` | list of str, optional | Paths relative to the checkout, without `..`; while one is missing the routine is skipped as `not here yet` |
-| `ci` | bool, optional | `true`: the daily workflow runs it (`run --ci`). Default `false` |
+| `ci` | bool, optional | `true`: the workflow runs it (`run --ci`). Default `false` |
 
 ## Outputs
 
@@ -363,7 +363,7 @@ Measured 2026-10-17 in a 4-core Intel Xeon @ 2.80GHz cloud container (16 GB memo
 | `run --background` | 0.17 s until the prompt returned | Same day and machine |
 | `autopipeline-watch` | Not measured; its timeout is 300 s | |
 
-It rents nothing and runs anywhere. The daily workflow runs on GitHub's standard runners, free for public repositories ([GitHub docs](https://docs.github.com/en/billing/concepts/product-billing/github-actions), read 2026-10-17), with a 15-minute job limit (`timeout-minutes: 15`).
+It rents nothing and runs anywhere. The workflow runs on GitHub's standard runners, free for public repositories ([GitHub docs](https://docs.github.com/en/billing/concepts/product-billing/github-actions), read 2026-10-17), with a 15-minute job limit (`timeout-minutes: 15`).
 
 ## For agents
 
@@ -385,6 +385,7 @@ python -m unittest tests.test_routines tests.test_routines_workflow -v
 
 ## History
 
+- 2026-12-26: the workflow has no clock any more. It runs after every merge to `main` and by hand; the unit tests, which `check.yml` already runs after every merge, are no longer repeated in it (it ran daily since `5aed6e7`).
 - 2026-10-18: the `stale` routine, marked `ci`, so the daily workflow also runs the staleness check ([stale](stale.md), `d882f33`, branch `claude/stale-guard`).
 - 2026-10-17: this page; the kit command line's docstring names `routines` (`68f0b0f`, [PR #100](https://github.com/ChaseHendrick/Scrolls/pull/100)).
 - 2026-10-16: first version: `python -m kit routines` with `list`, `due`, `status`, `run` and `check handoff`, the registry with seven routines, the SessionStart hook and the daily workflow (`5aed6e7`, [PR #100](https://github.com/ChaseHendrick/Scrolls/pull/100)).
@@ -397,7 +398,7 @@ python -m unittest tests.test_routines tests.test_routines_workflow -v
 - [leaderboard](leaderboard.md): the `leaderboard` routine, `python -m kit leaderboard check`.
 - [batch](batch.md): `python -m kit run watch`, the `autopipeline-watch` routine.
 - [stale](stale.md): the `stale` routine, `python -m kit stale`.
-- [tooldocs](tooldocs.md): the tool page check, which the whole test suite in the daily workflow runs.
+- [tooldocs](tooldocs.md): the tool page check, which the whole test suite runs after every merge.
 - [cli](cli.md): the `python -m kit` command line that holds `routines`.
 - [AI-AGENTS.md](../AI-AGENTS.md#session-start-repository-routines): the rulebook's session-start instruction for every agent.
 - [GLOSSARY.md](../../GLOSSARY.md): the glossary entry for routine.

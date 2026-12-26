@@ -1,5 +1,5 @@
-"""The daily routines workflow (.github/workflows/routines.yml): scheduled, read-only, no secrets, and it runs the
-routines marked ci and the test suite. Public Scrolls only; Scrolls-private has no scheduled workflow."""
+"""The routines workflow (.github/workflows/routines.yml): after every merge and by hand, read-only, no
+secrets, and it runs the routines marked ci. No workflow runs on a clock."""
 
 import re
 import unittest
@@ -16,9 +16,14 @@ class RoutinesWorkflowTest(unittest.TestCase):
     def setUpClass(cls):
         cls.text = WORKFLOW.read_text(encoding="utf-8")
 
-    def test_runs_daily_and_by_hand(self):
-        self.assertRegex(self.text, r"(?m)^  schedule:\n    - cron: '\d+ \d+ \* \* \*'$")
+    def test_runs_after_every_merge_and_by_hand(self):
+        self.assertRegex(self.text, r"(?m)^  push:\n    branches: \[main\]$")
         self.assertIn("workflow_dispatch:", self.text)
+
+    def test_no_workflow_runs_on_a_clock(self):
+        for path in sorted(WORKFLOW.parent.glob("*.y*ml")):
+            with self.subTest(path.name):
+                self.assertNotRegex(path.read_text(encoding="utf-8"), r"(?m)^\s*-?\s*(schedule|cron)\s*:")
 
     def test_read_only_and_no_secrets(self):
         self.assertRegex(self.text, r"(?m)^permissions:\n  contents: read\n\n")
@@ -27,14 +32,16 @@ class RoutinesWorkflowTest(unittest.TestCase):
         self.assertNotIn("pull_request_target", self.text)
         self.assertIn("persist-credentials: false", self.text)
 
-    def test_runs_the_ci_routines_strictly_and_the_tests(self):
+    def test_runs_the_ci_routines_strictly_and_the_tests_run_beside_it(self):
         self.assertIn("python -m kit routines run --ci --strict", self.text)
-        self.assertIn("python -m unittest discover -s tests", self.text)
+        check = (WORKFLOW.parent / "check.yml").read_text(encoding="utf-8")
+        self.assertRegex(check, r"(?m)^  push:\n    branches: \[main\]$")
+        self.assertIn("python -m unittest discover -s tests", check)
 
     def test_some_routines_are_marked_ci_and_none_needs_state(self):
         ci = [r["name"] for r in routines.load(routines.REGISTRY) if r["ci"]]
         self.assertIn("prize-page", ci)
-        # A runner keeps no state, so the watcher would report every volume as new each day.
+        # A runner keeps no state, so the watcher would report every volume as new each time.
         self.assertNotIn("autopipeline-watch", ci)
 
 

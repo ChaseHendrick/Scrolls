@@ -16,7 +16,7 @@ the docs call for live in the repository, not in one account's scheduler. Every 
 The registry, docs/routines.json, lists each routine: a name, a cadence (daily or weekly, counted in UTC dates), a
 timeout in seconds, a command (an argument list in which "{python}" is this interpreter), why (where the repository
 calls for it), optional requires (repository paths that must exist, or the routine is skipped as not here yet) and
-optional ci (true: the public daily workflow runs it). A routine is due when it never completed, or last completed
+optional ci (true: the public workflow runs it too). A routine is due when it never completed, or last completed
 one UTC day (daily) or seven (weekly) ago; one attempted in the last hour waits, so a skipped one is not retried at
 every session start.
 
