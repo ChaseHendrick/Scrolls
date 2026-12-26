@@ -43,7 +43,8 @@ SLAB = 32                        # z slab of the class map's distance transforms
 # The scan model: procedural, no preset. Noise is filtered back-projection's ramp from kit.scrollsim2.ramp_nps(3.0,
 # 0.5), written out so a crop never depends on that fit's solver; blur and the rest are scrollsim2's defaults.
 SCAN = {"supersample": 1, "voxel_um": 9.0, "scan": "", "library": "", "phase_mm": 0.0,
-        "nps": [0.0, 0.492, 2.948, 0.0, 0.0, 0.258, 0.01]}
+        "nps": [0.0, 0.492, 2.948, 0.0, 0.0, 0.258, 0.01],
+        "seam_fix": 0}           # the layout the published crops, manifest and baselines were made with
 # The ink: thickness and depth set by assumption (a few micrometers deposit, a thicker zone inside the face), the
 # glyphs procedural strokes (no font, so every machine draws the same letters), letters 64 voxels tall so a crop
 # holds whole letters. ink_rho by tier: how much the ink changes the density.

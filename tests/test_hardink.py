@@ -227,7 +227,8 @@ class TestDefaultsUnchanged(unittest.TestCase):
         tiny = {"shape": [48, 160, 160], "pitch": 12.0, "thick": 5.0, "r0": 16.0, "warp": 3.0, "seed": 4,
                 "squash": 0.7, "contact_share": 0.2, "noise": 6.0, "ink_um": 8.0, "ink_depth_um": 8.0,
                 "ink_rho": 0.3, "ink_tex": 0.5, "ink_letter": 14.0, "ink_line": 20.0, "ink_col": 200.0,
-                "ink_gap": 40.0, "ink_margin": 4.0, "ink_glyphs": "strokes"}
+                "ink_gap": 40.0, "ink_margin": 4.0, "ink_glyphs": "strokes",
+                "seam_fix": 0}                             # the layout these hashes were recorded with
         sc = s2.Scroll2(s2.params(tiny))
         sc.prepare()
         ct, lab, _, ink = sc.scan_block(16, 32, 40, 104, 40, 104, with_ink=True)

@@ -928,7 +928,7 @@ def render_patches(spec, it, progress=None):
     stacked = {key: np.stack(v) for key, v in arrays.items() if v}
     info = {"seconds_init": round(t_init, 2), "seconds": round(time.time() - t0, 2), "renders": renders,
             "probes": probes, "halo": int(h), "turns": round(sc.theta_end / (2 * math.pi), 2), "shape": list(shape),
-            "voxel_um": float(p["voxel_um"]), "ink_on": bool(sc.ink_on)}
+            "voxel_um": float(p["voxel_um"]), "seam_fix": int(p["seam_fix"]), "ink_on": bool(sc.ink_on)}
     return stacked, recs, info
 
 
