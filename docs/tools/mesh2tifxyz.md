@@ -100,6 +100,8 @@ Claim label: Model output (tool measures on the named meshes); Interpretation fo
 
 *Real data render: the organizers' mesh of PHercMANBp winding w1. Surface shape only: no CT, no labels, no ink. Vesuvius Challenge open data, CC BY-NC 4.0.*
 
+The picture marks a jump only on a cell with all four corners filled. This tool's 3 jumps lie beside holes, so its panel counts them but shows no black mark for them.
+
 On this mesh a plane or a cylinder makes the grid jump between layers of the sheet about 300 times, and this tool's grid jumps 3 times. This tool leaves 2,009 nodes empty where its map lies over itself, and keeps more fold cells and pinches than the projections do, because it follows folds that they skip. The mesh was named before any result was seen (the first in the bucket's list), and the place of the cut is chosen by the script, [`scripts/media/mesh2tifxyz_compare.py`](../../scripts/media/mesh2tifxyz_compare.py).
 
 All 11 `*_original.obj` meshes of PHercMANBp ([source](https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/index.html#PHercMANBp/segments/)) were measured on 2026-12-25 at step 20 (Model output of the tool; geometry only). Each cell is plane / cylinder / stored UV / this tool; "-" means the method does not apply.
@@ -120,7 +122,7 @@ All 11 `*_original.obj` meshes of PHercMANBp ([source](https://vesuvius-challeng
 
 - Against the plane and the cylinder, this tool had no more contested nodes and no more jumps on any of the 11, and more edges within 10 percent on 10. It had more fold cells on 9 of the 11.
 - **w2 is a miss.** Only a third of its edges are within 10 percent. Its closer map is over both limits below (1,160 flipped faces of 793,838, and 5.6 percent of its nodes covered twice), so the tool keeps a stretched one. That map covers 98.7 percent of the mesh against 44.6 for the plane. Read `edges_within_10pct` and `mesh_covered_share` together before you render: either one alone can look good on a bad grid.
-- These meshes have UVs of their own, which gave no contested node and the best cover on 9 of 11. When a mesh has such UVs, use them.
+- These meshes have UVs of their own, which gave no contested node and the best cover on 9 of 11. But their grids had fewer edges within 10 percent on all 11 and more jumps than this tool's on 7 (w2: 4,130 against 429; one w6: 880 against 1). When a mesh has UVs of its own, compare them with this tool by `bench` first.
 
 **The choice between two maps changed on 2026-12-25 because of this comparison.** Before, a map with more than 1 flipped face in 10,000 lost to any map under that, however stretched, and a map with no flips ended the search. Now a map may keep up to 1 in 1,000 (`TINY_FLIPS`) when at most 2 percent of its grid nodes are covered twice (`MAX_OVERLAP`), and a map with no flips ends the search only when it is close to isometric (`GOOD_ENERGY`). The meshes it changed, before to after:
 
