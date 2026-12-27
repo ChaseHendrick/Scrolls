@@ -202,6 +202,7 @@ The last line of standard output and the `--out` file hold `call` (`CW`, `ACW` o
 
 ## History
 
+- 2026-12-27: most of the table was read again on 26 December, with a reader that never takes a refused chunk for empty papyrus: 8,322 planes of 25 volumes. No vote changed on any of them. That confirms 23 of the 27 rows, 14 of them on fewer planes than the table counts; the planes that voted in the other 4 rows were not read again. The table is unchanged (on top of `3fc7603`).
 - 2026-12-26: a refused chunk (403) stops the run; it was read as empty papyrus before, as was a [false 404](s3retry.md), which is now asked again. Missing chunks are counted in the output. The rule and the table are unchanged, and the table was not run again; its runs did not record refused chunks (on top of `6972f9b`).
 - 2026-12-21: first version, 1.1 of the slicechains method (on top of `6cf5899`). A plane with no sheet pieces no longer stops a run.
 
