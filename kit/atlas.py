@@ -7,7 +7,7 @@ holes inside the sheet, folds and over-stretched nodes, with the voxel size and 
 
   build   list the bucket, measure every mesh (or --scroll ones), write atlas.jsonl, atlas.csv and summary.json to
           OUT; --previous ATLAS reuses rows whose x, y and z files have not changed (same ETag and size), so a
-          daily refresh measures only new or changed meshes. --lens also writes a small preview grid per mesh of
+          refresh measures only new or changed meshes. --lens also writes a small preview grid per mesh of
           a scroll on no prize list, for the Segment Lens viewer (spaces/segment-lens/)
   show    print the atlas (the published one by default) for one scroll or all, sorted by a column
 
@@ -572,7 +572,7 @@ COLUMN_DOCS = {
     "extent_z_mm": ("number", "mm", "the same along z (the scroll's long axis on most scans)"),
     "segment_date": ("date", "", "the date in the segment's name (its leading YYYYMMDDhhmmss), when it has one: the "
                                  "publisher's naming, not a checked trace date"),
-    "first_seen": ("date", "", "the first day this mesh was in the atlas (from the dataset's daily history before "
+    "first_seen": ("date", "", "the first day this mesh was in the atlas (from the dataset's history before "
                                "12 Dec 2026, then from each build)"),
     "qa_flags": ("string", "", "QA flags joined by `;`, empty when none; each flag's rule is in the QA flags section"),
     "quality": ("string", "", "quality tier: `A`, `B`, `C` or `U` (ungraded), from the flags and the flagged area"),
@@ -787,14 +787,15 @@ def provenance(summary):
                     "Prize lists come from a dated snapshot in kit, not the live prize page.",
                     "QA flags and quality tiers are fixed rules on the grid numbers: pointers for choosing meshes, "
                     "not a verdict on the papyrus or the trace.",
-                    "first_seen before 12 Dec 2026 comes from the dataset's daily history, so a mesh published "
-                    "between two builds shows the day after it appeared."],
+                    "first_seen before 12 Dec 2026 comes from the dataset's history, so a mesh published "
+                    "between two builds shows the day of the next build."],
         "spent": {"seeds": [], "truth": [], "held_back": [],
                   "none_reason": "measures mesh geometry only: no labels, no random seed and no model are used"},
         "schema": summary.get("tables") or {},
         "qa_flags": {f: rule.replace("`", "") for f, (rule, _) in atlasqa.QA_FLAGS.items()},
         "quality": {t: d.replace("`", "") for t, d in atlasqa.QUALITY.items()},
-        "refresh": {"schedule": "daily at 06:17 UTC (Hugging Face Job, scripts/atlas/hf_atlas.py)",
+        "refresh": {"schedule": "when a new segment appears in the open data, started by hand; daily until 26 Dec 2026 "
+                                "(Hugging Face Job, scripts/atlas/hf_atlas.py)",
                     "last_build": summary["built"]},
         "coverage": {"included": "every folder up to three levels under SCROLL/segments/SEGMENT/mesh/ on the "
                                  "open-data bucket that holds x.tif, y.tif and z.tif, for every scroll in the "
@@ -929,8 +930,8 @@ publishes, measured the same way: one row per tifxyz mesh (a segment mapped to o
 much of its grid is filled, how isometric the grid is, how many nodes sit in holes, folds or over-stretched edges,
 where it lies in the scan, QA flags and a quality tier, and the day it first appeared. Use it to pick segments to
 work on, to see what is new, to compare tracing quality across scrolls and volumes, or to cite a segment's size with
-a fixed method and a dated source. A Hugging Face Job rebuilds it every day at 06:17 UTC and measures only new or
-changed meshes.
+a fixed method and a dated source. A Hugging Face Job, started by hand when a new segment appears in
+the open data, refreshes it and measures only new or changed meshes. Until 26 December 2026 it ran every day.
 {fig("hero")}
 **At a glance** (built {summary['built']}, kit commit `{summary['kit_commit']}`): {summary['meshes']:,} meshes of
 {summary['segments']:,} segments on {len(summary['scrolls'])} scrolls, {_num(total_area)} cm2 of traced surface
@@ -1099,7 +1100,7 @@ xyz, flags, k = read_lens(hf_hub_download("{DATASET}", "lens/" + row.lens, repo_
    from every k-th value, at most 2 million kept.
 4. **Previews.** For scrolls on no prize list in kit's dated snapshot of https://scrollprize.org/prizes, write a
    preview grid to `lens/`. Scrolls on a prize list get numbers only.
-5. **Refresh.** Each row keeps a `fingerprint` of its files' ETags and sizes; the daily Job measures a mesh again
+5. **Refresh.** Each row keeps a `fingerprint` of its files' ETags and sizes; the Job measures a mesh again
    only when that changes, when its row has an error or a missing preview, or when a newer column was added.
 6. **Flags, dates and the catalog.** Every build derives `qa_flags`, `quality`, `segment_date`, `license` and
    `source` from the row (code: `kit/atlasqa.py`), carries each mesh's `first_seen` forward, and lists
@@ -1131,7 +1132,7 @@ figures for scrolls on a prize list, and the contents of predictions. `provenanc
   the area and extents are empty (flag `no_voxel_size`).
 - Meshes of one segment on different volumes, and intermediate meshes, are separate rows: use `segments.{ext}`, or
   filter `kind == "mesh"` and pick one volume, to avoid counting a segment twice.
-- `first_seen` before 12 Dec 2026 comes from the dataset's daily history: a mesh published between two builds shows
+- `first_seen` before 12 Dec 2026 comes from the dataset's history: a mesh published between two builds shows
   the day of the next build.
 - Prize lists come from a dated snapshot in kit, not the live prize page.
 - The representations catalog parses names by pattern; it does not open the items.
@@ -1160,7 +1161,7 @@ that builds the atlas is Apache-2.0.
   title        = {{Vesuvius Segment Atlas}},
   year         = {{2026}},
   howpublished = {{\\url{{{_find.HUB}/datasets/{DATASET}}}}},
-  note         = {{Hugging Face dataset, rebuilt daily from the Vesuvius Challenge open data}}
+  note         = {{Hugging Face dataset, refreshed from the Vesuvius Challenge open data when new segments appear}}
 }}
 ```
 

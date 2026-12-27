@@ -347,5 +347,18 @@ class TestFigures(unittest.TestCase):
                 self.assertGreater((Path(d) / "assets" / f"{name}.png").stat().st_size, 1000)
 
 
+class TestNoClock(unittest.TestCase):
+    def test_nothing_starts_the_daily_job_by_default(self):
+        import contextlib
+        import io
+        import runpy
+        main = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "atlas" / "hf_atlas.py"))["main"]
+        err = io.StringIO()
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(err):
+            main(["schedule"])                     # stops before the Hugging Face library is even loaded
+        self.assertEqual(cm.exception.code, 2)
+        self.assertIn("--cron", err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

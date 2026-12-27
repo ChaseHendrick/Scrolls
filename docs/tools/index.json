@@ -606,7 +606,7 @@
    "id": "atlas",
    "name": "atlas",
    "tagline": "Segment Atlas, the same numbers for every published segment",
-   "summary": "`python -m kit atlas` measures every tifxyz mesh on the open-data bucket with [`kit tifxyz`](tifxyz.md)'s checks and publishes one table, the daily-refreshed dataset [SharpMeow/vesuvius-segment-atlas](https://huggingface.co/datasets/SharpMeow/vesuvius-segment-atlas).",
+   "summary": "`python -m kit atlas` measures every tifxyz mesh on the open-data bucket with [`kit tifxyz`](tifxyz.md)'s checks and publishes one table, the dataset [SharpMeow/vesuvius-segment-atlas](https://huggingface.co/datasets/SharpMeow/vesuvius-segment-atlas), refreshed when a new segment appears.",
    "status": "Current",
    "kind": [
     "kit command",
@@ -670,7 +670,7 @@
     "Code": "`kit/atlas.py`, `kit/atlasqa.py` (QA flags, tiers, dates, Parquet, the representations catalog), `kit/atlasfig.py` (the card's figures), `kit/cli.py` (`build_parser`), `scripts/atlas/hf_atlas.py`",
     "Tests": "`tests/test_atlas.py`, `tests/test_atlasqa.py`",
     "Needs": "Python 3.10 or newer, numpy and tifffile (imagecodecs for the LZW-compressed meshes, about a fifth of them); scipy when installed; matplotlib for the card's figures (skipped without it); pyarrow for the Parquet tables (without it the configs point at the CSV files). `huggingface_hub` only for `scripts/atlas/hf_atlas.py`",
-    "Runs on": "Any CPU, but the whole bucket is large: 908 meshes, 69.4 GB of x, y and z files (listed 24 Oct 2026), 50.6 GB of them PHerc. Paris 4's. Per mesh on a 4-core cloud container (24 Oct 2026, download included): 1.2 to 1.5 s at 9.362 um, 7.6 to 8.4 s at 2.4 um, 23.5 s at 1.129 um. The largest mesh (about 116 million nodes) needs about 3 GB of memory, so the daily build runs as a Hugging Face Job on `cpu-upgrade` (8 vCPU, 32 GB)",
+    "Runs on": "Any CPU, but the whole bucket is large: 908 meshes, 69.4 GB of x, y and z files (listed 24 Oct 2026), 50.6 GB of them PHerc. Paris 4's. Per mesh on a 4-core cloud container (24 Oct 2026, download included): 1.2 to 1.5 s at 9.362 um, 7.6 to 8.4 s at 2.4 um, 23.5 s at 1.129 um. The largest mesh (about 116 million nodes) needs about 3 GB of memory, so the full build runs as a Hugging Face Job on `cpu-upgrade` (8 vCPU, 32 GB)",
     "Network": "`vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` (metadata.json, ListObjectsV2 listings, each mesh's four files); `show` reads the published `atlas.jsonl` from `huggingface.co` unless `--atlas` names a file",
     "Writes": "`build`: OUT/`atlas.jsonl`, `atlas.csv`, `segments.csv`, `scrolls.csv`, `summary.json`, `README.md`, `provenance.json`, `assets/*.png` (with matplotlib) and, with `--lens`, `lens/*.slg.gz`; each mesh is fetched into a temporary folder that is deleted after it is measured. `show`: nothing. `hf_atlas.py job`: the public dataset, with `SHA256SUMS` written last over every file but the card (`atlas.seal`)",
     "License": "Code Apache-2.0; the dataset's numbers and preview grids CC BY-NC 4.0, as the meshes they come from (Vesuvius Challenge open data, CC BY-NC 4.0)",
@@ -761,13 +761,13 @@
     {
      "name": "History",
      "start_line": 242,
-     "end_line": 248,
+     "end_line": 249,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 249,
-     "end_line": 252,
+     "start_line": 250,
+     "end_line": 253,
      "applicable": true
     }
    ]

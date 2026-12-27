@@ -233,7 +233,7 @@ Four public datasets under `SharpMeow` were the models for this draft. Each alre
 | --- | --- | --- | --- | --- | ---: | --- |
 | [scrollsim-tiles](https://huggingface.co/datasets/SharpMeow/scrollsim-tiles) | Yes, lists the card too | 1,570 of 1,570 match | Seeds in "How it was made", no section | No | 3 | Every seed written out; synthetic caveat first; `sha256sum -c` shown |
 | [first-letters-ink-atlas](https://huggingface.co/datasets/SharpMeow/first-letters-ink-atlas) | No (per-render SHA-256 in each `meta.json`) | Not checked | No section | Yes | 3 | Model output labeled; "Uses and limits"; license inherited from scans and meshes |
-| [vesuvius-segment-atlas](https://huggingface.co/datasets/SharpMeow/vesuvius-segment-atlas) | No (rebuilt daily) | Not checked | No section (uses no labels or seeds) | Yes | 3 | Every step of the build named, with the code path |
+| [vesuvius-segment-atlas](https://huggingface.co/datasets/SharpMeow/vesuvius-segment-atlas) | No (rebuilt daily at the time) | Not checked | No section (uses no labels or seeds) | Yes | 3 | Every step of the build named, with the code path |
 | [vesuvius-snapped-labels](https://huggingface.co/datasets/SharpMeow/vesuvius-snapped-labels) | Yes, lists the card too | 1,027 of 1,027 match | Held-back regions in "How it was made", no section | Yes | 2 | Source mesh digest in each `release.json`; held-back evaluation regions; dated changelog |
 
 Every card failed `provenance.present` (no `provenance.json`) and `section.spent`; scrollsim-tiles also lacks a
@@ -243,7 +243,7 @@ against the Hub's LFS digests and by download (scrollsim-tiles in 22 s with `--m
 The same day, on the owner's yes, each was brought up to the standard: a `provenance.json`, a Spent seeds and truth
 section, a changelog entry and a `SHA256SUMS` that leaves the card out, staged and checked with
 `python -m kit.datacard check SharpMeow/NAME --overlay STAGE` before upload (all four PASS, every listed hash checked).
-The Segment Atlas writes these files on every daily build (`kit/atlas.py`); the ink atlas's card source is
+The Segment Atlas writes these files on every build (`kit/atlas.py`); the ink atlas's card source is
 `spaces/ink-atlas/dataset/`. The table above is the state before that change, kept as the record.
 
 ## Changelog
