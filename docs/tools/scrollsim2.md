@@ -168,6 +168,8 @@ python -c "import json; print(json.load(open('/tmp/q/truth.json'))['quantization
 
 ## Realism: in progress
 
+> **Correction, 27 December 2026.** The feature critic's numbers here come from a fit that did not settle ([simcritic](simcritic.md)), and have not been measured again. No setting passes on the CNN critic alone, which does not use that fit: its lowest mean is 0.740 and the bar is 0.60. The gain of 0.01 to 0.02 on the feature critic from the edit applied after training is smaller than the jump of 0.027 in the example on the simcritic page, so it is not shown.
+
 The volumes do not yet look or score like real CT. The CT scan model above gives the scan's side of realism the right kinds of effects, but its preset numbers are chosen by eye and from one published setup, not measured.
 
 What was measured up to 29 Nov 2026, all development on PHerc0343P (a public fragment scan on no prize list), Model output. A realism judge ([simcritic](simcritic.md)) trains fresh critics to tell real CT windows from simulated ones; 0.5 means it cannot, and the bar a set must reach is 0.60 on both critics. Real against real scores 0.49.
@@ -918,6 +920,7 @@ Stage registry: no stage option. The registry's stages read a real scroll; Scrol
 
 ## History
 
+- 2026-12-27: correction: the feature critic's numbers under Realism come from a fit that did not settle. Text only (on top of `0702cf2`).
 - 2026-12-26: on `d9ff198`: `seam_fix` 1 by default: the sheet no longer jumps where one turn joins the next. `--set seam_fix=0` rebuilds an older record. A `truth.json` whose `params` do not name `seam_fix` was made with 0; pass it when you rebuild from one; test `ScrollSim2SeamTest`.
 - 2026-12-05: scanner-style quantization (`14df7fa`; `quant`, off by default and unchanged bit for bit at 0): a float to 16-bit percentile window measured once on a fixed probe, a 16 to 8-bit window with gamma and position-hashed dither, seeded variation; `truth.json` gains `quantization` when on. Tests: `tests/test_scrollsim2_quant.py`.
 - 2026-12-04: ScrollSim 4.0 truth (`ecae5f9`): `make --truth turn` (continuous turn coordinate) and `--truth kolle` (kollesis truth), `kolle_glue` and `kolle_glue_w` (glue band, off by default, unchanged bit for bit at 0); measured table in What's new in 4.0.

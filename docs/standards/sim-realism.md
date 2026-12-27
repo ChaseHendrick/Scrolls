@@ -67,6 +67,8 @@ None of these seven sets comes near the bar. The 46-feature critic was the worst
 
 ## Null calibration of the bar
 
+> **Correction, 27 December 2026.** The calibrations of SRS-1 and of the SRS-2 draft used only the feature critic, whose fit did not settle ([simcritic](../tools/simcritic.md)). They describe the scorer as released, not one that is fitted to the end. Do not carry these error rates or the 99th percentiles over to a corrected scorer; it needs its own calibration. SRS-1 already reports every PASS as INCONCLUSIVE. Until there is a new calibration, treat a PASS of the SRS-2 draft the same way.
+
 Preregistered ([`prereg`](../prereg/2026-11-26-srs1-null-calibration.md), committed before the run) and run on 26 Nov 2026 ([evidence](../evidence/srs1-calibration-1126/README.md)). A perfect simulator (more tiles of the same `kit.hardcases` generator) was scored against stand-in real slices (groups of tiles of one seed) with the fixed bar, using the feature critic, 200 replicates per size. Model output on synthetic data:
 
 | Reference slices | False FAIL rate for a perfect simulator | D99 of gap to bar | Control AUC sd |
@@ -121,5 +123,6 @@ SRS-1 is frozen as written here once merged. Any change to a setting, gate, bar,
 
 ## History
 
+- 2026-12-27: correction: the calibrations rest on a fit that did not settle. Text only; no rule, bar or record changed (on top of `0702cf2`).
 - 2026-11-26: draft SRS-1, reference scorer `kit.simscore`, null calibration preregistered ([`prereg`](../prereg/2026-11-26-srs1-null-calibration.md)) and run ([evidence](../evidence/srs1-calibration-1126/README.md)).
 - 2026-11-26: SRS-2 proposed, not in force: the same critics and settings with a stratified permutation p-value over whole units in place of the fixed bar ([`kit.simperm`](../tools/simperm.md)); its null calibration is preregistered ([`prereg`](../prereg/2026-11-26-srs2-null-calibration.md)) and waits for an independent review before it runs. SRS-1 records are not rescored.

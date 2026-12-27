@@ -21594,97 +21594,97 @@
     {
      "name": "Realism: in progress",
      "start_line": 169,
-     "end_line": 192,
+     "end_line": 194,
      "applicable": true
     },
     {
      "name": "When to use it",
-     "start_line": 193,
-     "end_line": 205,
+     "start_line": 195,
+     "end_line": 207,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 206,
-     "end_line": 216,
+     "start_line": 208,
+     "end_line": 218,
      "applicable": true
     },
     {
      "name": "Tutorials",
-     "start_line": 217,
-     "end_line": 406,
+     "start_line": 219,
+     "end_line": 408,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 407,
-     "end_line": 440,
+     "start_line": 409,
+     "end_line": 442,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 441,
-     "end_line": 624,
+     "start_line": 443,
+     "end_line": 626,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 625,
-     "end_line": 671,
+     "start_line": 627,
+     "end_line": 673,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 672,
-     "end_line": 739,
+     "start_line": 674,
+     "end_line": 741,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 740,
-     "end_line": 774,
+     "start_line": 742,
+     "end_line": 776,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 775,
-     "end_line": 865,
+     "start_line": 777,
+     "end_line": 867,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 866,
-     "end_line": 892,
+     "start_line": 868,
+     "end_line": 894,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 893,
-     "end_line": 899,
+     "start_line": 895,
+     "end_line": 901,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 900,
-     "end_line": 912,
+     "start_line": 902,
+     "end_line": 914,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 913,
-     "end_line": 918,
+     "start_line": 915,
+     "end_line": 920,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 919,
-     "end_line": 936,
+     "start_line": 921,
+     "end_line": 939,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 937,
-     "end_line": 947,
+     "start_line": 940,
+     "end_line": 950,
      "applicable": true
     }
    ]
@@ -23243,31 +23243,31 @@
     {
      "name": "Results",
      "start_line": 134,
-     "end_line": 147,
+     "end_line": 149,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 148,
-     "end_line": 157,
+     "start_line": 150,
+     "end_line": 159,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 158,
-     "end_line": 161,
+     "start_line": 160,
+     "end_line": 163,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 162,
-     "end_line": 166,
+     "start_line": 164,
+     "end_line": 169,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 167,
-     "end_line": 171,
+     "start_line": 170,
+     "end_line": 174,
      "applicable": true
     }
    ]
@@ -23577,31 +23577,31 @@
     {
      "name": "Results",
      "start_line": 218,
-     "end_line": 236,
+     "end_line": 238,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 237,
-     "end_line": 246,
+     "start_line": 239,
+     "end_line": 248,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 247,
-     "end_line": 250,
+     "start_line": 249,
+     "end_line": 252,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 251,
-     "end_line": 254,
+     "start_line": 253,
+     "end_line": 257,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 255,
-     "end_line": 261,
+     "start_line": 258,
+     "end_line": 264,
      "applicable": true
     }
    ]
@@ -24275,73 +24275,73 @@
     {
      "name": "Checks and controls",
      "start_line": 51,
-     "end_line": 60,
+     "end_line": 62,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 61,
-     "end_line": 83,
+     "start_line": 63,
+     "end_line": 85,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 84,
-     "end_line": 132,
+     "start_line": 86,
+     "end_line": 134,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 133,
-     "end_line": 138,
+     "start_line": 135,
+     "end_line": 140,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 139,
-     "end_line": 160,
+     "start_line": 141,
+     "end_line": 162,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 161,
-     "end_line": 173,
+     "start_line": 163,
+     "end_line": 175,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 174,
-     "end_line": 184,
+     "start_line": 176,
+     "end_line": 186,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 185,
-     "end_line": 188,
+     "start_line": 187,
+     "end_line": 190,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 189,
-     "end_line": 198,
+     "start_line": 191,
+     "end_line": 200,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 199,
-     "end_line": 202,
+     "start_line": 201,
+     "end_line": 204,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 203,
-     "end_line": 207,
+     "start_line": 205,
+     "end_line": 210,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 208,
-     "end_line": 213,
+     "start_line": 211,
+     "end_line": 216,
      "applicable": true
     }
    ]
@@ -24578,73 +24578,73 @@
     {
      "name": "Checks and controls",
      "start_line": 62,
-     "end_line": 72,
+     "end_line": 74,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 73,
-     "end_line": 116,
+     "start_line": 75,
+     "end_line": 118,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 117,
-     "end_line": 139,
+     "start_line": 119,
+     "end_line": 141,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 140,
-     "end_line": 144,
+     "start_line": 142,
+     "end_line": 146,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 145,
-     "end_line": 154,
+     "start_line": 147,
+     "end_line": 156,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 155,
-     "end_line": 168,
+     "start_line": 157,
+     "end_line": 170,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 169,
-     "end_line": 178,
+     "start_line": 171,
+     "end_line": 180,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 179,
-     "end_line": 182,
+     "start_line": 181,
+     "end_line": 184,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 183,
-     "end_line": 192,
+     "start_line": 185,
+     "end_line": 194,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 193,
-     "end_line": 196,
+     "start_line": 195,
+     "end_line": 198,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 197,
-     "end_line": 200,
+     "start_line": 199,
+     "end_line": 203,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 201,
-     "end_line": 206,
+     "start_line": 204,
+     "end_line": 209,
      "applicable": true
     }
    ]

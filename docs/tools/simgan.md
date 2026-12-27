@@ -217,6 +217,8 @@ Measured 27 Nov 2026: 0.064 s a training step on an NVIDIA RTX PRO 6000 (about 6
 
 ## Results
 
+> **Correction, 27 December 2026.** The feature critic's numbers here come from a fit that did not settle ([simcritic](simcritic.md)), and have not been measured again. No setting passes on the CNN critic alone, which does not use that fit: its lowest mean is 0.740 and the bar is 0.60.
+
 PHerc0343P (a public fragment scan on no prize list), 27 Nov 2026, development use. Every setting starts from R4 tiles, trains 6,000 steps with structure loss 10 at 1.5 px, spectrum 1, grain 5 and a 128-channel discriminator, on windows of the even R343-v1 slices, three training seeds each. Each realized set (four 128 px windows from each of its first 50 tiles, which G trained on; the odd real slices were never seen) was judged against the odd slices with [simcritic](simcritic.md)'s feature critic and its CNN critic at three critic seeds; truth line keep is the AUC of the lightly blurred gray value on true line pixels against the rest. This is a development harness, not an SRS-1 record. Model output:
 
 | Setting | Feature critic | CNN critic per training seed | CNN critic mean (training SD, critic SD) | Truth line keep |
@@ -250,6 +252,7 @@ PHerc0343P (a public fragment scan on no prize list), 27 Nov 2026, development u
 
 ## History
 
+- 2026-12-27: correction: the feature critic's numbers come from a fit that did not settle (Results). Text only (on top of `0702cf2`).
 - 2026-11-27: released in the Scrolls kit: the generator with spectrum, grain and high-band terms, residual steering, edit and score hooks, fine-tuning, a command line from reference slices to realized tiles, and a self-contained line keep. ([#401](https://github.com/ChaseHendrick/Scrolls/pull/401))
 
 ## Related

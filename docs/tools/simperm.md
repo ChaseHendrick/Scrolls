@@ -50,6 +50,8 @@ OUT.json is a scratch file. The seeds are development seeds (the preregistered s
 
 ## Checks and controls
 
+> **Correction, 27 December 2026.** The calibrations of SRS-1 and of the SRS-2 draft used only the feature critic, whose fit did not settle ([simcritic](simcritic.md)). They describe the scorer as released, not one that is fitted to the end. Do not carry these error rates or the 99th percentiles over to a corrected scorer; it needs its own calibration. SRS-1 already reports every PASS as INCONCLUSIVE. Until there is a new calibration, treat a PASS of the SRS-2 draft the same way.
+
 Every score carries its own planted tests (blur and noise must FAIL, the self split must not); a failed one makes the record VOID. `check` recomputes the p-value from the stored unit scores with the same seeded relabelings, then the gates and the status, and fails on any mismatch.
 
 The rule's error rates are measured by the preregistered null calibration ([prereg](../prereg/2026-11-26-srs2-null-calibration.md)): a perfect simulator (exchangeable synthetic units) must fail at most 8 percent of the time in every cell, with SRS-1's bar on the same draws and a blurred simulator as controls. Development results (development seeds, ring design, 200 replicates per cell): false FAIL 0.015 to 0.06 where SRS-1's bar on the same draws gave 0.20 to 0.485; a sigma 0.8 blur caught in every replicate ([prereg, section Development runs](../prereg/2026-11-26-srs2-null-calibration.md#development-runs-before-the-freeze)). The plain cross-fitted design gave 0.06 to 0.10 and was dropped.
@@ -202,6 +204,7 @@ Under exchangeable units each fold's held-out scores do not depend on that fold'
 
 ## History
 
+- 2026-12-27: correction: the calibrations rest on a fit that did not settle. Text only; no rule, bar or record changed (on top of `0702cf2`).
 - 2026-11-26: first version (draft SRS-2), with its calibration preregistration (this branch, based on `de415de`).
 - 2026-12-04: frozen null calibration PASS (false FAIL at most 0.075 in every cell); `ADMIT_GROUPS` set to 6 and pinned to the record by a test (`5196bc5`).
 

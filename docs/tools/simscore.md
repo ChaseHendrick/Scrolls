@@ -61,6 +61,8 @@ SRS-1 record record.json: OK (status SMOKE)
 
 ## Checks and controls
 
+> **Correction, 27 December 2026.** The calibrations of SRS-1 and of the SRS-2 draft used only the feature critic, whose fit did not settle ([simcritic](simcritic.md)). They describe the scorer as released, not one that is fitted to the end. Do not carry these error rates or the 99th percentiles over to a corrected scorer; it needs its own calibration. SRS-1 already reports every PASS as INCONCLUSIVE. Until there is a new calibration, treat a PASS of the SRS-2 draft the same way.
+
 - **Planted gate:** two random halves of the reference must stay under 0.65 (feat and cnn), and a noised half (sd 0.08) and a blurred half (sigma 1.0) must reach 0.90. On R343-v1 on 25 Nov 2026 (simcritic, the same windows): 0.506 and 0.496; 1.0 and 0.993; 1.0 and 0.999.
 - **Control gate:** even against odd slices, worst AUC under 0.65. R343-v1: 0.473 (25 Nov 2026).
 - **Null calibration:** a perfect simulator fails the fixed bar 0.595, 0.485 and 0.285 of the time at 6, 12 and 24 stand-in slices; hence the sample-size rule ([evidence](../evidence/srs1-calibration-1126/README.md)).
@@ -196,6 +198,7 @@ Measured 26 Nov 2026 in a 4-core cloud container: `reference` 14 s; a smoke scor
 
 ## History
 
+- 2026-12-27: correction: the calibrations rest on a fit that did not settle. Text only; no rule, bar or record changed (on top of `0702cf2`).
 - 2026-11-26: first version with the SRS-1 draft and its null calibration (`51e816f` preregistration; PR to follow).
 
 ## Related
