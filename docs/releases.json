@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2026-12-26",
+      "released": "2026-12-27",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -1713,6 +1713,42 @@
           "evidence": "[checks and controls](docs/tools/mapscale.md#checks-and-controls)",
           "line": "Names the scale of an ink map, or refuses it, before a fixed cut goes wrong.",
           "area": "Ink maps and models"
+        },
+        {
+          "id": "samplebound",
+          "name": "samplebound: how many independent samples an AUC comparison needs",
+          "released": "2026-12-27",
+          "version": "1.0",
+          "summary": "For an AUC gap and an error you accept, prints a number of samples per kind below which no test can work, and a number that is enough. Neighboring patches of one scan are not independent, so count separate regions. Standard library only; known statistics.",
+          "command": "python -m kit.samplebound need --delta-auc 0.1 --err 0.05",
+          "page": "docs/tools/samplebound.md",
+          "line": "Prints how many independent samples an AUC comparison needs: a count below which no test works, and one that is enough.",
+          "area": "Scoring and controls",
+          "evidence": "[checks and controls](docs/tools/samplebound.md#checks-and-controls), `tests/test_samplebound.py`"
+        },
+        {
+          "id": "guardsplit",
+          "name": "guardsplit: what a guarded test region costs",
+          "released": "2026-12-27",
+          "version": "1.0",
+          "summary": "For a volume cut into blocks, a margin and a least test size, prints the best corner box and an estimate of the least training data any split must lose. The estimate held for every subset of small grids; for larger volumes it is not proved here. It counts blocks and does not know where the papyrus is. Standard library only.",
+          "command": "python -m kit.guardsplit plan --dims 20 20 40 --guard 1 --tmin 800",
+          "page": "docs/tools/guardsplit.md",
+          "line": "Proposes a test region with a safety margin and estimates the least training data any such split must lose.",
+          "area": "Planning and prizes",
+          "evidence": "[checks and controls](docs/tools/guardsplit.md#checks-and-controls), `tests/test_guardsplit.py`"
+        },
+        {
+          "id": "curvledger",
+          "name": "curvledger: the stretch no flattening of a mesh can avoid",
+          "released": "2026-12-27",
+          "version": "1.0",
+          "summary": "A library that turns the angles around each vertex of a tifxyz grid into the least stretch that every flattening without folds must have there, and checks a given flattening against it. A low floor does not mean that the mesh is right. It needs numpy. Tested on made-up shapes.",
+          "command": "from kit import curvledger",
+          "page": "docs/tools/curvledger.md",
+          "line": "Measures how much a traced mesh must stretch in any flattening that does not fold, vertex by vertex (library).",
+          "area": "Surfaces and tracing",
+          "evidence": "[checks and controls](docs/tools/curvledger.md#checks-and-controls), `tests/test_curvledger.py`"
         }
       ],
       "where": "main"

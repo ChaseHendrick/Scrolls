@@ -1,0 +1,11 @@
+name = "scrollmath"
+defaultTargets = ["ScrollMath"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "07be4bec1b92c693dec7389c15b7f94a40bb4885"
+
+[[lean_lib]]
+name = "ScrollMath"
+globs = ["ScrollMath.LoopRule", "ScrollMath.WrongJoins", "ScrollMath.CutRule", "ScrollMath.Drift", "ScrollMath.RolledSheet", "ScrollMath.Involute", "ScrollMath.BH", "ScrollMath.BY", "ScrollMath.Holm", "ScrollMath.AucTail", "ScrollMath.SampleLB"]

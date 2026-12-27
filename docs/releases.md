@@ -74,13 +74,14 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Surfaces and tracing</b> (38)</summary>
+<summary><b>Surfaces and tracing</b> (39)</summary>
 
 | Tool | What it does |
 | --- | --- |
 | [Autocrop: good regions of a spiral fit](tools/autocrop.md) | Keeps the regions of a villa spiral fit most likely on the right winding and writes them as relative windings, with controls. |
 | [Bounded surface correction (experimental)](tools/surfacefix.md) | Suggests bounded surface shifts using agreement between maps from two traces and keeps only shifts that pass its controls. |
 | [certify: the clean part of a trace](tools/certify.md) | Marks the cells of a trace that fail a check for holes, folds or crossings with surfaces you give, and finds the largest square without any. |
+| [curvledger: the stretch no flattening of a mesh can avoid](tools/curvledger.md) | Measures how much a traced mesh must stretch in any flattening that does not fold, vertex by vertex (library). |
 | [defectbench: synthetic meshes with planted defects and known answers](tools/defectbench.md) | Scores mesh repairs and sheet-switch alarms on meshes whose defects are known. |
 | [fiberqa: checks for VC3D fibers](tools/fiberqa.md) | Finds hairpins, retraces, jumps and duplicates in VC3D fibers before they reach training. |
 | [flatcheck: distortion of a flattened surface](tools/flatcheck.md) | Shows where a flattening stretches, squeezes or slants the sheet, as numbers and as a map on the render. |
@@ -138,7 +139,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Scoring and controls</b> (20)</summary>
+<summary><b>Scoring and controls</b> (21)</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -156,6 +157,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [Letter-scale ink score](tools/hpscore.md) | Compares an ink map with published labels after removing broad brightness changes, with displaced-label and reverse-depth controls. |
 | [readerseen: every public surface Reader V3 trained on, and a site check](tools/readerseen.md) | Says whether a site is in Reader V3's published training data, by public segment id. |
 | [Research integrity checks for Vesuvius claims](tools/integrity.md) | Checks a claim before it goes out: controls on the same pixels, held-out status, number sources, preregistration and wording. |
+| [samplebound: how many independent samples an AUC comparison needs](tools/samplebound.md) | Prints how many independent samples an AUC comparison needs: a count below which no test works, and one that is enough. |
 | [Seam-aware winding switches](tools/seamswitch.md) | Counts how often a spiral fit puts touching vertices of one traced sheet on different windings, allowing for the fit's seam. |
 | [simcritic: a held-apart judge of how real simulated CT looks](tools/simcritic.md) | Fresh critics try to tell real CT from simulated tiles, with a real-against-real control and views that show what gives the simulation away. |
 | [simscore: score simulated CT under the Sim Realism Standard (SRS-1)](tools/simscore.md) | A fixed, checkable way to rate how real a set of simulated scroll CT tiles looks against a public reference, with a calibrated pass bar. |
@@ -218,11 +220,12 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Planning and prizes</b> (5)</summary>
+<summary><b>Planning and prizes</b> (6)</summary>
 
 | Tool | What it does |
 | --- | --- |
 | [3D ink scoring-region checker](tools/ink3dreserve.md) | Says whether a training crop touches the regions the 3D Ink Detection Prize keeps for scoring, placing it by open-data volume ids, never by a typed scroll name. |
+| [guardsplit: what a guarded test region costs](tools/guardsplit.md) | Proposes a test region with a safety margin and estimates the least training data any such split must lose. |
 | [Local setup checker](tools/doctor.md) | Checks the machine and installed tools before a pipeline run. |
 | [Pipeline planning and cost estimates](tools/plan.md) | Prints the official pipeline commands for a scroll without running them. |
 | [Public prize snapshot](tools/prizes.md) | Lists public prize requirements from a dated local snapshot. |
