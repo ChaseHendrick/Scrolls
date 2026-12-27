@@ -22,50 +22,23 @@ Geometry only. It reads no ink, and its answer is model output, not catalog trut
 """
 import argparse
 import csv
-import http.client
 import json
 import math
 import os
 import re
 import sys
 import time
-import urllib.error
-import urllib.request
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import numcodecs  # noqa: E402
 import numpy as np  # noqa: E402
 import slicechains as sc  # noqa: E402
+from slicechains import read  # noqa: E402
 
 TABLE = os.path.join(HERE, 'winding-directions.csv')
-R_L0, N_WEDGES, SEED = 1500.0, 12, 20261220
+R_L0, N_WEDGES, SEED = sc.R_L0, 12, 20261220
 MIN_VOTES, MIN_SHARE = 5, 0.8
-
-
-def read(path, missing_ok=False):
-    """Bytes of a local path or an http(s) URL; None for a missing one when missing_ok."""
-    if not re.match(r'https?://', path):
-        if missing_ok and not os.path.exists(path):
-            return None
-        with open(path, 'rb') as f:
-            return f.read()
-    err = None
-    for k in range(5):
-        try:
-            with urllib.request.urlopen(path, timeout=90) as r:
-                return r.read()
-        except urllib.error.HTTPError as e:
-            if e.code in (403, 404):
-                if missing_ok:
-                    return None
-                raise
-            err = e
-        except (OSError, http.client.HTTPException) as e:  # a cut-off body is an HTTPException
-            err = e
-        time.sleep(2 * (k + 1))
-    raise RuntimeError(f'could not read {path}: {err}')
 
 
 def open_m7(url):
@@ -79,29 +52,9 @@ def open_m7(url):
 
 
 def fetch(url, level, scale, meta, line, z):
-    """The binary plane round the center line at level-0 height z, and the center in its pixels."""
-    sh, ch = meta['shape'], meta['chunks']
-    sep = meta.get('dimension_separator', '.')
-    cz, oz = divmod(z // scale, ch[0])
-    cx, cy = sc.centre_at(line, z)
-    x0 = max(0, int((cx - R_L0) / scale) // ch[2])
-    x1 = min((sh[2] - 1) // ch[2], int((cx + R_L0) / scale) // ch[2])
-    y0 = max(0, int((cy - R_L0) / scale) // ch[1])
-    y1 = min((sh[1] - 1) // ch[1], int((cy + R_L0) / scale) // ch[1])
-    codec = numcodecs.get_codec(meta['compressor']) if meta.get('compressor') else None
-    cells = [(j, i) for j in range(y0, y1 + 1) for i in range(x0, x1 + 1)]
-
-    def get(c):
-        b = read(f'{url}/{level}/' + sep.join(map(str, (cz, *c))), missing_ok=True)
-        return None if b is None else np.frombuffer(codec.decode(b) if codec else b, np.uint8).reshape(ch)[oz].copy()
-
-    with ThreadPoolExecutor(16) as ex:
-        got = list(ex.map(get, cells))
-    img = np.zeros(((y1 - y0 + 1) * ch[1], (x1 - x0 + 1) * ch[2]), np.uint8)
-    for (j, i), a in zip(cells, got):
-        if a is not None:
-            img[(j - y0) * ch[1]:(j - y0 + 1) * ch[1], (i - x0) * ch[2]:(i - x0 + 1) * ch[2]] = a
-    return img, cx / scale - x0 * ch[2], cy / scale - y0 * ch[1]
+    """The binary plane round the center line at level-0 height z, the center in its pixels, its chunks and the missing ones."""
+    img, o, c, chunks, missing = sc.read_plane(url, line, z, level, scale, meta)
+    return img, c[0] / scale - o[0], c[1] / scale - o[1], chunks, missing
 
 
 def pitch_px(img, cx, cy):
@@ -153,9 +106,10 @@ def votes(img, cx, cy, pitch, r_px):
 
 def one_plane(job):
     url, level, scale, meta, line, z, control = job
-    img, cx, cy = fetch(url, level, scale, meta, line, z)
+    img, cx, cy, chunks, missing = fetch(url, level, scale, meta, line, z)
     pitch = pitch_px(img, cx, cy) or 9.0
-    row = {'z': z, 'pitch_px': pitch, 'votes': votes(img, cx, cy, pitch, R_L0 / scale)}
+    row = {'z': z, 'pitch_px': pitch, 'chunks': chunks, 'chunks_missing': missing,
+           'votes': votes(img, cx, cy, pitch, R_L0 / scale)}
     if control:
         row['shuffled'] = votes(shuffle_wedges(img, cx, cy, z), cx, cy, pitch, R_L0 / scale)
     return row
@@ -284,8 +238,12 @@ def main(argv=None):
             rows.append(r)
             if k % 20 == 0 or k == len(jobs):
                 print(f'PROGRESS {k}/{len(jobs)}', file=sys.stderr, flush=True)
+    chunks, missing = sum(r['chunks'] for r in rows), sum(r['chunks_missing'] for r in rows)
+    if missing == chunks:
+        raise SystemExit(f'winddir: the store holds no chunk of any of the {len(rows)} planes, so there is nothing to call; '
+                         'check that the center line belongs to this volume')
     res = {'tool': 'winddir 1.1', 'scroll': row['scroll'], 'volume': volume, 'm7': url, 'center_line': line_path,
-           **verdict(rows, not a.no_control), 'secs': round(time.time() - t0, 1)}
+           **verdict(rows, not a.no_control), 'chunks': chunks, 'chunks_missing': missing, 'secs': round(time.time() - t0, 1)}
     print(json.dumps({k: v for k, v in res.items() if k not in ('m7', 'center_line')}))
     if a.out:
         with open(a.out, 'w', encoding='utf-8') as f:

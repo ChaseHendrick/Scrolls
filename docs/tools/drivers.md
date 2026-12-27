@@ -295,6 +295,7 @@ Each action took about 0.2 s wall (measured 2026-11-20, 4-core cloud container).
 
 ## History
 
+- 2026-12-26: the last line of the log is written before the record says `finished`. Before, a reader that saw `finished` could open the log a moment too early and miss that line (on top of `357d2bd`). A log that cannot grow does not stop the record. A supervisor killed between the two writes leaves a log that names the exit and a driver that counts as lost.
 - 2026-11-20: released to public Scrolls, on top of `357d2bd`, after an outside check; `--once` and its launch gate import dropped, `frozen()` made standalone.
 
 ## Related

@@ -71,6 +71,39 @@ class DriversTests(unittest.TestCase):
         self.assertIn("pid", rec["child"])
         self.assertIn("exit 4", (d / "attempt-01.log").read_text())
 
+    def test_the_log_is_whole_when_the_record_says_finished(self):
+        d, p = self.start("t2", [PY, "-c", "pass"])
+        p.wait()
+        for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):     # supervise sets its own handlers
+            self.addCleanup(signal.signal, s, signal.getsignal(s))
+        seen, write = [], D._write_json
+
+        def spy(path, doc):
+            if "exit" in doc:
+                seen.append("exit 0" in out.getvalue())
+            write(path, doc)
+
+        out = io.StringIO()
+        with mock.patch.object(D, "_write_json", spy), redirect_stdout(out):
+            D.supervise(d, 2)
+        self.assertEqual(seen, [True])
+
+    def test_a_log_that_cannot_grow_does_not_lose_the_exit_record(self):
+        d, p = self.start("t3", [PY, "-c", "pass"])
+        p.wait()
+        for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+            self.addCleanup(signal.signal, s, signal.getsignal(s))
+
+        class Full(io.StringIO):
+            def write(self, text):
+                if "exit 0" in text:
+                    raise OSError(27, "File too large")
+                return super().write(text)
+
+        with redirect_stdout(Full()):
+            D.supervise(d, 2)
+        self.assertEqual(json.loads((d / "attempt-02.json").read_text())["exit"], 0)
+
     def test_two_drivers_never_share_a_work_folder(self):
         d1, _ = self.start("a", [PY, "-c", "pass"])
         d2, _ = self.start("b", [PY, "-c", "pass"])

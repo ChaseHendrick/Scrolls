@@ -394,8 +394,12 @@ def supervise(d, n):
     rec.update(exit=code, finished=_now())
     if stopping:
         rec["ended"] = STOPPED_NOTE
+    # The log line first: whoever reads "finished" in the record may read the log at once.
+    try:
+        print(f"kit drivers: {spec['id']} attempt {n} exit {code} at {rec['finished']}", flush=True)
+    except OSError:                             # the log cannot grow: the exit record matters more than this line
+        pass
     _write_json(p, rec)
-    print(f"kit drivers: {spec['id']} attempt {n} exit {code} at {rec['finished']}", flush=True)
     return code
 
 

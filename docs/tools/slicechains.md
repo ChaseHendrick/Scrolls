@@ -10,11 +10,11 @@ slicechains reads a scroll's published m7 surface prediction in single z slices 
 | Area | Surfaces and tracing |
 | Run | `python3 scripts/spiralsense/slicechains.py`, `python3 scripts/spiralsense/slicechains.py --selftest` |
 | Code | `scripts/spiralsense/slicechains.py` |
-| Tests | `tests/test_slicechains.py` (synthetic spirals only; skipped without its packages) |
+| Tests | `tests/test_slicechains.py` (synthetic spirals and a stand-in data host; skipped without its packages) |
 | Needs | Python 3.10 or newer (run on 3.13 and 3.14); numpy, scipy (`ndimage`, `cKDTree`), scikit-image (`skeletonize`), numcodecs (blosc chunks). Data: a scroll's m7 surface prediction zarr (binary, `...-surface-m7-L0-th0.2.zarr`, read at level 1) and its center line |
 | Runs on | Any CPU; no GPU. 24 planes of PHerc0343: 72 s wall on a 4-core cloud container (measured 2026-11-17). 400 planes: 15 to 26 minutes a scroll on one Hugging Face `cpu-upgrade` Job (measured 2026-11-16) |
 | Network | The volume's host over HTTPS (for open data, `vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com`): the zarr's level 1 `.zarray` and the chunks of each plane's core box. Nothing else |
-| Writes | The `--out` JSON. With `--cache DIR`, one `TAG_L1_zZ.npz` per plane in DIR, reused on a rerun |
+| Writes | The `--out` JSON. With `--cache DIR`, one `TAG_L1_zZ_HASH.npz` per plane in DIR, reused on a rerun with the same volume, z and center |
 | Go-ahead | Not needed: CPU only, public data, local files |
 | Released | Public `main` from the merge of its pull request (prepared 17 Nov 2026), v1.0 |
 | License | Apache License 2.0 ([`scripts/spiralsense/LICENSE`](../../scripts/spiralsense/LICENSE)) |
@@ -59,6 +59,8 @@ What it printed (17 Nov 2026, 4-core container):
 20/24 z=13243 CW=4 ACW=0 59s
 {"mirror": false, "planes": 24, "totals": {"CW": 28, "ACW": 2, "planes_voting": 5, "unvoting_wound_chains": 0}, "call": "CW", "secs": 72.0}
 ```
+
+Since 26 December 2026 the last line also gives `chunks` and `chunks_missing`.
 
 It worked when `call` is CW or ACW. PHerc0343 is CW in the catalog. The blind test below used 400 planes; 24 is a quick look.
 
@@ -111,7 +113,7 @@ usage: slicechains.py [-h] --m7 M7 --line LINE --voxel-um VOXEL_UM
 | `--quiet` | off | print no votes and no call (for logs that must stay blind) |
 | `--min-votes` | 5 | fewest votes to decide |
 | `--min-share` | 0.8 | share the larger side needs to decide |
-| `--cache` | none | folder for fetched planes, reused on a rerun |
+| `--cache` | none | folder for fetched planes, made if it is not there. A plane is reused only for the same volume, z, center and radius, so several scrolls can share one folder. A plane of a local copy is kept only when no chunk of it is missing |
 | `--cache-tag` | `m7` | file name prefix in the cache |
 | `--out` | required | output JSON |
 | `--selftest` | | run the synthetic self-test, print JSON, exit 0 on PASS |
@@ -124,11 +126,12 @@ A script, not a package; the test file loads it with `importlib`.
 | --- | --- | --- | --- |
 | `plane_chains(img, cx, cy, pitch_px, r_px=None)` | list of chain dicts (`turns`, `gain_l0`, `consistency`, `r_median_l0`, `vote`) | nothing of its own | one binary level-1 plane; center and pitch in level-1 pixels |
 | `synthetic(sense, rings=False)` | `(img, cx, cy, pitch)` | nothing of its own | the self-test's spiral of `sense` (`CW` or `ACW`), or closed rings |
-| `fetch_plane(url, line, z)` | `(img, origin, centre)` | `RuntimeError('chunk Z/C failed')` after retries | reads one plane's core box |
+| `fetch_plane(url, line, z)` | `(img, origin, centre)` | `RuntimeError('could not read ...')` after retries, also for a refused chunk (403) | reads one plane's core box from a URL or a local path |
+| `read_plane(url, line, z, level, scale, meta)` | the same three, then the chunks asked for and the missing ones | as above | what `fetch_plane` and winddir use |
 
 ## Inputs
 
-- m7 surface prediction: OME-Zarr v2, uint8 binary, blosc chunks, level 1 (2x downsampled), axes z, y, x.
+- m7 surface prediction: OME-Zarr v2, uint8 binary, level 1 (2x downsampled), axes z, y, x, as a URL or a local folder. Chunk names follow the `dimension_separator` in its `.zarray`.
 - Center line: level-0 voxel coordinates of the scroll's umbilicus (published lines, for example the [vesuvius-center-lines](https://huggingface.co/datasets/SharpMeow/vesuvius-center-lines) dataset).
 
 ## Outputs
@@ -141,6 +144,7 @@ Prints one line per voting plane (unless `--quiet`), then a JSON summary. The `-
 | `totals.CW`, `totals.ACW` | int | pooled votes (with `--symmetric`, stored plus flipped mirrored) |
 | `totals.planes_voting` | int | planes with at least one vote |
 | `totals.unvoting_wound_chains` | int | chains of a full turn whose sign did not hold on 0.6 of their overlap |
+| `chunks`, `chunks_missing` | int | chunks asked for over all planes, and those the store does not hold (HTTP 404 with no other S3 error code than NoSuchKey, or no such file); they are read as empty, as zarr defines it. `rows[]` has both per plane |
 | `rule` | object | the constants used |
 | `planes`, `planes_dropped`, `secs` | int, int, float | planes used, planes dropped by `--skip-z`, wall seconds |
 | `rows[].chains[]` | list | per chain: `turns`, `gain_l0` (median radius change over one turn, level-0 voxels; positive is CW), `consistency`, `r_median_l0`, `vote` |
@@ -148,7 +152,7 @@ Prints one line per voting plane (unless `--quiet`), then a JSON summary. The `-
 | Exit code | Meaning |
 | --- | --- |
 | `0` | ran (whatever the call), or the self-test passed |
-| `1` | the self-test failed |
+| `1` | the self-test failed, an input could not be read, or the store holds no chunk of any plane |
 | `2` | wrong arguments |
 
 ## Failure modes
@@ -158,7 +162,11 @@ Prints one line per voting plane (unless `--quiet`), then a JSON summary. The `-
 | `usage: ...` then `error: ...` on stderr, exit code 2 | A missing or wrong argument | Check the command against Commands and options |
 | `"call": "abstain"` with few votes | Crushed core or wrong pitch: few chains make a full turn | Widen `--z-edges`, add `--planes`, check `--pitch` |
 | `"call": "abstain"` with many votes on both sides | Center line off the scroll's center | Check the center line against the scan |
-| `RuntimeError: chunk.../...failed` after retries | The host refused or a chunk could not be read five times | Retry later; check the URL and the network |
+| `could not read...:` after about 30 seconds | The host refused a chunk (403) or could not be reached, five times, or gave a [false 404](s3retry.md) ten times. Such a chunk is never read as empty | Check the network and the URL, then run again; with `--cache`, planes already read are kept |
+| `slicechains: no surface prediction at...(no.../.zarray)` | The URL or path is wrong | Check it against the volume's `representations/predictions/surfaces/` folder |
+| `slicechains: the store holds no chunk of any of the...planes, so there is nothing to call; check --m7, --line and --z-edges` | The planes lie outside the volume, or a local copy has no chunks there | Check the three inputs |
+| `the center line lies outside the volume at z...(y..., x...); check that it belongs to it` | The line belongs to another volume or scale | Use the line of this volume, in level-0 voxels |
+| a high `chunks_missing` | Blank parts of the scan, or a local copy that is not complete: the two look the same | Compare with the URL's own count |
 
 ## How it works
 
@@ -184,10 +192,11 @@ Measured: 72 s for 24 planes of PHerc0343 on a 4-core cloud container (2026-11-1
 
 ## Tests
 
-`python -m unittest tests.test_slicechains -v`: each synthetic sense votes its own way, the mirror flips the vote, closed rings do not vote, and the `--selftest` CLI passes. They do not touch real data or the network.
+`python -m unittest tests.test_slicechains -v`: each synthetic sense votes its own way, the mirror flips the vote, closed rings do not vote, and the `--selftest` CLI passes. The rest use a made-up prediction and a stand-in host on this machine: two scrolls in one cache folder, a corrected center line, refused and missing chunks, false and cut-off 404 answers, both chunk name forms and a local path. They touch no real data.
 
 ## History
 
+- 2026-12-26: four faults in how planes are read, mended; the rule is unchanged. A shared `--cache` folder gave one scroll the planes of another, so a call could be the opposite of the true one. A refused chunk (403), or one with a [false 404](s3retry.md), was read as empty papyrus. Stores with `.` in their chunk names read as empty. A local path did not work. On 24 planes of PHerc0841 the old and the new code gave the same record for every plane. The blind test of November used a cache folder of its own for each scroll, so the first fault cannot have touched it. Its runs did not record refused chunks. It was not repeated, and its counts stay as published (on top of `6972f9b`).
 - 2026-12-21: a plane with no sheet pieces gives no chains instead of stopping the run; every recorded vote is unchanged (on top of `6cf5899`).
 - 2026-11-17: released v1.0, the rule of the blind test (16 Nov 2026) ([#358](https://github.com/ChaseHendrick/Scrolls/pull/358), `5760897`).
 

@@ -14,7 +14,7 @@ the thinning and walking cancel and the mirrored call is the exact opposite by c
 Developed 16 Nov 2026 on six scrolls whose catalog direction was known; tested blind on 12 others (docs/tools/slicechains.md).
 Needs only numpy, scipy, numcodecs, skimage.
 """
-import argparse, json, math, os, sys, time, urllib.request
+import argparse, hashlib, http.client, json, math, os, re, sys, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, numcodecs
 from scipy import ndimage as ndi
@@ -24,7 +24,6 @@ from skimage.morphology import skeletonize
 LEV, R_L0, MINLEN, GAP_F, LAT_F, COS_MIN, MIN_CONS = 1, 1500.0, 8, 1.0, 0.25, math.cos(math.radians(35)), 0.6
 SAMPLES_PER_TURN, MIN_TURNS = 64, 1.0
 K8 = np.ones((3, 3), int)
-BL = numcodecs.Blosc()
 
 # ------------------------------------------------------------------ center line
 def load_line(path):
@@ -53,39 +52,75 @@ def centre_at(pts, z):
 
 # ------------------------------------------------------------------ data
 _META = {}
-def _meta(url):
-    for k in range(5):
+def read(path, missing_ok=False):
+    """Bytes of a local path or an http(s) URL; None for a missing one (HTTP 404) when missing_ok. A refusal (403) is not
+    a missing file: it is tried again like any other failure and then raises RuntimeError. So is a 404 whose S3 error body
+    names another code than NoSuchKey: S3 has answered that for chunks that exist (docs/tools/s3retry.md)."""
+    if not re.match(r'https?://', path):
         try:
-            if url not in _META: _META[url] = json.load(urllib.request.urlopen(f"{url}/{LEV}/.zarray", timeout=60))
-            return _META[url]
-        except Exception:
-            if k == 4: raise
-            time.sleep(3 * (k + 1))
+            with open(path.removeprefix('file://'), 'rb') as f: return f.read()
+        except FileNotFoundError:  # any other failure to read is not a missing file
+            if missing_ok: return None
+            raise
+    err, false, failed = None, 0, 0
+    while failed < 5 and false < 10:  # up to a third of connections got a false 404, so it is given more tries
+        try:
+            with urllib.request.urlopen(path, timeout=90) as r: return r.read()
+        except urllib.error.HTTPError as e:
+            err = e
+            if e.code == 404:
+                try: code = re.search(rb'<Code>\s*([\w.-]+)\s*</Code>', e.read() or b'')
+                except (OSError, http.client.HTTPException): code = False  # an answer cut short says nothing: ask again
+                if code is None or code and code[1] == b'NoSuchKey':
+                    if missing_ok: return None
+                    raise
+                if code:
+                    err = f'{e} ({code[1].decode()})'
+                    false += 1; time.sleep(min(2.0, 0.1 * 2 ** false)); continue
+        except (OSError, http.client.HTTPException) as e:  # a cut-off body is an HTTPException
+            err = e
+        failed += 1; time.sleep(2 * failed)
+    raise RuntimeError(f'could not read {path}: {err}')
+
+def _meta(url, level=LEV):
+    if (url, level) not in _META:
+        raw = read(f'{url}/{level}/.zarray', missing_ok=True)
+        if raw is None: raise SystemExit(f'slicechains: no surface prediction at {url} (no {level}/.zarray)')
+        _META[url, level] = json.loads(raw)
+    return _META[url, level]
+
+def read_plane(url, line, z, level=LEV, scale=2 ** LEV, meta=None):
+    """Binary m7 plane covering the core box; returns img, origin (level px), centre (L0), chunks asked for, chunks missing.
+    A chunk the store does not hold is empty, as zarr defines it, and counted."""
+    meta = meta or _meta(url, level)
+    sh, ch, sep = meta['shape'], meta['chunks'], meta.get('dimension_separator', '.')
+    codec = numcodecs.get_codec(meta['compressor']) if meta.get('compressor') else None
+    cz, oz = divmod(z // scale, ch[0])
+    cx, cy = centre_at(line, z)
+    x0 = max(0, int((cx - R_L0) / scale) // ch[2]); x1 = min((sh[2] - 1) // ch[2], int((cx + R_L0) / scale) // ch[2])
+    y0 = max(0, int((cy - R_L0) / scale) // ch[1]); y1 = min((sh[1] - 1) // ch[1], int((cy + R_L0) / scale) // ch[1])
+    cl = [(j, i) for j in range(y0, y1 + 1) for i in range(x0, x1 + 1)]
+    if not cl:
+        raise SystemExit(f'the center line lies outside the volume at z {z} (y {cy:.0f}, x {cx:.0f}); check that it belongs to it')
+    def get(c):
+        b = read(f'{url}/{level}/' + sep.join(map(str, (cz, *c))), missing_ok=True)
+        return None if b is None else np.frombuffer(codec.decode(b) if codec else b, np.uint8).reshape(ch)[oz].copy()
+    with ThreadPoolExecutor(16) as ex: res = list(ex.map(get, cl))
+    img = np.zeros(((y1 - y0 + 1) * ch[1], (x1 - x0 + 1) * ch[2]), np.uint8)
+    for (j, i), a in zip(cl, res):
+        if a is not None: img[(j - y0) * ch[1]:(j - y0 + 1) * ch[1], (i - x0) * ch[2]:(i - x0 + 1) * ch[2]] = a
+    return img, (x0 * ch[2], y0 * ch[1]), (cx, cy), len(cl), sum(a is None for a in res)
 
 def fetch_plane(url, line, z):
     """Binary m7 plane at level LEV covering the core box; returns img, origin (level px), centre (L0)."""
-    meta = _meta(url)
-    sh, ch = meta['shape'], meta['chunks'][0]; s = 2 ** LEV
-    cz, oz = (z // s) // ch, (z // s) % ch
-    cx, cy = centre_at(line, z)
-    x0 = max(0, int((cx - R_L0) / s) // ch); x1 = min((sh[2] - 1) // ch, int((cx + R_L0) / s) // ch)
-    y0 = max(0, int((cy - R_L0) / s) // ch); y1 = min((sh[1] - 1) // ch, int((cy + R_L0) / s) // ch)
-    cl = [(j, i) for j in range(y0, y1 + 1) for i in range(x0, x1 + 1)]
-    def get(c):
-        for _ in range(5):
-            try:
-                b = urllib.request.urlopen(f"{url}/{LEV}/{cz}/{c[0]}/{c[1]}", timeout=90).read()
-                return np.frombuffer(BL.decode(b), np.uint8).reshape(ch, ch, ch)[oz].copy()
-            except urllib.error.HTTPError as e:
-                if e.code in (403, 404): return None
-            except Exception:
-                time.sleep(2)
-        raise RuntimeError(f'chunk {cz}/{c} failed')
-    with ThreadPoolExecutor(16) as ex: res = list(ex.map(get, cl))
-    img = np.zeros(((y1 - y0 + 1) * ch, (x1 - x0 + 1) * ch), np.uint8)
-    for (j, i), a in zip(cl, res):
-        if a is not None: img[(j - y0) * ch:(j - y0 + 1) * ch, (i - x0) * ch:(i - x0 + 1) * ch] = a
-    return img, (x0 * ch, y0 * ch), (cx, cy)
+    return read_plane(url, line, z)[:3]
+
+def cache_file(folder, tag, url, line, z):
+    """The plane's file in the cache. The name holds a hash of all it was cut from: the volume, the level, the center here and
+    the radius."""
+    where = url if re.match(r'https?://', url) else os.path.abspath(url)
+    key = hashlib.sha256(json.dumps([where, LEV, centre_at(line, z), R_L0]).encode()).hexdigest()[:16]
+    return os.path.join(folder, f'{tag}_L{LEV}_z{z}_{key}.npz')
 
 # ------------------------------------------------------------------ tracking
 def pieces(b):
@@ -230,7 +265,7 @@ def main():
     ap.add_argument('--skip-z', default='', help='Z0-Z1[,Z0-Z1...] level-0 windows whose planes are dropped (reserved sites)')
     ap.add_argument('--quiet', action='store_true', help='print no per-plane votes and no call (sense-blind logs)')
     ap.add_argument('--min-votes', type=int, default=5); ap.add_argument('--min-share', type=float, default=0.8)
-    ap.add_argument('--cache', help='directory for fetched planes (reused by z)'); ap.add_argument('--cache-tag', default='m7')
+    ap.add_argument('--cache', help='directory for fetched planes, reused for the same volume, z and center'); ap.add_argument('--cache-tag', default='m7')
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
     ze = [float(v) for v in a.z_edges.split(',')]; line = load_line(a.line); s = 2 ** LEV
@@ -238,19 +273,25 @@ def main():
     skip = [tuple(int(v) for v in w.split('-')) for w in a.skip_z.split(',') if w]
     dropped = [z for z in zs if any(lo <= z < hi for lo, hi in skip)]
     zs = [z for z in zs if z not in dropped]
+    a.m7 = a.m7.rstrip('/')
+    if a.cache: os.makedirs(a.cache, exist_ok=True)
     rows, t0 = [], time.time()
     for k, z in enumerate(zs):
-        f = os.path.join(a.cache, f'{a.cache_tag}_L{LEV}_z{z}.npz') if a.cache else None
+        f = cache_file(a.cache, a.cache_tag, a.m7, line, z) if a.cache else None
         if f and os.path.exists(f):
-            d = np.load(f); img, o, c = d['img'], d['origin'], d['centre']
+            d = np.load(f); img, o, c, n_ch, n_miss = d['img'], d['origin'], d['centre'], int(d['chunks']), int(d['missing'])
         else:
-            img, o, c = fetch_plane(a.m7, line, z)
-            if f: np.savez_compressed(f, img=img, origin=o, centre=c, lev=LEV)
+            img, o, c, n_ch, n_miss = read_plane(a.m7, line, z)
+            # a local copy may still be filled up, so its plane is kept only when whole
+            if f and (n_miss == 0 or re.match(r'https?://', a.m7)):
+                part = f'{f}.{os.getpid()}.part.npz'  # another name first: a stopped run leaves no half file to be read later
+                np.savez_compressed(part, img=img, origin=o, centre=c, lev=LEV, chunks=n_ch, missing=n_miss)
+                os.replace(part, f)
         cx, cy = c[0] / s - o[0], c[1] / s - o[1]
         if a.mirror: img, cx = img[:, ::-1], img.shape[1] - 1 - cx
         ch = plane_chains(img, cx, cy, a.pitch / s)
         vs = [q['vote'] for q in ch]
-        row = {'z': z, 'CW': vs.count('CW'), 'ACW': vs.count('ACW'), 'chains': ch}
+        row = {'z': z, 'CW': vs.count('CW'), 'ACW': vs.count('ACW'), 'chunks': n_ch, 'chunks_missing': n_miss, 'chains': ch}
         if a.symmetric:
             mch = plane_chains(img[:, ::-1], img.shape[1] - 1 - cx, cy, a.pitch / s)
             mv = [q['vote'] for q in mch]
@@ -259,10 +300,15 @@ def main():
         rows.append(row)
         if rows[-1]['CW'] + rows[-1]['ACW'] and not a.quiet:
             print(f"{k + 1}/{len(zs)} z={z} CW={rows[-1]['CW']} ACW={rows[-1]['ACW']} {time.time() - t0:.0f}s", flush=True)
+    n_ch, n_miss = sum(r['chunks'] for r in rows), sum(r['chunks_missing'] for r in rows)
+    if rows and n_miss == n_ch:
+        raise SystemExit(f'slicechains: the store holds no chunk of any of the {len(rows)} planes, so there is nothing to call; '
+                         'check --m7, --line and --z-edges')
     cw, acw = sum(r['CW'] for r in rows), sum(r['ACW'] for r in rows); n = cw + acw
     call = 'abstain' if n < a.min_votes or max(cw, acw) / n < a.min_share else ('CW' if cw > acw else 'ACW')
     res = {'tool': 'slicechains', 'm7': a.m7, 'line': a.line, 'mirror': a.mirror, 'symmetric': a.symmetric,
            'planes': len(zs), 'skip_z': skip, 'planes_dropped': len(dropped),
+           'chunks': n_ch, 'chunks_missing': n_miss,
            'rule': {'level': LEV, 'r_l0': R_L0, 'minlen': MINLEN, 'gap_pitch': GAP_F, 'lat_pitch': LAT_F,
                     'cos_min': COS_MIN, 'min_consistency': MIN_CONS, 'min_turns': MIN_TURNS,
                     'min_votes': a.min_votes, 'min_share': a.min_share, 'pitch': a.pitch, 'voxel_um': a.voxel_um},
@@ -271,9 +317,9 @@ def main():
            'call': call, 'secs': round(time.time() - t0, 1), 'rows': rows}
     json.dump(res, open(a.out, 'w'))
     if a.quiet:
-        print(json.dumps({'planes': len(zs), 'secs': res['secs'], 'out': a.out}))
+        print(json.dumps({'planes': len(zs), 'chunks': n_ch, 'chunks_missing': n_miss, 'secs': res['secs'], 'out': a.out}))
     else:
-        print(json.dumps({k: res[k] for k in ('mirror', 'planes', 'totals', 'call', 'secs')}))
+        print(json.dumps({k: res[k] for k in ('mirror', 'planes', 'chunks', 'chunks_missing', 'totals', 'call', 'secs')}))
 
 if __name__ == '__main__':
     main()
