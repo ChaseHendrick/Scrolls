@@ -56,7 +56,7 @@ print(sc.critic_auc(R, gR, S, gS, "feat", folds=3)["auc"])  # two draws of one s
 PY
 ```
 
-It printed `0.3971354166666667` (26 Nov 2026, 7 s in a 4-core cloud container): two draws of one simulator, so near 0.5 within the noise of 48 windows a side.
+It printed `0.3971354166666667` (26 Nov 2026, 7 s in a 4-core cloud container): two draws of one simulator, so near 0.5 within the noise of 48 windows a side. One more step of the same fit gives 0.424 (see the correction under Results).
 
 On real CT, load one 2D array per slice, pass a cover mask per slice to `grid_windows` so air is left out, and run `planted` first: the judge must fail and pass known cases before its verdict on a set means anything. Then `judge(R, gR, S, gS)` on the set and on a real-against-real control (for example even against odd slices), and `verdict(result, control)`.
 
@@ -133,6 +133,8 @@ CPU (4-core cloud container, 25 Nov 2026): features 0.19 s a window; planted che
 
 ## Results
 
+> **Correction, 27 December 2026.** The feature critic's logistic fit takes 500 fixed steps and, on its 46 features, does not settle: it jumps between two answers. The quick start on this page gives 0.397 after 500 steps and 0.424 after 501; fitted to the end it gives 0.398. The feature critic's AUCs below come from that fit and have not been measured again. The seven sets that failed here very likely still fail: their worst AUCs were 0.971 to 1.000 and the bar was 0.523. The CNN critics do not use this fit. The code is unchanged so far, so trust a feature AUC near 1 and do not read much into small differences or into values near 0.5.
+
 PHerc0343P (a public fragment scan on no prize list), 25 Nov 2026, development use. Real windows: gray values of six slices (z 1460 to 1660); the generator's training slices refused. The pass rule (above) was fixed in a preregistration before the judge ran. Model output:
 
 | Set | Worst-critic AUC | Verdict |
@@ -149,7 +151,7 @@ What gives it away (post-hoc, Interpretation): fitting the feature critic on one
 
 - **Command:** `python3 -c "from kit import simcritic; ..."`: `planted`, then `judge` on the set and on a real-against-real control, then `verdict`.
 - **Parse:** `verdict(...)["verdict"]`, `["worst"]`, `["gap_to_bar"]`; `judge(...)["critics"]` and `["views"]`.
-- **Rerun:** safe; it writes nothing. Results differ slightly by device and torch version.
+- **Rerun:** safe; it writes nothing. Results differ slightly by device and torch version. The feature critic can also move by several hundredths with its number of steps alone.
 - **Success:** planted identical under 0.65 and noise and blur over 0.90, control worst under 0.65, then the set's verdict.
 - **Not a pass:** a low AUC from one critic, one seed, or random (ungrouped) splits; an AUC from a critic the generator trained against.
 - **Go-ahead:** Nothing.
@@ -161,6 +163,7 @@ What gives it away (post-hoc, Interpretation): fitting the feature critic on one
 
 ## History
 
+- 2026-12-27: correction: the feature critic's fit does not settle (Results). Text only; the code is unchanged (on top of `0702cf2`).
 - 2026-11-26: released in the Scrolls kit: held-apart judge, planted checks, control, attribution views, partial results through `sink`. ([#382](https://github.com/ChaseHendrick/Scrolls/pull/382))
 - 2026-11-26: `verdict` returns FAIL with `gap_to_bar` None when the control has no worst AUC (it raised a TypeError); bars unchanged and inclusive. ([#390](https://github.com/ChaseHendrick/Scrolls/pull/390))
 
