@@ -10,6 +10,7 @@ python -m pip install "scrolls-workbench[reader] @ git+https://github.com/ChaseH
 
 ## Unreleased
 
+- **Rules for scroll work, checked by computer:** five short pages in [docs/theorems/](docs/theorems/README.md) state known mathematics that scroll work leans on (sheet numbers, ideal rolls, false finds, sample sizes), with what each rule assumes and what it cannot tell you on a real scroll. The proofs are in Lean in [math/](math/README.md), except a few short steps that the pages mark as argued by hand, not computer-checked. No human expert has reviewed them. Three tools come with them: [samplebound](docs/tools/samplebound.md), [guardsplit](docs/tools/guardsplit.md) and [curvledger](docs/tools/curvledger.md).
 - **Segment Atlas, no longer daily:** the public dataset is refreshed by hand when a new segment appears in the open data, not every day. `scripts/atlas/hf_atlas.py schedule` now needs `--cron`, so nobody starts the clock again by accident ([page](docs/tools/atlas.md)).
 - **Routines after every merge, not on a clock:** the workflow that checks the live prize page, the prize table, the release list, the leaderboard page and stale notes ran once a day. It now runs after every merge to `main` and by hand.
 - **drivers, the log is whole when a run says finished:** `kit drivers` wrote the record of a finished run before the last line of its log, so a reader could miss that line. The log line now comes first.
