@@ -606,7 +606,7 @@
    "id": "atlas",
    "name": "atlas",
    "tagline": "Segment Atlas, the same numbers for every published segment",
-   "summary": "`python -m kit atlas` measures every tifxyz mesh on the open-data bucket with [`kit tifxyz`](tifxyz.md)'s checks and publishes one table, the daily-refreshed dataset [SharpMeow/vesuvius-segment-atlas](https://huggingface.co/datasets/SharpMeow/vesuvius-segment-atlas).",
+   "summary": "`python -m kit atlas` measures every tifxyz mesh on the open-data bucket with [`kit tifxyz`](tifxyz.md)'s checks and publishes one table, the dataset [SharpMeow/vesuvius-segment-atlas](https://huggingface.co/datasets/SharpMeow/vesuvius-segment-atlas), refreshed when a new segment appears.",
    "status": "Current",
    "kind": [
     "kit command",
@@ -670,7 +670,7 @@
     "Code": "`kit/atlas.py`, `kit/atlasqa.py` (QA flags, tiers, dates, Parquet, the representations catalog), `kit/atlasfig.py` (the card's figures), `kit/cli.py` (`build_parser`), `scripts/atlas/hf_atlas.py`",
     "Tests": "`tests/test_atlas.py`, `tests/test_atlasqa.py`",
     "Needs": "Python 3.10 or newer, numpy and tifffile (imagecodecs for the LZW-compressed meshes, about a fifth of them); scipy when installed; matplotlib for the card's figures (skipped without it); pyarrow for the Parquet tables (without it the configs point at the CSV files). `huggingface_hub` only for `scripts/atlas/hf_atlas.py`",
-    "Runs on": "Any CPU, but the whole bucket is large: 908 meshes, 69.4 GB of x, y and z files (listed 24 Oct 2026), 50.6 GB of them PHerc. Paris 4's. Per mesh on a 4-core cloud container (24 Oct 2026, download included): 1.2 to 1.5 s at 9.362 um, 7.6 to 8.4 s at 2.4 um, 23.5 s at 1.129 um. The largest mesh (about 116 million nodes) needs about 3 GB of memory, so the daily build runs as a Hugging Face Job on `cpu-upgrade` (8 vCPU, 32 GB)",
+    "Runs on": "Any CPU, but the whole bucket is large: 908 meshes, 69.4 GB of x, y and z files (listed 24 Oct 2026), 50.6 GB of them PHerc. Paris 4's. Per mesh on a 4-core cloud container (24 Oct 2026, download included): 1.2 to 1.5 s at 9.362 um, 7.6 to 8.4 s at 2.4 um, 23.5 s at 1.129 um. The largest mesh (about 116 million nodes) needs about 3 GB of memory, so the full build runs as a Hugging Face Job on `cpu-upgrade` (8 vCPU, 32 GB)",
     "Network": "`vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com` (metadata.json, ListObjectsV2 listings, each mesh's four files); `show` reads the published `atlas.jsonl` from `huggingface.co` unless `--atlas` names a file",
     "Writes": "`build`: OUT/`atlas.jsonl`, `atlas.csv`, `segments.csv`, `scrolls.csv`, `summary.json`, `README.md`, `provenance.json`, `assets/*.png` (with matplotlib) and, with `--lens`, `lens/*.slg.gz`; each mesh is fetched into a temporary folder that is deleted after it is measured. `show`: nothing. `hf_atlas.py job`: the public dataset, with `SHA256SUMS` written last over every file but the card (`atlas.seal`)",
     "License": "Code Apache-2.0; the dataset's numbers and preview grids CC BY-NC 4.0, as the meshes they come from (Vesuvius Challenge open data, CC BY-NC 4.0)",
@@ -761,13 +761,13 @@
     {
      "name": "History",
      "start_line": 242,
-     "end_line": 248,
+     "end_line": 249,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 249,
-     "end_line": 252,
+     "start_line": 250,
+     "end_line": 253,
      "applicable": true
     }
    ]
@@ -18806,7 +18806,7 @@
    "id": "routines",
    "name": "routines",
    "tagline": "recurring read-only repository checks that any agent runs at session start",
-   "summary": "`python -m kit routines` runs the repository's recurring read-only checks, listed in `docs/routines.json`, whichever agent or account opens the clone, keeps each result in the ignored `work/routines/`, and is what the daily GitHub Actions check runs.",
+   "summary": "`python -m kit routines` runs the repository's recurring read-only checks, listed in `docs/routines.json`, whichever agent or account opens the clone, keeps each result in the ignored `work/routines/`, and is what the GitHub Actions check after every merge runs.",
    "status": "Current",
    "kind": [
     "kit command",
@@ -18873,10 +18873,10 @@
     "Tests": "`tests/test_routines.py`, `tests/test_routines_workflow.py`",
     "Needs": "Python 3.10 or newer (`requires-python` in `pyproject.toml`), standard library only. A clone of this repository, since the registry `docs/routines.json` is read next to `kit/`. `git` on the PATH for the handoff's age in `check handoff` (without it that line says git cannot say). Each routine has its own needs: `autopipeline-watch` needs the network ([batch](batch.md))",
     "Runs on": "Any machine. `list`, `due`, `status` and `check handoff` took 0.11 to 0.15 s each (5 runs each), and `run --due` of six of the seven registered routines (all but `autopipeline-watch`) took 2.46 s wall, `prize-page` 0.6 s and `repo-tests` 1.2 s of it (measured 2026-10-17, 4-core Intel Xeon @ 2.80GHz cloud container, Python 3.13.16). `autopipeline-watch`: Not measured. `stale`, added 2026-10-18, took 0.94 s wall on its own ([stale](stale.md))",
-    "Network": "None for `list`, `due`, `status` and `check`. `run` contacts only what its routines contact: `prize-page` makes one HTTPS GET of `https://scrollprize.org/prizes` ([prizewatch](prizewatch.md)); `autopipeline-watch` reads `vesuvius-challenge-open-data.s3.amazonaws.com` and `https://scrollprize.org/prizes` ([batch](batch.md)); `prizes`, `releases`, `leaderboard`, `stale`, `handoff` and `repo-tests` contact nothing. The daily workflow runs on GitHub's runner and fetches `actions/checkout` and `actions/setup-python` there",
+    "Network": "None for `list`, `due`, `status` and `check`. `run` contacts only what its routines contact: `prize-page` makes one HTTPS GET of `https://scrollprize.org/prizes` ([prizewatch](prizewatch.md)); `autopipeline-watch` reads `vesuvius-challenge-open-data.s3.amazonaws.com` and `https://scrollprize.org/prizes` ([batch](batch.md)); `prizes`, `releases`, `leaderboard`, `stale`, `handoff` and `repo-tests` contact nothing. The workflow runs on GitHub's runner and fetches `actions/checkout` and `actions/setup-python` there",
     "Writes": "`list`, `due`, `status` and `check` write nothing. `run` writes in `work/routines/` (git-ignored by `/work/` in `.gitignore`), or in `--state DIR`: `state.json`, `summary.md`, `run.lock` while it runs, and with `--background` it appends to `last-run.log`; `.state.PID.tmp` and `.summary.PID.tmp` are renamed into place. The routines write their own files: `prize-page` rewrites `work/routines/prize-page.json`, and `autopipeline-watch` writes under `work/autobatch/` ([batch](batch.md)). With `GITHUB_STEP_SUMMARY` set, as in GitHub Actions, the summary is also appended to that file",
     "Go-ahead": "Not needed. Routines only check: the registry refuses any command that would post, upload, push, release or start Modal (`OUTWARD`), and every routine runs with credential variables removed from its environment",
-    "Released": "On public `main` since [PR #100](https://github.com/ChaseHendrick/Scrolls/pull/100) merged on 2026-10-17 at 01:31 UTC (`fecd2bb`; first commit `5aed6e7` on branch `claude/project-thread-8zzi1i`, 2026-10-16). GitHub runs scheduled workflows on the default branch, so the daily workflow runs from `main`. The `stale` routine is on branch `claude/stale-guard` (`d882f33`) until that branch merges. Scrolls-private keeps an identical copy of the module with its own registry",
+    "Released": "On public `main` since [PR #100](https://github.com/ChaseHendrick/Scrolls/pull/100) merged on 2026-10-17 at 01:31 UTC (`fecd2bb`; first commit `5aed6e7` on branch `claude/project-thread-8zzi1i`, 2026-10-16). The workflow runs from `main` after every merge. The `stale` routine is on branch `claude/stale-guard` (`d882f33`) until that branch merges. Scrolls-private keeps an identical copy of the module with its own registry",
     "Guide": "[AI-AGENTS.md, \"Session start: repository routines\"](../AI-AGENTS.md#session-start-repository-routines)",
     "Checked": "2026-10-18 against commit `d882f33` (the routine list and the workflow comment; the rest of the page as checked on 2026-10-17 against `1b620c6`)"
    },
@@ -18963,13 +18963,13 @@
     {
      "name": "History",
      "start_line": 386,
-     "end_line": 391,
+     "end_line": 392,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 392,
-     "end_line": 403,
+     "start_line": 393,
+     "end_line": 404,
      "applicable": true
     }
    ]
@@ -25605,7 +25605,7 @@
    "id": "stale",
    "name": "stale",
    "tagline": "what the live pages and registries still say that is no longer true",
-   "summary": "`python -m kit stale` checks the handoff, the live pages and the registries for staleness: old handoff rows, gone branches, retired names, dead links, map rows and waiting routines. Read-only; a daily routine, also run by the routines workflow.",
+   "summary": "`python -m kit stale` checks the handoff, the live pages and the registries for staleness: old handoff rows, gone branches, retired names, dead links, map rows and waiting routines. Read-only; a daily routine, also run by the routines workflow after every merge.",
    "status": "Current",
    "kind": [
     "kit command",
@@ -25654,7 +25654,7 @@
     "Status": "Current",
     "Kind": "kit command, kit module",
     "Area": "Releases and repository",
-    "Run": "`python -m kit stale`, `python -m kit.stale`, `from kit import stale`; daily at session start, and in the daily routines workflow, as the routine `stale` in `docs/routines.json`",
+    "Run": "`python -m kit stale`, `python -m kit.stale`, `from kit import stale`; daily at session start, and in the routines workflow after every merge, as the routine `stale` in `docs/routines.json`",
     "Code": "`kit/stale.py`, `docs/renames.json`, `kit/cli.py` (`build_parser`)",
     "Tests": "`tests/test_stale.py`",
     "Needs": "Python 3.10 or newer, standard library only; `git` on `PATH` for the checks that read history or refs (without it they are skipped and say so)",
@@ -25748,13 +25748,13 @@
     {
      "name": "History",
      "start_line": 243,
-     "end_line": 246,
+     "end_line": 247,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 247,
-     "end_line": 253,
+     "start_line": 248,
+     "end_line": 254,
      "applicable": true
     }
    ]

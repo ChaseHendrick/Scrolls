@@ -62,7 +62,7 @@ The [Released tools](docs/releases.md) page lists every release; these are the n
 - [docs/tools/fibrs-backend.md](docs/tools/fibrs-backend.md): AFV fiber tracing with fibrs or Qual's generator, checked to give the same fibers
 - [docs/tools/ringleader.md](docs/tools/ringleader.md): winding labels for every sheet of a z-slice in one solve, as hints for villa's spiral fit
 - [docs/tools/labelsnap.md](docs/tools/labelsnap.md) and [docs/tools/snapped-labels.md](docs/tools/snapped-labels.md): published surface labels moved onto the papyrus recto face
-- [docs/tools/atlas.md](docs/tools/atlas.md): the Segment Atlas, per-segment geometry numbers for every published mesh, refreshed daily
+- [docs/tools/atlas.md](docs/tools/atlas.md): the Segment Atlas, per-segment geometry numbers for every published mesh, refreshed when a new segment appears in the open data
 - [docs/tools/vesuvius-radar.md](docs/tools/vesuvius-radar.md): new papers, code and data for the scrolls, scored around the clock (Space, API, MCP)
 
 ## Rules

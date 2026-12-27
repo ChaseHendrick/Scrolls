@@ -4,14 +4,14 @@
             measure only new or changed meshes with `python -m kit atlas build --previous ... --lens`, and upload the
             folder back. Needs HF_TOKEN with write access to the dataset.
   run       start that Job once now, on cpu-upgrade (8 vCPU, 32 GB, 0.03 USD an hour on 23 Oct 2026), and print its id
-  schedule  create (or replace) the daily scheduled Job
+  schedule  run that Job on a clock again: --cron is required. The daily clock was ended on purpose on 27 Dec 2026;
+            the atlas is refreshed with `run` when a new segment appears in the open data
   status    the scheduled Job and the last runs
 
-The Job clones this repository's public `main` (or --ref) and runs the kit from it, so a fix reaches the next daily
+The Job clones this repository's public `main` (or --ref) and runs the kit from it, so a fix reaches the next
 run once it is merged. Everything it reads is public open data; it writes only the public dataset.
 
   python scripts/atlas/hf_atlas.py run --ref main --timeout 3h
-  python scripts/atlas/hf_atlas.py schedule --cron "17 6 * * *"
 """
 
 import argparse
@@ -29,7 +29,6 @@ DATASET = "SharpMeow/vesuvius-segment-atlas"
 REPO = "https://github.com/ChaseHendrick/Scrolls"
 IMAGE = "python:3.12"
 FLAVOR = "cpu-upgrade"
-CRON = "17 6 * * *"        # daily, 06:17 UTC
 NAME = "segment-atlas"
 PIP = "numpy tifffile imagecodecs scipy matplotlib huggingface_hub pyarrow"
 
@@ -54,7 +53,7 @@ def history_first_seen(api, repo=DATASET, progress=print):
             continue
         with open(path, newline="", encoding="utf-8") as f:
             snaps.append((day, [r["id"] for r in csv.DictReader(io.StringIO(f.read()))]))
-    progress(f"history: {len(snaps)} daily revisions read")
+    progress(f"history: {len(snaps)} revisions read, one a day at most")
     return atlasqa.first_seen_from_history(snaps)
 
 
@@ -121,7 +120,7 @@ def main(argv=None):
         a.add_argument("--timeout", default="3h")
         a.add_argument("--flavor", default=FLAVOR)
         if name == "schedule":
-            a.add_argument("--cron", default=CRON)
+            a.add_argument("--cron", required=True, help="when the Job runs (UTC), such as \"17 6 * * *\"")
     sub.add_parser("status")
     args = p.parse_args(argv)
     if args.action == "job":

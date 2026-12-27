@@ -553,7 +553,7 @@ class Running(unittest.TestCase):
         reg = {r["name"]: r for r in routines.load(ROOT / "docs" / "routines.json")}
         self.assertEqual((reg["stale"]["cadence"], reg["stale"]["command"]),
                          ("daily", ["{python}", "-m", "kit", "stale"]))
-        # Public: the daily routines workflow runs it (attention fails the job there).
+        # Public: the routines workflow runs it (attention fails the job there).
         self.assertTrue(reg["stale"]["ci"])
 
     def test_bad_now_is_refused(self):

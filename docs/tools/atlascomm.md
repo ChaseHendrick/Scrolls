@@ -104,7 +104,7 @@ lines, Parquet and `atlas-15k-scrolls.json`. Refuses (exit 2) when the new revis
 | `summary(rows)` | one dict per scroll | nothing |  |
 | `build(out_dir, measure=(), limit=None, shards=None, revision=REVISION, workdir=None)` | the rows | OSError, pyarrow errors | the build |
 | `card_section(rows)` | the card section text | nothing | numbers computed from the rows |
-| `add_to_card(text, out_dir)` | the card with the `atlas-15k` config and section added | AtlasCommError when the card has no YAML configs | unchanged when OUT/atlas-15k/atlas-15k.csv is missing or the config is already there; `kit atlas build` calls it, so the daily refresh keeps the section |
+| `add_to_card(text, out_dir)` | the card with the `atlas-15k` config and section added | AtlasCommError when the card has no YAML configs | unchanged when OUT/atlas-15k/atlas-15k.csv is missing or the config is already there; `kit atlas build` calls it, so a refresh keeps the section |
 | `docs()` | `{column: (type, unit, meaning)}` | nothing | every column's doc, for the card and the standard 0.2 schema |
 | `upstream_flags(revision=REVISION)` | `{patch id: bool}` | network, pyarrow errors | reads only `id` and `3DINK_PRIZE_ALLOWED` from the 18 shards |
 | `refresh(out_dir, revision=REVISION, flags=None)` | the rows | AtlasCommError when the patch ids differ | adds `prize_3dink_allowed` and rewrites every table file without measuring |

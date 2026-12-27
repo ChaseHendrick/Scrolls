@@ -123,7 +123,7 @@ Pictures on screen, and the copied command. Nothing is written anywhere.
 | What you see | Why | What to do |
 | --- | --- | --- |
 | "The atlas could not be loaded" and an HTTP code | The dataset is not reachable (or `?data=` points nowhere) | Check the dataset page; for a local build, the server and the trailing slash |
-| "The preview could not be loaded: HTTP 404" | The atlas names a preview file that is missing | The next daily build makes it again |
+| "The preview could not be loaded: HTTP 404" | The atlas names a preview file that is missing | The next build makes it again |
 | "The preview could not be loaded: not a Segment Lens grid" | The file is not in the Lens format | Report it; the atlas writes only that format |
 | "This scroll is on a prize list, so it has numbers here but no 3D preview" | By design | Use the numbers, or `kit tifxyz` on your own machine |
 | `no mesh with id '...'; list_segments gives the ids` | The API was given an id the atlas does not have | Take ids from `list_segments` |

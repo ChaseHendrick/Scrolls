@@ -1,5 +1,5 @@
 {
-  "about": "Recurring checks of public Scrolls, run by python3 -m kit routines (kit/routines.py) from any agent or account: the Claude Code SessionStart hook in .claude/settings.json runs the due ones, docs/AI-AGENTS.md tells Codex, ChatGPT and other agents to run python3 -m kit routines run --due at session start, and the daily workflow .github/workflows/routines.yml runs the ones marked ci on GitHub's free runners. Results go to the ignored work/routines/. Routines only check: they never post, comment, open issues, upload, push or start Modal. Exit codes: 0 ok, 3 attention, 75 skipped, other fail.",
+  "about": "Recurring checks of public Scrolls, run by python3 -m kit routines (kit/routines.py) from any agent or account: the Claude Code SessionStart hook in .claude/settings.json runs the due ones, docs/AI-AGENTS.md tells Codex, ChatGPT and other agents to run python3 -m kit routines run --due at session start, and the workflow .github/workflows/routines.yml runs the ones marked ci on GitHub's free runners after every merge to main. Results go to the ignored work/routines/. Routines only check: they never post, comment, open issues, upload, push or start Modal. Exit codes: 0 ok, 3 attention, 75 skipped, other fail.",
   "routines": [
     {
       "name": "prize-page",
@@ -61,7 +61,7 @@
       "cadence": "daily",
       "timeout_s": 300,
       "command": ["{python}", "-m", "unittest", "tests.test_repo"],
-      "why": "tests/test_repo.py: size limits, no long dashes, relative links, every kit module in docs/MAP.md, documented kit commands exist (the workflow runs the whole suite instead)"
+      "why": "tests/test_repo.py: size limits, no long dashes, relative links, every kit module in docs/MAP.md, documented kit commands exist (check.yml runs the whole suite after every merge)"
     },
     {
       "name": "bucket-sentinel",

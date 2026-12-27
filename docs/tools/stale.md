@@ -1,6 +1,6 @@
 # stale: what the live pages and registries still say that is no longer true
 
-`python -m kit stale` checks the handoff, the live pages and the registries for staleness: old handoff rows, gone branches, retired names, dead links, map rows and waiting routines. Read-only; a daily routine, also run by the routines workflow.
+`python -m kit stale` checks the handoff, the live pages and the registries for staleness: old handoff rows, gone branches, retired names, dead links, map rows and waiting routines. Read-only; a daily routine, also run by the routines workflow after every merge.
 
 | Field | Value |
 | --- | --- |
@@ -8,7 +8,7 @@
 | Status | Current |
 | Kind | kit command, kit module |
 | Area | Releases and repository |
-| Run | `python -m kit stale`, `python -m kit.stale`, `from kit import stale`; daily at session start, and in the daily routines workflow, as the routine `stale` in `docs/routines.json` |
+| Run | `python -m kit stale`, `python -m kit.stale`, `from kit import stale`; daily at session start, and in the routines workflow after every merge, as the routine `stale` in `docs/routines.json` |
 | Code | `kit/stale.py`, `docs/renames.json`, `kit/cli.py` (`build_parser`) |
 | Tests | `tests/test_stale.py` |
 | Needs | Python 3.10 or newer, standard library only; `git` on `PATH` for the checks that read history or refs (without it they are skipped and say so) |
@@ -38,9 +38,9 @@ A live page is one of `LIVE_PAGES`: `README.md`, `AGENTS.md`, `CLAUDE.md`, `GLOS
 
 A finding is a prompt to look, not a verdict: a row unchanged for a week may be correctly waiting on Chase.
 
-### In the daily workflow
+### In the workflow
 
-`.github/workflows/routines.yml` runs `python -m kit routines run --ci --strict`, which counts attention as a failure, so a finding fails the job and GitHub emails Chase. Its checkout has depth 1 and one branch (`main` on the schedule, or the branch picked when it is run by hand). There the branch check is skipped (above), and git dates every line to the tip commit, so handoff-rows, routines and handoff-paths can only flag after that many days without a commit on `main`, and each such finding is then true (the line is at least that old). Names, links and map read committed files and behave as anywhere else. In any shallow clone the three age checks add the info line `shallow clone: lines older than its first commit carry that commit's date, so ages are lower bounds`.
+`.github/workflows/routines.yml` runs `python -m kit routines run --ci --strict`, which counts attention as a failure, so a finding fails the job and GitHub emails Chase. Its checkout has depth 1 and one branch (`main` after a merge, or the branch picked when it is run by hand). There the branch check is skipped (above), and git dates every line to the tip commit, so handoff-rows, routines and handoff-paths can only flag after that many days without a commit on `main`, and each such finding is then true (the line is at least that old). Names, links and map read committed files and behave as anywhere else. In any shallow clone the three age checks add the info line `shallow clone: lines older than its first commit carry that commit's date, so ages are lower bounds`.
 
 ## When to use it
 
@@ -242,6 +242,7 @@ python3 -m unittest discover -s tests -p "test_stale.py" -v
 
 ## History
 
+- 2026-12-26: the routines workflow runs after every merge, not daily ([routines](routines.md); it was daily since `5aed6e7`).
 - 2026-10-18: first public version, from Scrolls-private's `kit/stale.py` (`7b2faa8e`) with two changes listed at the top of the file: the branch check skips in a clone that holds a single branch (the routines workflow's checkout), and the age checks note lower bounds in a shallow clone. The rename list `docs/renames.json` (the old name of Scroll Text Reader), the routine `stale` marked ci, and fixes for the 13 old-name lines and two handoff rows it found.
 
 ## Related
