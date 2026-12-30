@@ -289,6 +289,11 @@
   "url": "https://scrollprize.substack.com/p/first-letters-discovered-in-pherc",
   "type": "newsletter"
  },
+ "VC-SantaLetters": {
+  "text": "Vesuvius Challenge newsletter, \"Santa Brought Letters: First Letters Prizes for PHerc. 125, 257, 1218 and 1545\", 2026-12-28.",
+  "url": "https://scrollprize.substack.com/p/santa-brought-letters-first-letters",
+  "type": "newsletter"
+ },
  "VC-GrandPrize": {
   "text": "Vesuvius Challenge, \"Vesuvius Challenge 2023 Grand Prize awarded: we can read the first scroll!\". scrollprize.org, accessed 15 Oct and 23 Dec 2026.",
   "url": "https://scrollprize.org/grandprize",
@@ -360,7 +365,7 @@
   "type": "scrollprize.org"
  },
  "VC-Winners": {
-  "text": "Vesuvius Challenge, \"Winners\" (all awarded prizes). scrollprize.org, accessed 15 Oct, 23 Dec and 24 Dec 2026.",
+  "text": "Vesuvius Challenge, \"Winners\" (all awarded prizes). scrollprize.org, accessed 15 Oct, 23 Dec, 24 Dec and 30 Dec 2026.",
   "url": "https://scrollprize.org/winners",
   "type": "scrollprize.org"
  },

@@ -56,6 +56,7 @@ sort_key,date,category,event,source,chapter
 2026-12-17,17 Dec 2026,challenge,First Letters prize for PHerc. 358,VC-PHerc358,13-2026
 2026-12-20,20 Dec 2026,data,"Raw X-ray projections of more than 30 scans added to the open data, eight of them of scrolls scanned at Diamond in March 2025",VC-RawProjections,08-scans
 2026-12-23,23 Dec 2026,data,"Nineteen new reconstructions of older scans join the open data catalog, which now lists 104 volumes",VC-Catalog,08-scans
-2026-12-24,24 Dec 2026,challenge,The First Letters Prize closes; its last winners are not named yet,VC-FirstLettersClosed,13-2026
+2026-12-24,24 Dec 2026,challenge,The First Letters Prize closes,VC-FirstLettersClosed,13-2026
+2026-12-28,28 Dec 2026,challenge,"The last four First Letters prizes, for PHerc. 125, 257, 1218 and 1545; all ten are awarded",VC-SantaLetters,13-2026
 2027-01-10,10 Jan 2027,challenge,Deadline for the 3D Ink Detection Prize,VC-Prizes,13-2026
 2027-06-25,25 Jun 2027,challenge,Deadline for the 2027 Grand Prize and the PHerc. Paris 4 title prize,VC-Prizes,13-2026

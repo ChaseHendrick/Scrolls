@@ -78,7 +78,7 @@ The open-problems document compares the task to **connectomics**, which traces a
 
 ## How the autumn 2026 First Letters surfaces were traced
 
-Six First Letters prizes were announced between 8 October and 17 December 2026. The announcements say how five of the surfaces were made:
+Six First Letters prizes were announced between 8 October and 17 December 2026, and the last four, for PHerc. 125, 257, 1218 and 1545, on 28 December. The post of 28 December describes how those four surfaces were made [VC-SantaLetters]; they are not in this table. For the first six, the announcements say how five of the surfaces were made:
 
 | Scroll | Announced | Where the surface came from |
 |---|---|---|

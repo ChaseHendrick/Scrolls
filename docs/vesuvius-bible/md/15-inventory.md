@@ -113,14 +113,14 @@ The seven new fragments were scanned from 1 to 5 December 2026 at 8.139 µm and 
 
 ## How far each scroll has come
 
-This table uses public announcements only, up to 24 December 2026. "Ink detected", "segmenting" and "scanned" are the data browser's own status labels [VC-DataBrowser]. An ink map is model output, not a reading; the readings named here are those the challenge's papyrologists published.
+This table uses public announcements only, up to 28 December 2026. "Ink detected", "segmenting" and "scanned" are the data browser's own status labels [VC-DataBrowser]. An ink map is model output, not a reading; the readings named here are those the challenge's papyrologists published.
 
 | Stage | Samples | Source |
 |---|---|---|
 | Read from end to end | PHerc. 1667 | [VC-FirstScroll] |
 | Title found | PHerc. 172 (about 70 percent unrolled), PHerc. 139 (about 20 percent unrolled) | [VC-FirstTitle] [VC-FirstScroll] [VC-DataBrowser] |
 | Substantial text, no title | PHerc. Paris 4 | [VC-GrandPrize] [VC-DataBrowser] |
-| First Letters Prize awarded in 2026 | PHerc. 343, 306B, 211, 846A, 846B, 358 | [VC-Winners] |
+| First Letters Prize awarded in 2026 | PHerc. 343, 306B, 211, 846A, 846B, 358, 125, 257, 1218, 1545 | [VC-Winners] [VC-SantaLetters] |
 | Ink detected, no First Letters Prize | PHerc. 814, 841, 1447; fragments PHerc. 9B and 343P | [VC-DataBrowser] |
 | Segmenting | PHerc. 332; fragment PHerc. MAN Bp | [VC-DataBrowser] |
 | Raw projections only | PHerc. 115, 802, 803, 804, 842, 1212, 1455, 1542 | [VC-RawProjections] |
@@ -128,7 +128,7 @@ This table uses public announcements only, up to 24 December 2026. "Ink detected
 
 *Table 15.3. Stage of each sample by public announcement. "Scanned" says nothing about ink on the surface of an opened piece: Fragments 1 to 6 have exposed ink, and so has PHerc. 500P2. Where the data browser has a page for a sample, the page gives its current label.*
 
-The six First Letters Prizes named so far were announced between 8 October and 17 December 2026 [VC-PHerc343] [VC-PHerc358]. The prize closed on 24 December 2026, and its last winners have not been named yet [VC-FirstLettersClosed]. The dates below are those of the announcements; the winners page files the prize for PHerc. 306B under October [VC-Winners].
+The ten First Letters Prizes were announced between 8 October and 28 December 2026 [VC-PHerc343] [VC-SantaLetters]. The prize closed on 24 December 2026 [VC-FirstLettersClosed]. The dates below are those of the announcements; the winners page files the prize for PHerc. 306B under October [VC-Winners].
 
 ## Profiles
 
@@ -208,7 +208,11 @@ Fragments with exposed ink used as ground truth for the generalist ink model [VC
 - **PHerc. 841:** "some Greek letters are visible" despite warped work-in-progress renders [VC-MultipleScrolls].
 - **PHerc. 1447:** ink was announced by October 2026 [VC-PHerc343]; a later post says Youssef Nader's v8-in ink model was "used to discover the first letters in PHerc. 1447" [VC-PHerc306B], and the catalog now holds 18 segments [VC-Catalog]. It is one of the 13 Grand Prize volumes, with the 8.64 µm volume of May 2025 [VC-Prizes]. A second scan at 8.139 µm and 99 keV was made on 5 December 2026 [VC-DataBrowser]. The Grand Prize rules bar higher-resolution scans of a submitted scroll [VC-Prizes]; the sources consulted do not say whether this one counts.
 - **PHerc. 826:** a $1,000 progress prize in August 2026 for "First Letters on PHerc. 0826" [VC-Winners]; the winners page describes a published run of the First Letters workflow with its images, commands, failures and costs, and names no letters. The scroll was on the First Letters list of 23 December 2026 [VC-Prizes], the day before that prize closed [VC-FirstLettersClosed].
-- **PHerc. 1545:** the challenge names it, with PHerc. 846A and 172, as a scroll where crackle or brightness makes ink visible by eye [VC-Ink3DPrize]. No letters have been announced. It was on the First Letters list of 23 December 2026 [VC-Prizes], the day before that prize closed [VC-FirstLettersClosed].
+- **PHerc. 1545:** the challenge names it, with PHerc. 846A and 172, as a scroll where crackle or brightness makes ink visible by eye [VC-Ink3DPrize]. Its First Letters Prize was announced on 28 December 2026 [VC-SantaLetters]; see the next profile.
+
+### PHerc. 125, 257, 1218 and 1545
+
+- **Results:** four $50,000 First Letters Prizes, announced on 28 December 2026: PHerc. 125 to Urim and Thummim (Seth Andrew Stewart and family), PHerc. 257 and 1218 to Priyank Aranke, and PHerc. 1545 to The Garden Variety (Otto Watson-Brown, Liam Warner and Nicola Bodill) [VC-SantaLetters]. [Chapter 13](13-2026.md#ch-2026) gives the published readings. All four remain Grand Prize scrolls [VC-Prizes].
 
 ### Eligible sets for the prizes
 

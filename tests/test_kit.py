@@ -42,7 +42,7 @@ class PrizeSnapshotTest(unittest.TestCase):
         self.assertEqual(letters["awarded"][1]["date"], "2026-11-02")
         self.assertEqual(letters["awarded"][1]["usd"], 50_000)
         self.assertEqual([(a["scroll"], a["date"]) for a in letters["awarded"][2:]],
-                         [("PHerc0211", "2026-11-17"), ("PHerc0846A", "2026-11-24"), ("PHerc0846B", "2026-11-24"),
+                         [("PHerc0211", "2026-11-15"), ("PHerc0846A", "2026-11-24"), ("PHerc0846B", "2026-11-24"),
                           ("PHerc0358", "2026-12-17"), ("PHerc0125", "2026-12-28"), ("PHerc0257", "2026-12-28"),
                           ("PHerc1218", "2026-12-28"), ("PHerc1545", "2026-12-28")])
         self.assertEqual({a["usd"] for a in letters["awarded"]}, {50_000})
@@ -125,6 +125,10 @@ class PrizeSnapshotTest(unittest.TestCase):
             self.assertEqual(award["volume"], prizes.eligible_volume(old, award["scroll"]))
             self.assertIn("https://scrollprize.substack.com/p/santa-brought-letters-first-letters", award["sources"])
         after["awarded"], after["awarded_count"] = after["awarded"][:-4], after["awarded_count"] - 4
+        # PHerc0211 now has the date of its post; the older files have the day the organizers' website changed.
+        moved = [(b["scroll"], b["date"], a["date"]) for b, a in zip(before["awarded"], after["awarded"]) if b != a]
+        self.assertEqual(moved, [("PHerc0211", "2026-11-17", "2026-11-15")])
+        after["awarded"] = before["awarded"]
         self.assertEqual({k for k in after["closed"] if after["closed"][k] != before["closed"].get(k)},
                          {"awards", "awards_source", "page"})
         after["closed"] = before["closed"]

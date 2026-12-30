@@ -25,7 +25,7 @@ Changes from 6 Dec to 22 Dec 2026:
 
 Changes from 11 Nov to 6 Dec 2026:
 
-- **Three more First Letters awards.** PHerc. 211 to Priyank Aranke ([post](https://scrollprize.substack.com/p/first-letters-emerge-from-pherc-211), [villa #2596](https://github.com/ScrollPrize/villa/pull/2596), 17 Nov 2026), and both halves of PHerc. 846, 846A to Jeff Chen and David Chen and 846B to Brian Koenders ([post](https://scrollprize.substack.com/p/both-halves-of-pherc-846-give-up), [villa #2675](https://github.com/ScrollPrize/villa/pull/2675), 24 Nov 2026). First Letters then offered a maximum of 5 more scrolls, up to $250,000, on 17 volumes.
+- **Three more First Letters awards.** PHerc. 211 to Priyank Aranke ([post](https://scrollprize.substack.com/p/first-letters-emerge-from-pherc-211), 15 Nov 2026; [villa #2596](https://github.com/ScrollPrize/villa/pull/2596), 17 Nov 2026), and both halves of PHerc. 846, 846A to Jeff Chen and David Chen and 846B to Brian Koenders ([post](https://scrollprize.substack.com/p/both-halves-of-pherc-846-give-up), [villa #2675](https://github.com/ScrollPrize/villa/pull/2675), 24 Nov 2026). First Letters then offered a maximum of 5 more scrolls, up to $250,000, on 17 volumes.
 - **A new 3D Ink Detection Prize**, $150,000, due 10 Jan 2027 ([villa #2830](https://github.com/ScrollPrize/villa/pull/2830), 1 Dec 2026; [#2836](https://github.com/ScrollPrize/villa/pull/2836) and [#2857](https://github.com/ScrollPrize/villa/pull/2857) clarified it on 2 and 3 Dec). See [its section](#3d-ink-detection-prize) below.
 - **Progress Prizes:** the next deadline is 11:59pm Pacific on 31 Dec 2026, with a new December form ([villa #2858](https://github.com/ScrollPrize/villa/pull/2858), 3 Dec 2026).
 
@@ -74,13 +74,13 @@ $150,000 for the best method that detects ink directly in the 3D CT volume, with
 
 **Closed.** The organizers announced on 24 December 2026 that this prize is over. The prize's [submission form](https://forms.gle/TM5ao8GwC2mDrdLk9) was closed when read on 24 December 2026; it says "All ten prizes are now won, so submissions are closed." (read again 30 December 2026).
 
-All ten prizes are awarded, $50,000 each. Dates are those of the announcements; names and amounts are from the [winners page](https://scrollprize.org/winners), read 30 December 2026.
+All ten prizes are awarded, $50,000 each. Dates are those of the announcement posts, in UTC; names and amounts are from the [winners page](https://scrollprize.org/winners), read 30 December 2026.
 
 | Scroll | Announced | Winner | Post |
 | --- | --- | --- | --- |
 | PHerc. 343 | 8 Oct 2026 | Erwin Nieuwlaar | [post](https://scrollprize.substack.com/p/50k-first-letters-prize-awarded-for) |
 | PHerc. 306B | 2 Nov 2026 | Liam Warner and Nicola Bodill | [post](https://scrollprize.substack.com/p/writing-seen-in-pherc-306b-for-the) |
-| PHerc. 211 | 17 Nov 2026 | Priyank Aranke | [post](https://scrollprize.substack.com/p/first-letters-emerge-from-pherc-211) |
+| PHerc. 211 | 15 Nov 2026 | Priyank Aranke | [post](https://scrollprize.substack.com/p/first-letters-emerge-from-pherc-211) |
 | PHerc. 846A | 24 Nov 2026 | Jeff Chen and David Chen | [post](https://scrollprize.substack.com/p/both-halves-of-pherc-846-give-up) |
 | PHerc. 846B | 24 Nov 2026 | Brian Koenders | [post](https://scrollprize.substack.com/p/both-halves-of-pherc-846-give-up) |
 | PHerc. 358 | 17 Dec 2026 | The Greek Library Team (Jules Deret, Thibault Wagret and Luc Pommeret) | [post](https://scrollprize.substack.com/p/first-letters-discovered-in-pherc) |
@@ -95,7 +95,7 @@ On 8 October 2026 the $50,000 First Letters prize for PHerc 343 was awarded to E
 
 On 2 November 2026 the organizers announced a $50,000 First Letters prize for PHerc. 306B to Liam Warner and Nicola Bodill ([official post](https://scrollprize.substack.com/p/writing-seen-in-pherc-306b-for-the), [winners page](https://scrollprize.org/winners), [villa #2431](https://github.com/ScrollPrize/villa/pull/2431)). That is why PHerc0306B is no longer eligible. The 11 October snapshot listed 21 volumes and a maximum of 9 scrolls ($450,000), and it included PHerc0306B (volume 20250521133212, 8.64 µm).
 
-On 17 November 2026 the PHerc. 211 prize went to Priyank Aranke, and on 24 November 2026 both halves of PHerc. 846 were awarded: 846A to Jeff Chen and David Chen, 846B to Brian Koenders (sources in the change list above). That is why PHerc0211, PHerc0846A and PHerc0846B are no longer eligible. PHerc0211 is still a Grand Prize scroll.
+On 15 November 2026 the PHerc. 211 prize went to Priyank Aranke, and on 24 November 2026 both halves of PHerc. 846 were awarded: 846A to Jeff Chen and David Chen, 846B to Brian Koenders (sources in the change list above). That is why PHerc0211, PHerc0846A and PHerc0846B are no longer eligible. PHerc0211 is still a Grand Prize scroll.
 
 On 17 December 2026 the PHerc. 358 prize went to the Greek Library Team ([official post](https://scrollprize.substack.com/p/first-letters-discovered-in-pherc)). That is why PHerc0358 is no longer eligible here. It is still a Grand Prize scroll.
 

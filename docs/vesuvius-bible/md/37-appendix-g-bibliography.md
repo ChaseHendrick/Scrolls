@@ -2,7 +2,7 @@
 
 # Appendix G. Bibliography {#app-bibliography}
 
-Sources are cited in the text by keys in square brackets. Web pages were accessed on 15 October 2026 unless noted; an entry with the date 23 or 24 December 2026 was opened again, or for the first time, for this edition. Entries marked as consulted through summaries or reviews were not read in full.
+Sources are cited in the text by keys in square brackets. Web pages were accessed on 15 October 2026 unless noted; an entry with the date 23, 24 or 30 December 2026 was opened again, or for the first time, for this edition or its update of 30 December. Entries marked as consulted through summaries or reviews were not read in full.
 
 ## Vesuvius Challenge pages, code and data
 
@@ -48,7 +48,7 @@ Sources are cited in the text by keys in square brackets. Web pages were accesse
 - <span id="bib-VC-Tutorial5"></span>**[VC-Tutorial5]** Vesuvius Challenge, "Tutorial: Ink Detection" (same page as VC-InkTutorial). scrollprize.org, accessed 15 Oct and 23 Dec 2026. <https://scrollprize.org/tutorial5>
 - <span id="bib-VC-VC3DTutorial"></span>**[VC-VC3DTutorial]** Vesuvius Challenge, "Virtual Unwrapping with VC3D" (updated 12 Jul 2026). scrollprize.org, accessed 15 Oct and 23 Dec 2026. <https://scrollprize.org/tutorial_VC3D>
 - <span id="bib-VC-WindingConstraints"></span>**[VC-WindingConstraints]** Vesuvius Challenge, "In-depth: Winding Constraints" (last updated 12 Jul 2026). scrollprize.org, accessed 23 Dec 2026, in the site's source in ScrollPrize/villa. <https://scrollprize.org/open_problems/winding_annotations>
-- <span id="bib-VC-Winners"></span>**[VC-Winners]** Vesuvius Challenge, "Winners" (all awarded prizes). scrollprize.org, accessed 15 Oct, 23 Dec and 24 Dec 2026. <https://scrollprize.org/winners>
+- <span id="bib-VC-Winners"></span>**[VC-Winners]** Vesuvius Challenge, "Winners" (all awarded prizes). scrollprize.org, accessed 15 Oct, 23 Dec, 24 Dec and 30 Dec 2026. <https://scrollprize.org/winners>
 - <span id="bib-VcDelta3D"></span>**[VcDelta3D]** VC-Delta3D, volume codec, version 0.3.2 (PyPI project page, README and COMPRESSION.md; repository ScrollPrize/vc-delta3d), accessed 23 Dec 2026. <https://pypi.org/project/vc-delta3d/>
 - <span id="bib-Villa-2026-12-23"></span>**[Villa-2026-12-23]** ScrollPrize/villa on GitHub, main branch at commit ecd2c46 of 23 December 2026: code, READMEs, documents and commit log, accessed 23 Dec 2026. <https://github.com/ScrollPrize/villa/tree/ecd2c46e6d4c97efb8f18b3b1e0af4cb5f66e3ce>
 - <span id="bib-Villa-PR2517"></span>**[Villa-PR2517]** ScrollPrize/villa, pull request 2517, "scrollprize.org: Adding 2026-10 progress prize winners", 13 Nov 2026. <https://github.com/ScrollPrize/villa/pull/2517>
@@ -108,6 +108,7 @@ Sources are cited in the text by keys in square brackets. Web pages were accesse
 - <span id="bib-VC-ProgressPics"></span>**[VC-ProgressPics]** Vesuvius Challenge newsletter, "$1000 Private Progress Pics Prize", 2023-12-13. <https://scrollprize.substack.com/p/1000-private-progress-pics-prize>
 - <span id="bib-VC-PublicSegments2023"></span>**[VC-PublicSegments2023]** Vesuvius Challenge newsletter, "Publicly available scroll segments!", 2023-04-28. <https://scrollprize.substack.com/p/publicly-available-scroll-segments>
 - <span id="bib-VC-RaceIsOn"></span>**[VC-RaceIsOn]** Vesuvius Challenge newsletter, "The Race Is On ,  second and third place Grand Prize ($100k, $50k), four new $5,000 Open Source Prizes, and more!", 2023-10-20. <https://scrollprize.substack.com/p/the-race-is-on-second-and-third-place>
+- <span id="bib-VC-SantaLetters"></span>**[VC-SantaLetters]** Vesuvius Challenge newsletter, "Santa Brought Letters: First Letters Prizes for PHerc. 125, 257, 1218 and 1545", 2026-12-28. <https://scrollprize.substack.com/p/santa-brought-letters-first-letters>
 - <span id="bib-VC-ScanningAtScale"></span>**[VC-ScanningAtScale]** Vesuvius Challenge newsletter, "Scanning Herculaneum Scrolls at Scale", 2025-04-25. <https://scrollprize.substack.com/p/scanning-herculaneum-scrolls-at-scale>
 - <span id="bib-VC-Scroll4Letters"></span>**[VC-Scroll4Letters]** Vesuvius Challenge newsletter, "Finally, letters in Scroll 4!", 2025-12-21. <https://scrollprize.substack.com/p/finallyletters-in-scroll-4>
 - <span id="bib-VC-Scroll5"></span>**[VC-Scroll5]** Vesuvius Challenge newsletter, "First letters found in new scroll", 2024-11-27. <https://scrollprize.substack.com/p/first-letters-found-in-new-scroll>

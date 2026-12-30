@@ -4,7 +4,7 @@
  "source_repo_file": "https://github.com/ScrollPrize/villa/blob/521da2e0150349d3cbff46c549b5cec9ed479a37/scrollprize.org/src/data/prizeEligibility.json",
  "source_prizes_md": "https://github.com/ScrollPrize/villa/blob/521da2e0150349d3cbff46c549b5cec9ed479a37/scrollprize.org/docs/34_prizes.md",
  "source_commit": "521da2e0150349d3cbff46c549b5cec9ed479a37",
- "note": "Snapshot of the prizes page body on 2026-12-30, not the homepage banner. Re-check the live page before starting work on a prize. It wins if it disagrees. Changes from the 25 Dec file, which remains the previous snapshot: all ten First Letters prizes are awarded. The organizers named the last four winners on 28 December 2026 (PHerc0125, PHerc0257, PHerc1218 and PHerc1545, $50,000 each), and awarded lists all ten. First Letters stays closed since 24 December 2026 and is off the page; the amounts, deadline and 16 volumes the page last showed for it are kept, the last four awarded scrolls among them, so tools that keep prize scans out of public pictures still see them. The open prizes are as in the 25 Dec file; the villa files named here are those of 30 December and list the same Grand Prize volumes.",
+ "note": "Snapshot of the prizes page body on 2026-12-30, not the homepage banner. Re-check the live page before starting work on a prize. It wins if it disagrees. Changes from the 25 Dec file, which remains the previous snapshot: all ten First Letters prizes are awarded. The organizers named the last four winners on 28 December 2026 (PHerc0125, PHerc0257, PHerc1218 and PHerc1545, $50,000 each), and awarded lists all ten. First Letters stays closed since 24 December 2026 and is off the page; the amounts, deadline and 16 volumes the page last showed for it are kept, the last four awarded scrolls among them, so tools that keep prize scans out of public pictures still see them. The PHerc0211 award now has the date of its post, 15 November 2026; earlier files have 17 November, the day the organizers' website changed. The open prizes are as in the 25 Dec file; the villa files named here are those of 30 December and list the same Grand Prize volumes.",
  "prizes": [
   {
    "id": "grand-prize-2027",
@@ -250,7 +250,7 @@
      "scroll": "PHerc0211",
      "volume": "20250821151803",
      "usd": 50000,
-     "date": "2026-11-17",
+     "date": "2026-11-15",
      "winner": "Priyank Aranke",
      "sources": [
       "https://scrollprize.substack.com/p/first-letters-emerge-from-pherc-211",

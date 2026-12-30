@@ -2,7 +2,7 @@
 
 # Appendix B. Prize Ledger {#app-ledger}
 
-All 290 awards compiled from the winners page [VC-Winners], retrieved 23 December 2026, in the order listed there and grouped by round. The 57 awards since the 15 October 2026 edition are in the last five rounds. The First Letters Prize closed on 24 December 2026; its last winners have not been named yet and are not in this list [VC-FirstLettersClosed]. Totals, method and limitations are in [Chapter 14](14-ledger.md#ch-ledger). Machine-readable: data/prize_awards.csv. Names are given as listed on the winners page.
+All 290 awards compiled from the winners page [VC-Winners], retrieved 23 December 2026, in the order listed there and grouped by round. The 57 awards since the 15 October 2026 edition are in the last five rounds. The First Letters Prize closed on 24 December 2026; its last four awards, $50,000 each for PHerc. 125, 257, 1218 and 1545, were announced on 28 December and are not in this list [VC-FirstLettersClosed] [VC-SantaLetters]. With them the winners page gives $2,487,250. Totals, method and limitations are in [Chapter 14](14-ledger.md#ch-ledger). Machine-readable: data/prize_awards.csv. Names are given as listed on the winners page.
 
 
 ## 2023-04: Open Source ($10,000)
@@ -490,4 +490,4 @@ All 290 awards compiled from the winners page [VC-Winners], retrieved 23 Decembe
 |---|---|
 | $50,000 | Winners: The Greek Library Team (Jules Deret, Thibault Wagret and Luc Pommeret) found writing in PHerc. 358, possibly including “ἡ̣ δ̣ικαία”, “the righteous …” |
 
-**Total: $2,287,250 in 290 awards.**
+**Total on 23 December 2026: $2,287,250 in 290 awards.**

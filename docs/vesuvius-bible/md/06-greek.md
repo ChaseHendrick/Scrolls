@@ -145,7 +145,7 @@ These are general papyrological conventions supplied by the editors; consult a p
 
 ### The readings announced in late 2026
 
-Between 8 October and 17 December 2026 the challenge announced first letters in six closed scrolls or parts of scrolls. They show what a published reading looks like when only a few lines survive. The Greek and the translations are quoted from the announcements and the challenge's winners page [VC-Winners].
+Between 8 October and 17 December 2026 the challenge announced first letters in six closed scrolls or parts of scrolls. They show what a published reading looks like when only a few lines survive. The Greek and the translations are quoted from the announcements and the challenge's winners page [VC-Winners]. Four more scrolls followed on 28 December, PHerc. 125, 257, 1218 and 1545 [VC-SantaLetters]; their readings are in [Chapter 13](13-2026.md#ch-2026).
 
 | Papyrus | Announced | Reading as published | Meaning given | Source |
 |---|---|---|---|---|

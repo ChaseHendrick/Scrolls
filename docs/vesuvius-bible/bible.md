@@ -47,6 +47,7 @@ This is an independent compilation. Chase Hendrick, the owner of the repository 
 | 7 November 2026 | Chapter 8 (16-bit reconstructions on the ESRF portal) |
 | 23 December 2026 | facts that can change checked again against their sources; results and prizes from mid-October to December 2026 added; Chapters 26 (open problems) and 30 (FAQ) rewritten |
 | 24 December 2026 | the First Letters Prize is closed (Chapters 13, 14, 15, 26, 27 and 30, and wherever its terms are named); 19 new volumes in the open data (Chapters 8, 15, 23 and 25, Appendix C); a correction, three checks and a converter from the Scrolls project (Chapters 17, 21 and 26) |
+| 30 December 2026 | all ten First Letters Prizes are awarded; the last four winners were named on 28 December (Chapters 2, 6, 7, 9, 13 to 16, 18, 21, 22, 24, 26, 27, 29 and 30, Appendices A, B, E and G). The counts and charts of Chapters 14 and 25 stay as read on 23 December |
 
 
 <a id="ch-eruption"></a>
@@ -209,7 +210,7 @@ Because the scrolls were written and collected before 79 CE, they preserve texts
 
 The Vesuvius Challenge has itself added to this list. Its published results include passages from PHerc. Paris 4 on pleasure (the 2023 Grand Prize), the title *Philodemus, On Vices* from PHerc. 172, with the book number read as "Book 1(?)" (May 2025), a complete reading of PHerc. 1667 as a Stoic ethical text naming the philosopher Aristocreon (June 2026), and the title *Philodemus, On Gods, Book 8* from PHerc. 139 (June 2026) [VC-FirstScroll] [VC-FirstTitle]. A title alone can change what is known: before PHerc. 139 only the first book of *On Gods* had been securely identified, so the number shows that the work ran to at least eight books [Angelotti2026a].
 
-Between October and December 2026 the challenge announced first letters from five more closed rolls: PHerc. 343, 306 (piece B), 211, 846 (both pieces) and 358 [VC-PHerc343] [VC-PHerc306B] [VC-PHerc211] [VC-PHerc846] [VC-PHerc358]. These are a few letters or words each, read by the challenge's papyrologists from ink maps made by machine-learning models, and the announcements name no author or title. The posts also mention earlier letters from PHerc. 1447 [VC-PHerc306B]. In PHerc. 306B the challenge's papyrologists consider "very plausible" an expression meaning "that which is in itself desirable", which has parallels in philosophical treatises, including Philodemus's *On Anger* [VC-PHerc306B]. The results are reported in [Chapter 10](#ch-2023) to [Chapter 13](#ch-2026).
+Between October and December 2026 the challenge announced first letters from nine more closed rolls: PHerc. 343, 306 (piece B), 211, 846 (both pieces), 358, 125, 257, 1218 and 1545 [VC-PHerc343] [VC-PHerc306B] [VC-PHerc211] [VC-PHerc846] [VC-PHerc358] [VC-SantaLetters]. These are a few letters or words each, read by the challenge's papyrologists from ink maps made by machine-learning models, and the announcements name no author or title. The posts also mention earlier letters from PHerc. 1447 [VC-PHerc306B]. In PHerc. 306B the challenge's papyrologists consider "very plausible" an expression meaning "that which is in itself desirable", which has parallels in philosophical treatises, including Philodemus's *On Anger* [VC-PHerc306B]. The results are reported in [Chapter 10](#ch-2023) to [Chapter 13](#ch-2026).
 
 > **Photograph (not stored in git; see the caption for source and license):** Herm-style portrait head of Epicurus, a Roman copy of a Greek original, Palazzo Massimo alle Terme, Rome.
 *Figure 2.4. Portrait of Epicurus (born 342 or 341 BCE), a Roman copy of a Greek original, Palazzo Massimo alle Terme, Rome (inv. 197306). Via Wikimedia Commons. License: public domain. <https://commons.wikimedia.org/wiki/File:Epicurus_Massimo_Inv197306.jpg>*
@@ -832,7 +833,7 @@ These are general papyrological conventions supplied by the editors; consult a p
 
 ### The readings announced in late 2026
 
-Between 8 October and 17 December 2026 the challenge announced first letters in six closed scrolls or parts of scrolls. They show what a published reading looks like when only a few lines survive. The Greek and the translations are quoted from the announcements and the challenge's winners page [VC-Winners].
+Between 8 October and 17 December 2026 the challenge announced first letters in six closed scrolls or parts of scrolls. They show what a published reading looks like when only a few lines survive. The Greek and the translations are quoted from the announcements and the challenge's winners page [VC-Winners]. Four more scrolls followed on 28 December, PHerc. 125, 257, 1218 and 1545 [VC-SantaLetters]; their readings are in [Chapter 13](#ch-2026).
 
 | Papyrus | Announced | Reading as published | Meaning given | Source |
 |---|---|---|---|---|
@@ -956,7 +957,7 @@ This is arithmetic (voxels per cm3 = (10,000 / voxel size in µm) cubed). The No
 
 Smaller voxels help in several ways: they preserve finer papyrus structure; they are less affected by haze; they reduce ambiguity between adjacent layers; they may preserve more of the ink morphology; and they give cleaner absorption and phase contrast [VC-OpenProblems2026]. Early analyses by contestants in 2023 showed a large effect of 3.24 versus 7.91 µm on fragment-trained ink detection [VC-NewScans2023]. Scans of Scroll 1 at 1.129 µm showed cleaner ink than at 2.4 µm [VC-OpenProblems2026].
 
-Coarse scans are not a dead end. From October to December 2026 the challenge awarded six First Letters Prizes for rolls and parts of rolls scanned at 8.64 or 9.362 µm: PHerc. 343, 306B, 211, 846A, 846B and 358 [VC-PHerc343] [VC-PHerc306B] [VC-PHerc211] [VC-PHerc846] [VC-PHerc358]. The accounts that name a resolution name 8.64 µm for PHerc. 343, about 9 µm for PHerc. 211 and 9.36 µm for PHerc. 358. PHerc. 846A also has a 2.403 µm scan in the catalog, but the winners' published code describes its training data on a 9.362 µm grid [HercUeNet2026]. Fine scans still did part of the work. For PHerc. 211 the winner carried ink predictions and labels from 2 µm data over to coarser copies of the same papyrus to train his model, and called this "likely the single biggest driver" of its quality [VC-PHerc211]. The challenge describes scans at 8 to 9 µm as "relatively practical and affordable to acquire" and says that reliable ink detection on them "will allow us to unlock the rest of the Herculaneum collection" [VC-PHerc306B].
+Coarse scans are not a dead end. From October to December 2026 the challenge awarded ten First Letters Prizes for rolls and parts of rolls scanned at 8.64 or 9.362 µm: PHerc. 343, 306B, 211, 846A, 846B, 358, 125, 257, 1218 and 1545 [VC-PHerc343] [VC-PHerc306B] [VC-PHerc211] [VC-PHerc846] [VC-PHerc358] [VC-SantaLetters]. The accounts that name a resolution name 8.64 µm for PHerc. 343, about 9 µm for PHerc. 211 and 9.36 µm for PHerc. 358. PHerc. 846A also has a 2.403 µm scan in the catalog, but the winners' published code describes its training data on a 9.362 µm grid [HercUeNet2026]. Fine scans still did part of the work. For PHerc. 211 the winner carried ink predictions and labels from 2 µm data over to coarser copies of the same papyrus to train his model, and called this "likely the single biggest driver" of its quality [VC-PHerc211]. The challenge describes scans at 8 to 9 µm as "relatively practical and affordable to acquire" and says that reliable ink detection on them "will allow us to unlock the rest of the Herculaneum collection" [VC-PHerc306B].
 
 Resolution is not the whole story. The open-problems overview stresses that a failure to recover ink "doesn't necessarily mean the signal isn't there. It may be absent, or it may be present but not yet exploitable by the current surface placement, labels, model architecture, or training data" [VC-OpenProblems2026].
 
@@ -1137,7 +1138,7 @@ The Kaggle ink-detection prizes were raised to $100,000 the next day: $25,000, $
 - **Legal entity.** Prizes are awarded at the sole discretion of Scroll Prize, Inc., subject to review by the Technical Team, Annotation Team and Papyrological Team [VC-Prizes]. The FAQ describes Scroll Prize, Inc. as "a 501c3 non-profit organization that was formed solely to solve the puzzle of the Herculaneum Papyri" [VC-FAQ].
 - **Founders.** Nat Friedman, Daniel Gross and Brent Seales [VC-GrandPrize]. Nat Friedman is described in 2026 as the "co-founder, instigator and main sponsor" [VC-GP2027]. The home page lists Friedman as "Instigator, Director & Founding Sponsor", Gross as "Founding Sponsor" and Seales as "Founder & Principal Advisor" [VC-Home].
 - **Funding.** Many individual donors, and a donation of $2,084,000 from the Musk Foundation toward Stage Two [VC-MasterPlan]; the dataset is hosted for two years through the AWS Open Data Program [VC-WeAreCooking]. By October 2023 the challenge had spent "about $500,000 in prizes and operational costs" [VC-RaceIsOn].
-- **Sponsors.** The hosting is free of charge and was announced in March 2026 [VC-WeAreCooking]. By October 2023 the challenge had raised "about 1.8 million dollars in total" [VC-RaceIsOn]. On 23 December 2026 the sponsor list on the home page is led by Nat Friedman ($2,750,000), the Musk Foundation ($2,084,000) and Alex Gerko ($450,000) [VC-Home]. *Its 46 entries add up to $7,209,000 (the editors' arithmetic, not a figure given by the challenge).* Prizes awarded since 2023 total $2,287,250 [VC-Winners].
+- **Sponsors.** The hosting is free of charge and was announced in March 2026 [VC-WeAreCooking]. By October 2023 the challenge had raised "about 1.8 million dollars in total" [VC-RaceIsOn]. On 23 December 2026 the sponsor list on the home page is led by Nat Friedman ($2,750,000), the Musk Foundation ($2,084,000) and Alex Gerko ($450,000) [VC-Home]. *Its 46 entries add up to $7,209,000 (the editors' arithmetic, not a figure given by the challenge).* Prizes awarded since 2023 total $2,487,250, read on 30 December 2026 [VC-Winners].
 - **Teams.** A technical team (review and, from 2025, an in-house research team that is ineligible for prizes), an annotation (segmentation) team, and a papyrology team led in recent years by Prof. Federica Nicolardi [VC-Hiring2025] [VC-FirstTitle] [VC-HardParts]. On 23 December 2026 the home page names Paul Henderson as technical lead and Nicolardi as papyrology lead, with Sean Johnson, Hendrik Schilling, Elian Rafael Dal Prá and Johannes Rudolph on the technical team. The former project leads JP Posma, Stephen Parsons and Giorgio Angelotti, and the machine-learning researcher Youssef Nader, are listed under advisors and alumni [VC-Home]. The FAQ says: "Many of the team first arrived as contestants, won prizes, and were then recruited." It also says that the 2026 milestones "were almost entirely team driven, built directly on methods that contestants pioneered" [VC-FAQ].
 - **Partners.** EduceLab (University of Kentucky); the Biblioteca Nazionale di Napoli and its Officina dei Papiri Ercolanesi; the Institut de France; the Bodleian Libraries, Oxford; Diamond Light Source; the ESRF [VC-NewScans2023] [VC-Scroll5] [VC-FirstScroll]. The home page also lists the Getty and Kaggle as partners [VC-Home].
 
@@ -1167,7 +1168,7 @@ The master plan (as updated in July 2025) describes the work in stages. The page
 
 The plan states that "full scrolls are 10cm-20cm wide and up to 15 meters long", that "with current techniques, it could cost $1-5 million to unwrap an entire scroll", which for 300 scrolls is "clearly impractical", and that "we believe it's possible to bring the cost of unwrapping an entire scroll to $5000 or below. It might even be possible to fully automate it" [VC-MasterPlan]. [Chapter 25](#ch-compute) returns to these numbers.
 
-Since the plan was written, what survives of one scroll has been unwrapped and read in full (PHerc. 1667, June 2026) [VC-FirstScroll], and six First Letters prizes of $50,000 each were awarded from October to December 2026, for PHerc. 343, 306B, 211, 846A, 846B and 358 [VC-Winners]. [Chapter 13](#ch-2026) tells that story.
+Since the plan was written, what survives of one scroll has been unwrapped and read in full (PHerc. 1667, June 2026) [VC-FirstScroll], and all ten First Letters prizes of $50,000 each were awarded from October to December 2026, for PHerc. 343, 306B, 211, 846A, 846B, 358, 125, 257, 1218 and 1545 [VC-Winners]. [Chapter 13](#ch-2026) tells that story.
 
 
 <a id="ch-2023"></a>
@@ -1438,7 +1439,7 @@ PHerc. 1667 (Scroll 4) had shown "zero evidence of letters" after almost two yea
 
 # 2026: A Scroll Read in Full {#ch-2026}
 
-> **Chapter summary.** In 2026 the challenge unwrapped about 70 percent of PHerc. 172, ran agent-driven "autoresearch" and a 3D foundation model, closed the $200,000 Kaggle surface-detection competition, and on 25 June 2026 announced the first complete virtual unwrapping and reading of a Herculaneum scroll, PHerc. 1667, a Stoic ethical treatise. On the same day PHerc. 139 was identified as Philodemus, *On Gods*, Book 8, and about 140 columns of PHerc. Paris 4 were unwrapped from a 2.4 µm rescan. A new $1 million Grand Prize, part of a pool of more than $2 million, runs to 25 June 2027. Monthly progress prizes resumed. Between 8 October and 17 December 2026 six First Letters Prizes of $50,000 went to work on PHerc. 343, 306B, 211, 846A, 846B and 358. That prize closed on 24 December 2026. Another prize, of $150,000, opened in December for finding ink directly in the 3D scan, with a deadline of 10 January 2027.
+> **Chapter summary.** In 2026 the challenge unwrapped about 70 percent of PHerc. 172, ran agent-driven "autoresearch" and a 3D foundation model, closed the $200,000 Kaggle surface-detection competition, and on 25 June 2026 announced the first complete virtual unwrapping and reading of a Herculaneum scroll, PHerc. 1667, a Stoic ethical treatise. On the same day PHerc. 139 was identified as Philodemus, *On Gods*, Book 8, and about 140 columns of PHerc. Paris 4 were unwrapped from a 2.4 µm rescan. A new $1 million Grand Prize, part of a pool of more than $2 million, runs to 25 June 2027. Monthly progress prizes resumed. Between 8 October and 17 December 2026 six First Letters Prizes of $50,000 went to work on PHerc. 343, 306B, 211, 846A, 846B and 358. That prize closed on 24 December 2026, and on 28 December the last four went to work on PHerc. 125, 257, 1218 and 1545, so all ten are awarded. Another prize, of $150,000, opened in December for finding ink directly in the 3D scan, with a deadline of 10 January 2027.
 
 ## January: 70 percent of PHerc. 172
 
@@ -1549,7 +1550,14 @@ What the posts say about the work:
 - **Some models had never seen the scroll they were run on.** Aranke's model was trained on no scroll of the competition [VC-PHerc211], and none of the three models used on PHerc. 358 was trained on that papyrus [VC-PHerc358]. The winners on 306B and 846A did train on parts of their own scroll [VC-PHerc306B] [VC-PHerc846].
 - **One check is simple to copy.** The lines in PHerc. 358 disappear when the CT layers are fed to the model in reverse order; the team uses this to catch false positives [VC-PHerc358].
 
-The First Letters Prize closed on 24 December 2026, announced by the organizers [VC-FirstLettersClosed]. The six awards above are the ones named so far. The last winners have not been named yet. A week earlier, the post of 17 December had spoken of "a mountain of submissions to review" [VC-PHerc358].
+The First Letters Prize closed on 24 December 2026, announced by the organizers [VC-FirstLettersClosed]. A week earlier, the post of 17 December had spoken of "a mountain of submissions to review" [VC-PHerc358]. On 28 December the challenge named the last four winners, $50,000 for each scroll. With them all ten prizes are awarded [VC-SantaLetters]. The readings are again those of the challenge's papyrologists:
+
+| Papyrus | Announced | Winner | Published reading | Source |
+|---|---|---|---|---|
+| PHerc. 125 | 28 December | Urim and Thummim (Seth Andrew Stewart and family) | τὸν διακ̣ρίν̣[οντα, most likely "the one who distinguishes / judges" | [VC-Winners] [VC-SantaLetters] |
+| PHerc. 257 | 28 December | Priyank Aranke | ἀληθ̣ὲϲ, "true" | [VC-Winners] [VC-SantaLetters] |
+| PHerc. 1218 | 28 December | Priyank Aranke | ἐϲ̣τιν, "is", followed by a form of λαμβάνω, "to take, to receive" | [VC-Winners] [VC-SantaLetters] |
+| PHerc. 1545 | 28 December | The Garden Variety (Otto Watson-Brown, Liam Warner and Nicola Bodill) | most likely π̣άθη ψυχ̣ῆϲ, "affections of the soul" | [VC-Winners] [VC-SantaLetters] |
 
 ## December: a prize for ink in 3D, and new scans
 
@@ -1559,7 +1567,7 @@ The team released a baseline, **stos** ("scribble-to-scribe"), a 3D U-Net by Eli
 
 New data came in the same weeks. PHerc. 1447 was scanned again on 5 December at 8.139 µm and 99 keV, and seven fragments were scanned with the same settings from 1 to 5 December [VC-DataBrowser]. The villa repository gained its own tomographic reconstruction code on 7 December [Villa-PR2881], and by 23 December the open-data bucket held the raw X-ray projections of 48 scans, most of them added since 14 December [VC-Catalog]. On the evening of 23 December the catalog also gained 19 new reconstructions of older scans, and it now lists 104 volumes [VC-Catalog]. [Chapter 8](#ch-scans) and [Chapter 15](#ch-inventory) give the details.
 
-## Status at 24 December 2026
+## Status at 24 December 2026, with the awards of 28 December
 
 | Scroll | Status | Source |
 |---|---|---|
@@ -1567,10 +1575,9 @@ New data came in the same weeks. PHerc. 1447 was scanned again on 5 December at 
 | PHerc. 172 (Scroll 5) | about 70% unwrapped; title read; a column identified with Theophrastus | [VC-PHerc172Seventy] [VC-FirstTitle] [VC-Column172] |
 | PHerc. Paris 4 (Scroll 1) | about 140 columns unwrapped from the 2.4 µm rescan; title not yet found (open $50,000 prize) | [VC-GP2027] [VC-Prizes] |
 | PHerc. 139 | title and author read | [VC-FirstScroll] |
-| PHerc. 343, 306B, 211, 846A, 846B, 358 | first letters, each with a $50,000 prize | [VC-PHerc343] [VC-PHerc306B] [VC-PHerc211] [VC-PHerc846] [VC-PHerc358] |
+| PHerc. 343, 306B, 211, 846A, 846B, 358, 125, 257, 1218, 1545 | first letters, each with a $50,000 prize | [VC-PHerc343] [VC-PHerc306B] [VC-PHerc211] [VC-PHerc846] [VC-PHerc358] [VC-SantaLetters] |
 | PHerc. 814, 841 | letterforms reported from generalist model | [VC-MultipleScrolls] |
 | PHerc. 1447 | ink and first letters reported by the organizers, no prize; scanned again in December 2026 | [VC-PHerc343] [VC-PHerc306B] [VC-DataBrowser] |
-| PHerc. 1545 | named by the organizers among the scrolls where "crackle or brightness makes ink visible by eye"; no letters announced | [VC-Ink3DPrize] |
 | PHerc. Paris 3, PHerc. 332 | no letters reported in sources consulted; the data browser lists PHerc. Paris 3 as "Scanned" and PHerc. 332 as "Segmenting" | [VC-NewPrizes2025] [VC-DataBrowser] |
 
 Activity in the week before the first edition of this book (15 October 2026) included the September progress prizes (on the winners page since 11 October, with a post on 12 October), commits to the `villa` repository on photogrammetry, fiber neural tracing in VC3D, spiral-fitting tutorials and tifxyz fixes, and a new alphaXiv listing for the June preprint [Recent-2026-10-15]. In the days before this edition, 16 to 24 December 2026, the PHerc. 358 prize was announced and the First Letters Prize closed, a third version of the winding surface model appeared on Hugging Face, and `villa` commits covered tomographic reconstruction, patch growing, fiber tools and spiral fitting on Windows [VC-PHerc358] [VC-FirstLettersClosed] [HF-ScrollPrize] [Villa-2026-12-23]. On 24 December the data browser got photographed 3D models of the seven fragments scanned in December, and links to a viewer that can open the newest volumes [Villa-PR3114] [Villa-PR3115].
@@ -1580,7 +1587,7 @@ Activity in the week before the first edition of this book (15 October 2026) inc
 
 # The Prize Ledger {#ch-ledger}
 
-> **Chapter summary.** On 23 December 2026 the public winners list records 290 individual awards totaling **$2,287,250** in 39 rounds from April 2023 to December 2026. That is 57 awards and $328,750 more than on 15 October 2026. The 2023 Grand Prize ($850,000 including runners-up) accounts for 37 percent of the money; 254 progress and open-source awards account for $657,250. This chapter tabulates the rounds, years, categories and award sizes, lists the prizes that are still open, and explains how the ledger was compiled. The First Letters Prize closed on 24 December 2026; its last winners have not been named yet, so they are not in these figures. The full award-by-award ledger is in Appendix B.
+> **Chapter summary.** On 23 December 2026 the public winners list records 290 individual awards totaling **$2,287,250** in 39 rounds from April 2023 to December 2026. That is 57 awards and $328,750 more than on 15 October 2026. The 2023 Grand Prize ($850,000 including runners-up) accounts for 37 percent of the money; 254 progress and open-source awards account for $657,250. This chapter tabulates the rounds, years, categories and award sizes, lists the prizes that are still open, and explains how the ledger was compiled. The First Letters Prize closed on 24 December 2026; its last four winners were named on 28 December, after this count, so their $200,000 is not in these figures [VC-SantaLetters]. With it the winners page gives $2,487,250. The full award-by-award ledger is in Appendix B.
 
 ## How the ledger was compiled
 
@@ -1739,7 +1746,7 @@ Five prizes or prize series are open on 24 December 2026. Conditions are in [Cha
 
 *Table 14.6. Open prizes. Source: [VC-Prizes].*
 
-**First Letters is closed.** The First Letters Prize closed on 24 December 2026, announced by the organizers [VC-FirstLettersClosed]. It paid $50,000 per scroll. Six awards have been named so far, for PHerc. 343, 306B, 211, 846A, 846B and 358 [VC-Winners]. The last winners have not been named yet.
+**First Letters is closed.** The First Letters Prize closed on 24 December 2026, announced by the organizers [VC-FirstLettersClosed]. It paid $50,000 per scroll. All ten prizes are awarded: PHerc. 343, 306B, 211, 846A, 846B and 358, and since 28 December PHerc. 125, 257, 1218 and 1545 [VC-Winners] [VC-SantaLetters].
 
 The page's headline pool, $2,290,000 on 23 December, is a different sum. The page's source file adds up $1,000,000 for the Grand Prize, $150,000 for 3D ink, $500,000 for First Letters, $50,000 for the title and $590,000 for a year of progress prizes [Villa-PrizesSource]. The $500,000 is the original ten First Letters Prizes. The first three rows of the table, without the monthly prizes, come to $1,200,000.
 
@@ -1750,7 +1757,7 @@ Read from the tables above:
 1. **One large prize, many small ones.** A single award of $700,000 is 31 percent of all money; 209 of 290 awards are $2,500 or less.
 2. **Three phases.** Large competitive prizes in 2023 ($1.16 million); steady monthly progress prizes in 2024 ($340,500); a quieter 2025 with a $60,000 title prize and few progress awards ($88,000) while an in-house research team was built [VC-Hiring2025]; and a 2026 revival with the $200,000 Kaggle surface competition, a guaranteed $20,000 monthly best-submission prize from July and six $50,000 First Letters Prizes from October to December ($699,750 to 23 December).
 3. **Tool builders recur.** Contributors to segmentation and viewing tools (Khartes, Volume Cartographer and VC3D, the Segment Browser, ScrollFiesta) appear repeatedly across years. Three of the five best-submission prizes from July to November 2026 went to unwrapping pipelines, one to fiber extraction and one to a surface dataset; none went to an ink model.
-4. **First letters came in a burst.** Before October 2026 the list has two prizes for first letters, both from October 2023 and $50,000 together; from October to December 2026 it has six so far, $300,000 together, and the prize is now closed [VC-FirstLettersClosed]. The $1,000 award of August 2026 titled "First Letters on PHerc. 0826" was a progress prize for a documented run of the workflow.
+4. **First letters came in a burst.** Before October 2026 the list has two prizes for first letters, both from October 2023 and $50,000 together; from October to December 2026 it has all ten of the 2026 prize, $500,000 together, four of them named on 28 December, after the count in this chapter [VC-SantaLetters]. The prize is closed [VC-FirstLettersClosed]. The $1,000 award of August 2026 titled "First Letters on PHerc. 0826" was a progress prize for a documented run of the workflow.
 5. **Awards have caught up with the open money.** On 15 October 2026 the open pool on the prizes page was $2,140,000, more than everything awarded to that date. On 23 December the page showed $2,290,000 against $2,287,250 awarded. Without First Letters, which closed a day later, the pool is $1,790,000 [VC-Prizes] [VC-Winners] [VC-FirstLettersClosed].
 
 
@@ -1869,14 +1876,14 @@ The seven new fragments were scanned from 1 to 5 December 2026 at 8.139 µm and 
 
 ## How far each scroll has come
 
-This table uses public announcements only, up to 24 December 2026. "Ink detected", "segmenting" and "scanned" are the data browser's own status labels [VC-DataBrowser]. An ink map is model output, not a reading; the readings named here are those the challenge's papyrologists published.
+This table uses public announcements only, up to 28 December 2026. "Ink detected", "segmenting" and "scanned" are the data browser's own status labels [VC-DataBrowser]. An ink map is model output, not a reading; the readings named here are those the challenge's papyrologists published.
 
 | Stage | Samples | Source |
 |---|---|---|
 | Read from end to end | PHerc. 1667 | [VC-FirstScroll] |
 | Title found | PHerc. 172 (about 70 percent unrolled), PHerc. 139 (about 20 percent unrolled) | [VC-FirstTitle] [VC-FirstScroll] [VC-DataBrowser] |
 | Substantial text, no title | PHerc. Paris 4 | [VC-GrandPrize] [VC-DataBrowser] |
-| First Letters Prize awarded in 2026 | PHerc. 343, 306B, 211, 846A, 846B, 358 | [VC-Winners] |
+| First Letters Prize awarded in 2026 | PHerc. 343, 306B, 211, 846A, 846B, 358, 125, 257, 1218, 1545 | [VC-Winners] [VC-SantaLetters] |
 | Ink detected, no First Letters Prize | PHerc. 814, 841, 1447; fragments PHerc. 9B and 343P | [VC-DataBrowser] |
 | Segmenting | PHerc. 332; fragment PHerc. MAN Bp | [VC-DataBrowser] |
 | Raw projections only | PHerc. 115, 802, 803, 804, 842, 1212, 1455, 1542 | [VC-RawProjections] |
@@ -1884,7 +1891,7 @@ This table uses public announcements only, up to 24 December 2026. "Ink detected
 
 *Table 15.3. Stage of each sample by public announcement. "Scanned" says nothing about ink on the surface of an opened piece: Fragments 1 to 6 have exposed ink, and so has PHerc. 500P2. Where the data browser has a page for a sample, the page gives its current label.*
 
-The six First Letters Prizes named so far were announced between 8 October and 17 December 2026 [VC-PHerc343] [VC-PHerc358]. The prize closed on 24 December 2026, and its last winners have not been named yet [VC-FirstLettersClosed]. The dates below are those of the announcements; the winners page files the prize for PHerc. 306B under October [VC-Winners].
+The ten First Letters Prizes were announced between 8 October and 28 December 2026 [VC-PHerc343] [VC-SantaLetters]. The prize closed on 24 December 2026 [VC-FirstLettersClosed]. The dates below are those of the announcements; the winners page files the prize for PHerc. 306B under October [VC-Winners].
 
 ## Profiles
 
@@ -1964,7 +1971,11 @@ Fragments with exposed ink used as ground truth for the generalist ink model [VC
 - **PHerc. 841:** "some Greek letters are visible" despite warped work-in-progress renders [VC-MultipleScrolls].
 - **PHerc. 1447:** ink was announced by October 2026 [VC-PHerc343]; a later post says Youssef Nader's v8-in ink model was "used to discover the first letters in PHerc. 1447" [VC-PHerc306B], and the catalog now holds 18 segments [VC-Catalog]. It is one of the 13 Grand Prize volumes, with the 8.64 µm volume of May 2025 [VC-Prizes]. A second scan at 8.139 µm and 99 keV was made on 5 December 2026 [VC-DataBrowser]. The Grand Prize rules bar higher-resolution scans of a submitted scroll [VC-Prizes]; the sources consulted do not say whether this one counts.
 - **PHerc. 826:** a $1,000 progress prize in August 2026 for "First Letters on PHerc. 0826" [VC-Winners]; the winners page describes a published run of the First Letters workflow with its images, commands, failures and costs, and names no letters. The scroll was on the First Letters list of 23 December 2026 [VC-Prizes], the day before that prize closed [VC-FirstLettersClosed].
-- **PHerc. 1545:** the challenge names it, with PHerc. 846A and 172, as a scroll where crackle or brightness makes ink visible by eye [VC-Ink3DPrize]. No letters have been announced. It was on the First Letters list of 23 December 2026 [VC-Prizes], the day before that prize closed [VC-FirstLettersClosed].
+- **PHerc. 1545:** the challenge names it, with PHerc. 846A and 172, as a scroll where crackle or brightness makes ink visible by eye [VC-Ink3DPrize]. Its First Letters Prize was announced on 28 December 2026 [VC-SantaLetters]; see the next profile.
+
+### PHerc. 125, 257, 1218 and 1545
+
+- **Results:** four $50,000 First Letters Prizes, announced on 28 December 2026: PHerc. 125 to Urim and Thummim (Seth Andrew Stewart and family), PHerc. 257 and 1218 to Priyank Aranke, and PHerc. 1545 to The Garden Variety (Otto Watson-Brown, Liam Warner and Nicola Bodill) [VC-SantaLetters]. [Chapter 13](#ch-2026) gives the published readings. All four remain Grand Prize scrolls [VC-Prizes].
 
 ### Eligible sets for the prizes
 
@@ -2048,7 +2059,7 @@ The announcement named two public models that work in full 3D, both on scans of 
 | 2025 | VC3D semi-automated tracing; Kaggle surface competition launched | generalist fragment-trained model; 2.4 µm scans | VC3D "more than 10x faster" than manual work by January 2026 [VC-PHerc172Seventy] |
 | 2026 | nnU-Net surfaces; Lasagna; Neural Tracer; spiral fit as main whole-scroll method; ScrollFiesta; in the last quarter whole-volume fiber tracing and the first winding surface models | iterative pseudo-labeling; ink_9um cross-scroll models; reader-v2 to reader-v4; direct 3D ink in PHerc. Paris 4, then a prize for it | Grand Prize rule: at most 8 documented hours [VC-Prizes] |
 
-The August 2026 workflow post recommends a route for newcomers: "choose an eligible scroll, inspect it in VC3D, recover a papyrus surface, flatten and render a surface volume, run ink detection, inspect, iterate, and search", while noting that "it is not the only way to win" [VC-Workflow2026]. The December newsletter says that the same consistent pipeline was behind the year's First Letters successes and most of the team's other ink research: first find the papyrus surface, flatten it and render it, then look for ink on it [VC-Ink3DPrize]. Six First Letters prizes were announced from October to December 2026, for PHerc. 343, 306B, 211, 846A, 846B and 358 [VC-Winners], and the prize closed on 24 December [VC-FirstLettersClosed]; [Chapter 18](#ch-tracing) lists how their surfaces were traced.
+The August 2026 workflow post recommends a route for newcomers: "choose an eligible scroll, inspect it in VC3D, recover a papyrus surface, flatten and render a surface volume, run ink detection, inspect, iterate, and search", while noting that "it is not the only way to win" [VC-Workflow2026]. The December newsletter says that the same consistent pipeline was behind the year's First Letters successes and most of the team's other ink research: first find the papyrus surface, flatten it and render it, then look for ink on it [VC-Ink3DPrize]. Ten First Letters prizes were announced from October to December 2026, for PHerc. 343, 306B, 211, 846A, 846B, 358, 125, 257, 1218 and 1545 [VC-Winners], and the prize closed on 24 December [VC-FirstLettersClosed]; [Chapter 18](#ch-tracing) lists how the surfaces of the first six were traced.
 
 
 <a id="ch-surface"></a>
@@ -2210,7 +2221,7 @@ The open-problems document compares the task to **connectomics**, which traces a
 
 ## How the autumn 2026 First Letters surfaces were traced
 
-Six First Letters prizes were announced between 8 October and 17 December 2026. The announcements say how five of the surfaces were made:
+Six First Letters prizes were announced between 8 October and 17 December 2026, and the last four, for PHerc. 125, 257, 1218 and 1545, on 28 December. The post of 28 December describes how those four surfaces were made [VC-SantaLetters]; they are not in this table. For the first six, the announcements say how five of the surfaces were made:
 
 | Scroll | Announced | Where the surface came from |
 |---|---|---|
@@ -2510,7 +2521,7 @@ Community work in 2026 benchmarked "all 14 released 9 µm ink checkpoints" and r
 
 ### What the autumn of 2026 added
 
-Between 8 October and 17 December 2026 the team announced six First Letters prizes [VC-Winners]. The announcements name the ink models behind each winning image. The readings themselves are the work of the papyrology team.
+Between 8 October and 17 December 2026 the team announced six First Letters prizes [VC-Winners]. The announcements name the ink models behind each winning image. The readings themselves are the work of the papyrology team. The last four prizes followed on 28 December and are not in the table: by the winners' accounts, PHerc. 125 used a Studio model and reader-v3, PHerc. 257 and 1218 used Studio models, and PHerc. 1545 used Studio and reader-v3 [VC-SantaLetters].
 
 | Scroll (announced) | Ink models | Trained on the same scroll? |
 |---|---|---|
@@ -2613,7 +2624,7 @@ Before blaming the ink, rule out the handling: a page turned at an angle, a shif
 | Older Diamond volumes | data.aws.ash2txt.org | the seven volumes under the EduceLab Data License, which are not copied to the open data bucket; the catalog gives each address, and the folders cannot be browsed | [VC-Catalog] [VC-CatalogSchema] |
 | Legacy data server | dl.ash2txt.org | older volpkg data (Scrolls 1 to 5, Fragments 1 to 6), the spiral-fit inputs, and community uploads | [VC-Catalog] [VC-Datasets] [VC-CommunityProjects] |
 | Discord | the challenge's server | community, announcements, support | [VC-Data] |
-| Substack | scrollprize.substack.com | newsletter (73 posts to 17 December 2026 were consulted for this book) | [VC-Substack] |
+| Substack | scrollprize.substack.com | newsletter (74 posts to 28 December 2026 were consulted for this book) | [VC-Substack] |
 
 ## The villa monorepo
 
@@ -2984,8 +2995,12 @@ First Letters winners since October 2026, each for 10 letters in a scroll where 
 | PHerc. 846A | Jeff Chen and David Chen, son and father | 24 November 2026 [VC-PHerc846] |
 | PHerc. 846B | Brian Koenders | 24 November 2026 [VC-PHerc846] |
 | PHerc. 358 | The Greek Library Team: Jules Deret, Thibault Wagret and Luc Pommeret | 17 December 2026 [VC-PHerc358] |
+| PHerc. 125 | Urim and Thummim: Seth Andrew Stewart and family | 28 December 2026 [VC-SantaLetters] |
+| PHerc. 257 | Priyank Aranke | 28 December 2026 [VC-SantaLetters] |
+| PHerc. 1218 | Priyank Aranke | 28 December 2026 [VC-SantaLetters] |
+| PHerc. 1545 | The Garden Variety: Otto Watson-Brown, Liam Warner and Nicola Bodill | 28 December 2026 [VC-SantaLetters] |
 
-The First Letters Prize closed on 24 December 2026. The table holds the winners named so far; the last ones have not been named yet [VC-FirstLettersClosed].
+The First Letters Prize closed on 24 December 2026 [VC-FirstLettersClosed]. The table holds all ten prizes.
 
 Two of these prizes went to teams that joined technical skill with knowledge of Greek. Nicola Bodill had drawn ink labels by hand for years, and two of the three members of the Greek Library Team teach ancient languages [VC-PHerc306B] [VC-PHerc358]. The newsletters also thank the contestants who came close.
 
@@ -3304,7 +3319,7 @@ TAUIL-Abd-Elilah tested the team's tracer on PHerc. 139 and 1451 ([fibre-fit](ht
 
 **What was tried.** This problem has moved the most since October. The texts of PHerc. 343, 211 and 358 were found with models that were not trained on those scrolls [VC-PHerc343] [VC-PHerc211] [VC-PHerc358]. For PHerc. 846B, Domenico Russo's public reader-v3 was enough [VC-PHerc846]. For PHerc. 306B and 846A the winners also trained on other parts of the same scroll [VC-PHerc306B] [VC-PHerc846]. Priyank Aranke, the winner for PHerc. 211, wrote that training data "mattered much more" than the design of the network. Labels carried over from fine scans to 9 µm scans were "likely the single biggest driver" of the gain [VC-PHerc211].
 
-**Where it stands.** It works on patches of some scrolls. The challenge's home page still says that models trained on one scroll "rarely transfer to the next" [VC-Home]. On 23 December, 16 scan volumes in which nothing had been read were still on the First Letters list [VC-Prizes]. That prize closed a day later, and its last winners have not been named yet [VC-FirstLettersClosed].
+**Where it stands.** It works on patches of some scrolls. The challenge's home page still says that models trained on one scroll "rarely transfer to the next" [VC-Home]. On 23 December, 16 scan volumes in which nothing had been read were still on the First Letters list [VC-Prizes]. That prize closed a day later [VC-FirstLettersClosed]. On 28 December the challenge announced first letters in four of the 16: PHerc. 125, 257, 1218 and 1545 [VC-SantaLetters].
 
 **Solved when** one model with fixed settings is published first and then run on a list of scrolls that played no part in its training or its settings, and papyrologists can read lines on most of them.
 
@@ -3644,7 +3659,7 @@ uvx --from huggingface_hub hf download scrollprize/ink_9um \
    - Look for reasons to doubt the result. The winners on PHerc. 358 ran three models, none of them trained on that scroll, and also fed them the CT layers in reverse order: the lines of text then disappeared [VC-PHerc358].
 5. Before you trust a result, follow the prize rules on false-positive mitigation, which hold for any search: "The larger your model's window size, the easier it is for it to invent plausible letterforms instead of recovering real ink", and do not let training and prediction regions overlap [VC-Prizes]. Do not post new text or the code that revealed it: that needs the written approval of the challenge, with or without a prize [VC-FAQ].
 
-Six First Letters Prizes were announced between 8 October and 17 December 2026 ([Chapter 13](#ch-2026)). Each of these winners published code, so the six can be followed as worked examples of this recipe:
+Six First Letters Prizes were announced between 8 October and 17 December 2026 ([Chapter 13](#ch-2026)). Each of these winners published code, so the six can be followed as worked examples of this recipe. The last four prizes were announced on 28 December, and that post links the code of each winner [VC-SantaLetters]:
 
 | Scroll | Ink models used | Code | Source |
 |---|---|---|---|
@@ -3918,10 +3933,10 @@ The scrolls are held by the Biblioteca Nazionale di Napoli and, for the Paris ro
 
 # Timeline {#ch-timeline}
 
-> **Chapter summary.** A single chronology from the eruption to the 2027 prize deadline, compiled from the chapters of this book and brought up to 24 December 2026. Each row cites its source; the machine-readable version is data/timeline.csv. Dates of Substack-announced events are the dates of the announcing post unless the chapter gives another date.
+> **Chapter summary.** A single chronology from the eruption to the 2027 prize deadline, compiled from the chapters of this book and brought up to 24 December 2026, with the First Letters awards of 28 December. Each row cites its source; the machine-readable version is data/timeline.csv. Dates of Substack-announced events are the dates of the announcing post unless the chapter gives another date.
 
 ![Timeline chart of challenge-era events from March 2023 to June 2027, color coded by category: challenge milestones, data releases and scans.](figures/charts/timeline.svg)
-*Figure 29.1. Challenge-era milestones, 2023 to 2027, redrawn 23 December 2026. The last label was corrected on 24 December; the two events of 23 and 24 December are not drawn. Chart by the editors. Data: data/timeline.csv. License: CC BY 4.0 (this book).*
+*Figure 29.1. Challenge-era milestones, 2023 to 2027, redrawn 23 December 2026. The last label was corrected on 24 December; the events of 23, 24 and 28 December are not drawn. Chart by the editors. Data: data/timeline.csv. License: CC BY 4.0 (this book).*
 
 
 ## Antiquity
@@ -4000,7 +4015,8 @@ The scrolls are held by the Biblioteca Nazionale di Napoli and, for the Paris ro
 | 17 Dec 2026 | First Letters prize for PHerc. 358 | [VC-PHerc358] |
 | 20 Dec 2026 | Raw X-ray projections of more than 30 scans added to the open data, eight of them of scrolls scanned at Diamond in March 2025 | [VC-RawProjections] |
 | 23 Dec 2026 | Nineteen new reconstructions of older scans join the open data catalog, which now lists 104 volumes | [VC-Catalog] |
-| 24 Dec 2026 | The First Letters Prize closes; its last winners are not named yet | [VC-FirstLettersClosed] |
+| 24 Dec 2026 | The First Letters Prize closes | [VC-FirstLettersClosed] |
+| 28 Dec 2026 | The last four First Letters prizes, for PHerc. 125, 257, 1218 and 1545; all ten are awarded | [VC-SantaLetters] |
 | 10 Jan 2027 | Deadline for the 3D Ink Detection Prize | [VC-Prizes] |
 | 25 Jun 2027 | Deadline for the 2027 Grand Prize and the PHerc. Paris 4 title prize | [VC-Prizes] |
 
@@ -4168,7 +4184,7 @@ Terms are defined as used in this book. The chapter in brackets gives the fuller
 | Epicureanism | The philosophy of Epicurus, which most Herculaneum texts discuss ([2](#ch-villa)). |
 | ESRF | European Synchrotron Radiation Facility, Grenoble ([8](#ch-scans)). |
 | fiber (fibre) | A strand of the papyrus plant visible in CT; fibers run horizontally on the recto ([4](#ch-papyrus), [18](#ch-tracing)). |
-| First Letters prize | A prize for being the first to show letters in a given scroll; the 2026 rules asked for ten letters within 4 cm² and paid $50,000 per scroll [VC-Prizes]; closed on 24 December 2026 [VC-FirstLettersClosed] ([13](#ch-2026)). |
+| First Letters prize | A prize for being the first to show letters in a given scroll; the 2026 rules asked for ten letters within 4 cm² and paid $50,000 per scroll [VC-Prizes]; closed on 24 December 2026 [VC-FirstLettersClosed]; all ten prizes are awarded [VC-SantaLetters] ([13](#ch-2026)). |
 | flatboi | A community flattening tool based on SLIM ([20](#ch-flatten)). |
 | flattening | Mapping a traced 3D surface onto a plane with low distortion ([20](#ch-flatten)). |
 | fragment | A detached piece of papyrus, often with visible ink, used for ground truth ([15](#ch-inventory)). |
@@ -4254,7 +4270,7 @@ Terms are defined as used in this book. The chapter in brackets gives the fuller
 
 # Appendix B. Prize Ledger {#app-ledger}
 
-All 290 awards compiled from the winners page [VC-Winners], retrieved 23 December 2026, in the order listed there and grouped by round. The 57 awards since the 15 October 2026 edition are in the last five rounds. The First Letters Prize closed on 24 December 2026; its last winners have not been named yet and are not in this list [VC-FirstLettersClosed]. Totals, method and limitations are in [Chapter 14](#ch-ledger). Machine-readable: data/prize_awards.csv. Names are given as listed on the winners page.
+All 290 awards compiled from the winners page [VC-Winners], retrieved 23 December 2026, in the order listed there and grouped by round. The 57 awards since the 15 October 2026 edition are in the last five rounds. The First Letters Prize closed on 24 December 2026; its last four awards, $50,000 each for PHerc. 125, 257, 1218 and 1545, were announced on 28 December and are not in this list [VC-FirstLettersClosed] [VC-SantaLetters]. With them the winners page gives $2,487,250. Totals, method and limitations are in [Chapter 14](#ch-ledger). Machine-readable: data/prize_awards.csv. Names are given as listed on the winners page.
 
 
 ## 2023-04: Open Source ($10,000)
@@ -4742,7 +4758,7 @@ All 290 awards compiled from the winners page [VC-Winners], retrieved 23 Decembe
 |---|---|
 | $50,000 | Winners: The Greek Library Team (Jules Deret, Thibault Wagret and Luc Pommeret) found writing in PHerc. 358, possibly including “ἡ̣ δ̣ικαία”, “the righteous …” |
 
-**Total: $2,287,250 in 290 awards.**
+**Total on 23 December 2026: $2,287,250 in 290 awards.**
 
 
 <a id="app-scans"></a>
@@ -5055,7 +5071,7 @@ A license on the weights does not settle everything. Scan data are under CC BY-N
 
 # Appendix E. Newsletter Index {#app-substack}
 
-All 73 posts of the Vesuvius Challenge newsletter on Substack up to 24 December 2026, with the citation key where one is used. The dates are UTC, and in two titles (20 October 2023 and 21 December 2025) a long dash is written as a comma. The first edition of this book (15 October 2026) listed 68; five more followed between 2 November and 17 December. Archive: <https://scrollprize.substack.com/archive> [VC-Substack].
+All 74 posts of the Vesuvius Challenge newsletter on Substack up to 30 December 2026, with the citation key where one is used. The dates are UTC, and in two titles (20 October 2023 and 21 December 2025) a long dash is written as a comma. The first edition of this book (15 October 2026) listed 68; six more followed between 2 November and 28 December. Archive: <https://scrollprize.substack.com/archive> [VC-Substack].
 
 | Date | Title | Key |
 |---|---|---|
@@ -5132,6 +5148,7 @@ All 73 posts of the Vesuvius Challenge newsletter on Substack up to 24 December 
 | 2026-11-24 | [Both halves of PHerc. 846 give up their first letters](https://scrollprize.substack.com/p/both-halves-of-pherc-846-give-up) | VC-PHerc846 |
 | 2026-12-06 | [Ink in 3D: a $150K prize for the holiday season](https://scrollprize.substack.com/p/ink-in-3d-a-150k-prize-for-the-holiday) | VC-Ink3DPrize |
 | 2026-12-17 | [First letters discovered in PHerc. 358](https://scrollprize.substack.com/p/first-letters-discovered-in-pherc) | VC-PHerc358 |
+| 2026-12-28 | [Santa Brought Letters: First Letters Prizes for PHerc. 125, 257, 1218 and 1545](https://scrollprize.substack.com/p/santa-brought-letters-first-letters) | VC-SantaLetters |
 
 
 <a id="app-images"></a>
@@ -5183,7 +5200,7 @@ License summary: CC BY 2.0: 1; CC BY 4.0: 2; CC BY-SA 3.0: 2; CC BY-SA 3.0 de: 1
 
 # Appendix G. Bibliography {#app-bibliography}
 
-Sources are cited in the text by keys in square brackets. Web pages were accessed on 15 October 2026 unless noted; an entry with the date 23 or 24 December 2026 was opened again, or for the first time, for this edition. Entries marked as consulted through summaries or reviews were not read in full.
+Sources are cited in the text by keys in square brackets. Web pages were accessed on 15 October 2026 unless noted; an entry with the date 23, 24 or 30 December 2026 was opened again, or for the first time, for this edition or its update of 30 December. Entries marked as consulted through summaries or reviews were not read in full.
 
 ## Vesuvius Challenge pages, code and data
 
@@ -5229,7 +5246,7 @@ Sources are cited in the text by keys in square brackets. Web pages were accesse
 - <span id="bib-VC-Tutorial5"></span>**[VC-Tutorial5]** Vesuvius Challenge, "Tutorial: Ink Detection" (same page as VC-InkTutorial). scrollprize.org, accessed 15 Oct and 23 Dec 2026. <https://scrollprize.org/tutorial5>
 - <span id="bib-VC-VC3DTutorial"></span>**[VC-VC3DTutorial]** Vesuvius Challenge, "Virtual Unwrapping with VC3D" (updated 12 Jul 2026). scrollprize.org, accessed 15 Oct and 23 Dec 2026. <https://scrollprize.org/tutorial_VC3D>
 - <span id="bib-VC-WindingConstraints"></span>**[VC-WindingConstraints]** Vesuvius Challenge, "In-depth: Winding Constraints" (last updated 12 Jul 2026). scrollprize.org, accessed 23 Dec 2026, in the site's source in ScrollPrize/villa. <https://scrollprize.org/open_problems/winding_annotations>
-- <span id="bib-VC-Winners"></span>**[VC-Winners]** Vesuvius Challenge, "Winners" (all awarded prizes). scrollprize.org, accessed 15 Oct, 23 Dec and 24 Dec 2026. <https://scrollprize.org/winners>
+- <span id="bib-VC-Winners"></span>**[VC-Winners]** Vesuvius Challenge, "Winners" (all awarded prizes). scrollprize.org, accessed 15 Oct, 23 Dec, 24 Dec and 30 Dec 2026. <https://scrollprize.org/winners>
 - <span id="bib-VcDelta3D"></span>**[VcDelta3D]** VC-Delta3D, volume codec, version 0.3.2 (PyPI project page, README and COMPRESSION.md; repository ScrollPrize/vc-delta3d), accessed 23 Dec 2026. <https://pypi.org/project/vc-delta3d/>
 - <span id="bib-Villa-2026-12-23"></span>**[Villa-2026-12-23]** ScrollPrize/villa on GitHub, main branch at commit ecd2c46 of 23 December 2026: code, READMEs, documents and commit log, accessed 23 Dec 2026. <https://github.com/ScrollPrize/villa/tree/ecd2c46e6d4c97efb8f18b3b1e0af4cb5f66e3ce>
 - <span id="bib-Villa-PR2517"></span>**[Villa-PR2517]** ScrollPrize/villa, pull request 2517, "scrollprize.org: Adding 2026-10 progress prize winners", 13 Nov 2026. <https://github.com/ScrollPrize/villa/pull/2517>
@@ -5289,6 +5306,7 @@ Sources are cited in the text by keys in square brackets. Web pages were accesse
 - <span id="bib-VC-ProgressPics"></span>**[VC-ProgressPics]** Vesuvius Challenge newsletter, "$1000 Private Progress Pics Prize", 2023-12-13. <https://scrollprize.substack.com/p/1000-private-progress-pics-prize>
 - <span id="bib-VC-PublicSegments2023"></span>**[VC-PublicSegments2023]** Vesuvius Challenge newsletter, "Publicly available scroll segments!", 2023-04-28. <https://scrollprize.substack.com/p/publicly-available-scroll-segments>
 - <span id="bib-VC-RaceIsOn"></span>**[VC-RaceIsOn]** Vesuvius Challenge newsletter, "The Race Is On ,  second and third place Grand Prize ($100k, $50k), four new $5,000 Open Source Prizes, and more!", 2023-10-20. <https://scrollprize.substack.com/p/the-race-is-on-second-and-third-place>
+- <span id="bib-VC-SantaLetters"></span>**[VC-SantaLetters]** Vesuvius Challenge newsletter, "Santa Brought Letters: First Letters Prizes for PHerc. 125, 257, 1218 and 1545", 2026-12-28. <https://scrollprize.substack.com/p/santa-brought-letters-first-letters>
 - <span id="bib-VC-ScanningAtScale"></span>**[VC-ScanningAtScale]** Vesuvius Challenge newsletter, "Scanning Herculaneum Scrolls at Scale", 2025-04-25. <https://scrollprize.substack.com/p/scanning-herculaneum-scrolls-at-scale>
 - <span id="bib-VC-Scroll4Letters"></span>**[VC-Scroll4Letters]** Vesuvius Challenge newsletter, "Finally, letters in Scroll 4!", 2025-12-21. <https://scrollprize.substack.com/p/finallyletters-in-scroll-4>
 - <span id="bib-VC-Scroll5"></span>**[VC-Scroll5]** Vesuvius Challenge newsletter, "First letters found in new scroll", 2024-11-27. <https://scrollprize.substack.com/p/first-letters-found-in-new-scroll>
