@@ -342,6 +342,13 @@ class BenchmarkScriptsTest(unittest.TestCase):
         # p1667_text.py writes its docstring's second paragraph into every reference as its rule
         self.assertTrue(text.__doc__.split("\n\n")[1].startswith("The text is the column-by-column transcription"))
 
+    def test_p1667_text_names_the_paper_version_it_reads(self):
+        text = load_script("p1667_text")
+        for layout in ("", "Coll. 1-4\ntraces\n" + text.END, text.START + "\nCol. 5\n"):   # the middle one: version 2
+            with self.subTest(layout=layout), self.assertRaises(SystemExit) as cm:
+                text.parse(layout)
+            self.assertIn("2606.29085v1", str(cm.exception.code))
+
     def test_p1667_fetch_refuses_label_keys_outside_out(self):
         fetch = load_script("p1667_fetch")
         root = self.d / "labels" / "w013" / "z" / "1"

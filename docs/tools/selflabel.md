@@ -8,16 +8,16 @@ A self-label loop for the letter classifier on a scroll's placed letter boxes: a
 | Status | Experimental |
 | Kind | script folder, kit module |
 | Area | Letters and titles |
-| Run | `python scripts/letters/selflabel/loop.py prep`, `python scripts/letters/selflabel/loop.py loop`, `python scripts/letters/selflabel/loop.py score`, `python scripts/letters/selflabel/loop.py table`, `python scripts/letters/selflabel/loop.py priors`, `python scripts/letters/selflabel/loop.py synth`, `python scripts/letters/selflabel/pherc1667.py foldunits`, `python scripts/letters/selflabel/pherc1667.py merge`, `python scripts/letters/selflabel/pherc1667.py score`, `python scripts/letters/selflabel/crops.py`, `python scripts/letters/maplook.py read`, `python scripts/letters/maplook.py report`, `python scripts/letters/maplook_train.py train`, `python scripts/letters/maplook_train.py smoke`, `from kit import selflabel` |
+| Run | `python scripts/letters/selflabel/loop.py prep`, `python scripts/letters/selflabel/loop.py loop`, `python scripts/letters/selflabel/loop.py score`, `python scripts/letters/selflabel/loop.py table`, `python scripts/letters/selflabel/loop.py priors`, `python scripts/letters/selflabel/loop.py synth`, `python scripts/letters/selflabel/pherc1667.py foldunits`, `python scripts/letters/selflabel/pherc1667.py text`, `python scripts/letters/selflabel/pherc1667.py merge`, `python scripts/letters/selflabel/pherc1667.py score`, `python scripts/letters/selflabel/crops.py`, `python scripts/letters/maplook.py read`, `python scripts/letters/maplook.py report`, `python scripts/letters/maplook_train.py train`, `python scripts/letters/maplook_train.py smoke`, `from kit import selflabel` |
 | Code | `kit/selflabel.py`, `scripts/letters/selflabel/loop.py`, `scripts/letters/selflabel/pherc1667.py`, `scripts/letters/selflabel/crops.py`, `scripts/letters/maplook.py`, `scripts/letters/maplook_train.py`, `scripts/letters/maplook_looks.py` |
 | Tests | `tests/test_selflabel.py`, `tests/test_sl1667.py`, `tests/test_maplook.py` |
-| Needs | Python 3.10 or newer and numpy; torch, timm 1.0.30 and opencv-python-headless for reads and fine-tunes; tifffile and zarr to cut the maps (`eval_p1667_text.cut_whole`). Data you fetch: the letterclass-v1 weights (`python scripts/letters/reader_api.py fetch`, [letterclass](letterclass.md)), the Hell-Char clone at commit aeef8466, the Socratos data release v2026.10.28 `greek.zip` (Zenodo 23771348) to build `socratos-kn`, and for PHerc. 1667 the two public ink maps, plus the placed boxes and the edition text, which are not public yet (Inputs) |
+| Needs | Python 3.10 or newer and numpy; torch, timm 1.0.30 and opencv-python-headless for reads and fine-tunes; tifffile and zarr to cut the maps (`eval_p1667_text.cut_whole`). Data you fetch: the letterclass-v1 weights (`python scripts/letters/reader_api.py fetch`, [letterclass](letterclass.md)), the Hell-Char clone at commit aeef8466, the Socratos data release v2026.10.28 `greek.zip` (Zenodo 23771348) to build `socratos-kn`, and for PHerc. 1667 the two public ink maps, the edition text (from the paper) and placed boxes. Our own 449 boxes are not public yet; [pherc1667-letters](https://github.com/nerln/pherc1667-letters) by nerln is a public stand-in ([below](#public-boxes-for-pherc-1667)) |
 | Runs on | A GPU for the loop: the PHerc. 1667 run took 1,591 s (look, lm and oracle arms) and 1,030 s (sham arm) as two parallel Hugging Face Jobs on RTX Pro 6000 GPUs (25 Nov 2026, the run's logs). `prep`, `foldunits`, `crops`, `merge` and `score` run on any CPU in seconds (the synthetic Quick start took under 2 s on an M5 Pro, 29 Nov 2026) |
 | Network | None. Every input is a local file you fetched |
-| Writes | `prep`: `RUN/lines.json`, `folds.json`, `prep.json`, `unlab.npz`, `unlab-between.npz`. `loop`: `RUN/state.json`, `RUN/r0/`, `RUN/ARM/rN/` (reads, decodes, pseudo-label crop files, run configs and train logs; weights are deleted after each read). `score`, `table`, `priors`: the `--out` JSON. `foldunits`, `crops`: the `--out` file. `merge`: copies `RUN_B/sham` into `RUN_A` and writes `RUN_A/r0/jobs-agree.json`. `maplook_train.py train`: `OUT/model.pt`, `config.json`, `train.json` |
+| Writes | `prep`: `RUN/lines.json`, `folds.json`, `prep.json`, `unlab.npz`, `unlab-between.npz`. `loop`: `RUN/state.json`, `RUN/r0/`, `RUN/ARM/rN/` (reads, decodes, pseudo-label crop files, run configs and train logs; weights are deleted after each read). `score`, `table`, `priors`: the `--out` JSON. `foldunits`, `text`, `crops`: the `--out` file. `merge`: copies `RUN_B/sham` into `RUN_A` and writes `RUN_A/r0/jobs-agree.json`. `maplook_train.py train`: `OUT/model.pt`, `config.json`, `train.json` |
 | Go-ahead | Not needed for CPU steps on public data. The loop rents a GPU (a Hugging Face Job); posting reads, numbers or weights follows the go-ahead rule (hard rule 8) |
 | Released | Public on `main` since 2026-11-29 (`selflabel-v1`), in the Scrolls kit entry of the README's "Released tools" section ([`releases.json`](../releases.json)) |
-| Checked | 2026-11-29 against commit `6b7c277` |
+| Checked | 2026-12-30 against commit `c1361e4` |
 
 ## What it does
 
@@ -32,7 +32,7 @@ What it does not do: it does not find or place letters (the boxes are an input),
 ## When to use it
 
 - Testing whether a language model's corrections teach the letter classifier a scroll's hand, on boxes placed from a published edition.
-- Reproducing the PHerc. 1667 test below from public inputs.
+- Repeating the PHerc. 1667 test on public boxes ([Public boxes for PHerc. 1667](#public-boxes-for-pherc-1667)). They are not the 449 boxes of the test below, so the numbers will differ.
 
 Do not use it:
 
@@ -114,10 +114,68 @@ Limits, read before quoting the result:
 
 - **Reused truth, never held out.** The boxes were placed from the published edition, so where each letter sits and how many letters lie in each gap come from the truth; these boxes had been read before. The result is a PASS on reused truth with no level.
 - **Best-case maps.** The ink maps came from an ink model trained on these segments' own labels.
+- **The edition was revised since.** The boxes and C3 follow version 1 of the paper (arXiv 2606.29085v1). Version 2 (23 November 2026) revised the transcription; in columns 16 to 19 it changes the letters of one line of 45 (column 16, line 5 in version 1 and line 6 in version 2).
 - **Thin margin.** The lower end of the gain over round 0 is +0.0022, and all of the gain came in round 1 (0.6526 to 0.7016); rounds 2 and 3 held or slipped (0.6971).
 - **Model output.** Every letter read or decoded is model output, never a reading.
 
 Claim label: Model output (letter reads on public ink maps of a published text), scored as a PASS on reused truth; boxes placed from the edition, not held out.
+
+## Public boxes for PHerc. 1667
+
+Our 449 boxes are not in this repository, so the run above cannot be repeated box for box. A public set can stand in for them: **[PHerc. 1667, letter by letter](https://github.com/nerln/pherc1667-letters)** by [nerln](https://github.com/nerln) (December 2026), offered in [issue 488](https://github.com/ChaseHendrick/Scrolls/issues/488). It gives the place of 1,517 letters of the published reading, and `data/boxes_38um.json` holds its boxes in this tool's format, on this tool's 38.4 um grid. Our thanks to nerln for making the set, for writing that file for this tool, and for checking the boxes with [letterclass-v1](letterclass.md) first.
+
+Pin: commit [`a9087fe`](https://github.com/nerln/pherc1667-letters/tree/a9087fee64250f81b5f69e523ebb3980a162a25e) (30 December 2026). We read its JSON files and README, and ran none of its code.
+
+| | Our test | pherc1667-letters at the pin |
+| --- | --- | --- |
+| Boxes | 449 on 34 lines | 1,628 on 14 segments; 631 in columns 16 to 19; **574 on 44 lines** in the four fold units of our test (270 clear, 304 damaged) |
+| Who placed them | A program, from the edition | Two AI agents who knew the text, a third deciding where they differed; directed by one person |
+| Edition | Version 1 of arXiv 2606.29085 | Version 2, so column 16's line numbers are one higher |
+| Ink maps they were drawn on | The first version of June 2026, replaced since | The `-t2` version of November 2026, on a slightly larger canvas |
+| License | Not public | The files hold the reading: CC BY-NC 4.0 (Angelotti et al. 2026). The boxes themselves are MIT |
+
+Credit it as its author asks: "nerln, 2026. Text: Angelotti et al. 2026. Scan, segments and ink maps: Vesuvius Challenge."
+
+The issue counts 653 letters in columns 16 to 19. That is the full table, `data/letters.csv`; the file for this tool leaves out 22 of them (21 with no visible ink and one unread trace).
+
+Limits, from its README and our check of the files:
+
+- **Use the `-t2` maps with these boxes**, as the commands below do. The organizers rendered both segments again on corrected surfaces in November 2026 and the first maps are superseded ([log](../logs/2026-11-18-open-data-r2-transforms.md)). The w018 canvas grew from 98,100 x 42,380 to 98,916 x 42,600 pixels, so on the first map a box at the right end of column 19 would sit about 1.6 mm, half a letter, off its letter.
+- **No papyrologist has checked the boxes.** Whoever placed them knew the text, as with ours, so a result on them is reused truth, never held out.
+- **Some boxes are wrong.** By the author's own check on letters seen on two segments, at least 6 % of the lines that can be tested are off somewhere, and 62 % of the rows lie on lines that cannot be tested.
+- **Many letters are faint.** The author's read with letterclass-v1, over all 14 segments, names 79.5 % of the clear letters and 29.0 % of the damaged ones on the first guess (Community report). That is the classifier this loop starts from, so its start on these boxes is already known in part.
+- **The same letter can have two boxes.** Column 17 lies on w018 and on w023. Over the whole file, 80 letters would have a box in both folds and train the models that read them, so `foldunits` refuses it. Name the units, as below.
+
+The commands, from a clone's root (HC is the Hell-Char folder that holds `hellchar.csv` and `cliplets/`; `socratos-kn` as under Inputs):
+
+```bash
+git clone https://github.com/nerln/pherc1667-letters work/sl/letters
+git -C work/sl/letters checkout a9087fee64250f81b5f69e523ebb3980a162a25e
+python scripts/letters/selflabel/pherc1667.py foldunits --boxes work/sl/letters/data/boxes_38um.json --out work/sl/boxes-folds.json --units w018-c17,w018-c18,w018-c19,w023-c16
+python scripts/letters/selflabel/pherc1667.py text --lines work/sl/letters/data/edition_lines.json --out work/sl/text.json
+
+# the two public ink maps, version -t2 (731 MB), cut to the 38 um grid
+B=https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc1667/segments
+M=2.399um-0.22m-78keV-volume-20251217075048-t2-20260417190342-new_canon_autoresearch_recipe-tile256-stride128.tif
+mkdir -p work/sl/tif work/sl/maps/w018 work/sl/maps/w023
+curl -o work/sl/tif/w018.tif $B/20240304144031-w018_20240304144031_flatboi/ink-detection/PHerc1667-20240304144031-$M
+curl -o work/sl/tif/w023.tif $B/20240304161941-w023_20240304161941_flatboi/ink-detection/PHerc1667-20240304161941-$M
+python scripts/letters/eval_p1667_text.py cut work/sl/tif work/sl/cut w018 w023
+mv work/sl/cut/w018.npy work/sl/maps/w018/map.npy
+mv work/sl/cut/w023.npy work/sl/maps/w023/map.npy
+
+python scripts/letters/selflabel/crops.py work/sl/boxes-folds.json work/sl/maps --out work/sl/crops.npz
+python scripts/letters/selflabel/crops.py work/sl/boxes-folds.json work/sl/maps --shift-rows 0.5 --out work/sl/between.npz
+python scripts/letters/selflabel/loop.py prep --boxes work/sl/boxes-folds.json --crops work/sl/crops.npz --between work/sl/between.npz --out work/sl/run
+
+# from here on a GPU
+python scripts/letters/reader_api.py fetch --into work/sl/o5
+python scripts/letters/maplook.py read work/sl/run/unlab.npz --runs work/sl/o5/cb128,work/sl/o5/cs128s0,work/sl/o5/cs128s1 --device cuda --out work/sl/o5-ref.json
+python scripts/letters/selflabel/loop.py loop --run work/sl/run --hc HC --o5 work/sl/o5 --lm socratos-kn --arms look,lm,sham,oracle:1 --ceiling --dev-truth work/sl/boxes-folds.json --ref-read work/sl/o5-ref.json --device cuda
+python scripts/letters/selflabel/loop.py score --run work/sl/run --boxes work/sl/boxes-folds.json --text work/sl/text.json --out work/sl/score.json
+```
+
+**We have not run the test on these boxes, so there is no result yet.** On 30 December 2026 we ran `foldunits` and `text` on the two files at the pin, and `crops` and `prep` on the 574 boxes with random numbers in place of the ink maps: 574 crops of each kind on 44 lines, 285 boxes in fold A and 289 in fold B. No ink map was opened, no letter read and nothing trained. The rule for a run is written down in advance in [the draft preregistration](../prereg/2026-12-30-selflabel-public-boxes.md), with its cost.
 
 ## Commands and options
 
@@ -223,13 +281,14 @@ usage: loop.py synth [-h] --hc HC --lm LM --out OUT [--lines LINES]
 ### `python scripts/letters/selflabel/pherc1667.py foldunits`
 
 ```
-usage: pherc1667.py foldunits [-h] --boxes BOXES --out OUT
+usage: pherc1667.py foldunits [-h] --boxes BOXES --out OUT [--units UNITS]
 ```
 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `--boxes` | required | Placed boxes JSON |
 | `--out` | required | Boxes JSON with `segment` set to `<segment>-c<column>` and `map_segment` kept |
+| `--units` | every unit | Keep only these fold units, comma-separated, such as `w018-c17,w018-c18` |
 
 ### `python scripts/letters/selflabel/pherc1667.py merge`
 
@@ -255,6 +314,17 @@ usage: pherc1667.py score [-h] --run RUN --boxes BOXES --text TEXT --out OUT
 | `--text` | required | Edition text JSON (C3) |
 | `--out` | required | Score JSON |
 
+### `python scripts/letters/selflabel/pherc1667.py text`
+
+```
+usage: pherc1667.py text [-h] --lines LINES --out OUT
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--lines` | required | Edition lines JSON, a list of `{column, line, letters, states, gap_before}`: `data/edition_lines.json` of pherc1667-letters |
+| `--out` | required | Edition text JSON for `score --text`; a restored letter, an unread trace and each gap become `?`, sigma lunate |
+
 `pherc1667.py prep`, `loop` and `table` pass their arguments to `loop.py` unchanged.
 
 ### `python scripts/letters/selflabel/crops.py`
@@ -265,7 +335,7 @@ usage: crops.py [-h] [--shift-rows SHIFT_ROWS] --out OUT boxes maps
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `boxes` | required | Placed boxes JSON with `box` and `line_pitch` |
+| `boxes` | required | Placed boxes JSON with `box` and `line_pitch`, or the file `foldunits` wrote (cut from each box's `map_segment`) |
 | `maps` | required | Folder of `<segment>/map.npy` or `map.png` |
 | `--shift-rows` | `0.0` | Move every box down this many line pitches (`0.5`: the between-line control) |
 | `--out` | required | maplook.py crop file to write |
@@ -370,10 +440,10 @@ usage: maplook_train.py smoke [-h] --out OUT
 
 ## Inputs
 
-- **Placed boxes** JSON: `{"boxes": [{"id", "segment", "column", "line", "index", "letter", "box": [y0, y1, x0, x1], "line_pitch", "prev", "next"}]}`, pixels on the 38 um grid of the map. `letter`, `prev` and `next` are read only by `crops.py` (stored in the crop file, then blanked by `prep`), `score` and the oracle arm. For PHerc. 1667 the 449 boxes were placed from the published edition on 24 Oct 2026; that file is not in this repository yet.
-- **Maps**: `<segment>/map.npy` (float, ink high). For PHerc. 1667, the organizers' public 2.4 um `new_canon_autoresearch_recipe` ink maps of w018 (`20240304144031`) and w023 (`20240304161941`) from `https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc1667/segments/`, cut whole to the 38 um grid with `scripts/letters/eval_p1667_text.py` `cut_whole`.
+- **Placed boxes** JSON: `{"boxes": [{"id", "segment", "column", "line", "index", "letter", "box": [y0, y1, x0, x1], "line_pitch", "prev", "next"}]}`, pixels on the 38 um grid of the map. `letter`, `prev` and `next` are read only by `crops.py` (stored in the crop file, then blanked by `prep`), `score` and the oracle arm. For PHerc. 1667 the 449 boxes were placed from the published edition on 24 Oct 2026; that file is not in this repository yet. Public boxes in this format: [Public boxes for PHerc. 1667](#public-boxes-for-pherc-1667).
+- **Maps**: `<segment>/map.npy` (float, ink high). For PHerc. 1667, the organizers' public 2.4 um `new_canon_autoresearch_recipe` ink maps of w018 (`20240304144031`) and w023 (`20240304161941`) from `https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc1667/segments/`, cut whole to the 38 um grid with `scripts/letters/eval_p1667_text.py` `cut_whole`. The November test used their first version; the public boxes need the `-t2` version ([above](#public-boxes-for-pherc-1667)).
 - **Crop files** (`crops.py`, maplook.py `save_dev`): compressed `.npz` with `ids`, `scroll`, `unit`, `letter`, `shapes` and `buf` (gray uint8 crops, dark ink on light).
-- **Edition text** JSON for C3: `{"columns": {"COL": [{"line": N, "letters": "..."}]}}`, `?` for a lost letter. For PHerc. 1667, the transcription of arXiv 2606.29085v1; not in this repository yet.
+- **Edition text** JSON for C3: `{"columns": {"COL": [{"line": N, "letters": "..."}]}}`, `?` for a lost letter. For PHerc. 1667, the transcription of arXiv 2606.29085v1: `python scripts/letters/p1667_text.py PAPER.pdf text.json` builds it from the [version 1 PDF](https://arxiv.org/pdf/2606.29085v1), with the same letters on all 177 lines as the text the test used (30 Dec 2026). `pherc1667.py text` builds one from the edition file of pherc1667-letters, which follows version 2.
 - **O5**: the letterclass-v1 runs `cb128`, `cs128s0`, `cs128s1` (`python scripts/letters/reader_api.py fetch`, CC BY 4.0).
 - **Hell-Char**: the clone at commit aeef8466 (`hellchar.csv`, `cliplets/`).
 - **socratos-kn**: build it yourself, `python -m kit.socratoslm build GREEK_DIR work/letters/socratos-kn.npz --order 8`, where GREEK_DIR is the `greek/` folder of the Socratos release v2026.10.28. It is CC BY-SA 4.0 derived, so no model file is shipped. The model the test used (sha256 `0616a4f3935d42acd8b8feace0e77cbcabd1ed09ca79c9268b6967c9f2973fd6`, 32,776,742 training letters) also cut spans shared with local reference texts that are not in this repository, so a rebuild is close but not byte-identical (`kit/data/socratos-exclude.json`, `references`). Set `KIT_GREEKLM_DIR` to the folder that holds it.
@@ -411,6 +481,10 @@ usage: maplook_train.py smoke [-h] --out OUT
 | `shuffle runs on the synthetic rehearsal only; oracle on real boxes only as --ceiling` | A truth arm on real boxes without `--ceiling`, or shuffle on real boxes | Use `--ceiling`, or the synthetic rehearsal |
 | `VOID: round-0 read agrees AGREE with the reference read, under 0.98` | The loop's round 0 does not reproduce `--ref-read` | Check the weights, crops and torch versions |
 | `training NAME failed (CODE); see DIR/NAME.log` | A fine-tune exited non-zero | Read the log; the other fine-tunes were stopped |
+| `N letter(s) of column C have a box in both folds, so they would train the models that read them: keep one segment per column with --units` | `foldunits` on boxes where one column lies on two segments that fall in different folds | Name the units to keep with `--units` |
+| `column C line L: N letters but M states` | `text` on an edition file whose line has not one state per letter | Fix that line, or fetch the file again at the pinned commit |
+| `no box lies on UNIT` | A unit named with `--units` is not in the boxes file | Check the spelling: `<segment>-c<column>` |
+| `TypeError: list indices must be integers or slices, not str` from `score --text` | The edition file of pherc1667-letters was given as it is | Convert it first with `pherc1667.py text` |
 | `run A already holds a sham arm` | `merge` ran twice | Start from a clean run A copy |
 
 ## How it works
@@ -441,14 +515,16 @@ On 25 Nov 2026 the PHerc. 1667 run took 1,591 s (look, lm, oracle) and 1,030 s (
 
 ## Tests
 
-`python -m unittest tests.test_selflabel tests.test_sl1667 tests.test_maplook` covers the line decode, the open-start and sham models, folds, pick, paired scores, C3, fold units, the merge gate, score's VOID without the merge record, crops and `prep`'s blanking, and the map looks. They do not run a fine-tune or read with real weights.
+`python -m unittest tests.test_selflabel tests.test_sl1667 tests.test_maplook` covers the line decode, the open-start and sham models, folds, pick, paired scores, C3, fold units and their two refusals, the edition text converter, the merge gate, score's VOID without the merge record, crops and `prep`'s blanking, and the map looks. They do not run a fine-tune or read with real weights.
 
 ## History
 
+- 2026-12-30: public boxes for PHerc. 1667 ([issue 488](https://github.com/ChaseHendrick/Scrolls/issues/488)): `foldunits --units` and its refusal of a letter in both folds, `text`, and `crops.py` on the file `foldunits` writes.
 - 2026-11-29: public package of the loop, the PHerc. 1667 wrapper, crops and maplook scripts, on public main `2423b8d`.
 
 ## Related
 
 - [letterclass](letterclass.md): the O5 classifier the loop fine-tunes.
+- [pherc1667-letters](https://github.com/nerln/pherc1667-letters) by nerln: the public letter boxes of PHerc. 1667.
 - [greeklm](greeklm.md): loads `socratos-kn` by backend name.
 - [letters-training](letters-training.md): other letter benchmarks.

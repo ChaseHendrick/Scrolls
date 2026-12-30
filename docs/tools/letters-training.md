@@ -240,7 +240,7 @@ usage: p1667_text.py [-h] pdf out
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `pdf` | required | A local copy of arXiv 2606.29085 (v1) |
+| `pdf` | required | A local copy of arXiv 2606.29085, [version 1](https://arxiv.org/pdf/2606.29085v1); the plain arXiv link serves version 2 since 23 November 2026, which this script refuses |
 | `out` | required | The reference JSON to write, such as `work/p1667/text.json` (177 lines, 1,752 visible letters for the v1 PDF, per the guide) |
 
 ### `python scripts/letters/p1667_align.py`
@@ -486,6 +486,7 @@ Every text scored must be in the reader's alphabet `ΑΒΓΔΕΖΗΘΙΚΛΜΝΞ
 | `ModuleNotFoundError: No module named 'torch'` | `train_linenet.py` or `finetune_maps.py train` without torch | Install torch as the guide says |
 | `SHARDS: no shard .npz files; make the synthetic lines with scripts/letters/gen_dataset.py` | `finetune_maps.py` found no shards and `--p-map` is below 1 | Make shards first |
 | A message naming a character outside the alphabet, with the alphabet printed | A reference or training line holds a Latin look-alike, a `Σ`, a final `ς` or other text | Write the reader's 24 capitals, lunate `Ϲ` for every sigma |
+| `'Coll. 1-4 traces' is not in this PDF's text: this script reads version 1 of the paper, https://arxiv.org/pdf/2606.29085v1 (the plain arXiv link serves version 2 since 23 November 2026, laid out differently)` (`p1667_text.py`) | The PDF is version 2 of arXiv 2606.29085, or another paper | Fetch `https://arxiv.org/pdf/2606.29085v1` |
 | `REFS: no such file. Write the references first: docs/letter-reader.md, the References paragraph under the PHerc. 1667 tests, says how ({"agreed": {"w013-g000": "ΚΑΙ", ...}})` | `eval_p1667.py read` without a references file | Write the references as the guide says |
 | `GROUP: line center Y is outside its crop (N rows)` | A group's center does not fall in its crop | Rerun `p1667_groups.py` and `p1667_mapcrops.py` |
 | `the two results score different groups` | `eval_p1667.py compare` on results from different references or sources | Compare reads of the same groups |

@@ -88,6 +88,11 @@ def normalize(text, starts=False):
 
 
 def parse(layout_text):
+    for mark in (START, END):
+        if mark not in layout_text:
+            raise SystemExit(f"'{mark}' is not in this PDF's text: this script reads version 1 of the paper, "
+                             "https://arxiv.org/pdf/2606.29085v1 (the plain arXiv link serves version 2 since "
+                             "23 November 2026, laid out differently)")
     sec = layout_text[layout_text.index(START):layout_text.index(END)]
     cols, cur, in_app, problems = {}, None, False, []
     for raw in sec.split("\n")[1:]:

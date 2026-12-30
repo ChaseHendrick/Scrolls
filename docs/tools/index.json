@@ -14657,43 +14657,43 @@
     {
      "name": "Failure modes",
      "start_line": 477,
-     "end_line": 507,
+     "end_line": 508,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 508,
-     "end_line": 519,
+     "start_line": 509,
+     "end_line": 520,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 520,
-     "end_line": 525,
+     "start_line": 521,
+     "end_line": 526,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 526,
-     "end_line": 535,
+     "start_line": 527,
+     "end_line": 536,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 536,
-     "end_line": 543,
+     "start_line": 537,
+     "end_line": 544,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 544,
-     "end_line": 553,
+     "start_line": 545,
+     "end_line": 554,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 554,
-     "end_line": 561,
+     "start_line": 555,
+     "end_line": 562,
      "applicable": true
     }
    ]
@@ -22348,6 +22348,7 @@
     "python scripts/letters/selflabel/loop.py priors",
     "python scripts/letters/selflabel/loop.py synth",
     "python scripts/letters/selflabel/pherc1667.py foldunits",
+    "python scripts/letters/selflabel/pherc1667.py text",
     "python scripts/letters/selflabel/pherc1667.py merge",
     "python scripts/letters/selflabel/pherc1667.py score",
     "python scripts/letters/selflabel/crops.py",
@@ -22399,8 +22400,8 @@
     "text": "Not needed for CPU steps on public data. The loop rents a GPU (a Hugging Face Job); posting reads, numbers or weights follows the go-ahead rule (hard rule 8)"
    },
    "checked": {
-    "date": "2026-11-29",
-    "commit": "6b7c277"
+    "date": "2026-12-30",
+    "commit": "c1361e4"
    },
    "license": null,
    "fields": {
@@ -22408,16 +22409,16 @@
     "Status": "Experimental",
     "Kind": "script folder, kit module",
     "Area": "Letters and titles",
-    "Run": "`python scripts/letters/selflabel/loop.py prep`, `python scripts/letters/selflabel/loop.py loop`, `python scripts/letters/selflabel/loop.py score`, `python scripts/letters/selflabel/loop.py table`, `python scripts/letters/selflabel/loop.py priors`, `python scripts/letters/selflabel/loop.py synth`, `python scripts/letters/selflabel/pherc1667.py foldunits`, `python scripts/letters/selflabel/pherc1667.py merge`, `python scripts/letters/selflabel/pherc1667.py score`, `python scripts/letters/selflabel/crops.py`, `python scripts/letters/maplook.py read`, `python scripts/letters/maplook.py report`, `python scripts/letters/maplook_train.py train`, `python scripts/letters/maplook_train.py smoke`, `from kit import selflabel`",
+    "Run": "`python scripts/letters/selflabel/loop.py prep`, `python scripts/letters/selflabel/loop.py loop`, `python scripts/letters/selflabel/loop.py score`, `python scripts/letters/selflabel/loop.py table`, `python scripts/letters/selflabel/loop.py priors`, `python scripts/letters/selflabel/loop.py synth`, `python scripts/letters/selflabel/pherc1667.py foldunits`, `python scripts/letters/selflabel/pherc1667.py text`, `python scripts/letters/selflabel/pherc1667.py merge`, `python scripts/letters/selflabel/pherc1667.py score`, `python scripts/letters/selflabel/crops.py`, `python scripts/letters/maplook.py read`, `python scripts/letters/maplook.py report`, `python scripts/letters/maplook_train.py train`, `python scripts/letters/maplook_train.py smoke`, `from kit import selflabel`",
     "Code": "`kit/selflabel.py`, `scripts/letters/selflabel/loop.py`, `scripts/letters/selflabel/pherc1667.py`, `scripts/letters/selflabel/crops.py`, `scripts/letters/maplook.py`, `scripts/letters/maplook_train.py`, `scripts/letters/maplook_looks.py`",
     "Tests": "`tests/test_selflabel.py`, `tests/test_sl1667.py`, `tests/test_maplook.py`",
-    "Needs": "Python 3.10 or newer and numpy; torch, timm 1.0.30 and opencv-python-headless for reads and fine-tunes; tifffile and zarr to cut the maps (`eval_p1667_text.cut_whole`). Data you fetch: the letterclass-v1 weights (`python scripts/letters/reader_api.py fetch`, [letterclass](letterclass.md)), the Hell-Char clone at commit aeef8466, the Socratos data release v2026.10.28 `greek.zip` (Zenodo 23771348) to build `socratos-kn`, and for PHerc. 1667 the two public ink maps, plus the placed boxes and the edition text, which are not public yet (Inputs)",
+    "Needs": "Python 3.10 or newer and numpy; torch, timm 1.0.30 and opencv-python-headless for reads and fine-tunes; tifffile and zarr to cut the maps (`eval_p1667_text.cut_whole`). Data you fetch: the letterclass-v1 weights (`python scripts/letters/reader_api.py fetch`, [letterclass](letterclass.md)), the Hell-Char clone at commit aeef8466, the Socratos data release v2026.10.28 `greek.zip` (Zenodo 23771348) to build `socratos-kn`, and for PHerc. 1667 the two public ink maps, the edition text (from the paper) and placed boxes. Our own 449 boxes are not public yet; [pherc1667-letters](https://github.com/nerln/pherc1667-letters) by nerln is a public stand-in ([below](#public-boxes-for-pherc-1667))",
     "Runs on": "A GPU for the loop: the PHerc. 1667 run took 1,591 s (look, lm and oracle arms) and 1,030 s (sham arm) as two parallel Hugging Face Jobs on RTX Pro 6000 GPUs (25 Nov 2026, the run's logs). `prep`, `foldunits`, `crops`, `merge` and `score` run on any CPU in seconds (the synthetic Quick start took under 2 s on an M5 Pro, 29 Nov 2026)",
     "Network": "None. Every input is a local file you fetched",
-    "Writes": "`prep`: `RUN/lines.json`, `folds.json`, `prep.json`, `unlab.npz`, `unlab-between.npz`. `loop`: `RUN/state.json`, `RUN/r0/`, `RUN/ARM/rN/` (reads, decodes, pseudo-label crop files, run configs and train logs; weights are deleted after each read). `score`, `table`, `priors`: the `--out` JSON. `foldunits`, `crops`: the `--out` file. `merge`: copies `RUN_B/sham` into `RUN_A` and writes `RUN_A/r0/jobs-agree.json`. `maplook_train.py train`: `OUT/model.pt`, `config.json`, `train.json`",
+    "Writes": "`prep`: `RUN/lines.json`, `folds.json`, `prep.json`, `unlab.npz`, `unlab-between.npz`. `loop`: `RUN/state.json`, `RUN/r0/`, `RUN/ARM/rN/` (reads, decodes, pseudo-label crop files, run configs and train logs; weights are deleted after each read). `score`, `table`, `priors`: the `--out` JSON. `foldunits`, `text`, `crops`: the `--out` file. `merge`: copies `RUN_B/sham` into `RUN_A` and writes `RUN_A/r0/jobs-agree.json`. `maplook_train.py train`: `OUT/model.pt`, `config.json`, `train.json`",
     "Go-ahead": "Not needed for CPU steps on public data. The loop rents a GPU (a Hugging Face Job); posting reads, numbers or weights follows the go-ahead rule (hard rule 8)",
     "Released": "Public on `main` since 2026-11-29 (`selflabel-v1`), in the Scrolls kit entry of the README's \"Released tools\" section ([`releases.json`](../releases.json))",
-    "Checked": "2026-11-29 against commit `6b7c277`"
+    "Checked": "2026-12-30 against commit `c1361e4`"
    },
    "page": "docs/tools/selflabel.md",
    "sections": [
@@ -22442,73 +22443,79 @@
     {
      "name": "Checks and controls",
      "start_line": 88,
-     "end_line": 121,
+     "end_line": 122,
+     "applicable": true
+    },
+    {
+     "name": "Public boxes for PHerc. 1667",
+     "start_line": 123,
+     "end_line": 179,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 122,
-     "end_line": 347,
+     "start_line": 180,
+     "end_line": 417,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 348,
-     "end_line": 370,
+     "start_line": 418,
+     "end_line": 440,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 371,
-     "end_line": 380,
+     "start_line": 441,
+     "end_line": 450,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 381,
-     "end_line": 402,
+     "start_line": 451,
+     "end_line": 472,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 403,
-     "end_line": 415,
+     "start_line": 473,
+     "end_line": 489,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 416,
-     "end_line": 427,
+     "start_line": 490,
+     "end_line": 501,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 428,
-     "end_line": 431,
+     "start_line": 502,
+     "end_line": 505,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 432,
-     "end_line": 441,
+     "start_line": 506,
+     "end_line": 515,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 442,
-     "end_line": 445,
+     "start_line": 516,
+     "end_line": 519,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 446,
-     "end_line": 449,
+     "start_line": 520,
+     "end_line": 524,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 450,
-     "end_line": 454,
+     "start_line": 525,
+     "end_line": 530,
      "applicable": true
     }
    ]
