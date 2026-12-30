@@ -62,14 +62,6 @@ What works today:
 
   No real ink reader has been shown to see this ink. An ink score on these volumes is model output on synthetic data, never a reading, and this layer model is not claimed to look like real ink in real CT.
 
-![Synthetic demo: a ScrollSim v2 slice of about 21 windings, gray CT on the left and the same slice tinted by exact winding number on the right](../assets/scrollsim2/scrollsim2-slice.png)
-
-*Synthetic demo: one slice of a 96 x 640 x 640 ScrollSim v2 scroll and its exact winding labels. No scan data.*
-
-![Synthetic demo: one seed three ways, a round spiral, the same spiral with contact zones, and the roll crushed and bent](../assets/scrollsim2/scrollsim2-stages.png)
-
-*Synthetic demo: the same seed without contacts, with contact zones (`contact_share` 0.45), and crushed and bent (`squash` 0.5, `warp` 5). The color step on the right of each spiral is where winding numbers go up by one, across the half-plane on the +x side of the center line. No scan data.*
-
 ![Synthetic demo: the whole sheet's center surface in 3D with one quarter cut away, colored by winding number](../assets/scrollsim2/scrollsim2-surface.png)
 
 *Synthetic demo: the center surface `make --surfaces` writes as tifxyz, colored by its exact winding number. No scan data.*
@@ -77,10 +69,6 @@ What works today:
 ![Synthetic demo: the same center surface swinging from side to side, one quarter cut away to show the windings inside](../assets/scrollsim2/scrollsim2-orbit.gif)
 
 *Synthetic demo: the same surface swung 50 degrees each way about the view above. No scan data.*
-
-![Synthetic demo: a pass through z, CT beside its winding labels](../assets/scrollsim2/scrollsim2-zscroll.gif)
-
-*Synthetic demo: a pass through z of the same scroll. No scan data.*
 
 ![Synthetic demo: a slice with a box drawn on it, then the box zoomed as CT, winding labels and contact truth, where pressed windings show no gap in the CT](../assets/scrollsim2/scrollsim2-pressed.png)
 
@@ -93,18 +81,6 @@ What works today:
 ![Synthetic demo: a crop of one slice four ways, CT, contact truth, the arc length u and the offset w across the sheet](../assets/scrollsim2/scrollsim2-truth.png)
 
 *Synthetic demo: the extra truth layers of `make --truth contact,uvw` on a crop of the middle slice: contact (apart or pressed), u (arc length from the sheet's inner end) and w (signed offset from the winding's center surface, recto side positive). The third, v, is the rolled height. No scan data.*
-
-![Synthetic demo: one crop three ways, plain, with synchrotron settings and with lab settings, beside a chart of each version's noise power spectrum](../assets/scrollsim2/scrollsim2-scan.png)
-
-*Synthetic demo: one crop of the same scroll with no scan model, `--scan synchrotron` and `--scan lab`, and each one's noise power spectrum measured in air by `measure_nps`. The presets are a starting point, not a calibration. No scan data.*
-
-![Synthetic demo: one crop eight ways, the plain sheet, then waviness, glued joins, gap debris, cracks, bubbles and ply density variation each alone, and all of them together](../assets/scrollsim2/scrollsim2-physics.png)
-
-*Synthetic demo: the sheet physics on one 96 x 96 voxel crop, each effect alone and all together. The settings are exaggerated so each effect shows at this zoom; they are demo values, not measurements of real papyrus (the exact values are in the picture's sidecar). No scan data.*
-
-![Synthetic demo: the same crop as sheet physics effects are switched on one at a time](../assets/scrollsim2/scrollsim2-physics-steps.gif)
-
-*Synthetic demo: the same crop as the effects are added one at a time. No scan data.*
 
 ![Synthetic demo: a flattened stretch of the sheet's inked face four ways, the ink truth of random Greek capitals, the CT with ink, the CT of the noink twin, and their difference](../assets/scrollsim2/scrollsim2-ink.png)
 
@@ -378,11 +354,7 @@ sim-vc3d/
 
 The level arrays are links into `sim`, so keep `sim` beside it or pass `--copy` for a standalone folder. `--voxel-um` (default 8) sets the voxel size VC3D uses for its scale bar and areas: the volume is synthetic and has no voxel size of its own.
 
-In VC3D, open `sim-vc3d/scrollsim2.volpkg.json` (File, open a project). The CT and the label volume appear as two volumes, and the two surfaces as segments. Here VC3D was driven through its agent bridge rather than by hand, with the same calls the File menu and the segment list make (`volume.open`, `segments.attach`, `segments.activate`). It loaded both volumes, attached both segments and drew the center surface on every winding:
-
-![Synthetic demo: VC3D with a ScrollSim v2 scroll open, the center surface traced in orange on every winding](../assets/scrollsim2/scrollsim2-vc3d.png)
-
-*Synthetic demo: a ScrollSim v2 scroll (96 x 640 x 640) exported with `kit.scrollsim2 vc3d` and opened in VC3D. No scan data.*
+In VC3D, open `sim-vc3d/scrollsim2.volpkg.json` (File, open a project). The CT and the label volume appear as two volumes, and the two surfaces as segments. Here VC3D was driven through its agent bridge rather than by hand, with the same calls the File menu and the segment list make (`volume.open`, `segments.attach`, `segments.activate`). It loaded both volumes, attached both segments and drew the center surface on every winding.
 
 VC3D's command-line tools read the same folder. Rendering the label volume along the center surface with VC3D's own renderer, then comparing with the surface's `winding.npy`, checks that VC3D reads the volumes, the surface and their axis order the way they were written:
 
