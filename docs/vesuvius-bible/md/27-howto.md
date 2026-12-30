@@ -146,7 +146,7 @@ uvx --from huggingface_hub hf download scrollprize/ink_9um \
    - Look for reasons to doubt the result. The winners on PHerc. 358 ran three models, none of them trained on that scroll, and also fed them the CT layers in reverse order: the lines of text then disappeared [VC-PHerc358].
 5. Before you trust a result, follow the prize rules on false-positive mitigation, which hold for any search: "The larger your model's window size, the easier it is for it to invent plausible letterforms instead of recovering real ink", and do not let training and prediction regions overlap [VC-Prizes]. Do not post new text or the code that revealed it: that needs the written approval of the challenge, with or without a prize [VC-FAQ].
 
-Six First Letters Prizes were announced between 8 October and 17 December 2026 ([Chapter 13](13-2026.md#ch-2026)). Each of these winners published code, so the six can be followed as worked examples of this recipe:
+Six First Letters Prizes were announced between 8 October and 17 December 2026 ([Chapter 13](13-2026.md#ch-2026)). Each of these winners published code, so the six can be followed as worked examples of this recipe. The last four prizes were announced on 28 December, and that post links the code of each winner [VC-SantaLetters]:
 
 | Scroll | Ink models used | Code | Source |
 |---|---|---|---|

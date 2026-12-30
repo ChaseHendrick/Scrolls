@@ -41,7 +41,7 @@ Terms are defined as used in this book. The chapter in brackets gives the fuller
 | Epicureanism | The philosophy of Epicurus, which most Herculaneum texts discuss ([2](02-villa.md#ch-villa)). |
 | ESRF | European Synchrotron Radiation Facility, Grenoble ([8](08-scans.md#ch-scans)). |
 | fiber (fibre) | A strand of the papyrus plant visible in CT; fibers run horizontally on the recto ([4](04-papyrus.md#ch-papyrus), [18](18-tracing.md#ch-tracing)). |
-| First Letters prize | A prize for being the first to show letters in a given scroll; the 2026 rules asked for ten letters within 4 cm² and paid $50,000 per scroll [VC-Prizes]; closed on 24 December 2026 [VC-FirstLettersClosed] ([13](13-2026.md#ch-2026)). |
+| First Letters prize | A prize for being the first to show letters in a given scroll; the 2026 rules asked for ten letters within 4 cm² and paid $50,000 per scroll [VC-Prizes]; closed on 24 December 2026 [VC-FirstLettersClosed]; all ten prizes are awarded [VC-SantaLetters] ([13](13-2026.md#ch-2026)). |
 | flatboi | A community flattening tool based on SLIM ([20](20-flatten.md#ch-flatten)). |
 | flattening | Mapping a traced 3D surface onto a plane with low distortion ([20](20-flatten.md#ch-flatten)). |
 | fragment | A detached piece of papyrus, often with visible ink, used for ground truth ([15](15-inventory.md#ch-inventory)). |

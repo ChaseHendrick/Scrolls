@@ -97,8 +97,12 @@ First Letters winners since October 2026, each for 10 letters in a scroll where 
 | PHerc. 846A | Jeff Chen and David Chen, son and father | 24 November 2026 [VC-PHerc846] |
 | PHerc. 846B | Brian Koenders | 24 November 2026 [VC-PHerc846] |
 | PHerc. 358 | The Greek Library Team: Jules Deret, Thibault Wagret and Luc Pommeret | 17 December 2026 [VC-PHerc358] |
+| PHerc. 125 | Urim and Thummim: Seth Andrew Stewart and family | 28 December 2026 [VC-SantaLetters] |
+| PHerc. 257 | Priyank Aranke | 28 December 2026 [VC-SantaLetters] |
+| PHerc. 1218 | Priyank Aranke | 28 December 2026 [VC-SantaLetters] |
+| PHerc. 1545 | The Garden Variety: Otto Watson-Brown, Liam Warner and Nicola Bodill | 28 December 2026 [VC-SantaLetters] |
 
-The First Letters Prize closed on 24 December 2026. The table holds the winners named so far; the last ones have not been named yet [VC-FirstLettersClosed].
+The First Letters Prize closed on 24 December 2026 [VC-FirstLettersClosed]. The table holds all ten prizes.
 
 Two of these prizes went to teams that joined technical skill with knowledge of Greek. Nicola Bodill had drawn ink labels by hand for years, and two of the three members of the Greek Library Team teach ancient languages [VC-PHerc306B] [VC-PHerc358]. The newsletters also thank the contestants who came close.
 

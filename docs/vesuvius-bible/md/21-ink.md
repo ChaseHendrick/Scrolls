@@ -88,7 +88,7 @@ Community work in 2026 benchmarked "all 14 released 9 µm ink checkpoints" and r
 
 ### What the autumn of 2026 added
 
-Between 8 October and 17 December 2026 the team announced six First Letters prizes [VC-Winners]. The announcements name the ink models behind each winning image. The readings themselves are the work of the papyrology team.
+Between 8 October and 17 December 2026 the team announced six First Letters prizes [VC-Winners]. The announcements name the ink models behind each winning image. The readings themselves are the work of the papyrology team. The last four prizes followed on 28 December and are not in the table: by the winners' accounts, PHerc. 125 used a Studio model and reader-v3, PHerc. 257 and 1218 used Studio models, and PHerc. 1545 used Studio and reader-v3 [VC-SantaLetters].
 
 | Scroll (announced) | Ink models | Trained on the same scroll? |
 |---|---|---|

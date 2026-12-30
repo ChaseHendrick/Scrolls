@@ -18,7 +18,7 @@
 | Older Diamond volumes | data.aws.ash2txt.org | the seven volumes under the EduceLab Data License, which are not copied to the open data bucket; the catalog gives each address, and the folders cannot be browsed | [VC-Catalog] [VC-CatalogSchema] |
 | Legacy data server | dl.ash2txt.org | older volpkg data (Scrolls 1 to 5, Fragments 1 to 6), the spiral-fit inputs, and community uploads | [VC-Catalog] [VC-Datasets] [VC-CommunityProjects] |
 | Discord | the challenge's server | community, announcements, support | [VC-Data] |
-| Substack | scrollprize.substack.com | newsletter (73 posts to 17 December 2026 were consulted for this book) | [VC-Substack] |
+| Substack | scrollprize.substack.com | newsletter (74 posts to 28 December 2026 were consulted for this book) | [VC-Substack] |
 
 ## The villa monorepo
 

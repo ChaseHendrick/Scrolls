@@ -45,3 +45,4 @@ This is an independent compilation. Chase Hendrick, the owner of the repository 
 | 7 November 2026 | Chapter 8 (16-bit reconstructions on the ESRF portal) |
 | 23 December 2026 | facts that can change checked again against their sources; results and prizes from mid-October to December 2026 added; Chapters 26 (open problems) and 30 (FAQ) rewritten |
 | 24 December 2026 | the First Letters Prize is closed (Chapters 13, 14, 15, 26, 27 and 30, and wherever its terms are named); 19 new volumes in the open data (Chapters 8, 15, 23 and 25, Appendix C); a correction, three checks and a converter from the Scrolls project (Chapters 17, 21 and 26) |
+| 30 December 2026 | all ten First Letters Prizes are awarded; the last four winners were named on 28 December (Chapters 2, 6, 7, 9, 13 to 16, 18, 21, 22, 24, 26, 27, 29 and 30, Appendices A, B, E and G). The counts and charts of Chapters 14 and 25 stay as read on 23 December |

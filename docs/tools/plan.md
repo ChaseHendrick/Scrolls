@@ -22,7 +22,7 @@
 
 ## What it does
 
-The organizers' ink detection tutorial ([scrollprize.org/tutorial5](https://scrollprize.org/tutorial5)) shows how to render a traced papyrus surface into a surface volume (a stack of images at depths above and below the surface) and run villa's ink model on it. `kit plan SCROLL` prints that workflow as a commented shell script, filled in for one scroll on the First Letters list of the prize snapshot: the scroll's volume id, its zarr path in the open-data bucket and its voxel size come from `kit/data/prizes-2026-12-25.json` ([prizes](prizes.md)). The organizers announced on 24 December 2026 that the First Letters Prize is over. The snapshot keeps the last list, so the plan still prints for those 16 scrolls; its second line says the prize is closed, and the next whether the 2027 Grand Prize lists the scan. It prints and never runs anything. The commands were copied from the tutorial at villa commit `e0bbb8b`, checked 2026-10-06; paths and flags change upstream, so the tutorial wins when a printed command fails.
+The organizers' ink detection tutorial ([scrollprize.org/tutorial5](https://scrollprize.org/tutorial5)) shows how to render a traced papyrus surface into a surface volume (a stack of images at depths above and below the surface) and run villa's ink model on it. `kit plan SCROLL` prints that workflow as a commented shell script, filled in for one scroll on the First Letters list of the prize snapshot: the scroll's volume id, its zarr path in the open-data bucket and its voxel size come from `kit/data/prizes-2026-12-30.json` ([prizes](prizes.md)). The organizers announced on 24 December 2026 that the First Letters Prize is over. The snapshot keeps the last list, so the plan still prints for those 16 scrolls; its second line says the prize is closed, and the next whether the 2027 Grand Prize lists the scan. It prints and never runs anything. The commands were copied from the tutorial at villa commit `e0bbb8b`, checked 2026-10-06; paths and flags change upstream, so the tutorial wins when a printed command fails.
 
 The plan, in order:
 
@@ -163,7 +163,7 @@ chain = plan.spiral_chain("PHerc0826")               # the --spiral chain as one
 | Input | Format | Notes |
 | --- | --- | --- |
 | `scroll` | A scroll name | Matched after `normalize_scroll`: upper case, spaces and dots removed, digits zero-padded to 4 |
-| The prize snapshot | `kit/data/prizes-2026-12-25.json` through `prizes.load()` | Gives the First Letters list, each scroll's `volume`, `zarr` and `voxel_um`, the `awarded` list, whether the prize is `closed`, and the `submit` form URL to name: the Grand Prize's when First Letters is closed and the Grand Prize lists the scan |
+| The prize snapshot | `kit/data/prizes-2026-12-30.json` through `prizes.load()` | Gives the First Letters list, each scroll's `volume`, `zarr` and `voxel_um`, the `awarded` list, whether the prize is `closed`, and the `submit` form URL to name: the Grand Prize's when First Letters is closed and the Grand Prize lists the scan |
 | `kit/data/spiral-inputs-2026-10-24.json` | JSON | For `--spiral`: per eligible scan the volume, its slice count and the two catalog properties from the open data's `metadata.json`, and its lasagna source (`bucket` prefix or Hugging Face `dataset`), all read 24 Oct 2026; every store's level 2 is a 4x downsample by its own `.zattrs` |
 | `kit cost` numbers | Floats | Hours and USD per hour; no unit conversion, no currency other than USD |
 

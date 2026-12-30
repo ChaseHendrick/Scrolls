@@ -20,7 +20,7 @@ class PrizeSnapshotTest(unittest.TestCase):
         self.snap = prizes.load()
 
     def test_snapshot_matches_prize_page_totals(self):
-        self.assertEqual(self.snap["checked"], "2026-12-25")
+        self.assertEqual(self.snap["checked"], "2026-12-30")
         grand = prizes.find(self.snap, "grand-prize-2027")
         self.assertEqual(grand["total_usd"], 1_000_000)
         self.assertEqual(grand["tiers_usd"], {"1st": 800_000, "2nd": 100_000, "3rd": 50_000, "4th": 50_000})
@@ -30,7 +30,7 @@ class PrizeSnapshotTest(unittest.TestCase):
         self.assertEqual(letters["per_scroll_usd"], 50_000)
         self.assertEqual(letters["max_scrolls"], 4)
         self.assertEqual(letters["total_usd"], 200_000)
-        self.assertEqual(letters["awarded_count"], 6)
+        self.assertEqual(letters["awarded_count"], 10)
         self.assertEqual(len(letters["awarded"]), letters["awarded_count"])
         self.assertEqual(letters["per_scroll_usd"] * letters["max_scrolls"], letters["total_usd"])
         self.assertEqual(letters["awarded"][0]["scroll"], "PHerc0343")
@@ -42,8 +42,10 @@ class PrizeSnapshotTest(unittest.TestCase):
         self.assertEqual(letters["awarded"][1]["date"], "2026-11-02")
         self.assertEqual(letters["awarded"][1]["usd"], 50_000)
         self.assertEqual([(a["scroll"], a["date"]) for a in letters["awarded"][2:]],
-                         [("PHerc0211", "2026-11-17"), ("PHerc0846A", "2026-11-24"), ("PHerc0846B", "2026-11-24"),
-                          ("PHerc0358", "2026-12-17")])
+                         [("PHerc0211", "2026-11-15"), ("PHerc0846A", "2026-11-24"), ("PHerc0846B", "2026-11-24"),
+                          ("PHerc0358", "2026-12-17"), ("PHerc0125", "2026-12-28"), ("PHerc0257", "2026-12-28"),
+                          ("PHerc1218", "2026-12-28"), ("PHerc1545", "2026-12-28")])
+        self.assertEqual({a["usd"] for a in letters["awarded"]}, {50_000})
         self.assertEqual(letters["awarded"][2]["winner"], "Priyank Aranke")
         ink = prizes.find(self.snap, "ink-3d-2027")
         self.assertEqual(ink["total_usd"], 150_000)
@@ -75,6 +77,9 @@ class PrizeSnapshotTest(unittest.TestCase):
         for scroll in ("PHerc0343", "PHerc0306B", "PHerc0211", "PHerc0846A", "PHerc0846B", "PHerc0358"):
             self.assertNotIn(scroll, [entry["scroll"] for entry in letters])
             self.assertIsNone(prizes.eligible_volume(self.snap, scroll))
+        # The last four were awarded after the prize closed, so the last list still holds them.
+        for scroll in ("PHerc0125", "PHerc0257", "PHerc1218", "PHerc1545"):
+            self.assertIn(scroll, [entry["scroll"] for entry in letters])
 
     def test_december_22_snapshot_is_kept_and_only_the_closing_differs(self):
         old = prizes.load(prizes.DATA_DIR / "prizes-2026-12-22.json")
@@ -88,7 +93,8 @@ class PrizeSnapshotTest(unittest.TestCase):
             self.assertEqual(changed, expected, before["id"])
 
     def test_december_25_snapshot_adds_second_volumes_and_takes_first_letters_off_the_page(self):
-        old, new = prizes.load(prizes.DATA_DIR / "prizes-2026-12-24.json"), copy.deepcopy(self.snap)
+        old, new = (prizes.load(prizes.DATA_DIR / f"prizes-2026-12-{day}.json") for day in (24, 25))
+        self.assertEqual(new["checked"], "2026-12-25")
         second = [e.pop("other_volumes") for e in prizes.find(new, "grand-prize-2027")["eligible"] if "other_volumes" in e]
         self.assertEqual(len(second), 10)
         self.assertEqual(len({v for ids in second for v in ids}), 10)
@@ -105,6 +111,35 @@ class PrizeSnapshotTest(unittest.TestCase):
         self.assertEqual(new["prizes"], old["prizes"])           # nothing else differs
         self.assertIn("With a second volume on the page (10): PHerc0125,", prizes.format_table(self.snap, date(2026, 12, 26)))
         self.assertEqual(prizes.eligible_volume(self.snap, "PHerc0125", "grand-prize-2027"), "20250821151825")
+
+    def test_december_30_snapshot_adds_only_the_last_four_first_letters_awards(self):
+        old, new = prizes.load(prizes.DATA_DIR / "prizes-2026-12-25.json"), copy.deepcopy(self.snap)
+        self.assertEqual(new["checked"], "2026-12-30")
+        before, after = (prizes.find(s, "first-letters-2027") for s in (old, new))
+        last = after["awarded"][len(before["awarded"]):]
+        self.assertEqual({a["scroll"]: a["winner"] for a in last},
+                         {"PHerc0125": "Urim and Thummim (Seth Andrew Stewart and family)",
+                          "PHerc0257": "Priyank Aranke", "PHerc1218": "Priyank Aranke",
+                          "PHerc1545": "The Garden Variety (Otto Watson-Brown, Liam Warner and Nicola Bodill)"})
+        for award in last:
+            self.assertEqual(award["volume"], prizes.eligible_volume(old, award["scroll"]))
+            self.assertIn("https://scrollprize.substack.com/p/santa-brought-letters-first-letters", award["sources"])
+        after["awarded"], after["awarded_count"] = after["awarded"][:-4], after["awarded_count"] - 4
+        # PHerc0211 now has the date of its post; the older files have the day the organizers' website changed.
+        moved = [(b["scroll"], b["date"], a["date"]) for b, a in zip(before["awarded"], after["awarded"]) if b != a]
+        self.assertEqual(moved, [("PHerc0211", "2026-11-17", "2026-11-15")])
+        after["awarded"] = before["awarded"]
+        self.assertEqual({k for k in after["closed"] if after["closed"][k] != before["closed"].get(k)},
+                         {"awards", "awards_source", "page"})
+        after["closed"] = before["closed"]
+        prizes.find(new, "progress-prizes")["deadline_note"] = prizes.find(old, "progress-prizes")["deadline_note"]
+        self.assertEqual(new["prizes"], old["prizes"])           # nothing else differs
+
+        # The table says that all ten are awarded and names them; from the 25 December file it says neither.
+        text, earlier = (prizes.format_table(s, date(2026, 12, 30)) for s in (self.snap, old))
+        self.assertIn("    All ten First Letters prizes are awarded;", text)
+        self.assertIn("    Awarded (10): PHerc0343, PHerc0306B, ", text)
+        self.assertNotIn("Awarded (", earlier)
 
     def test_first_letters_is_printed_as_closed_and_the_open_prizes_are_not(self):
         letters = prizes.find(self.snap, "first-letters-2027")
@@ -382,11 +417,15 @@ class SpiralChainTest(unittest.TestCase):
         from kit import prizes
         letters = prizes.find(prizes.load(), "first-letters-2027")
         inputs = plan.spiral_inputs()
-        # The 24 Oct inputs file follows the 11 Oct snapshot; scrolls awarded since then stay in it and are refused.
+        # The 24 Oct inputs file follows the 11 Oct snapshot; scrolls awarded while the prize was open stay in it and are
+        # refused. The last four were awarded after it closed, so its last list, and the plan, still hold them.
         awarded = {a["scroll"] for a in letters["awarded"]}
-        self.assertEqual(set(inputs["scans"]) - awarded, {e["scroll"] for e in letters["eligible"]})
-        self.assertEqual(set(inputs["scans"]) & awarded,
+        listed = {e["scroll"] for e in letters["eligible"]}
+        self.assertEqual(set(inputs["scans"]) - listed,
                          {"PHerc0306B", "PHerc0211", "PHerc0846A", "PHerc0846B", "PHerc0358"})
+        self.assertLessEqual(set(inputs["scans"]) - listed, awarded)
+        self.assertEqual(listed - set(inputs["scans"]), set())
+        self.assertEqual(listed & awarded, {"PHerc0125", "PHerc0257", "PHerc1218", "PHerc1545"})
         for e in letters["eligible"]:
             row = inputs["scans"][e["scroll"]]
             self.assertEqual(row["volume"], e["volume"])
@@ -417,7 +456,7 @@ class SpiralChainTest(unittest.TestCase):
     def test_hf_scan_reads_the_public_dataset(self):
         # PHerc0846B left First Letters on 24 Nov 2026; the 11 Nov snapshot still lists it, so its chain can be checked.
         text = plan.spiral_chain("PHerc0846B", snapshot=prizes.load(prizes.DATA_DIR / "prizes-2026-11-11.json"))
-        with self.assertRaisesRegex(ValueError, "not First Letters eligible in the 2026-12-25 snapshot"):
+        with self.assertRaisesRegex(ValueError, "not First Letters eligible in the 2026-12-30 snapshot"):
             plan.spiral_chain("PHerc0846B")
         self.assertIn("hf download SharpMeow/pherc0846b-lasagna --repo-type dataset", text)
         self.assertIn("tar -xf PHerc0846B-lasagna-pyramid-fix.tar", text)

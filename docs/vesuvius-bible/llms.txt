@@ -40,8 +40,8 @@ Conventions: citations are [Key] entries in the bibliography (chapter 30 and par
 - [Open Problems](md/26-open-problems.md): This chapter lists 14 open problems as they stood on 24 December 2026, each with a test that would show it is solved. Parts of several closed scrolls have been read on a computer.
 - [How-Tos](md/27-howto.md): Step-by-step recipes adapted from the official tutorials, checked against the live pages and the `villa` code on 23 December 2026: getting the code, viewing a scroll and growing a segment ...
 - [Data, Licenses and Responsible Practice](md/28-ethics.md): Challenge data is released under CC BY-NC 4.0 unless noted, and the legacy EduceLab-Scrolls scans are copyrighted by EduceLab and the University of Kentucky.
-- [Timeline](md/29-timeline.md): A single chronology from the eruption to the 2027 prize deadline, compiled from the chapters of this book and brought up to 24 December 2026.
-- [Frequently Asked Questions](md/30-faq.md): Almost 2,000 years ago, a volcano turned a library into charcoal. Today people read parts of it without opening the scrolls. Here are short answers for new readers, checked on 23 December 2026; the prizes were checked again on 24 December.
+- [Timeline](md/29-timeline.md): A single chronology from the eruption to the 2027 prize deadline, compiled from the chapters of this book and brought up to 24 December 2026, with the First Letters awards of 28 December.
+- [Frequently Asked Questions](md/30-faq.md): Almost 2,000 years ago, a volcano turned a library into charcoal. Today people read parts of it without opening the scrolls. Here are short answers for new readers, checked on 23 December 2026; the prizes were checked again on 30 December.
 - [Appendix A. Glossary](md/31-appendix-a-glossary.md): 
 - [Appendix B. Prize Ledger](md/32-appendix-b-ledger.md): 
 - [Appendix C. Scans and Volumes](md/33-appendix-c-scans.md): 

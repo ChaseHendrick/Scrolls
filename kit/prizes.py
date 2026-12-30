@@ -11,7 +11,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 DATA_DIR = Path(__file__).parent / "data"
-SNAPSHOT = DATA_DIR / "prizes-2026-12-25.json"
+SNAPSHOT = DATA_DIR / "prizes-2026-12-30.json"
 DATA_BROWSER = "https://scrollprize.org/data_browser/"
 
 
@@ -100,6 +100,9 @@ def format_table(snapshot, today=None):
         if shut:
             rows.append(f"{prize['title']:<24} {'closed':>14}  {shut['date']}  takes no more entries")
             rows.append(f"    {closed_note(prize)}")
+            if shut.get("awards"):
+                won = [a["scroll"] for a in prize["awarded"]]
+                rows += [f"    {shut['awards']}", f"    Awarded ({len(won)}): {', '.join(won)}"]
             names = ", ".join(e["scroll"] for e in prize["eligible"])
             rows += [f"    Last eligible list ({len(prize['eligible'])}), kept for the public media rule: {names}", ""]
             continue

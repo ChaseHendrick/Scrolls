@@ -2,7 +2,7 @@
 
 # Appendix E. Newsletter Index {#app-substack}
 
-All 73 posts of the Vesuvius Challenge newsletter on Substack up to 24 December 2026, with the citation key where one is used. The dates are UTC, and in two titles (20 October 2023 and 21 December 2025) a long dash is written as a comma. The first edition of this book (15 October 2026) listed 68; five more followed between 2 November and 17 December. Archive: <https://scrollprize.substack.com/archive> [VC-Substack].
+All 74 posts of the Vesuvius Challenge newsletter on Substack up to 30 December 2026, with the citation key where one is used. The dates are UTC, and in two titles (20 October 2023 and 21 December 2025) a long dash is written as a comma. The first edition of this book (15 October 2026) listed 68; six more followed between 2 November and 28 December. Archive: <https://scrollprize.substack.com/archive> [VC-Substack].
 
 | Date | Title | Key |
 |---|---|---|
@@ -79,3 +79,4 @@ All 73 posts of the Vesuvius Challenge newsletter on Substack up to 24 December 
 | 2026-11-24 | [Both halves of PHerc. 846 give up their first letters](https://scrollprize.substack.com/p/both-halves-of-pherc-846-give-up) | VC-PHerc846 |
 | 2026-12-06 | [Ink in 3D: a $150K prize for the holiday season](https://scrollprize.substack.com/p/ink-in-3d-a-150k-prize-for-the-holiday) | VC-Ink3DPrize |
 | 2026-12-17 | [First letters discovered in PHerc. 358](https://scrollprize.substack.com/p/first-letters-discovered-in-pherc) | VC-PHerc358 |
+| 2026-12-28 | [Santa Brought Letters: First Letters Prizes for PHerc. 125, 257, 1218 and 1545](https://scrollprize.substack.com/p/santa-brought-letters-first-letters) | VC-SantaLetters |

@@ -2,10 +2,10 @@
 
 # Timeline {#ch-timeline}
 
-> **Chapter summary.** A single chronology from the eruption to the 2027 prize deadline, compiled from the chapters of this book and brought up to 24 December 2026. Each row cites its source; the machine-readable version is data/timeline.csv. Dates of Substack-announced events are the dates of the announcing post unless the chapter gives another date.
+> **Chapter summary.** A single chronology from the eruption to the 2027 prize deadline, compiled from the chapters of this book and brought up to 24 December 2026, with the First Letters awards of 28 December. Each row cites its source; the machine-readable version is data/timeline.csv. Dates of Substack-announced events are the dates of the announcing post unless the chapter gives another date.
 
 ![Timeline chart of challenge-era events from March 2023 to June 2027, color coded by category: challenge milestones, data releases and scans.](../figures/charts/timeline.svg)
-*Figure 29.1. Challenge-era milestones, 2023 to 2027, redrawn 23 December 2026. The last label was corrected on 24 December; the two events of 23 and 24 December are not drawn. Chart by the editors. Data: data/timeline.csv. License: CC BY 4.0 (this book).*
+*Figure 29.1. Challenge-era milestones, 2023 to 2027, redrawn 23 December 2026. The last label was corrected on 24 December; the events of 23, 24 and 28 December are not drawn. Chart by the editors. Data: data/timeline.csv. License: CC BY 4.0 (this book).*
 
 
 ## Antiquity
@@ -84,7 +84,8 @@
 | 17 Dec 2026 | First Letters prize for PHerc. 358 | [VC-PHerc358] |
 | 20 Dec 2026 | Raw X-ray projections of more than 30 scans added to the open data, eight of them of scrolls scanned at Diamond in March 2025 | [VC-RawProjections] |
 | 23 Dec 2026 | Nineteen new reconstructions of older scans join the open data catalog, which now lists 104 volumes | [VC-Catalog] |
-| 24 Dec 2026 | The First Letters Prize closes; its last winners are not named yet | [VC-FirstLettersClosed] |
+| 24 Dec 2026 | The First Letters Prize closes | [VC-FirstLettersClosed] |
+| 28 Dec 2026 | The last four First Letters prizes, for PHerc. 125, 257, 1218 and 1545; all ten are awarded | [VC-SantaLetters] |
 | 10 Jan 2027 | Deadline for the 3D Ink Detection Prize | [VC-Prizes] |
 | 25 Jun 2027 | Deadline for the 2027 Grand Prize and the PHerc. Paris 4 title prize | [VC-Prizes] |
 

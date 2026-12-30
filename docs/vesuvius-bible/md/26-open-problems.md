@@ -148,7 +148,7 @@ TAUIL-Abd-Elilah tested the team's tracer on PHerc. 139 and 1451 ([fibre-fit](ht
 
 **What was tried.** This problem has moved the most since October. The texts of PHerc. 343, 211 and 358 were found with models that were not trained on those scrolls [VC-PHerc343] [VC-PHerc211] [VC-PHerc358]. For PHerc. 846B, Domenico Russo's public reader-v3 was enough [VC-PHerc846]. For PHerc. 306B and 846A the winners also trained on other parts of the same scroll [VC-PHerc306B] [VC-PHerc846]. Priyank Aranke, the winner for PHerc. 211, wrote that training data "mattered much more" than the design of the network. Labels carried over from fine scans to 9 µm scans were "likely the single biggest driver" of the gain [VC-PHerc211].
 
-**Where it stands.** It works on patches of some scrolls. The challenge's home page still says that models trained on one scroll "rarely transfer to the next" [VC-Home]. On 23 December, 16 scan volumes in which nothing had been read were still on the First Letters list [VC-Prizes]. That prize closed a day later, and its last winners have not been named yet [VC-FirstLettersClosed].
+**Where it stands.** It works on patches of some scrolls. The challenge's home page still says that models trained on one scroll "rarely transfer to the next" [VC-Home]. On 23 December, 16 scan volumes in which nothing had been read were still on the First Letters list [VC-Prizes]. That prize closed a day later [VC-FirstLettersClosed]. On 28 December the challenge announced first letters in four of the 16: PHerc. 125, 257, 1218 and 1545 [VC-SantaLetters].
 
 **Solved when** one model with fixed settings is published first and then run on a list of scrolls that played no part in its training or its settings, and papyrologists can read lines on most of them.
 
