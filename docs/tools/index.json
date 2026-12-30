@@ -22445,73 +22445,73 @@
     {
      "name": "Public boxes for PHerc. 1667",
      "start_line": 123,
-     "end_line": 175,
+     "end_line": 179,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 176,
-     "end_line": 413,
+     "start_line": 180,
+     "end_line": 417,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 414,
-     "end_line": 436,
+     "start_line": 418,
+     "end_line": 440,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 437,
-     "end_line": 446,
+     "start_line": 441,
+     "end_line": 450,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 447,
-     "end_line": 468,
+     "start_line": 451,
+     "end_line": 472,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 469,
-     "end_line": 485,
+     "start_line": 473,
+     "end_line": 489,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 486,
-     "end_line": 497,
-     "applicable": true
-    },
-    {
-     "name": "Cost and time",
-     "start_line": 498,
+     "start_line": 490,
      "end_line": 501,
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "Cost and time",
      "start_line": 502,
-     "end_line": 511,
+     "end_line": 505,
      "applicable": true
     },
     {
-     "name": "Tests",
-     "start_line": 512,
+     "name": "For agents",
+     "start_line": 506,
      "end_line": 515,
      "applicable": true
     },
     {
-     "name": "History",
+     "name": "Tests",
      "start_line": 516,
-     "end_line": 520,
+     "end_line": 519,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 520,
+     "end_line": 524,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 521,
-     "end_line": 526,
+     "start_line": 525,
+     "end_line": 530,
      "applicable": true
     }
    ]

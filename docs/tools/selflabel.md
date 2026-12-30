@@ -131,12 +131,16 @@ Pin: commit [`a9087fe`](https://github.com/nerln/pherc1667-letters/tree/a9087fee
 | Boxes | 449 on 34 lines | 1,628 on 14 segments; 631 in columns 16 to 19; **574 on 44 lines** in the four fold units of our test (270 clear, 304 damaged) |
 | Who placed them | A program, from the edition | Two AI agents who knew the text, a third deciding where they differed; directed by one person |
 | Edition | Version 1 of arXiv 2606.29085 | Version 2, so column 16's line numbers are one higher |
+| Ink maps they were drawn on | The first version of June 2026, replaced since | The `-t2` version of November 2026, on a slightly larger canvas |
 | License | Not public | The files hold the reading: CC BY-NC 4.0 (Angelotti et al. 2026). The boxes themselves are MIT |
+
+Credit it as its author asks: "nerln, 2026. Text: Angelotti et al. 2026. Scan, segments and ink maps: Vesuvius Challenge."
 
 The issue counts 653 letters in columns 16 to 19. That is the full table, `data/letters.csv`; the file for this tool leaves out 22 of them (21 with no visible ink and one unread trace).
 
 Limits, from its README and our check of the files:
 
+- **Use the `-t2` maps with these boxes**, as the commands below do. The organizers rendered both segments again on corrected surfaces in November 2026 and the first maps are superseded ([log](../logs/2026-11-18-open-data-r2-transforms.md)). The w018 canvas grew from 98,100 x 42,380 to 98,916 x 42,600 pixels, so on the first map a box at the right end of column 19 would sit about 1.6 mm, half a letter, off its letter.
 - **No papyrologist has checked the boxes.** Whoever placed them knew the text, as with ours, so a result on them is reused truth, never held out.
 - **Some boxes are wrong.** By the author's own check on letters seen on two segments, at least 6 % of the lines that can be tested are off somewhere, and 62 % of the rows lie on lines that cannot be tested.
 - **Many letters are faint.** The author's read with letterclass-v1, over all 14 segments, names 79.5 % of the clear letters and 29.0 % of the damaged ones on the first guess (Community report). That is the classifier this loop starts from, so its start on these boxes is already known in part.
@@ -150,9 +154,9 @@ git -C work/sl/letters checkout a9087fee64250f81b5f69e523ebb3980a162a25e
 python scripts/letters/selflabel/pherc1667.py foldunits --boxes work/sl/letters/data/boxes_38um.json --out work/sl/boxes-folds.json --units w018-c17,w018-c18,w018-c19,w023-c16
 python scripts/letters/selflabel/pherc1667.py text --lines work/sl/letters/data/edition_lines.json --out work/sl/text.json
 
-# the two public ink maps (726 MB), cut to the 38 um grid
+# the two public ink maps, version -t2 (731 MB), cut to the 38 um grid
 B=https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc1667/segments
-M=2.399um-0.22m-78keV-volume-20251217075048-20260417190342-new_canon_autoresearch_recipe-tile256-stride128.tif
+M=2.399um-0.22m-78keV-volume-20251217075048-t2-20260417190342-new_canon_autoresearch_recipe-tile256-stride128.tif
 mkdir -p work/sl/tif work/sl/maps/w018 work/sl/maps/w023
 curl -o work/sl/tif/w018.tif $B/20240304144031-w018_20240304144031_flatboi/ink-detection/PHerc1667-20240304144031-$M
 curl -o work/sl/tif/w023.tif $B/20240304161941-w023_20240304161941_flatboi/ink-detection/PHerc1667-20240304161941-$M
@@ -437,7 +441,7 @@ usage: maplook_train.py smoke [-h] --out OUT
 ## Inputs
 
 - **Placed boxes** JSON: `{"boxes": [{"id", "segment", "column", "line", "index", "letter", "box": [y0, y1, x0, x1], "line_pitch", "prev", "next"}]}`, pixels on the 38 um grid of the map. `letter`, `prev` and `next` are read only by `crops.py` (stored in the crop file, then blanked by `prep`), `score` and the oracle arm. For PHerc. 1667 the 449 boxes were placed from the published edition on 24 Oct 2026; that file is not in this repository yet. Public boxes in this format: [Public boxes for PHerc. 1667](#public-boxes-for-pherc-1667).
-- **Maps**: `<segment>/map.npy` (float, ink high). For PHerc. 1667, the organizers' public 2.4 um `new_canon_autoresearch_recipe` ink maps of w018 (`20240304144031`) and w023 (`20240304161941`) from `https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc1667/segments/`, cut whole to the 38 um grid with `scripts/letters/eval_p1667_text.py` `cut_whole`.
+- **Maps**: `<segment>/map.npy` (float, ink high). For PHerc. 1667, the organizers' public 2.4 um `new_canon_autoresearch_recipe` ink maps of w018 (`20240304144031`) and w023 (`20240304161941`) from `https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc1667/segments/`, cut whole to the 38 um grid with `scripts/letters/eval_p1667_text.py` `cut_whole`. The November test used their first version; the public boxes need the `-t2` version ([above](#public-boxes-for-pherc-1667)).
 - **Crop files** (`crops.py`, maplook.py `save_dev`): compressed `.npz` with `ids`, `scroll`, `unit`, `letter`, `shapes` and `buf` (gray uint8 crops, dark ink on light).
 - **Edition text** JSON for C3: `{"columns": {"COL": [{"line": N, "letters": "..."}]}}`, `?` for a lost letter. For PHerc. 1667, the transcription of arXiv 2606.29085v1: `python scripts/letters/p1667_text.py PAPER.pdf text.json` builds it from the [version 1 PDF](https://arxiv.org/pdf/2606.29085v1), with the same letters on all 177 lines as the text the test used (30 Dec 2026). `pherc1667.py text` builds one from the edition file of pherc1667-letters, which follows version 2.
 - **O5**: the letterclass-v1 runs `cb128`, `cs128s0`, `cs128s1` (`python scripts/letters/reader_api.py fetch`, CC BY 4.0).

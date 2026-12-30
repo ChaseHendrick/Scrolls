@@ -1,6 +1,6 @@
 # Preregistration (draft): does the self-label loop climb again on public letter boxes of PHerc. 1667?
 
-**Status: DRAFT, not frozen, nothing run** (30 December 2026). No ink map was opened and no letter was read or decoded for this test. Freeze it by a commit that changes this line, before the first read; until then there is no result.
+**Status: DRAFT, not frozen, nothing run** (30 December 2026). No ink map was opened and no letter was read or decoded for this test. Freeze it by a commit that changes this line, before the first read; until then there is no result. Corrected the same day, before any run: the first draft named the first version of the two ink maps, and the boxes were drawn on the `-t2` version.
 
 Tool: [selflabel](../tools/selflabel.md), method selflabel-v1, unchanged. Asked for in [issue 488](https://github.com/ChaseHendrick/Scrolls/issues/488) by nerln, who made the boxes.
 
@@ -19,11 +19,13 @@ Our November test on 449 boxes of the same scroll said CLIMBS, with a thin margi
 | `data/edition_lines.json` | sha256 `468d5543408b4e80abd7eed3c03554af4b5b86849bab105cf14523f5c215859a` |
 | `boxes-folds.json` (`foldunits --units w018-c17,w018-c18,w018-c19,w023-c16`) | sha256 `d54be6268e03a076172518766e88b38b7aab1fee11aec01b7440bf8daadad6ee` |
 | `text.json` (`pherc1667.py text`) | sha256 `eb1ec891aeddae8c994fbc8e2480327785498f289e1a412292c097d839d5db41` |
-| Ink map of w018 (`new_canon_autoresearch_recipe`, 2.399 um) | sha256 `cc886100652e2f5656d4b9562abc56fe41545149a2ad2ad13b7e15596dc2c742` |
-| Ink map of w023 (the same recipe) | sha256 `195983bb7a8c0218b9399db8fa8804eec695261254a67e06f45f8a3cafc9a8bc` |
+| Ink map of w018 (`new_canon_autoresearch_recipe`, 2.399 um, version `-t2`) | 342,712,898 bytes, S3 ETag `8d1f553e2ff065a283aeb8f3fab1b43c-41`; its sha256 is recorded at the freeze |
+| Ink map of w023 (the same recipe and version) | 388,706,483 bytes, S3 ETag `a5a556325ab75700b1190d86452924d3-47`; its sha256 is recorded at the freeze |
 | Classifier, Hell-Char, language model | As in the tool's page: letterclass-v1, Hell-Char at aeef8466, `socratos-kn`; its sha256 is recorded at the freeze |
 
 The files of the set that hold the reading are CC BY-NC 4.0 (text: Angelotti et al. 2026, arXiv 2606.29085; boxes: nerln).
+
+**Which maps.** The set's README says its boxes were drawn on the `-t2` maps, which replaced the first ones in November 2026 on a slightly larger canvas. Our November test used the first ones, so the maps differ from that test as well as the boxes. On the first map a box at the right end of w018 column 19 would sit about half a letter off.
 
 **Which boxes.** The four fold units of the November test: w018 columns 17, 18 and 19, w023 column 16. That gives 574 boxes on 44 lines (270 clear, 304 damaged): 285 in fold A (w018 columns 17 and 19) and 289 in fold B (w018 column 18, w023 column 16). Every box of these units is used, damaged ones included. w023 column 17 (57 boxes) is left out: 31 of its letters are also in w018 column 17, and a letter counted twice makes the interval too narrow. The choice was made from the list of boxes and the edition alone.
 
