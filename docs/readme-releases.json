@@ -1,0 +1,303 @@
+{
+ "schema_version": 1,
+ "intro": "Everything released so far, sorted by what you want to do; open a line to see its list.",
+ "groups": [
+  {
+   "title": "Open in your browser",
+   "items": [
+    {"name": "Unroll", "link": "https://huggingface.co/spaces/SharpMeow/unroll", "text": "See scrolls in 3D and unroll them on screen, with ink layers.", "page": "docs/tools/unroll.md"},
+    {"name": "Umbilici", "link": "https://huggingface.co/spaces/SharpMeow/umbilici", "text": "Every public scroll center line we know of, for 35 scans, in 3D.", "page": "docs/tools/umbilici.md"},
+    {"name": "Segment Lens", "link": "https://huggingface.co/spaces/SharpMeow/segment-lens", "text": "Published papyrus surfaces in 3D, with holes, folds and stretched parts marked.", "page": "docs/tools/segment-lens.md"},
+    {"name": "Vesuvius Radar", "link": "https://huggingface.co/spaces/SharpMeow/vesuvius-radar", "text": "New papers, code, data and videos about the scrolls, with a weekly digest.", "page": "docs/tools/vesuvius-radar.md"},
+    {"name": "Fiber Checker", "link": "https://huggingface.co/spaces/SharpMeow/fiber-checker", "text": "Shows where papyrus fibers are visible on a traced surface, patch by patch.", "page": "docs/tools/fibercheck.md"},
+    {"name": "Ink Lens", "link": "https://huggingface.co/spaces/SharpMeow/ink-lens", "text": "Checks one region of your own traced surface for ink, against a control.", "page": "docs/tools/ink-lens.md"}
+   ]
+  },
+  {
+   "title": "Read and learn",
+   "items": [
+    {"name": "Start Here", "link": "docs/start-here.md", "text": "The long beginner guide: first in the browser, then on your computer."},
+    {"name": "Questions and answers", "link": "docs/vesuvius-bible/md/30-faq.md", "text": "What the scrolls are and why nobody can simply open them."},
+    {"name": "What is Scrolls Workbench?", "link": "docs/workbench.md", "text": "A picture guide to this toolbox and what to open first."},
+    {"name": "Scrolls Starter", "link": "docs/tools/starter.md", "text": "A beginner path with a practice exercise and a check of your computer."},
+    {"name": "Letter demo", "link": "docs/tools/letterdemo.md", "text": "Lets the computer read four lines of made-up Greek letters, as a test."},
+    {"name": "The Vesuvius Challenge Bible", "link": "docs/vesuvius-bible/index.md", "text": "A free reference book on the scrolls and the challenge, with sources."},
+    {"name": "Glossary", "link": "GLOSSARY.md", "text": "The technical words used here, A to Z, in plain language."},
+    {"name": "The pipeline", "link": "docs/pipeline.md", "text": "The steps from a scan to unwrapped papyrus and ink, explained."},
+    {"name": "Tracing tools: which one for what", "link": "docs/tracing-tools.md", "text": "Helps you choose a public tool to trace, edit or check a surface."},
+    {"name": "Segments without VC3D", "link": "docs/segments-without-vc3d.md", "text": "How to look at and measure a traced surface on any laptop.", "page": "docs/tools/tifxyz.md"},
+    {"name": "Research integrity guide", "link": "docs/integrity.md", "text": "How to keep a scroll claim within its evidence, with a checker.", "page": "docs/tools/integrity.md"},
+    {"name": "Findings", "link": "docs/FINDINGS.md", "text": "What we measured ourselves, with limits, corrections and failures."},
+    {"name": "Ink reader leaderboard", "link": "docs/leaderboard.md", "text": "October 2026 scores of public ink models, with their controls beside them."},
+    {"name": "Results ledger", "link": "docs/results.json", "text": "Every benchmark number with its settings and source, for programs to read."},
+    {"name": "How we measure", "link": "docs/STANDARDS.md", "text": "The rules behind our scores, beside what the community does."},
+    {"name": "Community standards", "link": "docs/standards/README.md", "text": "Draft formats for scroll data and tests that anyone can check."},
+    {"name": "Rules for scroll work, checked by computer", "link": "docs/theorems/README.md", "text": "Five short pages of known mathematics behind scroll work."},
+    {"name": "Lean proofs", "link": "math/README.md", "text": "The proof files behind those five pages, and how to check them."}
+   ]
+  },
+  {
+   "title": "Models",
+   "items": [
+    {"name": "Scroll Text Reader", "link": "docs/tools/letterread.md", "text": "Suggests Greek letters in an image, with controls, for a person to check."},
+    {"name": "Center Finder", "link": "docs/tools/umbilicus.md", "text": "Finds the center line a scroll is wound around, from its scan.", "noncommercial": true},
+    {"name": "Lasagnetta", "link": "https://huggingface.co/SharpMeow/lasagnetta", "text": "A fast preview of the official papyrus layer field, with a self-check.", "page": "docs/tools/lasagnetta.md", "noncommercial": true},
+    {"name": "Lasagnetta Lite", "link": "docs/tools/lasagnetta.md", "text": "The same preview for small graphics cards, Apple computers and plain processors.", "noncommercial": true},
+    {"name": "Parting", "link": "https://huggingface.co/SharpMeow/parting-v1", "text": "Where two papyrus layers touch, scores whether two points share a layer.", "page": "docs/tools/parting.md", "noncommercial": true},
+    {"name": "Greek letter classifier", "link": "docs/tools/letterclass.md", "text": "Names Greek capitals in boxes you mark on photographs of papyrus."},
+    {"name": "StrokeNet", "link": "docs/tools/strokenet.md", "text": "Scores how much part of an ink map looks like lines of text.", "noncommercial": true}
+   ]
+  },
+  {
+   "title": "Data sets",
+   "items": [
+    {"name": "First Letters ink atlas", "link": "https://huggingface.co/datasets/SharpMeow/first-letters-ink-atlas", "text": "Ink maps from seven public models on the same 32 traced surfaces.", "page": "docs/tools/ink-atlas.md", "noncommercial": true},
+    {"name": "Segment Atlas", "link": "https://huggingface.co/datasets/SharpMeow/vesuvius-segment-atlas", "text": "Size, holes, folds and stretch of every published surface, in one table.", "page": "docs/tools/atlas.md", "noncommercial": true},
+    {"name": "AFV Fibers", "link": "https://huggingface.co/spaces/SharpMeow/afv-fibers", "text": "Papyrus fiber curves for six whole scans, with a viewer.", "page": "docs/tools/afv-fibers.md", "noncommercial": true},
+    {"name": "Lasagna Fields", "link": "https://huggingface.co/spaces/SharpMeow/lasagna-fields", "text": "Find, preview and download published maps of papyrus layer direction.", "page": "docs/tools/lasagna-fields.md", "noncommercial": true},
+    {"name": "Snapped Labels", "link": "https://huggingface.co/spaces/SharpMeow/snapped-labels", "text": "Published surface labels of four scrolls, moved onto the papyrus, with a viewer.", "page": "docs/tools/snapped-labels.md", "noncommercial": true},
+    {"name": "Center lines", "link": "https://huggingface.co/datasets/SharpMeow/vesuvius-center-lines", "text": "Public scroll center lines by several makers, as files for VC3D.", "noncommercial": true},
+    {"name": "dinovol embeddings of PHerc0841", "link": "https://huggingface.co/spaces/SharpMeow/dinovol-embeddings", "text": "Ready-made AI features of one whole scan, to search for similar spots.", "page": "docs/tools/dinovol-embeddings.md", "noncommercial": true},
+    {"name": "PHerc0139 papyrus surface table", "link": "docs/data/pherc0139-snap-sites/README.md", "text": "Where the papyrus surface lies at 108 sites, measured in two scans.", "noncommercial": true},
+    {"name": "ScrollSim 4.0 ink crops", "link": "https://huggingface.co/datasets/SharpMeow/scrollsim4-ink3d-crops", "text": "792 made-up 3D scan pieces with exact ink and layer labels."},
+    {"name": "ScrollSim 4.0 touching sheets", "link": "https://huggingface.co/datasets/SharpMeow/scrollsim4-touching-sheets", "text": "15,020 made-up scan patches of papyrus sheets that touch or do not."},
+    {"name": "ScrollSim 3D ink benchmark", "link": "https://huggingface.co/datasets/SharpMeow/scrollsim-ink3d", "text": "23 made-up 3D pieces with known ink, to compare ink methods fairly.", "page": "docs/tools/simink3d.md"},
+    {"name": "ScrollSim tiles", "link": "https://huggingface.co/datasets/SharpMeow/scrollsim-tiles", "text": "An earlier set: 12,000 made-up scan tiles where every layer is known."}
+   ]
+  },
+  {
+   "title": "Command line tools: run the whole pipeline",
+   "items": [
+    {"name": "AutoPipeline", "link": "docs/tools/autopipeline.md", "text": "Runs the official scroll tools on one scan, from surfaces to ink maps."},
+    {"name": "Scrolls kit", "link": "docs/tools/cli.md", "text": "Every command of this repository's toolbox, on one page."},
+    {"name": "Local setup checker", "link": "docs/tools/doctor.md", "text": "Says what your computer has and lacks for scroll work."},
+    {"name": "Pipeline planning", "link": "docs/tools/plan.md", "text": "Prints the official commands for one scroll, without running them."},
+    {"name": "Scan catalog and batch plans", "link": "docs/tools/batch.md", "text": "Lists every released scan and plans runs over many of them."},
+    {"name": "Scroll to ink in one command", "link": "docs/tools/scroll2ink.md", "text": "From a public scan and one start point to an ink map."},
+    {"name": "Swap any stage by name", "link": "docs/tools/stagereg.md", "text": "Lists the known options for each step of scroll reading, with their licenses."},
+    {"name": "Public prize snapshot", "link": "docs/tools/prizes.md", "text": "Lists open prizes, deadlines and eligible scrolls from a dated copy."},
+    {"name": "Submission folder check", "link": "docs/tools/submitcheck.md", "text": "Checks a prize entry folder against the published file rules."},
+    {"name": "3D ink scoring-region checker", "link": "docs/tools/ink3dreserve.md", "text": "Says whether training data touches regions the 3D ink prize keeps for scoring."},
+    {"name": "guardsplit", "link": "docs/tools/guardsplit.md", "text": "Picks a safe test region and says how much training data it costs."}
+   ]
+  },
+  {
+   "title": "Command line tools: get data",
+   "items": [
+    {"name": "Find and cite", "link": "docs/tools/find.md", "text": "Lists everything public about one scroll and prints its credit line."},
+    {"name": "Public bucket downloader", "link": "docs/tools/fetch.md", "text": "Downloads public scroll data and continues where it stopped."},
+    {"name": "Center line download", "link": "docs/tools/centerline.md", "text": "Downloads the best public center line of a scroll, ready for VC3D."},
+    {"name": "Fast public label downloads", "link": "docs/tools/hfpull.md", "text": "Downloads the organizers' public data folders quickly, each file once."},
+    {"name": "zarrbox", "link": "docs/tools/zarrbox.md", "text": "Copies one box out of a huge scan and checks the copy."},
+    {"name": "vc3d-catalog", "link": "docs/tools/vc3d-catalog.md", "text": "Gives links to public scans and surfaces, and downloads public ink models."},
+    {"name": "Published ink labels and model exposure", "link": "docs/tools/labels.md", "text": "Lists published ink labels and which public models trained on them."},
+    {"name": "AFV fiber streaming", "link": "docs/tools/fibers.md", "text": "Gets the papyrus fibers in one box without downloading the whole set."},
+    {"name": "Layer extraction and shuffle control", "link": "docs/tools/layers.md", "text": "Saves scan layers as images, also in shuffled order as a control."},
+    {"name": "VC3D false-404 fix", "link": "docs/vc3d-false-404.md", "text": "Stops VC3D from showing empty holes where scan data does exist.", "page": "docs/tools/vc3dfix.md"},
+    {"name": "False-404 test relay", "link": "docs/tools/false404-relay.md", "text": "Imitates false missing-file answers from a server, to test programs against them."},
+    {"name": "voltransform", "link": "docs/tools/voltransform.md", "text": "Finds the same point in two different scans of one scroll."},
+    {"name": "volcodec", "link": "docs/tools/volcodec.md", "text": "Compresses scan data without losing anything."},
+    {"name": "volcodec-compat", "link": "docs/tools/volcodec-compat.md", "text": "Compresses scan data to a set quality; it missed its size goal."},
+    {"name": "Bucket Sentinel", "link": "docs/tools/sentinel.md", "text": "Checks new public scroll uploads for files that do not line up."},
+    {"name": "datacard", "link": "docs/tools/datacard.md", "text": "Checks that a scroll data set states its sources, license and checksums."}
+   ]
+  },
+  {
+   "title": "Command line tools: look at scans and maps",
+   "items": [
+    {"name": "Offline ink map comparison viewer", "link": "docs/tools/view.md", "text": "Makes one web page, usable offline, to compare ink maps side by side."},
+    {"name": "volpreview", "link": "docs/tools/volpreview.md", "text": "Saves quick pictures or moving images of a scan, with no viewer needed."},
+    {"name": "Volume on a sheet in Neuroglancer", "link": "docs/tools/sheetview.md", "text": "Paints scan values on a traced surface and shows it in a web viewer."},
+    {"name": "Volume overlay links", "link": "docs/tools/volumeview.md", "text": "Makes web viewer links that lay a prediction over its scan."},
+    {"name": "vc3dtheme", "link": "docs/tools/vc3dtheme.md", "text": "Dark, light and high contrast looks for the VC3D app."},
+    {"name": "VC3D plugins", "link": "plugins/README.md", "text": "Adds our tools to a plugin menu that official VC3D does not have.", "page": "docs/tools/vc3d-plugins.md"},
+    {"name": "Terminal look and mouse viewer", "link": "docs/tools/termstyle.md", "text": "Gives every kit command one clear look in the terminal, with mouse scrolling."}
+   ]
+  },
+  {
+   "title": "Command line tools: trace and unroll",
+   "items": [
+    {"name": "freshmap", "link": "docs/tools/freshmap.md", "text": "Maps the papyrus in a scroll that nobody has traced yet."},
+    {"name": "Published segment coverage", "link": "docs/tools/coverage.md", "text": "Shows which parts of a scroll published surfaces cover, and the gaps."},
+    {"name": "Ringleader", "link": "docs/tools/ringleader.md", "text": "Numbers the turns of papyrus in a slice of a scan, all at once."},
+    {"name": "winddir", "link": "docs/tools/winddir.md", "text": "Tells which way a scroll is wound, with a table of 27 scans."},
+    {"name": "slicechains", "link": "docs/tools/slicechains.md", "text": "Tells which way a scroll is wound from its predicted surfaces alone."},
+    {"name": "Relative windings in a box", "link": "docs/tools/windlabel-box.md", "text": "Counts papyrus turns around a point, as input for the official unrolling."},
+    {"name": "axispolish", "link": "docs/tools/axispolish.md", "text": "Moves a scroll's center line to where the papyrus winds around it most."},
+    {"name": "Autocrop", "link": "docs/tools/autocrop.md", "text": "Keeps the parts of an automatic unrolling most likely on the right turn."},
+    {"name": "trackcmp", "link": "docs/tools/trackcmp.md", "text": "Compares, cuts and joins the track files the official unrolling reads."},
+    {"name": "Label snap", "link": "docs/tools/labelsnap.md", "text": "Moves a surface label onto the written side of its papyrus layer."},
+    {"name": "Label snap on a finer scan", "link": "docs/tools/finesnap.md", "text": "Moves a surface label onto the papyrus as seen in a finer scan."},
+    {"name": "snap", "link": "docs/tools/snap.md", "text": "Moves a traced surface onto the nearest predicted papyrus layer."},
+    {"name": "Bounded surface correction", "link": "docs/tools/surfacefix.md", "text": "Tests small shifts of a traced surface; none has passed on real papyrus yet."},
+    {"name": "seamjoin", "link": "docs/tools/seamjoin.md", "text": "Joins the surfaces of two neighboring turns into one."},
+    {"name": "mesh2tifxyz", "link": "docs/tools/mesh2tifxyz.md", "text": "Turns an ordinary 3D triangle surface into the grid format VC3D reads."},
+    {"name": "tifxyzrescale", "link": "docs/tools/tifxyzrescale.md", "text": "Corrects a surface's stated scale so its pictures are not stretched."},
+    {"name": "fibrs backend", "link": "docs/tools/fibrs-backend.md", "text": "Switches fiber tracing to a faster program and checks that the fibers match."},
+    {"name": "Fiber stop score", "link": "docs/tools/fiber-stop-score.md", "text": "Two settings meant to keep the official fiber tracer on one fiber; not merged."},
+    {"name": "tracerspeed", "link": "docs/tools/tracerspeed.md", "text": "Runs one official tracing model faster, with the same results."}
+   ]
+  },
+  {
+   "title": "Command line tools: ink maps and letters",
+   "items": [
+    {"name": "Inkfilter", "link": "docs/tools/inkfilter.md", "text": "Makes simple ink maps with fixed filters, no trained model, each with a control."},
+    {"name": "Ink preview server", "link": "docs/tools/inkpreview.md", "text": "Runs an ink model on just the part of a surface you are viewing."},
+    {"name": "TorchScript ink runner", "link": "docs/tools/torchscript-infer.md", "text": "Runs an ink model on almost any computer and continues after a stop."},
+    {"name": "inkrender", "link": "docs/tools/inkrender.md", "text": "Makes Reader V3 ink maps faster on one graphics card, checked against the original."},
+    {"name": "v8in ink model runner", "link": "docs/tools/v8in-run.md", "text": "Runs Youssef Nader's public v8in ink model on surface images."},
+    {"name": "hecateprep", "link": "docs/tools/hecateprep.md", "text": "Prepares surface images for the public Hecate ink model."},
+    {"name": "Mac ink scripts", "link": "docs/tools/mac-w045.md", "text": "Runs and checks public ink models on an Apple computer."},
+    {"name": "gpurender", "link": "docs/tools/gpurender.md", "text": "Cuts scan layers along a traced surface faster; graphics card part not yet tested."},
+    {"name": "fasttiles", "link": "docs/tools/fasttiles.md", "text": "Reads surface tiles for an ink model without fetching anything twice."},
+    {"name": "Ink map ensemble", "link": "docs/tools/ensemble.md", "text": "Combines several ink maps of the same surface into one."},
+    {"name": "Checkpoint averaging", "link": "docs/tools/soup.md", "text": "Averages several saved versions of one ink model into one."},
+    {"name": "mapscale", "link": "docs/tools/mapscale.md", "text": "Says what number range an ink map uses before you apply a cutoff."},
+    {"name": "Greek character language model", "link": "docs/tools/greeklm.md", "text": "Learns which Greek letters tend to follow each other, from public texts."},
+    {"name": "Greek gap restoration benchmark", "link": "docs/tools/greekfill.md", "text": "Hides letters in known Greek text and scores how well models restore them."},
+    {"name": "greekpages", "link": "docs/tools/greekpages.md", "text": "Makes made-up Greek pages with known letters, for training letter readers."},
+    {"name": "selflabel", "link": "docs/tools/selflabel.md", "text": "Tests whether a Greek language model can teach the letter classifier."}
+   ]
+  },
+  {
+   "title": "Command line tools: check surfaces",
+   "items": [
+    {"name": "meshqa", "link": "docs/tools/meshqa.md", "text": "Checks a traced surface for loading faults and jumps to another layer."},
+    {"name": "traceqa", "link": "docs/tools/traceqa.md", "text": "Checks a growing surface step by step and names the last good step."},
+    {"name": "certify", "link": "docs/tools/certify.md", "text": "Marks the bad cells of a traced surface and finds its largest clean square."},
+    {"name": "vc3d-seat", "link": "docs/tools/vc3d-seat.md", "text": "Scores whether a traced surface really lies on a papyrus layer."},
+    {"name": "Segment stack check", "link": "docs/tools/stackcheck.md", "text": "Checks the order, spacing and overlaps of neighboring traced surfaces."},
+    {"name": "Surface overlap and map comparison", "link": "docs/tools/overlap.md", "text": "Checks whether two traced surfaces cover the same piece of papyrus."},
+    {"name": "Mesh and cross-scan audit", "link": "docs/tools/meshaudit.md", "text": "Checks that surfaces and scans of the same scroll line up."},
+    {"name": "framecheck", "link": "docs/tools/framecheck.md", "text": "Catches surface images made from the wrong scan, scale or position."},
+    {"name": "flatcheck", "link": "docs/tools/flatcheck.md", "text": "Shows where flattening a surface stretches, squeezes or slants it."},
+    {"name": "UV overlap gate", "link": "docs/tools/uvgate.md", "text": "Checks that a flattened surface never overlaps itself."},
+    {"name": "curvledger", "link": "docs/tools/curvledger.md", "text": "Measures the stretch that no flattening of a surface can avoid."},
+    {"name": "windrules", "link": "docs/tools/windrules.md", "text": "Checks a trace against rules that every rolled sheet obeys."},
+    {"name": "windstack", "link": "docs/tools/windstack.md", "text": "Checks that numbered turns lie about one layer apart."},
+    {"name": "Relative winding consistency check", "link": "docs/tools/windconsistency.md", "text": "Checks that a set of turn counts can all be true together."},
+    {"name": "windchains", "link": "docs/tools/windchains.md", "text": "Checks that the turn numbers in an official unrolling file agree."},
+    {"name": "Seam-aware winding switches", "link": "docs/tools/seamswitch.md", "text": "Counts how often an unrolling puts one sheet on two different turns."},
+    {"name": "fiberqa", "link": "docs/tools/fiberqa.md", "text": "Finds jumps, doubles and other faults in drawn papyrus fibers."},
+    {"name": "predaudit", "link": "docs/tools/predaudit.md", "text": "Checks a predicted papyrus surface against its own scan, with no labels."},
+    {"name": "cubescore", "link": "docs/tools/cubescore.md", "text": "Scores predicted papyrus surfaces on labeled cubes, counting merged and broken layers."},
+    {"name": "Touching-sheets benchmark", "link": "docs/tools/hopbench.md", "text": "Tests how often a check misses a jump between two touching layers."},
+    {"name": "SheetHug", "link": "docs/tools/sheethug.md", "text": "Made-up pressed papyrus layers, and a score that notices when they get merged."},
+    {"name": "defectbench", "link": "docs/tools/defectbench.md", "text": "Made-up surfaces with known faults, to test repair and warning tools."},
+    {"name": "Planted defect generator", "link": "docs/tools/planted.md", "text": "Puts known faults into made-up surfaces, to test the checking tools."}
+   ]
+  },
+  {
+   "title": "Command line tools: check and score ink",
+   "items": [
+    {"name": "Controlled ink scoring", "link": "docs/tools/auc.md", "text": "Scores an ink map against known ink, next to a control."},
+    {"name": "Letter-scale ink score", "link": "docs/tools/hpscore.md", "text": "Scores an ink map after removing broad changes in brightness."},
+    {"name": "Ink map self-check", "link": "docs/tools/sheetcheck.md", "text": "Checks whether an ink map follows its own papyrus layer, not a neighbor."},
+    {"name": "Ink map agreement check", "link": "docs/tools/verify.md", "text": "Checks that two ink maps of the same input agree."},
+    {"name": "Text-row pattern score", "link": "docs/tools/rowscore.md", "text": "Measures repeating bands in an ink map; it does not read text."},
+    {"name": "Controlled benchmark gate", "link": "docs/tools/gate.md", "text": "Says whether recorded ink scores pass the rules set beforehand."},
+    {"name": "Ink offset diagnostic", "link": "docs/tools/offsetdiag.md", "text": "Measures how an ink score changes when the surface moves slightly."},
+    {"name": "readerseen", "link": "docs/tools/readerseen.md", "text": "Says whether Reader V3 was trained on a given spot."},
+    {"name": "Exposure Atlas", "link": "docs/tools/expatlas.md", "text": "Shows which labeled segments public ink models already saw in training."},
+    {"name": "3D ink crop scorer", "link": "docs/tools/ink3dcrop.md", "text": "Scores a 3D ink prediction on a small cube, with controls."},
+    {"name": "3D ink false alarm check", "link": "docs/tools/ink3dhardneg.md", "text": "Counts how often a 3D ink model marks cracks or bare papyrus as ink."},
+    {"name": "Scan recipe comparison", "link": "docs/tools/sqrecipe.md", "text": "Compares two scans of one scroll against a finer third scan."},
+    {"name": "Synthetic map controls", "link": "docs/tools/phantom.md", "text": "Makes test images with known answers, to check the scoring tools."},
+    {"name": "finite", "link": "docs/tools/finite.md", "text": "Refuses scores and maps made from broken numbers."},
+    {"name": "samplebound", "link": "docs/tools/samplebound.md", "text": "Says how many samples you need to compare two ink scores."}
+   ]
+  },
+  {
+   "title": "Command line tools: made-up scrolls and training",
+   "items": [
+    {"name": "ScrollSim 4.0", "link": "docs/scrollsim4-guide.md", "text": "Makes made-up scroll scans, round, crushed or folded, where every answer is known.", "page": "docs/tools/scrollsim2.md"},
+    {"name": "ScrollSim Hard Cases", "link": "docs/tools/hardcases.md", "text": "Made-up 3D examples of folds, cracks, crushing and other hard spots."},
+    {"name": "simfarm", "link": "docs/tools/simfarm.md", "text": "Makes large sets of made-up scrolls from one settings file."},
+    {"name": "scrollfast", "link": "docs/tools/scrollfast.md", "text": "Makes the same made-up scrolls faster, with and without ink."},
+    {"name": "ScrollSim physics: carbonization", "link": "docs/tools/carbon.md", "text": "Adds blisters, gas pockets and shrinkage cracks to made-up scrolls."},
+    {"name": "ScrollSim physics: scanner", "link": "docs/tools/scrollproj.md", "text": "Adds simulated X-ray scanner noise and blur to made-up scrolls."},
+    {"name": "simgan", "link": "docs/tools/simgan.md", "text": "Repaints made-up scan tiles to look more like real scans; not yet convincing."},
+    {"name": "simpaint", "link": "docs/tools/simpaint.md", "text": "Paints a learned scan texture over made-up papyrus layers.", "noncommercial": true},
+    {"name": "simcritic", "link": "docs/tools/simcritic.md", "text": "Tests whether fresh judges can tell made-up scans from real ones."},
+    {"name": "simscore", "link": "docs/tools/simscore.md", "text": "Rates how real made-up scans look, under one fixed standard."},
+    {"name": "ink3dsynth", "link": "docs/tools/ink3dsynth.md", "text": "Makes made-up 3D training cubes where every bit of ink is known."},
+    {"name": "ink3daug", "link": "docs/tools/ink3daug.md", "text": "Adds random scanner effects to made-up 3D training examples."},
+    {"name": "ScrollSim 3D ink crop loader", "link": "docs/tools/simink3dload.md", "text": "Feeds made-up 3D ink examples to a model in training."},
+    {"name": "Label suggestions", "link": "docs/tools/labelsuggest.md", "text": "Suggests where to label ink next: where ink models disagree most."},
+    {"name": "Training-run comparison", "link": "docs/tools/altrain.md", "text": "Tests whether suggested labels train better than random ones; here they did not."},
+    {"name": "Segmentation model comparison", "link": "docs/tools/segzoo.md", "text": "Lists model families for finding papyrus layers, with scripts to train and score."}
+   ]
+  },
+  {
+   "title": "Command line tools: faster and bigger runs",
+   "items": [
+    {"name": "scrollperf", "link": "docs/tools/scrollperf.md", "text": "Reads and processes large 3D scans on graphics cards; missed one speed goal."},
+    {"name": "drivers", "link": "docs/tools/drivers.md", "text": "Runs long background jobs and tells you when one was lost."},
+    {"name": "buildstate", "link": "docs/tools/buildstate.md", "text": "Lets a long job continue where it stopped."},
+    {"name": "zio", "link": "docs/tools/zio.md", "text": "Shrinks large files without loss and checks them before deleting the original."},
+    {"name": "macprof", "link": "docs/tools/macprof.md", "text": "Finds good speed settings for heavy work on your Mac."},
+    {"name": "mpsparity", "link": "docs/tools/mpsparity.md", "text": "Checks that training on Apple graphics gives the same result as the processor."},
+    {"name": "accelbench", "link": "docs/tools/accelbench.md", "text": "Times a faster version of code only after its output matches."},
+    {"name": "streambench", "link": "docs/tools/streambench.md", "text": "Measures what a step downloads, holds in memory and writes."},
+    {"name": "runlength cpu", "link": "docs/tools/runlength.md", "text": "Estimates how long a job will take on a cloud machine."},
+    {"name": "cpudiag", "link": "docs/tools/cpudiag.md", "text": "Shows why a job runs slower than expected on a rented machine."},
+    {"name": "compilecache", "link": "docs/tools/compilecache.md", "text": "Saves slow start-up work so a new machine can skip it."},
+    {"name": "mountsafe", "link": "docs/tools/mountsafe.md", "text": "Makes a cloud job wait until its storage is ready."},
+    {"name": "hubcall", "link": "docs/tools/hubcall.md", "text": "Retries Hugging Face requests politely when the site is busy."},
+    {"name": "hfbundle", "link": "docs/tools/hfbundle.md", "text": "Packs many small online files into one for a faster download."},
+    {"name": "backoff", "link": "docs/tools/backoff.md", "text": "Works out how long a waiting program should sleep before checking again."},
+    {"name": "Local run time and cost log", "link": "docs/tools/run-local.md", "text": "Runs a command and logs its time and estimated electricity cost."},
+    {"name": "Run time and energy summary", "link": "docs/tools/compute.md", "text": "Adds up computer time and estimated energy from past runs."},
+    {"name": "Hugging Face Jobs ledger importer", "link": "docs/tools/hf-rows.md", "text": "Adds finished Hugging Face jobs and their cost to a log."},
+    {"name": "Modal ledger row importer", "link": "docs/tools/modal-row.md", "text": "Adds a finished Modal cloud job to a cost log."}
+   ]
+  },
+  {
+   "title": "Command line tools: records and upkeep",
+   "items": [
+    {"name": "Experiment records", "link": "docs/tools/run-ledger.md", "text": "Keeps one record per experiment, with its rules fixed before any result."},
+    {"name": "freeze", "link": "docs/tools/freeze.md", "text": "Locks the exact files of a test so nothing changes unnoticed."},
+    {"name": "Run provenance records", "link": "docs/tools/provenance.md", "text": "Records how a result was made, so others can check it."},
+    {"name": "patchdrift", "link": "docs/tools/patchdrift.md", "text": "Says whether your patches still fit the newest official code."},
+    {"name": "villaports", "link": "docs/tools/villaports.md", "text": "Finds parts of your scripts that newer official code breaks, with replacements."},
+    {"name": "villacompat", "link": "docs/tools/villacompat.md", "text": "Keeps two pieces of code the official repository removed, for older scripts."},
+    {"name": "villawatch", "link": "docs/tools/villawatch.md", "text": "Lists which open official pull requests conflict with your branches."},
+    {"name": "villa pull request helpers", "link": "docs/tools/villapr.md", "text": "Shows how long your official pull requests stay open and checks their text."},
+    {"name": "mergedriver", "link": "docs/tools/mergedriver.md", "text": "Stops false git conflicts when two branches add rows to one table."},
+    {"name": "kithome", "link": "docs/tools/kithome.md", "text": "Sets the folder where the kit keeps its files."},
+    {"name": "Release list generator", "link": "docs/tools/releases.md", "text": "Keeps this repository's lists of released tools up to date."},
+    {"name": "Recurring repository checks", "link": "docs/tools/routines.md", "text": "Runs this repository's regular checks and notes the results."},
+    {"name": "Stale reference check", "link": "docs/tools/stale.md", "text": "Finds outdated notes and references in this repository."}
+   ]
+  },
+  {
+   "title": "For AI agents",
+   "items": [
+    {"name": "Headless VC3D", "link": "docs/tools/vc3d-agent.md", "text": "Lets an AI agent run the official tracing program, VC3D, with no screen."},
+    {"name": "vc3d-bridge", "link": "docs/tools/vc3d-bridge.md", "text": "Starts VC3D with no screen and controls it from Python; untested with real VC3D."},
+    {"name": "kit vc3d", "link": "docs/tools/vc3d.md", "text": "Finds the VC3D tools, runs them with no screen and tests a build."},
+    {"name": "Tool connection instructions", "link": "docs/tools/spaceconnect.md", "text": "Writes the panels that show how to use our apps from other tools."},
+    {"name": "Research integrity skill", "link": ".claude/skills/vesuvius-integrity/SKILL.md", "text": "Teaches an agent to check a scroll claim before it goes out."},
+    {"name": "Rules for agents", "link": "AGENTS.md", "text": "What an AI agent must read first to work in this repository."}
+   ]
+  },
+  {
+   "title": "Merged into the official tools",
+   "items": [
+    {"name": "Grow a surface past its edge", "link": "https://github.com/ScrollPrize/villa/pull/2274", "text": "Extend a traced surface by hand in VC3D. Made with Sean Johnson."},
+    {"name": "Faster edge growing", "link": "https://github.com/ScrollPrize/villa/pull/2622", "text": "Growing a surface's edges took about a third of the time in our test."},
+    {"name": "Command palette", "link": "https://github.com/ScrollPrize/villa/pull/2688", "text": "Press Ctrl+K in VC3D to find any menu action; settings are searchable too."},
+    {"name": "Measurement overlays", "link": "https://github.com/ScrollPrize/villa/pull/2690", "text": "A histogram, line profile, coordinate grid and magnifier for VC3D's slice views."},
+    {"name": "Time limit for traces", "link": "https://github.com/ScrollPrize/villa/pull/2689", "text": "Can stop an automatic trace after a set time and save the surface."},
+    {"name": "Hold the start point in place", "link": "https://github.com/ScrollPrize/villa/pull/2063", "text": "Can keep a trace from sliding onto the next turn at the start."},
+    {"name": "Unrolling on a Mac", "link": "https://github.com/ScrollPrize/villa/pull/2598", "text": "Unrolling results from Apple graphics now match the processor's much more closely."},
+    {"name": "Fiber end tags read again", "link": "https://github.com/ScrollPrize/villa/pull/2386", "text": "Fiber training reads the ends that people marked at sheet joins."},
+    {"name": "Tutorial fixes", "link": "https://github.com/ScrollPrize/villa/pull/2388", "text": "Repairs a download loop, a missing option and broken links for newcomers."}
+   ]
+  }
+ ],
+ "left_out": [
+  {"page": "docs/tools/scroll-lens.md", "why": "Its hosted app is paused and answers 503 to visitors (checked 30 December 2026)."},
+  {"page": "docs/tools/crackle-check.md", "why": "Its hosted app is paused and answers 503 to visitors (checked 30 December 2026)."}
+ ]
+}
