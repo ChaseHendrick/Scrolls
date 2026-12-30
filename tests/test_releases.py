@@ -516,6 +516,91 @@ class CommandTest(unittest.TestCase):
         self.assertIs(args.func, r.run)
 
 
+class FrontPageTest(unittest.TestCase):
+    """The README's "Everything released" section and its list, docs/readme-releases.json."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root / "docs" / "tools").mkdir(parents=True)
+        self.data = {"schema_version": 1, "intro": "All of it.", "left_out": [], "groups": [
+            {"title": "Open in your browser", "items": [
+                {"name": "Demo app", "link": "https://example.org/app", "text": "Shows a scroll.",
+                 "page": "docs/tools/app.md"}]},
+            {"title": "Tools", "items": [
+                {"name": "One", "link": "docs/tools/one.md", "text": "Does one thing.", "noncommercial": True}]}]}
+        self.status = {"app": "Current", "one": "Experimental"}
+        for page in self.status:
+            (self.root / "docs" / "tools" / f"{page}.md").write_text("# page\n")
+        self.releases = [entry(id="app", page="docs/tools/app.md"), entry(id="one", page="docs/tools/one.md")]
+        (self.root / "README.md").write_text("# Top\n\n<!-- everything-released:start -->\n"
+                                             "<!-- everything-released:end -->\n\n## After\n")
+        self.save()
+        r.write_front(self.root)
+
+    def save(self):
+        docs = self.root / "docs"
+        (docs / "readme-releases.json").write_text(json.dumps(self.data))
+        (docs / "releases.json").write_text(json.dumps({"schema_version": 1, "releases": self.releases}))
+        (docs / "tools" / "index.json").write_text(json.dumps(
+            {"tools": [{"page": f"docs/tools/{k}.md", "status": v} for k, v in self.status.items()]}))
+
+    def problems(self, render=False):
+        self.save()
+        if render:
+            r.write_front(self.root)
+        return r.check_front(self.root)
+
+    def test_renders_one_closed_table_per_group_and_keeps_the_rest(self):
+        self.assertEqual(self.problems(), [])
+        text = (self.root / "README.md").read_text()
+        self.assertTrue(text.startswith("# Top\n\n<!-- everything-released:start"))
+        self.assertTrue(text.endswith("</details>\n\n<!-- everything-released:end -->\n\n## After\n"))
+        self.assertIn("\n\n<details>\n<summary><b>Tools</b> (1)</summary>\n\n| Name |", text)
+        self.assertIn("| [Demo app](https://example.org/app) | Shows a scroll. [Tool page](docs/tools/app.md) |", text)
+        self.assertIn("| [One](docs/tools/one.md) | Does one thing. *Still experimental.* *Non-commercial license.* |", text)
+
+    def test_a_released_page_without_a_row_fails_until_it_has_one_or_a_reason(self):
+        self.releases.append(entry(id="two", page="docs/tools/two.md"))
+        self.assertIn("lacks the released page docs/tools/two.md", self.problems()[0])
+        self.data["left_out"] = [{"page": "docs/tools/two.md", "why": "Its app is paused."}]
+        self.assertEqual(self.problems(), [])
+        self.releases.pop()
+        self.assertIn("leaves out docs/tools/two.md", self.problems()[0])
+
+    def test_dead_links_retired_tools_and_hand_edits_fail(self):
+        self.data["groups"][1]["items"].append({"name": "Gone", "link": "docs/gone.md", "text": "Is not there."})
+        self.assertEqual(self.problems(render=True), ["docs/readme-releases.json links a file that is not in the tree: "
+                                                      "docs/gone.md"])
+        self.data["groups"][1]["items"].pop()
+        self.status["one"] = "Retired"
+        self.assertEqual(self.problems(render=True), ["docs/readme-releases.json lists a retired tool: docs/tools/one.md"])
+        self.status["one"] = "Experimental"
+        self.assertIn("run python -m kit releases render", self.problems()[0])      # the row must say so again
+        self.assertEqual(self.problems(render=True), [])
+        readme = self.root / "README.md"
+        readme.write_text(readme.read_text().replace("Does one thing.", "Does two things."))
+        self.assertIn("run python -m kit releases render", self.problems()[0])
+
+    def test_bad_rows_fail(self):
+        good = {"name": "Two", "link": "docs/two.md", "text": "Does two things."}
+        for change, message in (({"text": "word " * 14 + "word."}, "at most 14 words"),
+                                ({"text": "No period"}, "ends with a period"),
+                                ({"text": f"A dash {chr(0x2014)} here."}, "long dash"),
+                                ({"text": "Raw <b>tag</b>."}, "raw HTML"),
+                                ({"name": "one"}, "listed twice"),
+                                ({"link": "https://example.org/app"}, "listed twice"),
+                                ({"link": "http://example.org"}, "link is an https:// URL"),
+                                ({"page": "docs/two.md"}, "page is a tool page"),
+                                ({"status": "new"}, "a row has name")):
+            with self.subTest(change=change):
+                self.data["groups"][1]["items"] = [self.data["groups"][1]["items"][0], {**good, **change}]
+                self.assertIn(message, " ".join(self.problems()))
+        self.data["groups"][1]["items"] = []
+        self.assertIn("at least one item", " ".join(self.problems()))
+
+
 class RepositoryTest(unittest.TestCase):
     def test_page_section_matches_the_list(self):
         if not (ROOT / "docs" / "releases.json").is_file():
@@ -524,18 +609,32 @@ class RepositoryTest(unittest.TestCase):
 
     def test_readme_is_short_and_links_the_full_list(self):
         # Chase, 20 December 2026: a README other people read in a couple of minutes, with a short hand-written
-        # "Most used" table whose names open tool pages, and one link to the full generated list.
+        # "Most used" table whose names open tool pages, and one link to the full generated list. The closed dropdowns
+        # of "Everything released" (Chase, 30 December 2026) are generated and do not count as lines to read.
         if not (ROOT / "docs" / "releases.json").is_file():
             self.skipTest("this repository keeps no release list")
         text = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertNotIn("<!-- releases:", text)
         self.assertIn("](docs/releases.md)", text)
-        self.assertLessEqual(len(text.splitlines()), 120)
+        _, start, end = r._span(text, "everything-released")
+        self.assertLessEqual(len(text.splitlines()) - (end - start), 120)
         part = text[text.index("## Most used"):text.index("\n## ", text.index("## Most used") + 1)]
         targets = re.findall(r"^\| \[[^\]]+\]\(([^)]+)\) \|", part, re.M)
         self.assertTrue(4 <= len(targets) <= 10, targets)
         for target in targets:
             self.assertTrue((ROOT / target).is_file(), target)
+
+    def test_readme_dropdowns_match_their_list(self):
+        # Chase, 30 December 2026: dropdowns in the README with links and basic descriptions of everything released.
+        # check_front fails on a released page without a row, a dead relative link, a retired tool and a hand edit.
+        if not (ROOT / r.FRONT_LIST).is_file():
+            self.skipTest("this repository keeps no README list")
+        self.assertEqual(r.check_front(ROOT), [])
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertLess(text.index("## Most used"), text.index("## Everything released"))
+        self.assertLess(text.index("## Everything released"), text.index("## Quick start"))
+        self.assertNotIn("<details open", text)
+        self.assertEqual(text.count("<details>"), text.count("</details>"))
 
     def test_every_item_has_a_page_a_short_line_and_its_pages_area(self):
         # The README's index stays short and every name opens a guide (Chase, 25 October 2026); an item's area is

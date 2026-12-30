@@ -8,9 +8,15 @@ README was too long). The section moved from README.md to its own page on 20 Dec
 more concise and easier to read for other people); the README keeps a short hand-written "Most used" table and links
 the page. Links in the section are written relative to the page's folder.
 
+The README also has a section "Everything released" (Chase, 30 December 2026: dropdowns with links and basic
+descriptions of all released things): one closed fold-out table per kind, written between its own marker lines from
+docs/readme-releases.json, in plain words for newcomers. Its rows cover the pages of docs/releases.json and what is not
+on that list, such as guides, data sets and pull requests merged into villa. render writes it too, and check fails when
+it is out of date, links a missing file, or lacks a released page.
+
   python -m kit releases add ENTRY.json   add one entry, or replace the entry with its id, then rewrite the page
-  python -m kit releases render           rewrite the page's section from the list
-  python -m kit releases check            exit 1 when the section and the list disagree (a unit test runs this)
+  python -m kit releases render           rewrite the page's section from the list, and the README's dropdowns
+  python -m kit releases check            exit 1 when a section and its list disagree (a unit test runs this)
   python -m kit releases inventory        print every released entry and grouped tool as a compact table
   python -m kit releases pin ID           show that entry first, above newer ones, until unpinned; unpin ID undoes it
 
@@ -74,10 +80,17 @@ ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = ROOT / "docs" / "releases.json"
 PAGE = ROOT / "docs" / "releases.md"
 README = PAGE            # the old name: the section lived in README.md until 20 December 2026
+FRONT = "README.md"      # the front page, whose "Everything released" section is written from FRONT_LIST
+FRONT_LIST = "docs/readme-releases.json"
+TOOL_INDEX = "docs/tools/index.json"
 REPO_URL = "https://github.com/ChaseHendrick/Scrolls"
 START = ("<!-- releases:start (generated from docs/releases.json by python -m kit releases render; "
          "edit that list, not this section) -->")
 END = "<!-- releases:end -->"
+FRONT_START = ("<!-- everything-released:start (generated from docs/readme-releases.json by python -m kit releases "
+               "render; edit that list, not this section) -->")
+FRONT_END = "<!-- everything-released:end -->"
+FRONT_WORDS = 14         # a row's description is short and plain (Chase, 30 December 2026)
 INTRO = ("Every released tool, one line each; each name opens its guide. Generated from "
          "[`docs/releases.json`](docs/releases.json).")
 FIELDS = {"id", "title", "released", "summary", "commands", "details", "image", "tools", "where", "line", "page", "area"}
@@ -532,12 +545,12 @@ def render(registry, folder="."):
     return "\n".join(lines + [END])
 
 
-def _span(readme):
+def _span(readme, name="releases"):
     lines = readme.split("\n")
-    starts = [i for i, line in enumerate(lines) if line.startswith("<!-- releases:start")]
-    ends = [i for i, line in enumerate(lines) if line.strip() == END]
+    starts = [i for i, line in enumerate(lines) if line.startswith(f"<!-- {name}:start")]
+    ends = [i for i, line in enumerate(lines) if line.strip() == f"<!-- {name}:end -->"]
     if len(starts) != 1 or len(ends) != 1 or ends[0] < starts[0]:
-        raise ReleaseListError("the page needs exactly one releases:start line followed by one releases:end line")
+        raise ReleaseListError(f"the page needs exactly one {name}:start line followed by one {name}:end line")
     return lines, starts[0], ends[0]
 
 
@@ -594,6 +607,113 @@ def write(registry_path, readme_path, registry):
     Path(readme_path).write_text(new_readme, encoding="utf-8")
 
 
+def validate_front(data):
+    """Return the README's list (docs/readme-releases.json) if it is well formed, else raise ReleaseListError naming the
+    row: {"schema_version": 1, "intro": TEXT, "groups": [{"title": TEXT, "items": [ROW, ...]}, ...], "left_out": [{"page":
+    a released tool page, "why": TEXT}, ...]}. A ROW is {"name", "link", "text"} and optionally "page" (its tool page, when
+    the link is something else) and "noncommercial": true."""
+    if not isinstance(data, dict) or set(data) != {"schema_version", "intro", "groups", "left_out"} \
+            or data["schema_version"] != 1:
+        raise ReleaseListError(f"{FRONT_LIST} is {{\"schema_version\": 1, \"intro\", \"groups\", \"left_out\"}}")
+    _text({"id": FRONT_LIST, **data}, "intro", 200)
+    seen = set()
+    for group in data["groups"]:
+        _text({"id": FRONT_LIST, **group}, "title", 80)
+        if set(group) != {"title", "items"} or not group["items"]:
+            raise ReleaseListError(f"{FRONT_LIST}: {group['title']}: a group is a title and at least one item")
+        for item in group["items"]:
+            name = str(item.get("name"))
+            row = {**item, "id": f"{FRONT_LIST}: {name}"}
+            if set(item) - {"name", "link", "text", "page", "noncommercial"}:
+                raise ReleaseListError(f"{row['id']}: a row has name, link, text, page and noncommercial only")
+            for key, limit in (("name", 80), ("link", 200), ("text", LINE_LIMIT)):
+                _text(row, key, limit)
+            if len(item["text"].split()) > FRONT_WORDS or not item["text"].endswith("."):
+                raise ReleaseListError(f"{row['id']}: text is at most {FRONT_WORDS} words and ends with a period")
+            if URL_SCHEME.match(item["link"]) and not item["link"].startswith("https://"):
+                raise ReleaseListError(f"{row['id']}: link is an https:// URL or a path in this repository")
+            if "page" in item and not TOOL_PAGE.fullmatch(str(item["page"])):
+                raise ReleaseListError(f"{row['id']}: page is a tool page, docs/tools/NAME.md")
+            for key in (name.casefold(), item["link"]):
+                if key in seen:
+                    raise ReleaseListError(f"{row['id']}: listed twice ({key})")
+                seen.add(key)
+    for gone in data["left_out"]:
+        if set(gone) != {"page", "why"}:
+            raise ReleaseListError(f"{FRONT_LIST}: left_out is a list of {{page, why}}")
+        _text({"id": FRONT_LIST, **gone}, "why", 200)
+    return data
+
+
+def _front_pages(item):
+    return [target for target in (item["link"], item.get("page")) if target and not target.startswith("https://")]
+
+
+def render_front(data, status):
+    """The README's whole "Everything released" section, marker lines included: one closed fold-out table per group. status
+    is {tool page: its Status field}; a row whose page says Experimental says so."""
+    lines = [FRONT_START, validate_front(data)["intro"]]
+    for group in data["groups"]:
+        lines += ["", "<details>", f"<summary><b>{group['title']}</b> ({len(group['items'])})</summary>", "",
+                  "| Name | What it is |", "| --- | --- |"]
+        for item in group["items"]:
+            text = item["text"]
+            if any(status.get(p) == "Experimental" for p in _front_pages(item)):
+                text += " *Still experimental.*"
+            if item.get("noncommercial"):
+                text += " *Non-commercial license.*"
+            if item.get("page"):
+                text += f" [Tool page]({item['page']})"
+            lines.append(_row(item["name"], item["link"], text))
+        lines += ["", "</details>"]
+    return "\n".join(lines + ["", FRONT_END])
+
+
+def apply_front(readme, data, status):
+    """The README's text with its "Everything released" section rewritten from its list; everything else is kept."""
+    lines, start, end = _span(readme, "everything-released")
+    return "\n".join(lines[:start] + render_front(data, status).split("\n") + lines[end + 1:])
+
+
+def _front_files(root):
+    data, index = (json.loads((Path(root) / f).read_text(encoding="utf-8")) for f in (FRONT_LIST, TOOL_INDEX))
+    return data, {t["page"]: t["status"] for t in index["tools"]}, (Path(root) / FRONT).read_text(encoding="utf-8")
+
+
+def check_front(root=ROOT):
+    """Problems with the README's "Everything released" section, as a list of strings: it is not what its list gives, it
+    links a file that is not in the tree, it lists a retired tool, or it lacks a page of docs/releases.json that left_out
+    does not name with a reason."""
+    try:
+        data, status, readme = _front_files(root)
+        registry = json.loads((Path(root) / "docs" / "releases.json").read_text(encoding="utf-8"))
+        problems = []
+        if apply_front(readme, data, status) != readme:
+            problems.append(f"{FRONT}'s Everything released section is not what {FRONT_LIST} gives; "
+                            "run python -m kit releases render")
+        shown = {p for group in data["groups"] for item in group["items"] for p in _front_pages(item)}
+        gone = {g["page"] for g in data["left_out"]}
+        released = {item["page"] for e in registry["releases"] for item in (e, *e.get("tools", [])) if item.get("page")}
+        for page in sorted(shown):
+            if not (Path(root) / page.split("#")[0]).is_file():
+                problems.append(f"{FRONT_LIST} links a file that is not in the tree: {page}")
+            if status.get(page) == "Retired":
+                problems.append(f"{FRONT_LIST} lists a retired tool: {page}")
+        for page in sorted(released - shown - gone):
+            problems.append(f"{FRONT_LIST} lacks the released page {page}: add a row, or name it in left_out with the reason")
+        for page in sorted(gone - (released - shown)):
+            problems.append(f"{FRONT_LIST} leaves out {page}, which has a row or is not a released page")
+        return problems
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return [f"{FRONT_LIST}: {exc}"]
+
+
+def write_front(root=ROOT):
+    """Rewrite the README's "Everything released" section from its list."""
+    data, status, readme = _front_files(root)
+    (Path(root) / FRONT).write_text(apply_front(readme, data, status), encoding="utf-8")
+
+
 def add_arguments(p):
     p.add_argument("--list", dest="registry", default=str(REGISTRY), help="the release list (default docs/releases.json)")
     p.add_argument("--page", "--readme", dest="readme", metavar="PAGE", default=str(PAGE),
@@ -601,8 +721,8 @@ def add_arguments(p):
     actions = p.add_subparsers(dest="action", required=True)
     a = actions.add_parser("add", help="add an entry from a JSON file (- for stdin), or replace the one with its id")
     a.add_argument("entry")
-    actions.add_parser("render", help="rewrite the releases page's section from the list")
-    actions.add_parser("check", help="exit 1 when the releases page's section and the list disagree")
+    actions.add_parser("render", help="rewrite the releases page's section from the list, and the README's dropdowns")
+    actions.add_parser("check", help="exit 1 when the releases page's section or the README's dropdowns are out of date")
     inv = actions.add_parser("inventory", help="print the compact released-tool inventory")
     inv.add_argument("--json", action="store_true", help="print inventory records as JSON instead of Markdown")
     actions.add_parser("list", help="one line per release, in the section's order")
@@ -618,9 +738,11 @@ def run(args):
     if not Path(args.registry).is_file():
         print(f"releases: no release list at {args.registry}; {CLONE_HINT}", file=sys.stderr)
         return 2
+    # The README's dropdowns belong to this repository's own list and page, not to files named with --list or --page.
+    own = Path(args.registry).resolve() == REGISTRY and Path(args.readme).resolve() == PAGE
     try:
         if args.action == "check":
-            problems = check(args.registry, args.readme)
+            problems = check(args.registry, args.readme) + (check_front() if own else [])
             for problem in problems:
                 print(problem, file=sys.stderr)
             return 1 if problems else 0
@@ -643,6 +765,10 @@ def run(args):
             registry, action = upsert(registry, json.loads(raw))
             entry_id = json.loads(raw)["id"]
         write(args.registry, args.readme, registry)
+        if own:
+            write_front()
+            for problem in check_front():       # such as a new release that has no row in the README yet
+                print(problem, file=sys.stderr)
         out = {"releases": len(registry["releases"]), "readme": args.readme}
         if args.action == "add":
             out.update(id=entry_id, action=action)
