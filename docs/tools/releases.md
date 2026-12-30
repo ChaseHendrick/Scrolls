@@ -9,12 +9,12 @@
 | Kind | kit command, kit module, kit entry point |
 | Area | Releases and repository |
 | Run | `python -m kit releases add`, `python -m kit releases render`, `python -m kit releases check`, `python -m kit releases list`, `python -m kit releases inventory`, `python -m kit releases pin`, `python -m kit releases unpin`, `python -m kit.releases`, `from kit import releases` |
-| Code | `kit/releases.py`, `docs/releases.json`, `kit/cli.py` (`build_parser`) |
+| Code | `kit/releases.py`, `docs/releases.json`, `docs/readme-releases.json`, `kit/cli.py` (`build_parser`) |
 | Tests | `tests/test_releases.py`, `tests/test_releases_inventory.py` |
 | Needs | Python 3.10 or newer, standard library only. A clone of this repository (it reads `docs/releases.json` and `docs/releases.md` next to `kit/`), or `--list` and `--page` pointing at the two files |
 | Runs on | Any machine. `python -m kit releases check` takes about 0.5 s and `python -m kit.releases check` about 0.14 s, almost all of it Python start-up and imports (measured 2026-10-16, 4-core Xeon cloud container, on the 6-entry list) |
 | Network | None. Links in an entry are written into the page, never fetched |
-| Writes | `check` and `list` write nothing. `add`, `render`, `pin` and `unpin` rewrite the release list (`docs/releases.json`, or `--list`) in its written form and the page (`docs/releases.md`, or `--page`) between its two marker lines; the rest of the page is kept byte for byte |
+| Writes | `check` and `list` write nothing. `add`, `render`, `pin` and `unpin` rewrite the release list (`docs/releases.json`, or `--list`) in its written form and the page (`docs/releases.md`, or `--page`) between its two marker lines; the rest of the page is kept byte for byte. With the default list and page they also rewrite the "Everything released" section of `README.md`, the same way |
 | Go-ahead | Not needed to run it. An entry merged into public `main` is a public release: its exact text is part of the file list Chase approves (the releases rule, hard rule 15), and pushing or merging it needs his yes (the go-ahead rule, hard rule 8) |
 | Released | Public `main` since 2026-10-14 ([PR #60](https://github.com/ChaseHendrick/Scrolls/pull/60)); pins since 2026-10-14 ([PR #83](https://github.com/ChaseHendrick/Scrolls/pull/83)). Scrolls-private's submission exporter carries an identical copy of the module |
 | Guide | [AGENTS.md](../../AGENTS.md) (the releases rule, hard rule 15, and the standing decisions of 14 October 2026) |
@@ -34,12 +34,16 @@ It does not publish anything, push, open a PR, or decide what may be released. I
 
 On 20 December 2026 Chase asked for a shorter README that reads well for other people, so the generated section moved to its own page, [`docs/releases.md`](../releases.md). The README keeps a short hand-written "Most used" table and a link to the page. Links in the section are written relative to the page's folder (`tools/NAME.md`, not `docs/tools/NAME.md`), so they resolve from `docs/`; `check` rebuilds them the same way. `--readme` still works as the old name of `--page`.
 
+On 30 December 2026 Chase asked for dropdowns in the README with links and basic descriptions of everything released, to make it easier for others. That section, "Everything released", is generated too, from a second list, [`docs/readme-releases.json`](../readme-releases.json): one closed fold-out table per kind, in the order a newcomer needs them. The second list exists because its rows are not the first list's rows: each says what the thing is in at most 14 plain words, and it also holds what is not a tool release, such as guides, data sets and pull requests merged into villa. "Still experimental" is not typed by hand: it comes from the Status field of the row's tool page (through [`index.json`](index.json)). `render` writes this section as well, and `check` fails when it is out of date, when a row links a missing file or a retired tool, and when a page of `docs/releases.json` has no row and no reason in `left_out`.
+
 ## When to use it
 
 - Releasing a tool from private work into public `main`: add its entry in the same change, with `python -m kit releases add ENTRY.json` (the releases rule, hard rule 15).
 - A new version or fix of a released tool: `add` an entry with the same `id` and `title`; it replaces the old entry in place and keeps its pin.
 - After editing `docs/releases.json` by hand, such as fixing a typo in a summary: `render`, then `check`.
 - Before committing anything that touches `docs/releases.md` or `docs/releases.json`: `check`.
+- Releasing a tool, a data set or a guide: add its row to `docs/readme-releases.json`, then `render`; `check` names a released page that has no row.
+- When a row's hosted app stops working or a newer thing replaces it: remove the row, name its page in `left_out` with the reason if it is on the release list, then `render`.
 - When Chase says to pin or unpin an entry: `pin ID` or `unpin ID`.
 
 Do not use it:
@@ -128,7 +132,7 @@ usage: python -m kit releases add [-h] entry
 usage: python -m kit releases render [-h]
 ```
 
-No options of its own. It validates the list, rewrites it in its written form and rewrites the README's section from it. Use it after editing the list by hand.
+No options of its own. It validates the list, rewrites it in its written form and rewrites the page's section from it. With the default list and page it also rewrites the README's "Everything released" section from `docs/readme-releases.json`, as `add`, `pin` and `unpin` do. Use it after editing either list by hand.
 
 ### `python -m kit releases check`
 
@@ -136,7 +140,7 @@ No options of its own. It validates the list, rewrites it in its written form an
 usage: python -m kit releases check [-h]
 ```
 
-No options of its own. Exit 0 when the README section is what the list gives and the list is in its written form; exit 1, with each problem on stderr, otherwise. It writes nothing.
+No options of its own. Exit 0 when the README section is what the list gives and the list is in its written form; exit 1, with each problem on stderr, otherwise. With the default list and page it also checks the README's "Everything released" section (`check_front`). It writes nothing.
 
 ### `python -m kit releases list`
 
@@ -212,6 +216,11 @@ registry_text, readme_text, action = releases.updated(open("docs/releases.json")
 | `write(registry_path, readme_path, registry)` | None | `OSError`; `ReleaseListError` | Reads the page, builds both texts, then writes the list and then the page |
 | `relink(target, folder=".")` | str: a repository-relative link as seen from a page in `folder` | Nothing | `https://` URLs, anchors and `None` are kept; `relink("docs/tools/x.md", "docs")` is `tools/x.md` |
 | `place(page_path)` | `(root, folder)`: the repository root and the page's folder relative to it | Nothing | Inside this checkout the root is the checkout and `docs/releases.md` gives `docs`; a page outside it gives its own folder and `.` |
+| `validate_front(data)` | The README's list, unchanged | `ReleaseListError` naming the row | The rules for `docs/readme-releases.json` under Inputs |
+| `render_front(data, status)` | str: the README's whole "Everything released" section, marker lines included | `ReleaseListError` | `status` maps each tool page to its Status field; a row whose page says Experimental gets "Still experimental" |
+| `apply_front(readme, data, status)` | str: the README with that section rewritten | `ReleaseListError` when the markers are wrong or the list is invalid | Everything outside the markers is kept |
+| `check_front(root=ROOT)` | list of str: problems, empty when there are none | Nothing for unreadable files, bad JSON or an invalid list: each is returned as a problem | An out-of-date section, a link to a missing file, a retired tool, a released page without a row, a `left_out` page that has a row or was never released |
+| `write_front(root=ROOT)` | None | `OSError`; `ReleaseListError` | Rewrites the README's section from its list |
 | `add_arguments(p)` | None | Nothing | Adds `--list`, `--page` (old name `--readme`) and the actions to an argparse parser; `kit/cli.py` uses it for `python -m kit releases` |
 | `run(args)` | int: the exit code, 0, 1 or 2 | Nothing for `OSError` and `ValueError`, which it prints | The command; `kit/cli.py` sets it as the command's function |
 | `main(argv=None)` | int: the exit code | `SystemExit` with code 2 on a usage error | Builds its own parser; `python -m kit.releases` and the tests call it |
@@ -270,6 +279,18 @@ At `29e7e8c` the list holds 6 entries; the longest summary, AutoPipeline's, is 1
 
 **The page** (`docs/releases.md`, or `--page`): it must hold exactly one line that starts with `<!-- releases:start` and exactly one line that is `<!-- releases:end -->`, in that order. Everything between and including them is generated.
 
+**The README's list** (`docs/readme-releases.json`): one object with `schema_version` (1), `intro` (one short sentence), `groups` and `left_out`. A group is a `title` and its `items`, shown as one fold-out table whose summary line gives the number of rows. An item has these fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `name` | str | Required. The linked name, at most 80 characters, used once in the whole list |
+| `link` | str | Required. An `https://` URL or a path in this repository, used once in the whole list |
+| `text` | str | Required. What it is, in at most 14 plain words, ending with a period |
+| `page` | str | Optional. Its tool page, `docs/tools/NAME.md`, when `link` is something else, such as the app or the data set |
+| `noncommercial` | bool | Optional. True adds "Non-commercial license" |
+
+`left_out` names released pages that have no row on purpose, each as `{"page": PAGE, "why": REASON}`. The README holds one line that starts with `<!-- everything-released:start` and one line that is `<!-- everything-released:end -->`.
+
 ## Outputs
 
 `inventory --json` prints a JSON array. Each object has `id` (stable tool or product id), `name` (display name) and `url` (public documentation link). Without `--json`, it prints the same records as a Markdown table. The inventory carries no benchmark values and does not fetch or validate its links.
@@ -312,6 +333,18 @@ Messages of `add`, `render`, `list`, `pin` and `unpin` start with `releases: ` (
 | `PATH's releases section is not what PATH gives; run python -m kit releases render` | `check`: the README section was edited by hand, or the list changed without `render` | Run `python -m kit releases render` and review the README diff; move any wanted hand edit into the list first |
 | `PATH is not in its written form; run python -m kit releases render` | `check`: the list is valid but was not written by the tool (other indentation, key order or no final newline) | Run `python -m kit releases render` |
 | `the page needs exactly one releases:start line followed by one releases:end line` | A marker line is missing, doubled or in the wrong order | Restore the two marker lines exactly as in `START` and `END` |
+| `the page needs exactly one everything-released:start line followed by one everything-released:end line` | The same for the README's "Everything released" section | Restore the two marker lines exactly as in `FRONT_START` and `FRONT_END` |
+| `README.md's Everything released section is not what docs/readme-releases.json gives; run python -m kit releases render` | `check`: the README section was edited by hand, its list changed without `render`, or a tool page's Status changed | Run `python -m kit releases render` and review the README diff |
+| `docs/readme-releases.json lacks the released page PAGE: add a row, or name it in left_out with the reason` | `check`: a page of `docs/releases.json` is not in the README | Add a row in the group that fits, then `render` |
+| `docs/readme-releases.json links a file that is not in the tree: PATH`, `docs/readme-releases.json lists a retired tool: PAGE` | `check`: a dead relative link, or a page whose Status is Retired | Fix the path, or remove the row |
+| `docs/readme-releases.json leaves out PAGE, which has a row or is not a released page` | `check`: a `left_out` entry that is no longer needed | Remove it from `left_out` |
+| `docs/readme-releases.json is {"schema_version": 1, "intro", "groups", "left_out"}` | The README's list has other top-level keys or another version | Restore the shape under Inputs |
+| `docs/readme-releases.json: GROUP: a group is a title and at least one item` | An empty group, or other keys in one | Give `title` and `items` |
+| `docs/readme-releases.json: left_out is a list of {page, why}` | Other keys in a `left_out` entry | Give `page` and `why` |
+| `docs/readme-releases.json: NAME: a row has name, link, text, page and noncommercial only` | Another field in a row | Remove it |
+| `docs/readme-releases.json: NAME: text is at most 14 words and ends with a period` | A long description | Say it in fewer, plainer words |
+| `docs/readme-releases.json: NAME: link is an https:// URL or a path in this repository` | Another scheme, `//` or a backslash in `link` | Use an `https://` URL or a relative path |
+| `docs/readme-releases.json: NAME: listed twice (KEY)` | A name or a link used by two rows | Keep one row |
 | `an entry must be a JSON object` | The entry file holds a list or a string | Give one object |
 | `ID: unknown fields [...]` | A field outside `id`, `title`, `released`, `summary`, `commands`, `details`, `image`, `tools`, `line`, `page`, `area`, `where` | Remove it |
 | `ID: line may not start or end with a space or start with a code fence or tag` | An entry's or tool's `line` with an edge space, or starting with three backticks, three tildes or `<` | Trim it; start with a word |
@@ -401,13 +434,13 @@ Measured 2026-10-16 in a 4-core Xeon cloud container (`/proc/cpuinfo` reports 2.
 
 ## For agents
 
-- **Command:** `python -m kit releases add ENTRY.json` and then `python -m kit releases check`; `add` prints one JSON line. To see the order: `python -m kit releases list`.
+- **Command:** `python -m kit releases add ENTRY.json`, a row for a new tool in `docs/readme-releases.json`, `python -m kit releases render` and then `python -m kit releases check`; `add` prints one JSON line. To see the order: `python -m kit releases list`.
 - **Parse:** `add`'s `action` (`added` or `replaced`) and `releases` (the count); `check` by its exit code alone, with problems on stderr; `list` lines as date, id, title and an optional `(pinned)`.
 - **Rerun:** Safe. `add` of the same file again replaces the entry with itself (`replaced`); `render` is idempotent; `pin` of an id that is already pinned moves it to the end of the pins, so it is not a no-op. Every writing action rewrites `docs/releases.json` and the README section in full.
 - **Success:** Exit code 0, then `python -m kit releases check` exits 0, and the README diff shows only the intended entry change.
 - **Not a pass:** `check` exit 0 shows only that the README and the list agree: not that links resolve, that a package's branch and commit exist, that the summary's claims are true and labeled, or that Chase approved the entry.
 - **Go-ahead:** Committing an entry to a branch is fine; merging or pushing it into public `main` releases the tool and needs Chase's yes on the exact file list, entry included (the go-ahead rule, hard rule 8). `pin` and `unpin` only when Chase says so; AutoPipeline stays pinned first until he says otherwise (standing decision of 14 October 2026).
-- **Never:** Edit the README's "Released tools" section by hand; add a second entry for a new version of a released tool (replace it under the same id and title; for a kit tool, replace its line in the Scrolls kit entry's `tools`); give a command-line kit tool an entry of its own (it joins the Scrolls kit entry); run `pin autopipeline` while it is already pinned (that moves it below Unroll); add an entry for private work or with target-scroll results; write `python -m kit` in a package entry; let a summary call an ink map or ink layer a reading.
+- **Never:** Edit the "Released tools" section of `docs/releases.md` or the README's "Everything released" section by hand; add a second entry for a new version of a released tool (replace it under the same id and title; for a kit tool, replace its line in the Scrolls kit entry's `tools`); give a command-line kit tool an entry of its own (it joins the Scrolls kit entry); run `pin autopipeline` while it is already pinned (that moves it below Unroll); add an entry for private work or with target-scroll results; write `python -m kit` in a package entry; let a summary call an ink map or ink layer a reading.
 
 ## Tests
 
@@ -418,10 +451,11 @@ Measured 2026-10-16 in a 4-core Xeon cloud container (`/proc/cpuinfo` reports 2.
 python -m unittest tests.test_releases -v
 ```
 
-36 tests, 0.2 s (2026-10-25). They cover good and bad entries (every validation rule, including the package rules), grouped entries (good and bad tools, one line per tool, unique and resolvable tool ids, `add` and `pin` refusing a tool's id, `list` and `check` with tool pages), the list's shape and pins, rendering of `main` and package entries, the order (newest first, later entry first on a day, pins first) and the intro, `apply` keeping the text outside the markers and refusing wrong markers, `upsert` adding then replacing without changing its input, pins surviving a new version, `updated`, the command line (the clone hint without a list, check, render, add, list, pin and unpin, hand edits caught, a bad entry changing nothing, the command registered in `kit/cli.py`), the compact index (line, page and area checked, the first-sentence fallback, names linked to pages or package folders, fold-out tables by area in order, `check` needing an entry's page), and `check` on this repository's own README and list, with every item there carrying a page, a short line and its page's area. They do not cover `add -` (stdin), which was run by hand for this page, a README write failing halfway, or whether a package's branch and commit exist. `tests/test_repo.py` separately checks every `python -m kit` command written in the README and every relative link in it.
+46 tests, 1.2 s (2026-12-30). They cover good and bad entries (every validation rule, including the package rules), grouped entries (good and bad tools, one line per tool, unique and resolvable tool ids, `add` and `pin` refusing a tool's id, `list` and `check` with tool pages), the list's shape and pins, rendering of `main` and package entries, the order (newest first, later entry first on a day, pins first) and the intro, `apply` keeping the text outside the markers and refusing wrong markers, `upsert` adding then replacing without changing its input, pins surviving a new version, `updated`, the command line (the clone hint without a list, check, render, add, list, pin and unpin, hand edits caught, a bad entry changing nothing, the command registered in `kit/cli.py`), the compact index (line, page and area checked, the first-sentence fallback, names linked to pages or package folders, fold-out tables by area in order, `check` needing an entry's page), and `check` on this repository's own README and list, with every item there carrying a page, a short line and its page's area. `FrontPageTest` covers the README's dropdowns: their rendering, a released page without a row, a dead link, a retired tool, a hand edit and bad rows; `test_readme_dropdowns_match_their_list` runs `check_front` on this repository. They do not cover `add -` (stdin), which was run by hand for this page, a README write failing halfway, or whether a package's branch and commit exist. `tests/test_repo.py` separately checks every `python -m kit` command written in the README and every relative link in it.
 
 ## History
 
+- 2026-12-30: the README's "Everything released" section, one fold-out table per kind, generated from `docs/readme-releases.json` at Chase's request; `render` writes it and `check` covers it (`624b7b0` base).
 - 2026-12-20: the generated section moved from the README to its own page, `docs/releases.md`, at Chase's request for a README that is shorter and easier for other people to read; links are written relative to the page's folder; `--page` replaces `--readme`, which still works; the README keeps a short hand-written "Most used" table (`fbd63ff` base).
 - 2026-12-25: a grouped entry may hold up to 192 tools (was 128), so the cloud job tools fit in the Scrolls kit entry (`284f5ad2` base).
 - 2026-12-02: a grouped entry may hold up to 128 tools (was 96), so the 3D ink entrant tools fit in the Scrolls kit entry ([PR 418](https://github.com/ChaseHendrick/Scrolls/pull/418)).
