@@ -4,7 +4,7 @@
 Each box is drawn from a window of 0.75 letter heights above and below it and one letter height either side, as
 maplook.render draws a map box (2nd to 98th percentile of the window, dark ink on light papyrus at P 151.5, I 65).
 `--shift-rows 0.5` moves every box down half its line pitch: the between-line crops of the loop's control.
-Extracted unchanged from the code that cut the crops of the PHerc. 1667 test, so the same boxes and maps give the same file byte for byte.
+Extracted from the code that cut the crops of the PHerc. 1667 test: the same boxes and maps give the same crops.
 
   python scripts/letters/selflabel/crops.py BOXES.json MAPS --out CROPS.npz
   python scripts/letters/selflabel/crops.py BOXES.json MAPS --shift-rows 0.5 --out CROPS-between.npz
@@ -38,13 +38,15 @@ def load_map(maps, seg):
 def crops(boxes, maps, shift_rows=0.0):
     """The boxes as maplook.py crop-file items: each box drawn from a window of 0.75 letter heights above and below
     and one letter height either side, as maplook.render draws it. shift_rows moves every box down by that many
-    line pitches (a control: between the lines)."""
+    line pitches (a control: between the lines). A box that pherc1667.py foldunits wrote is cut from its map_segment,
+    so both box files give the same crops."""
     import maplook
     items, maps_ = [], {}
     for b in boxes["boxes"]:
-        m = maps_.setdefault(b["segment"], None)
+        seg = b.get("map_segment", b["segment"])
+        m = maps_.setdefault(seg, None)
         if m is None:
-            m = maps_[b["segment"]] = load_map(maps, b["segment"])
+            m = maps_[seg] = load_map(maps, seg)
         y0, y1, x0, x1 = b["box"]
         dy = int(round(shift_rows * b.get("line_pitch", DEFAULT_PITCH)))
         y0, y1 = y0 + dy, y1 + dy
@@ -54,7 +56,7 @@ def crops(boxes, maps, shift_rows=0.0):
         if y1 - y0 < 10:
             continue
         g = maplook.render(m[Y0:Y1, X0:X1], (y0 - Y0, y1 - Y0, x0 - X0, x1 - X0))
-        items.append((b["id"], "PHerc1667", f"{b['segment']}:c{b['column']}:l{b['line']}", b["letter"], g))
+        items.append((b["id"], "PHerc1667", f"{seg}:c{b['column']}:l{b['line']}", b["letter"], g))
     return items
 
 

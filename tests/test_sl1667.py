@@ -58,6 +58,59 @@ class SL1667Tests(unittest.TestCase):
             units = {(b["map_segment"], b["column"], b["line"]): b["segment"] for b in new}
             self.assertEqual(len(units), len(set(units.values())))
 
+    def test_foldunits_keeps_only_the_units_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            src, dst = Path(d) / "b.json", Path(d) / "f.json"
+            src.write_text(json.dumps(self.boxes()))
+            rec = self.m.foldunits(src, dst, ["w018-c18", "w023-c16"])
+            self.assertEqual({u: (r["fold"], r["boxes"]) for u, r in rec.items()},
+                             {"w018-c18": ("A", 2), "w023-c16": ("B", 1)})
+            self.assertEqual(len(json.loads(dst.read_text())["boxes"]), 3)
+            with self.assertRaises(SystemExit) as cm:
+                self.m.foldunits(src, dst, ["w018-c18", "w018-c99"])
+            self.assertIn("w018-c99", str(cm.exception.code))
+
+    def test_foldunits_refuses_a_letter_in_both_folds(self):
+        """One column seen on two segments: units a-c1 A, a-c2 B, b-c1 A keep column 1 in one fold; without a-c2,
+        b-c1 falls in fold B and column 1's letters would train the models that read them."""
+        def box(seg, col, j):
+            return {"id": f"{seg}:c{col}:l3:{j}", "segment": seg, "column": col, "line": 3, "index": j, "letter": "Α",
+                    "box": [0, 1, 0, 1]}
+        both = [box("a", 1, 0), box("a", 1, 1), box("a", 2, 0), box("b", 1, 1)]
+        with tempfile.TemporaryDirectory() as d:
+            src, dst = Path(d) / "b.json", Path(d) / "f.json"
+            src.write_text(json.dumps({"boxes": both}))
+            self.assertEqual({u: r["fold"] for u, r in self.m.foldunits(src, dst).items()},
+                             {"a-c1": "A", "a-c2": "B", "b-c1": "A"})
+            dst.unlink()
+            with self.assertRaises(SystemExit) as cm:
+                self.m.foldunits(src, dst, ["a-c1", "b-c1"])
+            self.assertIn("1 letter(s) of column 1", str(cm.exception.code))
+            self.assertFalse(dst.exists())                       # refused before anything is written
+            src.write_text(json.dumps({"boxes": [both[0], both[3]]}))   # the column on both, no letter twice
+            self.assertEqual(len(self.m.foldunits(src, dst)), 2)
+
+    def test_text_turns_unknown_letters_and_gaps_into_question_marks(self):
+        """The line format of github.com/nerln/pherc1667-letters, on made-up lines."""
+        lines = [{"column": 9, "line": 2, "letters": "ΣΑ·ΒΓ", "states": ["certain", "uncertain", "trace", "restored", "deleted"],
+                  "gap_before": []},
+                 {"column": 9, "line": 1, "letters": "ΚΑΙ", "states": ["certain"] * 3, "gap_before": [0, 2]},
+                 {"column": 10, "line": 4, "letters": "ΤΟ", "states": ["above_line", "certain"]}]
+        with tempfile.TemporaryDirectory() as d:
+            src, dst = Path(d) / "e.json", Path(d) / "text.json"
+            src.write_text(json.dumps(lines), encoding="utf-8")
+            self.m.text(src, dst)
+            res = json.loads(dst.read_text(encoding="utf-8"))
+        self.assertEqual(res, {"columns": {"9": [{"line": 1, "letters": "?ΚΑ?Ι"}, {"line": 2, "letters": "ϹΑ??Γ"}],
+                                           "10": [{"line": 4, "letters": "ΤΟ"}]}})
+        # what C3 makes of it: no letter counts across a gap
+        lm = self.m.S.UnigramLM(np.zeros(24))
+        bits, n = self.m.S.c3_bits(["?".join(L["letters"] for L in res["columns"]["9"])], lm, need=1)
+        self.assertEqual(n, 2)                                   # Α after Κ, Α after Ϲ
+        self.assertAlmostEqual(bits, np.log2(24))
+        with self.assertRaises(SystemExit):
+            self.m.edition_text([{"column": 1, "line": 1, "letters": "ΑΒ", "states": ["certain"]}])
+
     def write_run(self, root, reads, sham=True, digest="d0"):
         (root / "r0").mkdir(parents=True)
         (root / "lines.json").write_text(json.dumps({"lines": [], "digest": digest}))
@@ -175,6 +228,12 @@ class CropsAndPrepTests(unittest.TestCase):
             self.assertEqual(items[0][3], "Α")                        # the crop file still holds the letter
             self.assertTrue(all(g.dtype == np.uint8 for *_, g in items))
             self.assertFalse(np.array_equal(items[0][4], between[0][4]))
+            # the fold-unit file is cut from the same maps (map_segment) into the same crops
+            (d / "b0.json").write_text(json.dumps(boxes), encoding="utf-8")
+            load().foldunits(d / "b0.json", d / "folds.json")
+            again = crops.crops(json.loads((d / "folds.json").read_text(encoding="utf-8")), d / "maps")
+            self.assertEqual([x[:4] for x in again], [x[:4] for x in items])
+            self.assertTrue(all(np.array_equal(x[4], y[4]) for x, y in zip(again, items)))
             import maplook
             maplook.save_dev(items, d / "crops.npz")
             maplook.save_dev(between, d / "between.npz")
