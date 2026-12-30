@@ -23,12 +23,13 @@ What has been read, what has been tried, and who has been paid. Read this before
 | 1 Dec 2026 | New $150k 3D Ink Detection Prize, due 10 Jan 2027: ink found directly in CT crops of at most 2.5 mm, no segmentation | [prizes](https://scrollprize.org/prizes#3d-ink-detection-prize), [villa #2830](https://github.com/ScrollPrize/villa/pull/2830) |
 | 17 Dec 2026 | $50k First Letters prize for PHerc. 358 to the Greek Library Team (Jules Deret, Thibault Wagret and Luc Pommeret). First Letters now offers at most 4 more scrolls | [Substack](https://scrollprize.substack.com/p/first-letters-discovered-in-pherc) |
 | 24 Dec 2026 | The organizers announced that the First Letters Prize is over. The prize's submission form was closed when read on 24 December 2026. | [form](https://forms.gle/TM5ao8GwC2mDrdLk9) |
+| 28 Dec 2026 | The last four $50k First Letters prizes: PHerc. 125 to Urim and Thummim (Seth Andrew Stewart and family), PHerc. 257 and PHerc. 1218 to Priyank Aranke, PHerc. 1545 to The Garden Variety (Otto Watson-Brown, Liam Warner and Nicola Bodill). All ten First Letters prizes are now awarded | [Substack](https://scrollprize.substack.com/p/santa-brought-letters-first-letters), [winners](https://scrollprize.org/winners), [villa #3201](https://github.com/ScrollPrize/villa/pull/3201) |
 
 An organizer note on AI: an autonomous agent swarm adapted from karpathy/autoresearch "nearly doubled the validation Dice score (computed on pseudo-labels) on PHerc. 1667 while training only on PHerc. 139 data" ([open problems, section 5](https://scrollprize.org/2026_open_problems)).
 
 ## Published First Letters attempts on eligible scrolls (nulls collected in October 2026)
 
-Every published attempt below reported no letters. Since then First Letters prizes have been awarded for PHerc. 343, 306B, 211, 846A, 846B and 358 (rows above), so some scrolls listed here as null have since been read by others.
+Every published attempt below reported no letters. Since then all ten First Letters prizes have been awarded, for PHerc. 343, 306B, 211, 846A, 846B, 358, 125, 257, 1218 and 1545 (rows above), so some scrolls listed here as null have since been read by others.
 
 | Who | Scroll(s) | Result | Notes |
 | --- | --- | --- | --- |

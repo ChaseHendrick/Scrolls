@@ -65,13 +65,13 @@ Every command is in [`docs/tools/cli.md`](docs/tools/cli.md). Install AutoPipeli
 
 ## Open prizes
 
-Checked December 24, 2026. Deadlines are at 11:59 pm Pacific. [Official rules and submission forms](https://scrollprize.org/prizes)
+Checked December 30, 2026. Deadlines are at 11:59 pm Pacific. [Official rules and submission forms](https://scrollprize.org/prizes)
 
 | Prize | Deadline | In short |
 | --- | --- | --- |
 | 2027 Grand Prize | June 25, 2027 | Make at least 70% of the preserved characters legible in each counted column of an eligible scroll. |
 | [3D Ink Detection Prize ($150,000)](https://scrollprize.org/prizes#3d-ink-detection-prize) | January 10, 2027 | Detect ink directly in CT cubes up to 2.5 mm per side. |
-| First Letters | Closed December 24, 2026 | Ten letters, all legible, within one 4 cm² area. Six awards are public: PHerc. 343, 306B, 211, 846A, 846B and 358. |
+| First Letters | Closed December 24, 2026 | All ten $50,000 prizes are awarded: PHerc. 343, 306B, 211, 846A, 846B, 358, 125, 257, 1218 and 1545 ([last four, December 28, 2026](https://scrollprize.substack.com/p/santa-brought-letters-first-letters)). The task was ten letters, all legible, within one 4 cm² area. |
 | Scroll 1 Title | June 25, 2027 | Submit the flattened title-region mesh and a render where papyrologists can read the title. |
 | Progress Prizes | December 31, 2026 (next cutoff) | Monthly awards for open contributions that help read the scrolls. |
 

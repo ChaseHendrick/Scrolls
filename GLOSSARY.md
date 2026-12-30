@@ -154,7 +154,7 @@ Status labels used across the repository (Sourced fact, Community report, Model 
 
 **fine-tune**: A model made by further training an existing model on new data.
 
-**First Letters prize**: A Vesuvius Challenge prize for being the first to show letters in a given scroll. It is closed: the organizers announced on 24 December 2026 that it is over. `python -m kit prizes` prints the last list of eligible scrolls.
+**First Letters prize**: A Vesuvius Challenge prize for being the first to show letters in a given scroll. It is closed: the organizers announced on 24 December 2026 that it is over, and all ten prizes are awarded, the last four on 28 December 2026 ([post](https://scrollprize.substack.com/p/santa-brought-letters-first-letters)). `python -m kit prizes` prints the awarded scrolls and the last list of eligible ones.
 
 **flattening**: Mapping a traced 3D surface onto a flat plane with as little distortion as possible.
 

@@ -24,7 +24,7 @@ Start with AGENTS.md (rules, commands, glossary), then the current state at the 
 - [docs/logs/2026-10-07-community-scan.md](docs/logs/2026-10-07-community-scan.md): community repositories, new models, and this repository's measurements
 - [docs/plans/2026-10-07-training.md](docs/plans/2026-10-07-training.md): public model-evaluation methodology
 - [docs/prereg/2026-10-07-v8in-atlas.md](docs/prereg/2026-10-07-v8in-atlas.md): access-required private preregistration pointer
-- [docs/prizes.md](docs/prizes.md): prize terms and eligible scrolls (snapshot of 25 December 2026: First Letters is closed, the 3D Ink Detection Prize is open); `python -m kit prizes` prints it
+- [docs/prizes.md](docs/prizes.md): prize terms and eligible scrolls (snapshot of 30 December 2026: First Letters is closed and all ten of its prizes are awarded; the 2027 Grand Prize, the 3D Ink Detection Prize, the PHerc. Paris 4 title prize and the monthly Progress Prizes are open); `python -m kit prizes` prints it
 
 ## Tools
 

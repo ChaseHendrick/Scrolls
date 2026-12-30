@@ -4013,7 +4013,7 @@ The scrolls are held by the Biblioteca Nazionale di Napoli and, for the Paris ro
 
 # Frequently Asked Questions {#ch-faq}
 
-> **Chapter summary.** Almost 2,000 years ago, a volcano turned a library into charcoal. Today people read parts of it without opening the scrolls. Here are short answers for new readers, checked on 23 December 2026; the prizes were checked again on 24 December. This is not the official FAQ of the Vesuvius Challenge.
+> **Chapter summary.** Almost 2,000 years ago, a volcano turned a library into charcoal. Today people read parts of it without opening the scrolls. Here are short answers for new readers, checked on 23 December 2026; the prizes were checked again on 30 December. This is not the official FAQ of the Vesuvius Challenge.
 
 ## Start here
 
@@ -4042,7 +4042,7 @@ All that is left of one scroll, and parts of others. Hundreds are still closed (
 - **February 2024:** 15 columns of the same scroll, about 5 percent of it ([source](https://scrollprize.org/grandprize)). In June 2026 the team unwrapped about 140 columns of it on a computer, but unwrapped does not mean read ([source](https://scrollprize.substack.com/p/a-new-1m-grand-prize-for-2027)).
 - **May 2025:** the first title found inside a closed scroll. PHerc. 172 is *On Vices* by the philosopher Philodemus ([source](https://scrollprize.substack.com/p/60000-first-title-prize-awarded)).
 - **June 2026:** all that is left of PHerc. 1667. Its outer layers were lost when people tried to open it by hand. About 1.4 meters remained, with the lower parts of about 22 columns, and gaps. On the same day came the title of PHerc. 139: *On Gods*, Book 8, also by Philodemus ([source](https://scrollprize.org/firstscroll)).
-- **October to December 2026:** the first few letters or words from five more scrolls: PHerc. 343, 306B, 211, 846 and 358. Prize winners found them, and experts checked them. Some letters are still uncertain ([source](https://scrollprize.org/winners)).
+- **October to December 2026:** the first few letters or words from nine more scrolls: PHerc. 343, 306B, 211, 846, 358, 125, 257, 1218 and 1545. Prize winners found them, and experts checked them. Some letters are still uncertain ([source](https://scrollprize.org/winners)).
 
 **What do the scrolls say?**
 Mostly Greek philosophy, and a little Latin. Most known texts are by Philodemus. He followed Epicurus, who taught that the goal of life is calm pleasure ([Chapter 2](#ch-villa)). PHerc. 1667 is different: the evidence points to the Stoics, a rival school. Here are three lines, as the challenge translates them:
@@ -4082,7 +4082,7 @@ Nobody knows. No program can yet follow the sheet through a whole scroll correct
 
 ## The challenge and its prizes
 
-Everything in this part is as of 24 December 2026.
+Everything in this part is as of 24 December 2026, except the prizes and the total awarded, which were read again on 30 December 2026.
 
 **Who runs the Vesuvius Challenge?**
 A non-profit, Scroll Prize, Inc., paid for by donors. Brent Seales, a professor who had long worked on closed scrolls, started the challenge on 15 March 2023 with Nat Friedman and Daniel Gross, two technology entrepreneurs ([Chapter 9](#ch-founding)). The challenge has its own research team, which shares its work and cannot win prizes ([official FAQ](https://scrollprize.org/faq)).
@@ -4095,13 +4095,13 @@ Read the [official rules](https://scrollprize.org/prizes) before you start, beca
 - **Title of Scroll 1: $50,000, until 25 June 2027.** Find the title of PHerc. Paris 4.
 - **2027 Grand Prize: $1,000,000 in all, until 25 June 2027.** Unwrap one of 13 listed scrolls on a computer and make it readable, with at most 8 hours of human work. First place gets $800,000.
 
-**First Letters is closed.** This prize paid $50,000 per scroll for the first 10 letters that experts could read. It closed on 24 December 2026, announced by the organizers. Six awards have been named so far: PHerc. 343, 306B, 211, 846A, 846B and 358. The last winners have not been named yet [VC-FirstLettersClosed].
+**First Letters is closed.** This prize paid $50,000 per scroll for the first 10 letters that experts could read. It closed on 24 December 2026, announced by the organizers. All ten prizes are now awarded: PHerc. 343, 306B, 211, 846A, 846B, 358, 125, 257, 1218 and 1545. The winners of the last four were named on 28 December 2026 ([source](https://scrollprize.substack.com/p/santa-brought-letters-first-letters), [winners page](https://scrollprize.org/winners)).
 
 **Can anyone enter?**
 Yes, if the challenge can legally pay you. United States sanctions rule out some people. You may have to pay tax on a prize ([official FAQ](https://scrollprize.org/faq)). We found no age limit in the rules or the FAQ. If you are under 18, ask the team before you start.
 
 **How much has been awarded, and what was the biggest prize?**
-$2,287,250 since 2023 ([winners page](https://scrollprize.org/winners)). The biggest was the 2023 Grand Prize of $700,000. Youssef Nader, Luke Farritor and Julian Schilliger shared it for the 15 columns from Scroll 1 ([source](https://scrollprize.org/grandprize)). [Appendix B](#app-ledger) lists every award named up to 24 December 2026.
+$2,487,250 since 2023 ([winners page](https://scrollprize.org/winners)). The biggest was the 2023 Grand Prize of $700,000. Youssef Nader, Luke Farritor and Julian Schilliger shared it for the 15 columns from Scroll 1 ([source](https://scrollprize.org/grandprize)). [Appendix B](#app-ledger) lists every award named up to 24 December 2026.
 
 **Do I have to share my work?**
 Only if you want to accept a prize. Then you must make your method open source, so that anyone can use it and check it. For most prizes you can wait until you have won. For the 3D Ink Detection Prize, your code, trained models and training data must be public by the deadline ([official rules](https://scrollprize.org/prizes)).
