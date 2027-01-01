@@ -8,7 +8,7 @@ Fast paths for 3D CT segmentation inference and for moving CT data, built for th
 | `scrollperf.stream` | A streaming reader for chunked Zarr v2/v3 and OME-Zarr over HTTPS: exact shard plans so N machines each read 1/N with no coordination, bounded in-flight requests, retries, missing chunks as fill, an order-independent checksum, and a benchmark that merges per-worker records. | zarr-python 3 defaults; tensorstore defaults when installed |
 | `scrollperf.loader` | A sharded data loader whose global order is a pure function of (seed, epoch, position), computed by a keyed Feistel permutation in O(1) per lookup, split exactly across nodes, GPUs and workers, resumable at any step, with deterministic per-sample augmentation. | `torch.utils.data.DataLoader` with `DistributedSampler` |
 
-Every benchmark was preregistered before it ran (fixed baselines, hardware, bars and a control that can fail), and every number below names its hardware and baseline. Where a baseline wins, the table says so.
+Every benchmark that was judged against a bar had its baselines, hardware, bar and a control that can fail written down before it ran. Three whole-volume reads were not judged against a bar and are reports only: the two of PHercMANB (the first used more workers than its plan named, and 556 of its chunks failed) and the one of PHerc0343 (its workers did not start together). Every number below names its hardware, and every comparison its baseline. Where a baseline wins, the table says so.
 
 ## Results
 

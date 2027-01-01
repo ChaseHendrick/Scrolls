@@ -66,7 +66,7 @@ It worked when pytest reports no failures and the loader record has `"all_contro
 
 ## Checks and controls
 
-Every benchmark was preregistered (baselines, hardware, bars and a control that can fail) before it ran. Each script writes its controls into the JSON and exits 1 when one fails.
+Every benchmark that was judged against a bar had its baselines, hardware, bar and a control that can fail written down before it ran. Three whole-volume reads were not judged against a bar and are reports only: the two of PHercMANB (the first used more workers than its plan named, and 556 of its chunks failed) and the one of PHerc0343 (its workers did not start together). Each script writes its controls into the JSON and exits 1 when one fails.
 
 **Kernels.** NVIDIA T4 (Kaggle), torch 2.11.0+cu130, Triton 3.6.0, float16. Each kernel is compared with its PyTorch reference. End to end, the fused pipeline must match plain PyTorch (uint8 probability within max(2, torch.compile's own difference), labels on at least 99.9% of voxels) and both must agree with nnU-Net's labels on at least 99.5%. A sabotaged run (instance norm epsilon 1.0) must fail that check, and did. Measured: labels agree on 99.985% of voxels, the probability differs by at most 6 (torch.compile vs plain PyTorch: 6; nnU-Net's predictor vs plain PyTorch: 59, from its float16 accumulators); timing noise (A/A) 0.5%.
 
@@ -105,7 +105,7 @@ Verdict: **FAIL** (attempt 2 of 2; attempt 1 was VOID on a correctness tolerance
 | zarr-python 3, one slice of the box | 0.209 |
 | zarr-python 3, chunk by chunk | 0.028 |
 
-tensorstore is faster than scrollperf per worker (1.25 x); scrollperf is 33 x zarr-python's chunk-by-chunk read (bar 2 x; PASS). Whole volumes (level 0), every chunk slot planned, present chunks fetched and checksummed, zero errors:
+tensorstore is faster than scrollperf per worker (1.25 x); scrollperf is 33 x zarr-python's chunk-by-chunk read (bar 2 x; PASS). Whole volumes (level 0), every chunk slot planned, present chunks fetched and checksummed, zero errors except where the row says otherwise:
 
 | Volume | Workers | Chunk slots | Present chunks | Bytes fetched | Wall | Aggregate GB/s |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -426,7 +426,8 @@ The suite runs on CPU, the kernel tests through Triton's interpreter; its first 
 
 ## History
 
-- 2026-12-22: a false S3 404, a 403 and a 404 for a listed chunk are no longer read as an empty chunk. In the first release (`693e6ec`), one such answer gave fill values with no error. The recorded large runs show no sign of it: two PHercMAN5 runs and two PHercMANB runs agree on the number of present chunks; the PHerc0343 full run was made once, so it has no such check.
+- 2027-01-01: text corrected (after `e528344`): three whole-volume reads were not judged against a bar, and the two PHercMAN5 runs do not give the same number of present chunks. No measured number changed.
+- 2026-12-22: a false S3 404, a 403 and a 404 for a listed chunk are no longer read as an empty chunk. In the first release (`693e6ec`), one such answer gave fill values with no error. The two PHercMANB runs show no sign of it: 7,447,591 present chunks and 556 failed ones in the first, 7,448,147 present in the second. The two PHercMAN5 runs cannot settle it: 716,830 chunks were present and 5,857 failed in the first (VOID) run, and 717,823 were present in the second, which has 993 more present and 4,864 more missing chunks. The failed chunks can explain that whole gap (an inference), but the merged records hold no counts per shard, so a false 404 in the first run is not ruled out. The PHerc0343 full run was made once, so it has no such check.
 - 2026-12-20: initial version on branch `scrollperf`, based on `6cf5899`; the kernel, streaming and loader benchmarks with their preregistered verdicts.
 
 ## Related
