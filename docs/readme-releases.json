@@ -92,6 +92,7 @@
     {"name": "vc3d-catalog", "link": "docs/tools/vc3d-catalog.md", "text": "Gives links to public scans and surfaces, and downloads public ink models."},
     {"name": "Published ink labels and model exposure", "link": "docs/tools/labels.md", "text": "Lists published ink labels and which public models trained on them."},
     {"name": "AFV fiber streaming", "link": "docs/tools/fibers.md", "text": "Gets the papyrus fibers in one box without downloading the whole set."},
+    {"name": "vcobjread", "link": "docs/tools/vcobjread.md", "text": "Reads VC3D project files without VC3D and writes their fibers as JSON files."},
     {"name": "Layer extraction and shuffle control", "link": "docs/tools/layers.md", "text": "Saves scan layers as images, also in shuffled order as a control."},
     {"name": "VC3D false-404 fix", "link": "docs/vc3d-false-404.md", "text": "Stops VC3D from showing empty holes where scan data does exist.", "page": "docs/tools/vc3dfix.md"},
     {"name": "False-404 test relay", "link": "docs/tools/false404-relay.md", "text": "Imitates false missing-file answers from a server, to test programs against them."},
