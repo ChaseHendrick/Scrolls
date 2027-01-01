@@ -10,8 +10,8 @@
 | Area | Viewers and apps |
 | Run | `python3 scripts/ane/inkpreview.py serve`, `python3 scripts/ane/inkpreview.py snapshot`, `python3 scripts/ane/inkpreview.py check`, `python3 scripts/ane/inkpreview_inkrs_check.py`, `python scripts/ane/export_ckpt.py`, `python scripts/ane/convert.py`, `python scripts/ane/coreml_server.py` |
 | Code | `scripts/ane/` |
-| Tests | `tests/test_inkpreview.py` |
-| Needs | Python 3 with numpy (run here on Python 3.13.18 with numpy 2.5.3). Path mode also needs tifffile (layer TIFFs) or zarr (a zarr). One backend: `coreml` needs macOS 15 or later and a Python with coremltools (`COREML_PY`); `torchscript` needs torch; `inkrs` needs [inkrs](https://github.com/praveenperera/inkrs) (`pip install inkrs`, 0.2.0 on PyPI on 2026-11-13) and a Metal or CUDA GPU; `fake` needs nothing. `export_ckpt.py` needs torch and villa's `vesuvius` package; `convert.py` needs torch and coremltools. Model weights and scroll data are not in this repository |
+| Tests | `tests/test_inkpreview.py`, `tests/test_torchscript_names.py` |
+| Needs | Python 3 with numpy (run here on Python 3.13.18 with numpy 2.5.3). Path mode also needs tifffile (layer TIFFs) or zarr (a zarr). One backend: `coreml` needs macOS 15 or later and a Python with coremltools (`COREML_PY`); `torchscript` needs torch (2.15.0, or 2.16.0 through a hidden part of torch that a later version can drop, see [torchscript-infer](torchscript-infer.md#how-it-works)); `inkrs` needs [inkrs](https://github.com/praveenperera/inkrs) (`pip install inkrs`, 0.2.0 on PyPI on 2026-11-13) and a Metal or CUDA GPU; `fake` needs nothing. `export_ckpt.py` needs torch and villa's `vesuvius` package; `convert.py` needs torch and coremltools. Model weights and scroll data are not in this repository |
 | Runs on | Any machine; the server listens on `127.0.0.1` only. With the `fake` backend (no model) on a synthetic stack, a cold 1920 by 1080 view took 3.8 s and a 96 px pan 0.3 to 0.5 s (measured 2026-11-13, cloud container, 4 shared vCPU). With a real model: Not measured here |
 | Network | None. It listens on `127.0.0.1` and contacts no host |
 | Writes | `serve` and `check`: nothing. `snapshot`: the file `--out`. `inkpreview_inkrs_check.py`: the file `--json`, when given. `export_ckpt.py`: `OUT.pt`. `convert.py`: `OUT.mlpackage` |
@@ -435,6 +435,7 @@ The report of `inkpreview_inkrs_check.py`:
 | `--package PATH.mlpackage is required for the coreml backend` | No package given; `coreml` is the default backend | Pass `--package`, or pick another `--backend` |
 | `--model TRACED.pt is required for the torchscript backend` | No trace given | Pass `--model` |
 | `--model EXPORT.safetensors (or villa's .pth) is required for the inkrs backend` | `--backend inkrs` without `--model` | Pass the export |
+| `torch VERSION has no TorchScript load: install torch 2.15.0` (or `trace`) | A torch that also dropped the hidden code these scripts fall back to | Install torch 2.15.0 |
 | `the torchscript backend needs torch in this Python (pip install torch)` | torch is not installed | Install torch, or use the Python of the environment that has it |
 | `coreml_server did not start: ...` | Wrong `COREML_PY` or package, or not macOS | Point `COREML_PY` at the coremltools environment; read what `coreml_server.py` printed on stderr |
 | `coreml_server.py needs numpy and coremltools in this Python (PATH): ...` | The Python in `COREML_PY` lacks them | Install them there |
@@ -542,10 +543,11 @@ python3 -m unittest tests.test_inkpreview -v
 78 tests, about 47 s in the cloud container on 2026-11-13 (5 skipped there: no torch, tifffile or zarr).
 
 - Covered, all with the `fake` backend or a stand-in inkrs module written in the test: the contract functions against their definitions; path mode against a whole-canvas map written from villa's rule, to 1e-6, with flush edges, small canvases, views on the right and bottom edges, and the displaced-grid control that must differ; stack mode (the 409 rectangle of the worked example, an upload equal to path mode bit for bit, a pan needing only the new strip, a diagonal pan needing the bounding box of the new patches, two viewers that push each other's patches out of the cache getting their views after one more upload, keys and canvas sizes sharing nothing, the reversed variant, `floor(255 p)`, 413, 400, 403); the row-major sum order bit for bit; the allow list and `EXTRA_GUARDS`; the stderr notice when there is no allow list; the HTTP server end to end, chunked uploads included; `snapshot`; the window rule against an enumeration of the patch sets; the `inkrs` backend on the stand-in (views on and off the grid, pans, the reverse direction, patch 384 with stride 192, small canvases, formats, engine errors as 500, the command line, and `inkpreview_inkrs_check.py` passing and failing when the margin is dropped); the TorchScript backend with a tiny traced module (skipped without torch); zarr and TIFF reading (skipped without those packages).
-- Not covered: any model's numbers; real inkrs (the stand-in is not inkrs: run `inkpreview_inkrs_check.py`); Core ML, which needs macOS; `export_ckpt.py`, `convert.py` and `coreml_server.py`, which need villa, torch and coremltools and have no test here.
+- Not covered: any model's numbers; real inkrs (the stand-in is not inkrs: run `inkpreview_inkrs_check.py`); Core ML, which needs macOS; `export_ckpt.py` with villa's own loader and a real checkpoint (`tests/test_torchscript_names.py` runs it on a tiny network in place of villa's loader); `convert.py` and `coreml_server.py`, which need coremltools and have no test here that runs them.
 
 ## History
 
+- 2027-01-01: the `torchscript` backend, `export_ckpt.py` and `convert.py` also run on torch 2.16.0 (on top of `5e8af8e`), which took `torch.jit.load` and `torch.jit.trace` away. Checked on a CPU with tiny networks; `convert.py` with coremltools 9.0 on Linux, where the package is written but cannot be run.
 - 2026-11-13: first public version: the server with ink preview api 1 (stack mode with the 409 `need` round trip, path mode), the `coreml`, `torchscript`, `inkrs` and `fake` backends, `flat_contract.py`, the converter scripts and `inkpreview_inkrs_check.py`, with their tests (`aba138c`).
 
 ## Related

@@ -11849,7 +11849,8 @@
     }
    ],
    "tests": [
-    "tests/test_inkpreview.py"
+    "tests/test_inkpreview.py",
+    "tests/test_torchscript_names.py"
    ],
    "go_ahead": {
     "needed": false,
@@ -11867,8 +11868,8 @@
     "Area": "Viewers and apps",
     "Run": "`python3 scripts/ane/inkpreview.py serve`, `python3 scripts/ane/inkpreview.py snapshot`, `python3 scripts/ane/inkpreview.py check`, `python3 scripts/ane/inkpreview_inkrs_check.py`, `python scripts/ane/export_ckpt.py`, `python scripts/ane/convert.py`, `python scripts/ane/coreml_server.py`",
     "Code": "`scripts/ane/`",
-    "Tests": "`tests/test_inkpreview.py`",
-    "Needs": "Python 3 with numpy (run here on Python 3.13.18 with numpy 2.5.3). Path mode also needs tifffile (layer TIFFs) or zarr (a zarr). One backend: `coreml` needs macOS 15 or later and a Python with coremltools (`COREML_PY`); `torchscript` needs torch; `inkrs` needs [inkrs](https://github.com/praveenperera/inkrs) (`pip install inkrs`, 0.2.0 on PyPI on 2026-11-13) and a Metal or CUDA GPU; `fake` needs nothing. `export_ckpt.py` needs torch and villa's `vesuvius` package; `convert.py` needs torch and coremltools. Model weights and scroll data are not in this repository",
+    "Tests": "`tests/test_inkpreview.py`, `tests/test_torchscript_names.py`",
+    "Needs": "Python 3 with numpy (run here on Python 3.13.18 with numpy 2.5.3). Path mode also needs tifffile (layer TIFFs) or zarr (a zarr). One backend: `coreml` needs macOS 15 or later and a Python with coremltools (`COREML_PY`); `torchscript` needs torch (2.15.0, or 2.16.0 through a hidden part of torch that a later version can drop, see [torchscript-infer](torchscript-infer.md#how-it-works)); `inkrs` needs [inkrs](https://github.com/praveenperera/inkrs) (`pip install inkrs`, 0.2.0 on PyPI on 2026-11-13) and a Metal or CUDA GPU; `fake` needs nothing. `export_ckpt.py` needs torch and villa's `vesuvius` package; `convert.py` needs torch and coremltools. Model weights and scroll data are not in this repository",
     "Runs on": "Any machine; the server listens on `127.0.0.1` only. With the `fake` backend (no model) on a synthetic stack, a cold 1920 by 1080 view took 3.8 s and a 96 px pan 0.3 to 0.5 s (measured 2026-11-13, cloud container, 4 shared vCPU). With a real model: Not measured here",
     "Network": "None. It listens on `127.0.0.1` and contacts no host",
     "Writes": "`serve` and `check`: nothing. `snapshot`: the file `--out`. `inkpreview_inkrs_check.py`: the file `--json`, when given. `export_ckpt.py`: `OUT.pt`. `convert.py`: `OUT.mlpackage`",
@@ -11930,43 +11931,43 @@
     {
      "name": "Failure modes",
      "start_line": 426,
-     "end_line": 495,
+     "end_line": 496,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 496,
-     "end_line": 516,
+     "start_line": 497,
+     "end_line": 517,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 517,
-     "end_line": 525,
+     "start_line": 518,
+     "end_line": 526,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 526,
-     "end_line": 535,
+     "start_line": 527,
+     "end_line": 536,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 536,
-     "end_line": 546,
+     "start_line": 537,
+     "end_line": 547,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 547,
-     "end_line": 550,
+     "start_line": 548,
+     "end_line": 552,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 551,
-     "end_line": 559,
+     "start_line": 553,
+     "end_line": 561,
      "applicable": true
     }
    ]
@@ -27658,7 +27659,8 @@
     }
    ],
    "tests": [
-    "tests/test_torchscript_infer_resume.py"
+    "tests/test_torchscript_infer_resume.py",
+    "tests/test_torchscript_names.py"
    ],
    "go_ahead": {
     "needed": false,
@@ -27676,14 +27678,14 @@
     "Area": "Ink maps and models",
     "Run": "`python scripts/vc3d/torchscript_infer.py ZARR MODEL.pt OUT.npy --box R0,R1,C0,C1 [--slices 1,22] [--variant f|r|s] [--device cpu|cuda|mps] [--dtype fp32|bf16|fp16] [--resume]`; in Python, `torchscript_infer.run`",
     "Code": "`scripts/vc3d/torchscript_infer.py`",
-    "Tests": "`tests/test_torchscript_infer_resume.py`",
-    "Needs": "Python 3.12 or newer for the install below, because the versions it pins need it; numpy, zarr (3.x), and torch with TorchScript: torch 2.15 or older, since torch 2.16 removed `torch.jit` (`requirements-lite.txt` pins 2.15.0). A TorchScript export of an ink checkpoint whose `meta.json` extra file names its `input_depth`",
+    "Tests": "`tests/test_torchscript_infer_resume.py`, `tests/test_torchscript_names.py`",
+    "Needs": "Python 3.12 or newer for the install below, because the versions it pins need it; numpy, zarr (3.x), and torch. Torch 2.15.0 is the version to install (`requirements-lite.txt` pins it). Torch 2.16.0 works too, but only through a hidden part of torch that a later version can drop (How it works). A TorchScript export of an ink checkpoint whose `meta.json` extra file names its `input_depth`",
     "Runs on": "CPU, CUDA or Apple MPS. Speed and memory with a real ink checkpoint: not measured here",
     "Network": "None (the surface volume and the model are local files)",
     "Writes": "`OUT.npy` (the map) and `OUT.npy.json` (settings and counts); while it runs, `OUT.npy.acc.sum.npy` and `OUT.npy.acc.w.npy` (memory-mapped blend sums), and with `--resume` the folder `OUT.npy.rows/`; all three are removed when the map is written",
     "Go-ahead": "Not needed",
     "Released": "Public `main` from the change that adds it (18 Dec 2026). An earlier copy without `--resume` ships inside the AutoPipeline release branches (`submission/progress-2026-10-fix4`) under `submissions/.../autopipeline/scripts/vc3d/`",
-    "Checked": "2026-12-18 against commit `5e3bbd9`"
+    "Checked": "2026-12-18 against commit `5e3bbd9`; again on 2027-01-01 with torch 2.15.0 and 2.16.0 on a CPU"
    },
    "page": "docs/tools/torchscript-infer.md",
    "sections": [
@@ -27738,43 +27740,43 @@
     {
      "name": "Failure modes",
      "start_line": 113,
-     "end_line": 123,
+     "end_line": 124,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 124,
-     "end_line": 127,
+     "start_line": 125,
+     "end_line": 130,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 128,
-     "end_line": 131,
+     "start_line": 131,
+     "end_line": 134,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 132,
-     "end_line": 141,
+     "start_line": 135,
+     "end_line": 144,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 142,
-     "end_line": 145,
+     "start_line": 145,
+     "end_line": 148,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 146,
-     "end_line": 151,
+     "start_line": 149,
+     "end_line": 155,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 152,
-     "end_line": 154,
+     "start_line": 156,
+     "end_line": 158,
      "applicable": true
     }
    ]

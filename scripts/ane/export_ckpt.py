@@ -36,7 +36,19 @@ Cautions: villa loads a checkpoint with torch.load and pickle, which runs code f
 checkpoints you trust. villa loads weights without requiring every key to match; read its log lines about missing
 or unexpected keys before using the trace.
 """
-import argparse, json, os, sys
+import argparse, importlib, json, os, sys
+
+
+def jit_part(torch, name, home):
+    """torch.jit's NAME. torch 2.16 took load, save, trace and script off torch.jit but still ships their code in hidden
+    modules (torch.jit.HOME), which a later torch can drop without notice."""
+    fn = getattr(torch.jit, name, None)
+    if fn is None:
+        try:
+            fn = getattr(importlib.import_module("torch.jit." + home), name)
+        except (ImportError, AttributeError):
+            raise SystemExit("torch %s has no TorchScript %s: install torch 2.15.0" % (torch.__version__, name))
+    return fn
 
 
 def main(argv=None):
@@ -95,13 +107,14 @@ def main(argv=None):
             o = self.net(f)["ink"]
             return o[0] if isinstance(o, (list, tuple)) else o
 
+    trace = jit_part(torch, "trace", "_trace")
     with torch.no_grad():
         y0 = m(x); swap(m); y1 = m(x)
         print(json.dumps(dict(ckpt=ck, patch=P, depth=D, batch=B, norm=NORM, split=SPLIT, out_shape=list(y1.shape), swap_maxdiff=float((y1 - y0).abs().max()))))
         if SPLIT:
-            f = m.model.depth_fusion(x); t = Net2D(m.model.network).eval(); torch.jit.trace(t, f, check_trace=False).save(out)
+            f = m.model.depth_fusion(x); t = Net2D(m.model.network).eval(); trace(t, f, check_trace=False).save(out)
         else:
-            torch.jit.trace(m, x, check_trace=False).save(out)
+            trace(m, x, check_trace=False).save(out)
     return 0
 
 

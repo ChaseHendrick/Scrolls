@@ -22,13 +22,14 @@ At the end the sums are built from the row files in row order, so a resumed run 
 
   python torchscript_infer.py ZARR MODEL.pt OUT.npy --box r0,r1,c0,c1 --slices 1,22 --variant f [--resume]
 
-torch 2.16 removed TorchScript (torch.jit has no load, save, trace or script), so this needs torch 2.15 or older;
-requirements-lite.txt pins 2.15.0.
+torch 2.16 took TorchScript's public names (torch.jit.load and others) away. There this script loads the model through a
+hidden part of torch (torch.jit._serialization), which a later torch can drop; requirements-lite.txt pins 2.15.0.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib
 import json
 import os
 import sys
@@ -102,6 +103,18 @@ def _sha256(path):
     return h.hexdigest()
 
 
+def jit_part(torch, name, home):
+    """torch.jit's NAME. torch 2.16 took load, save, trace and script off torch.jit but still ships their code in hidden
+    modules (torch.jit.HOME), which a later torch can drop without notice."""
+    fn = getattr(torch.jit, name, None)
+    if fn is None:
+        try:
+            fn = getattr(importlib.import_module("torch.jit." + home), name)
+        except (ImportError, AttributeError):
+            raise SystemExit("torch %s has no TorchScript %s: install torch 2.15.0" % (torch.__version__, name))
+    return fn
+
+
 def run(zarr_path, model_path, out_path, box, window, variant, stride=96, batch=16, device="cpu",
         dtype="fp32", threads=3, seed=20261007, battery_guard=False, log_every=200, resume=False, stop_after_rows=0,
         fail_after_patches=0):
@@ -110,9 +123,8 @@ def run(zarr_path, model_path, out_path, box, window, variant, stride=96, batch=
     if device == "cpu":
         torch.set_num_threads(int(threads))
     arr = zarr.open_group(zarr_path, mode="r")["0"]
-    model = torch.jit.load(model_path, map_location="cpu").eval()
     extra = {"meta.json": ""}
-    torch.jit.load(model_path, map_location="cpu", _extra_files=extra)
+    model = jit_part(torch, "load", "_serialization")(model_path, map_location="cpu", _extra_files=extra).eval()
     meta = json.loads(extra["meta.json"] or "{}")
     depth = int(meta.get("input_depth", 17))
     model = model.to(device)

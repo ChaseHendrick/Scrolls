@@ -59,7 +59,7 @@ must name a scroll on it: in the segment path (path mode) or in the scroll param
 rules of its own without editing this file: append callables to EXTRA_GUARDS; each gets the request as a dict and may
 raise Refused.
 """
-import argparse, collections, json, os, re, struct, subprocess, sys, threading, urllib.parse, zlib
+import argparse, collections, importlib, json, os, re, struct, subprocess, sys, threading, urllib.parse, zlib
 
 import numpy as np
 
@@ -439,6 +439,18 @@ class CoreMLBackend(_FixedBatch):
             self.p.kill()
 
 
+def jit_part(torch, name, home):
+    """torch.jit's NAME. torch 2.16 took load, save, trace and script off torch.jit but still ships their code in hidden
+    modules (torch.jit.HOME), which a later torch can drop without notice."""
+    fn = getattr(torch.jit, name, None)
+    if fn is None:
+        try:
+            fn = getattr(importlib.import_module("torch.jit." + home), name)
+        except (ImportError, AttributeError):
+            raise SystemExit("torch %s has no TorchScript %s: install torch 2.15.0" % (torch.__version__, name))
+    return fn
+
+
 class TorchScriptBackend(_FixedBatch):
     """Runs batches through a traced TorchScript model in this process, in float32, on the CPU, the Apple GPU (mps)
     or CUDA. torch is imported here and nowhere else."""
@@ -454,7 +466,7 @@ class TorchScriptBackend(_FixedBatch):
             mps = getattr(torch.backends, "mps", None)
             device = "cuda" if torch.cuda.is_available() else "mps" if mps is not None and mps.is_available() else "cpu"
         self.torch, self.device = torch, torch.device(device)
-        self.m = torch.jit.load(model, map_location=self.device).eval()
+        self.m = jit_part(torch, "load", "_serialization")(model, map_location=self.device).eval()
         self.ishape = tuple(int(v) for v in input_shape)
         self.lock = threading.Lock()
         self.oshape = tuple(self.run(np.zeros(self.ishape, np.float32)).shape)  # one run on zeros gives the shape

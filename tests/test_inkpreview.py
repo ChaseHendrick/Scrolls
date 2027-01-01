@@ -1537,7 +1537,7 @@ class TorchScript(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "tiny.pt")
-            torch.jit.trace(Tiny().eval(), torch.zeros(3, 1, 5, 32, 32)).save(path)
+            ip.jit_part(torch, "trace", "_trace")(Tiny().eval(), torch.zeros(3, 1, 5, 32, 32)).save(path)
             b = ip.TorchScriptBackend(path, device="cpu", input_shape=(3, 1, 5, 32, 32))
         self.assertEqual((b.name, b.ishape, b.oshape), ("torchscript", (3, 1, 5, 32, 32), (3, 1, 32, 32)))
         w = np.linspace(0.2, 1.0, 5, dtype=np.float32)
@@ -1568,7 +1568,7 @@ class TorchScript(unittest.TestCase):
     def test_cli_builds_the_backend(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "ink_9um.pt")
-            torch.jit.trace(torch.nn.Conv3d(1, 1, (5, 1, 1)).eval(), torch.zeros(2, 1, 5, 32, 32)).save(path)
+            ip.jit_part(torch, "trace", "_trace")(torch.nn.Conv3d(1, 1, (5, 1, 1)).eval(), torch.zeros(2, 1, 5, 32, 32)).save(path)
             a = ip.build_parser().parse_args(["serve", "--backend", "torchscript", "--model", path, "--device", "cpu",
                                               "--input-shape", "2,1,5,32,32"])
             b = ip.build_backend(a)
