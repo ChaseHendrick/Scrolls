@@ -10061,6 +10061,143 @@
    ]
   },
   {
+   "id": "hfindex",
+   "name": "hfindex",
+   "tagline": "list what is published for each scan",
+   "summary": "`python scripts/hfindex/build.py` reads the public Hugging Face listings of one account and writes one table, a row per scan, with links, sizes and licenses of its center lines, fibers, sheet fields, segment numbers and embeddings.",
+   "status": "Current",
+   "kind": [
+    "script folder"
+   ],
+   "area": "Releases and repository",
+   "commands": [
+    "python scripts/hfindex/build.py"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "scripts/hfindex/",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_hfindex.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed: it reads public pages and posts nothing"
+   },
+   "checked": {
+    "date": "2027-01-01",
+    "commit": "5a03ead"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`hfindex`",
+    "Status": "Current",
+    "Kind": "script folder",
+    "Area": "Releases and repository",
+    "Run": "`python scripts/hfindex/build.py`",
+    "Code": "`scripts/hfindex/`",
+    "Tests": "`tests/test_hfindex.py`",
+    "Needs": "Python 3.10 or newer, standard library only",
+    "Runs on": "Any machine, about 1 s from saved listings (measured 2027-01-01, cloud container)",
+    "Network": "`huggingface.co`, anonymous reads of public listings, cards and index files. None with `--offline`",
+    "Writes": "The `--csv` file, the part of the `--page` file between its two marks, and copies of the listings in `--saved`",
+    "Go-ahead": "Not needed: it reads public pages and posts nothing",
+    "Released": "Public `main` from the change that adds it (January 2027)",
+    "Guide": "[What we have published for each scan](../data/per-scan.md), the page it builds",
+    "Checked": "2027-01-01 against commit `5a03ead` plus this change"
+   },
+   "page": "docs/tools/hfindex.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 23,
+     "end_line": 30,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 31,
+     "end_line": 39,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 40,
+     "end_line": 56,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 57,
+     "end_line": 64,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 65,
+     "end_line": 83,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 84,
+     "end_line": 93,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 94,
+     "end_line": 116,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 117,
+     "end_line": 142,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 143,
+     "end_line": 150,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 151,
+     "end_line": 154,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 155,
+     "end_line": 164,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 165,
+     "end_line": 168,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 169,
+     "end_line": 172,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 173,
+     "end_line": 176,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "hfpull",
    "name": "hfpull",
    "tagline": "download a Hugging Face bucket folder fast, each distinct file once",
