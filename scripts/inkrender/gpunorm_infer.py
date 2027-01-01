@@ -10,27 +10,34 @@ through villa's own command: Reader V3, our own models trained on its recipe, en
 Everything but the normalization stays villa's (the command line, loader, model, blending and written map), and the
 checkpoints load with safe_infer.py's weights-only loader.
 
-How. Under `tifxyz_robust` preprocessing villa's reader hands each tile over as float32. When every value of the
-tile is a whole number from 0 to 255 (a uint8 volume's values and the zero padding), the dataset passes it on as
-uint8, which loses nothing, and the model wrapper normalizes it on the model's device with rv3gpunorm, which
-computes villa's normalize_robust exactly (bit for bit on CPU tests, 64 of 64 real tiles identical on a B300). Any
-other tile, and any other preprocessing, keeps villa's own CPU normalization, so a map is never changed by the swap,
-only made faster.
+How. Under `tifxyz_robust` preprocessing villa's reader hands each tile over as float32. When the volume itself is
+uint8, the dataset casts the tile back, which loses nothing, and the model wrapper normalizes it on the model's device
+with rv3gpunorm, which computes villa's normalize_robust exactly (bit for bit on CPU tests, 64 of 64 real tiles
+identical on a B300). A volume of any other dtype, and any other preprocessing, keeps villa's own CPU normalization.
+
+One volume, one path. torch.stack turns a batch that mixes uint8 and float32 tiles into float32, and the wrapper
+cannot tell its raw grey values from normalized ones, so the two kinds must never meet in a batch. The path is
+therefore chosen per volume, and the switch in villa's module is set once and read per thread, so it holds with
+villa's --loader-threads. Until 1 January 2027 this file swapped villa's function for the length of each read and
+chose per tile: with more than one tile in a batch, and --loader-threads above 1 on a uint8 volume, or a volume of
+another dtype where only some tiles held nothing but whole numbers from 0 to 255, raw grey values could reach the
+model and the map was wrong without an error (docs/tools/inkrender.md, History).
 
 When. On by default when CUDA is present: on a CPU-only machine villa's workers normalize in parallel and the swap
 would move that work onto the main process. INK_GPU_NORM=0 turns it off (villa's path, for an A/B check),
 INK_GPU_NORM=1 turns it on even without CUDA (tests). A GPUNORM line at the end gives the tiles the model saw and how
 many were normalized on the GPU; INK_GPUNORM_OUT=FILE also writes it there as JSON.
 
-The swap patches villa's module by name (FlatBlockDataset, normalize_flat_patch inside the dataset's own read, and
-prepare_model_for_inference), checked on villa 6723ad15 and on villa main of 22 October 2026. If a later villa stops
-calling those names, tiles stay on villa's path (correct, only slower) and the GPUNORM line shows fewer normalized
-tiles than seen.
+The swap patches villa's module by name (FlatBlockDataset, normalize_flat_patch and prepare_model_for_inference),
+checked on villa 6723ad15 and on villa main of 22 October 2026; the dataset under villa's threaded loader, on villa
+9ee16ebe (31 December 2026). If a later villa stops calling those names, or its reader no longer shows the volume's
+dtype, tiles stay on villa's path (correct, only slower) and the GPUNORM line shows fewer normalized tiles than seen.
 """
 import json
 import os
 from pathlib import Path
 import sys
+import threading
 
 HERE = Path(__file__).resolve().parent
 for _d in (HERE, HERE.parent / "ownink_ft"):             # the repository's layout; in a container, files sit side by side
@@ -70,25 +77,40 @@ def as_uint8(patch):
     return np.ascontiguousarray(u) if same else None
 
 
-def _raw_or_villa(patch_ZYX, preprocessing):
-    if preprocessing == ROBUST:
-        u = as_uint8(patch_ZYX)
-        if u is not None:
-            return u
-    return _VILLA_NORMALIZE(patch_ZYX, preprocessing)
+_READ = threading.local()                               # .raw: this thread is inside a read that goes on as uint8
+
+
+def _normalize(patch_ZYX, preprocessing):
+    """villa's normalize_flat_patch, except in a thread that is reading a tile for the GPU: the tile as uint8."""
+    if not getattr(_READ, "raw", False):
+        return _VILLA_NORMALIZE(patch_ZYX, preprocessing)
+    u = as_uint8(patch_ZYX)
+    if u is None:                                       # never a silent mix of raw and normalized tiles in a batch
+        raise ValueError("a uint8 volume gave a tile that is not whole numbers from 0 to 255: villa's reader has "
+                         "changed; run with INK_GPU_NORM=0")
+    return u
+
+
+def source_is_uint8(reader):
+    """Whether villa's reader reads a uint8 volume (the tile's own dtype is float32 under robust preprocessing)."""
+    try:
+        return np.dtype(reader._ensure_array().dtype) == np.uint8
+    except AttributeError:                              # a villa whose reader hides its array: villa's path
+        return False
 
 
 class RawFlatBlockDataset(infer.FlatBlockDataset):
-    """villa's FlatBlockDataset, its own __getitem__, with its normalize step replaced for the length of one read: a
-    robust tile that is uint8 in all but dtype goes on as uint8 for the GPU; anything else is villa's. Loader workers
-    unpickle this class from this module, so the swap holds in them too."""
+    """villa's FlatBlockDataset and its own __getitem__; only the normalize step differs, and only for a uint8 volume
+    under robust preprocessing, whose tiles go on as uint8 for the GPU. Loader workers unpickle this class from this
+    module, so the swap holds in them too."""
 
     def __getitem__(self, index):
-        infer.normalize_flat_patch = _raw_or_villa
+        infer.normalize_flat_patch = _normalize         # the same object every time and never taken out: thread safe
+        _READ.raw = self.preprocessing == ROBUST and source_is_uint8(self.reader)
         try:
             return super().__getitem__(index)
         finally:
-            infer.normalize_flat_patch = _VILLA_NORMALIZE
+            _READ.raw = False
 
 
 def install():
