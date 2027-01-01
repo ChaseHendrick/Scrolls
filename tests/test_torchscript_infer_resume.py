@@ -49,9 +49,9 @@ class ResumeTest(unittest.TestCase):
         cls.tmp = Path(tempfile.mkdtemp())
         cls.zarr = cls.tmp / "surf.zarr"
         make_zarr(cls.zarr)
-        net = torch.jit.trace(Tiny().eval(), torch.zeros(2, 1, 17, 128, 128))
+        net = T.jit_part(torch, "trace", "_trace")(Tiny().eval(), torch.zeros(2, 1, 17, 128, 128))
         cls.model = str(cls.tmp / "tiny.pt")
-        torch.jit.save(net, cls.model, _extra_files={"meta.json": json.dumps({"input_depth": 17})})
+        T.jit_part(torch, "save", "_serialization")(net, cls.model, _extra_files={"meta.json": json.dumps({"input_depth": 17})})
         cls.box, cls.win = (0, 600, 0, 520), (1, 22)
 
     @classmethod

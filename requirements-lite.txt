@@ -10,7 +10,8 @@
 #   python3 -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
 #   python3 -m pip install -r requirements-lite.txt
 #
-# torch stays at 2.15.0: torch 2.16 removed TorchScript (torch.jit), which the TorchScript ink runner loads.
+# torch stays at 2.15.0: torch 2.16 took TorchScript's public names (torch.jit.load) away. The TorchScript ink runner
+# also ran on 2.16.0 (1 Jan 2027), through a hidden part of torch that a later version can drop.
 # These are the versions the lite tests passed on (17 Dec 2026, Python 3.13, CPU).
 torch==2.15.0
 numpy==2.5.5

@@ -15,7 +15,7 @@ Needs coremltools and torch in the same Python (coremltools 9.0 with torch 2.7 o
 worked; coremltools 9.0 has no build for Python 3.14). float16 on the Neural Engine is not bit-equal to float32 on
 a CPU or GPU, so compare a map from the package with one from the checkpoint before relying on it.
 """
-import argparse, sys, warnings
+import argparse, importlib, sys, warnings
 
 
 def _shape(text):
@@ -26,6 +26,18 @@ def _shape(text):
     if not shape or min(shape) < 1:
         raise argparse.ArgumentTypeError("SHAPE must be positive integers separated by commas, such as 16,1,17,128,128")
     return shape
+
+
+def jit_part(torch, name, home):
+    """torch.jit's NAME. torch 2.16 took load, save, trace and script off torch.jit but still ships their code in hidden
+    modules (torch.jit.HOME), which a later torch can drop without notice."""
+    fn = getattr(torch.jit, name, None)
+    if fn is None:
+        try:
+            fn = getattr(importlib.import_module("torch.jit." + home), name)
+        except (ImportError, AttributeError):
+            raise SystemExit("torch %s has no TorchScript %s: install torch 2.15.0" % (torch.__version__, name))
+    return fn
 
 
 def main(argv=None):
@@ -39,7 +51,7 @@ def main(argv=None):
     except ImportError as e:
         raise SystemExit("convert.py needs torch and coremltools in this Python (%s): %s" % (sys.executable, e))
     warnings.filterwarnings("ignore")
-    tr = torch.jit.load(a.traced).eval(); shape = a.shape
+    tr = jit_part(torch, "load", "_serialization")(a.traced).eval(); shape = a.shape
     ml = ct.convert(tr, inputs=[ct.TensorType(name="x", shape=shape)], convert_to="mlprogram", compute_precision=ct.precision.FLOAT16,
                     compute_units=ct.ComputeUnit.CPU_AND_NE, minimum_deployment_target=ct.target.macOS15)
     ml.save(a.out); print("saved", a.out, shape)
