@@ -12042,7 +12042,7 @@
     "Go-ahead": "Not needed to run",
     "Released": "Public `main` (this page), 30 Nov 2026",
     "License": "This code: Apache 2.0 ([LICENSE](../../LICENSE)). It follows villa's model and map contract (villa: MIT) and the design of praveenperera's inkrs; it copies no villa file and ships no checkpoint. Reader V3: MIT (domenicor046)",
-    "Checked": "2026-11-30 against commit `ca9a55e`"
+    "Checked": "2026-11-30 against commit `ca9a55e`; `gpunorm_infer.py` again on 2027-01-01"
    },
    "page": "docs/tools/inkrender.md",
    "sections": [
@@ -12103,43 +12103,43 @@
     {
      "name": "Failure modes",
      "start_line": 225,
-     "end_line": 259,
+     "end_line": 260,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 260,
-     "end_line": 266,
+     "start_line": 261,
+     "end_line": 267,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 267,
-     "end_line": 270,
+     "start_line": 268,
+     "end_line": 271,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 271,
-     "end_line": 280,
+     "start_line": 272,
+     "end_line": 281,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 281,
-     "end_line": 284,
+     "start_line": 282,
+     "end_line": 287,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 285,
-     "end_line": 288,
+     "start_line": 288,
+     "end_line": 296,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 289,
-     "end_line": 292,
+     "start_line": 297,
+     "end_line": 300,
      "applicable": true
     }
    ]

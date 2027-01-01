@@ -18,13 +18,13 @@ Two drop-ins for villa's flat ink inference: `gpunorm_infer.py` moves villa's pe
 | Go-ahead | Not needed to run |
 | Released | Public `main` (this page), 30 Nov 2026 |
 | License | This code: Apache 2.0 ([LICENSE](../../LICENSE)). It follows villa's model and map contract (villa: MIT) and the design of praveenperera's inkrs; it copies no villa file and ships no checkpoint. Reader V3: MIT (domenicor046) |
-| Checked | 2026-11-30 against commit `ca9a55e` |
+| Checked | 2026-11-30 against commit `ca9a55e`; `gpunorm_infer.py` again on 2027-01-01 |
 
 ## What it does
 
 villa's flat ink inference (`vesuvius.ink_detection.inference.infer`) makes a map tile by tile: a CPU loader cuts each window from the surface volume, normalizes it with a per-tile robust rule in numpy, and the model runs on the GPU. For Reader V3 the CPU work, not the network, sets the pace, and every map pays again for a new process, a model load and a compile.
 
-- `gpunorm_infer.py` keeps villa's command line, loader, model, blending and written map, and moves only the robust normalization of uint8 tiles to the GPU (`rv3gpunorm.robust_normalize_u8`, the same numbers from a 256-bin histogram per tile). A tile it cannot pass as uint8 without loss keeps villa's CPU path, so it never changes a map. `INK_GPU_NORM=0` gives villa's own path for an A/B.
+- `gpunorm_infer.py` keeps villa's command line, loader, model, blending and written map, and moves only the robust normalization of a uint8 volume's tiles to the GPU (`rv3gpunorm.robust_normalize_u8`, the same numbers from a 256-bin histogram per tile). A volume of any other dtype keeps villa's CPU path throughout, which is slower than before for whole numbers stored in another dtype. Copies from before 1 January 2027 can give a wrong map without an error when a batch holds more than one tile and villa's `--loader-threads` is above 1, or the volume is not uint8; see [History](#history). `INK_GPU_NORM=0` gives villa's own path for an A/B.
 - `rv3blend.py` takes the design of inkrs to villa's own model and map contract: one process loads and compiles the checkpoint once, reads a volume once and sends it to the GPU once, and cuts, normalizes, runs and blends every window, both depth directions and many volumes there. Only the finished map comes back. `--jobs` runs many maps from one model.
 - `rv3blend_check.py parity` runs the engine and villa's command (through `gpunorm_infer.py`) on the same inputs and checkpoint and fails unless the maps match.
 
@@ -55,7 +55,7 @@ Do not use it:
 
 - For a recipe that pins villa's own command or `safe_infer.py` by hash: keep it there, and switch only in the recipe's next version.
 - To score a map against labels: use [auc](auc.md); nothing here scores ink.
-- For non-uint8 volumes, several GPUs in one engine, or Apple MPS with `rv3blend.py`: use villa's command, or `gpunorm_infer.py` for float volumes (its tiles fall back to villa's CPU path).
+- For non-uint8 volumes, several GPUs in one engine, or Apple MPS with `rv3blend.py`: use villa's command, or `gpunorm_infer.py` for volumes of another dtype (they keep villa's CPU path).
 
 ## Quick start
 
@@ -184,7 +184,7 @@ rv3blend_check.py harness --villa-src DIR --work DIR --out RESULT.json [--batch-
 
 ## Inputs
 
-- A surface volume as villa reads it: a zarr group or array of uint8, shape (layers, height, width), at the level `--resolution` names. `rv3blend.py` takes uint8 only; `gpunorm_infer.py` takes whatever villa takes and normalizes on the GPU only tiles whose values are whole numbers from 0 to 255.
+- A surface volume as villa reads it: a zarr group or array of uint8, shape (layers, height, width), at the level `--resolution` names. `rv3blend.py` takes uint8 only; `gpunorm_infer.py` takes whatever villa takes and normalizes on the GPU only the tiles of a uint8 volume.
 - A checkpoint villa's flat inference reads, loaded weights-only: Reader V3 (`domenicor046/reader-v3` on Hugging Face, MIT) or one trained on its recipe. Its preprocessing must be `tifxyz_robust` (or `divide_255` for `rv3blend.py`).
 - Optional: villa's mask TIFF (`--mask-path`), height and width of the volume; a smaller or larger mask is cropped or padded.
 - `--jobs JOBS.json`: for `rv3blend.py`, a JSON list of `{input, output}` with optional `direction`, `layer_start`, `layer_end`, `mask_path`, `resolution`; for `gpunorm_infer.py` and `multi_infer.py`, a list of `{"argv": [...], "moves": [[from, to], ...]}`, where argv is villa's argument list and moves put finished maps in place.
@@ -255,12 +255,13 @@ rv3blend_check.py harness --villa-src DIR --work DIR --out RESULT.json [--batch-
 | `round 5 command failed (N); see LOG` | `rv3blend_check.py parity`: villa's command (`gpunorm_infer.py`) failed | Read the log beside its map |
 | `needs villa's flat inference module: install vesuvius, or use the harness subcommand` | `parity` or `blend` without villa | Install villa, or use `harness` with `fetch-villa`'s files |
 | `robust_normalize_u8 takes uint8 tiles, got DTYPE` | Float tiles passed to the GPU normalizer | Pass uint8, or let `make_gpu_norm` pass floats through |
-| GPUNORM line with `normalized` below `tiles` | Some tiles were not whole uint8 values, the preprocessing is not `tifxyz_robust`, or a villa version stopped calling the patched names | The map is still villa's; it is only slower. Check villa's version |
+| GPUNORM line with `normalized` below `tiles` | The volume is not uint8, the preprocessing is not `tifxyz_robust`, or a villa version stopped calling the patched names | The map is still villa's; it is only slower. Check villa's version. With a copy of the script from before 1 January 2027 the map may be wrong: make it again ([History](#history)) |
+| `a uint8 volume gave a tile that is not whole numbers from 0 to 255: villa's reader has changed; run with INK_GPU_NORM=0` | A later villa changes values while reading | Run with `INK_GPU_NORM=0` (villa's own path) |
 
 ## How it works
 
 1. Normalization. For a uint8 tile every statistic villa's `normalize_robust` needs (1st and 99th percentiles, median, median absolute deviation, scale 1.4826) is an order statistic of at most 258 distinct values, so a 256-bin histogram per tile gives each exactly. `rv3gpunorm.robust_normalize_u8` does this on the GPU, in float32 and float64 where numpy does.
-2. `gpunorm_infer.py` patches villa's inference module by name: `FlatBlockDataset` becomes `RawFlatBlockDataset`, whose read passes a lossless uint8 tile through instead of calling `normalize_flat_patch`, and `prepare_model_for_inference` wraps the model with `make_gpu_norm`, outside any compiled model. Loader workers unpickle the class by module name, so the swap holds in them. Checked on villa `6723ad15`.
+2. `gpunorm_infer.py` patches villa's inference module by name: `FlatBlockDataset` becomes `RawFlatBlockDataset`, whose reads of a uint8 volume pass the tile on as uint8 where villa would normalize it, and `prepare_model_for_inference` wraps the model with `make_gpu_norm`, outside any compiled model. Loader workers unpickle the class by module name, so the swap holds in them. Raw uint8 tiles and normalized float tiles must never share a batch, because `torch.stack` makes the whole batch float32 and the wrapper then takes the raw grey values for normalized ones. So the path is chosen once per volume, and the switch is kept per loader thread. Checked on villa `6723ad15`; the dataset was also checked under the threaded loader of villa `9ee16ebe` (31 December 2026), with the robust rule transcribed from `6723ad15`, because villa has since moved that rule into a compiled package we did not build.
 3. `rv3blend.py` loads the checkpoint once through villa (`Engine.from_checkpoint`), reads a volume once and moves it to the device. It cuts villa's windows (`villa_windows`, centre-cropped to the model's depth), tiles each with villa's positions (stride round(P x (1 - overlap)), `DEFAULT_OVERLAP = 0.5`), skips villa's empty blocks, normalizes, runs the model in batches of `--batch-size` (default 16), and blends on the device with villa's weights (`DeviceBlend`: floored Hann, Gaussian or constant). Only the finished uint8 map is copied back and written as a tiled TIFF on a writer thread, while the next job's volume is read.
 4. The design follows praveenperera's inkrs (one process, everything on the device); the model and map contract are villa's flat inference.
 
@@ -280,10 +281,17 @@ Measured on 13 Nov 2026 on one NVIDIA RTX PRO 6000 Blackwell (torch 2.14.1+cu132
 
 ## Tests
 
+`python -m unittest tests.test_gpunorm_infer` runs 11 tests on a CPU in under a minute, against a stand-in for villa's inference module: the map is villa's with no loader threads and with 1, 4 and 8, a read that ends in one thread does not change a read still running in another, a uint16 or float32 volume with some whole-number tiles keeps villa's path, and the swap holds in spawned loader workers. The cases for threads and for such volumes fail on the script as it was before 1 January 2027. They skip without numpy and torch.
+
 `python -m unittest tests.test_rv3blend` runs 17 tests on a CPU in under a second. They cover the window grid, the blend weights and the normalization against villa's formulas on synthetic volumes, the CPU engine against a stand-in villa in both directions, short windows, masks, `divide_255` and packed batching, the writer thread, the size guard, refusals of other volumes, the command writing villa's maps, and that the parity bar can fail. They skip without torch (and the zarr ones without zarr and tifffile). They do not run villa's real network or a GPU; `rv3blend_check.py parity` does that.
 
 ## History
 
+- 2027-01-01: On top of `5e8af8e`, mended `gpunorm_infer.py`, which could feed the model raw grey values in place of normalized ones and write a wrong map without an error. Two cases were hit, both only with the GPU normalization on (the default with CUDA):
+  - a uint8 volume with villa's `--loader-threads` above 1 and more than one tile in a batch. villa's defaults are 0 threads and `--batch-size` 1 (times the number of GPUs), so only people who raised both, or who raised the threads on several GPUs, were hit. In a check on random data with 4 tiles in a batch, with villa's loader of 31 December 2026, 0 of 13 batches were wrong with 0 or 1 threads, 4 of 13 with 4 threads and 3 of 13 with 8; how many, and which ones, change from run to run. The mended script gave 0 of 13 each time.
+  - a volume that is not uint8 and where some tiles, but not all, hold only whole numbers from 0 to 255, with more than one tile in a batch. This did not need threads.
+
+  To tell whether an old map was hit, look at the `GPUNORM` line of its run: if `normalized` equals `tiles`, this fault did not touch the map. If it is lower and the preprocessing was `tifxyz_robust` (Reader V3's), the map may be wrong: make it again. The old script also lies in the releases `scrolls-kit-2026.12.02`, `autopipeline-v0.1.12` and `scrollsim-v3.2`; take this file from `main` instead.
 - 2026-11-30: Released on public `main` from the private workbench, on top of `ca9a55e`: `rv3blend.py`, `rv3gpunorm.py`, `gpunorm_infer.py`, `rv3blend_check.py`, `safe_infer.py`, `multi_infer.py` and their tests.
 
 ## Related
