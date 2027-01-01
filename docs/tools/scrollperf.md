@@ -66,7 +66,7 @@ It worked when pytest reports no failures and the loader record has `"all_contro
 
 ## Checks and controls
 
-Every benchmark was preregistered (baselines, hardware, bars and a control that can fail) before it ran. Each script writes its controls into the JSON and exits 1 when one fails.
+Every benchmark was preregistered (baselines, hardware, bars and a control that can fail) before it ran, except that three whole-volume reads had no bar: the two of PHercMANB and the one of PHerc0343 are reports only, with no pass or fail. Each script writes its controls into the JSON and exits 1 when one fails.
 
 **Kernels.** NVIDIA T4 (Kaggle), torch 2.11.0+cu130, Triton 3.6.0, float16. Each kernel is compared with its PyTorch reference. End to end, the fused pipeline must match plain PyTorch (uint8 probability within max(2, torch.compile's own difference), labels on at least 99.9% of voxels) and both must agree with nnU-Net's labels on at least 99.5%. A sabotaged run (instance norm epsilon 1.0) must fail that check, and did. Measured: labels agree on 99.985% of voxels, the probability differs by at most 6 (torch.compile vs plain PyTorch: 6; nnU-Net's predictor vs plain PyTorch: 59, from its float16 accumulators); timing noise (A/A) 0.5%.
 
@@ -426,7 +426,8 @@ The suite runs on CPU, the kernel tests through Triton's interpreter; its first 
 
 ## History
 
-- 2026-12-22: a false S3 404, a 403 and a 404 for a listed chunk are no longer read as an empty chunk. In the first release (`693e6ec`), one such answer gave fill values with no error. The recorded large runs show no sign of it: two PHercMAN5 runs and two PHercMANB runs agree on the number of present chunks; the PHerc0343 full run was made once, so it has no such check.
+- 2027-01-01: text corrected (after `e528344`): three whole-volume reads had no bar, and the two PHercMAN5 runs do not give the same number of present chunks. No measured number changed.
+- 2026-12-22: a false S3 404, a 403 and a 404 for a listed chunk are no longer read as an empty chunk. In the first release (`693e6ec`), one such answer gave fill values with no error. The recorded large runs show no sign of it. The two PHercMANB runs fit: 7,447,591 present chunks and 556 failed ones in the first, 7,448,147 present in the second. The two PHercMAN5 runs give different counts, 716,830 and 717,823 present, because 5,857 chunks failed in the first (VOID) run; the second run has 993 more present and 4,864 more missing chunks, which add up to those 5,857. The PHerc0343 full run was made once, so it has no such check.
 - 2026-12-20: initial version on branch `scrollperf`, based on `6cf5899`; the kernel, streaming and loader benchmarks with their preregistered verdicts.
 
 ## Related
