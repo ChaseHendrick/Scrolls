@@ -209,7 +209,7 @@ Everything released so far, sorted by what you want to do; open a line to see it
 </details>
 
 <details>
-<summary><b>Command line tools: ink maps and letters</b> (16)</summary>
+<summary><b>Command line tools: ink maps and letters</b> (17)</summary>
 
 | Name | What it is |
 | --- | --- |
@@ -219,6 +219,7 @@ Everything released so far, sorted by what you want to do; open a line to see it
 | [inkrender](docs/tools/inkrender.md) | Makes Reader V3 ink maps faster on one graphics card, checked against the original. *Still experimental.* |
 | [v8in ink model runner](docs/tools/v8in-run.md) | Runs Youssef Nader's public v8in ink model on surface images. |
 | [hecateprep](docs/tools/hecateprep.md) | Prepares surface images for the public Hecate ink model. |
+| [canvasorient](docs/tools/canvasorient.md) | Turns a traced surface's picture upright before ink detection, and the map back. |
 | [Mac ink scripts](docs/tools/mac-w045.md) | Runs and checks public ink models on an Apple computer. |
 | [gpurender](docs/tools/gpurender.md) | Cuts scan layers along a traced surface faster; graphics card part not yet tested. *Still experimental.* |
 | [fasttiles](docs/tools/fasttiles.md) | Reads surface tiles for an ink model without fetching anything twice. |

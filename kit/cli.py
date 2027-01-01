@@ -1,4 +1,4 @@
-"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,patchdrift,villawatch,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,seamjoin,tifxyz,tifxyzrescale,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,trackcmp,axispolish,windlabel-box,hopbench,meshaudit,meshqa,flatcheck,windrules,windstack,traceqa,cubescore,snap,labelsnap,finesnap,ensemble,hecateprep,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,buildstate,streambench,backoff,zio,stale,integrity,volumeview,segzoo,fibers,fiberdensity,scroll2ink,vxsummary,zarrbox,expatlas,sentinel,volcodec,vc3d,vc3dtheme,fiberqa,volpreview}.
+"""Command line: python -m kit {start,help,prizes,submitcheck,live,style,stages,hardcases,simfarm,ink3dsynth,hardink,ink3daug,doctor,plan,cost,find,labels,centerline,cite,fetch,s3relay,vc3dcache,prclock,prtext,villaports,patchdrift,villawatch,verify,rowscore,auc,hpscore,overlap,collate,stackcheck,seamjoin,canvasorient,tifxyz,tifxyzrescale,sheetview,atlas,atlascomm,coverage,uvgate,windconsistency,trackcmp,axispolish,windlabel-box,hopbench,meshaudit,meshqa,flatcheck,windrules,windstack,traceqa,cubescore,snap,labelsnap,finesnap,ensemble,hecateprep,fibertensor,sheetcheck,labelsuggest,altrain,gate,layers,shuffle,provenance,compute,run,surfacefix,phantom,view,strokenet,letterread,letterlines,letterdemo,greeklm,releases,spaceconnect,leaderboard,routines,drivers,freeze,reviewpin,hubcall,buildstate,streambench,backoff,zio,stale,integrity,volumeview,segzoo,fibers,fiberdensity,scroll2ink,vxsummary,zarrbox,expatlas,sentinel,volcodec,vc3d,vc3dtheme,fiberqa,volpreview}.
 
 An installed package (pyproject.toml) has the same commands as console scripts: scrolls-workbench (every command;
 gate, releases and leaderboard read the repository's docs/ and README.md, so they need a clone), and scrolls-letterread,
@@ -1038,7 +1038,7 @@ GROUPS = (
                           "vc3d", "vc3dtheme")),
     ("Find and fetch public data", ("find", "labels", "centerline", "cite", "fetch", "s3relay", "vc3dcache",
                                     "volumeview", "segzoo", "fibers", "fiberdensity", "zarrbox", "sentinel", "volcodec", "fiberqa", "volpreview")),
-    ("Segments and geometry", ("scroll2ink", "stages", "hardcases", "simfarm", "ink3dsynth", "hardink", "ink3daug", "tifxyz", "tifxyzrescale", "sheetview", "atlas", "atlascomm", "coverage", "stackcheck", "seamjoin",
+    ("Segments and geometry", ("scroll2ink", "stages", "hardcases", "simfarm", "ink3dsynth", "hardink", "ink3daug", "tifxyz", "tifxyzrescale", "sheetview", "atlas", "atlascomm", "coverage", "stackcheck", "seamjoin", "canvasorient",
                                "uvgate", "windconsistency", "trackcmp", "axispolish",
                                "windlabel-box", "hopbench", "overlap", "expatlas", "meshaudit", "meshqa",
                                "flatcheck", "windrules", "windstack", "traceqa", "cubescore", "surfacefix", "layers",
@@ -1419,6 +1419,12 @@ def build_parser(prog="python -m kit", sub_progs=None):
     p.add_argument("--json", action="store_true")
     p.add_argument("--verbose", action="store_true", help="progress to stderr")
     p.set_defaults(func=cmd_stackcheck)
+
+    p = sub.add_parser("canvasorient", help="turn a surface's render canvas into the published layout (+z down the "
+                                            "rows) before ink detection, and the maps back; self-check")
+    from . import canvasorient
+    canvasorient.build_parser(p)
+    p.set_defaults(func=canvasorient.cmd_canvasorient)
 
     p = sub.add_parser("tifxyz", help="look at a tifxyz segment without VC3D: area, isometry, holes and folds, "
                                       "OBJ, picture, which way it faces, chunks it touches, diff of two versions")

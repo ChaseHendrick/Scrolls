@@ -121,10 +121,11 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Ink maps and models</b> (10)</summary>
+<summary><b>Ink maps and models</b> (11)</summary>
 
 | Tool | What it does |
 | --- | --- |
+| [canvasorient: turn a render upright before ink detection](tools/canvasorient.md) | Turns the render of a surface you traced yourself upright before ink detection, and takes the ink map back. |
 | [Checkpoint averaging](tools/soup.md) | Averages compatible model checkpoints from one training run and refuses a mixture of different seeds. |
 | [fasttiles: surface tiles, each chunk read once](tools/fasttiles.md) | Reads overlapping surface tiles for an ink model while fetching each stored chunk once. |
 | [gpurender: CT layers along a traced surface, on the CPU or a GPU](tools/gpurender.md) | Renders CT layers along a traced surface with the plain loop's bytes in less time, or with torch. |
