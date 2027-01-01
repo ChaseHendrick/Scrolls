@@ -1761,6 +1761,18 @@
           "command": "python -m kit canvasorient measure SURFACE.tifxyz --umbilicus UMBILICUS.json",
           "page": "docs/tools/canvasorient.md",
           "evidence": "[log](docs/logs/2026-10-14-upright-before-ink.md), `tests/test_canvasorient.py`"
+        },
+        {
+          "id": "modelcard",
+          "name": "modelcard: what a model's page is missing",
+          "released": "2027-01-01",
+          "version": "0.1",
+          "line": "Says what the Hugging Face card of an ink or surface model is missing or contradicts.",
+          "area": "Records and provenance",
+          "summary": "Checks a model card against a short form: license, training scans, held-out scrolls, input layout, run command and known failures. It names each missing field and each contradiction, such as a training scroll that is also held out. It reads what a card says and cannot tell whether that is true. Not legal advice. Standard library only.",
+          "command": "python -m kit.modelcard check README.md",
+          "page": "docs/tools/modelcard.md",
+          "evidence": "[checks and controls](docs/tools/modelcard.md#checks-and-controls), `tests/test_modelcard.py`"
         }
       ],
       "where": "main"
