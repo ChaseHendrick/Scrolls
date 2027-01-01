@@ -36,6 +36,10 @@ Version 2 (12 Dec 2026) adds, on every write and without measuring anything agai
 
 `--lens` also writes, for scrolls on no prize list, a small preview grid per mesh that the Segment Lens viewer reads. Scrolls on a prize list get numbers only, never a preview (the public media rule, [docs/media/README.md](../media/README.md)).
 
+**Area totals count segments, not papyrus.** Each published segment counts once, but some papyrus is published as more than one segment. By name alone (the same turn label, a new version that carries the older segment's id, or a copy), 34 labels (a turn, a group of turns or an older segment) with a measured area appear more than once, and the extra copies, every one but the largest, hold 13,297.1 of 56,573.1 cm2, 23.5 percent, on the build of 27 December 2026. Overlap that the names do not show is not in that count.
+
+A mesh's `mask.tif`, where a publisher adds one, is not read: cells it switches off would count as traced. We looked for one beside 1,575 published meshes on 1 January 2027 and found none; the other 773 were not looked at.
+
 The numbers describe the grid, not the papyrus: a clean mesh can still jump from one sheet to the next, and nothing here looks at the CT or judges ink. None of it is an official villa or prize check.
 
 ## When to use it
@@ -241,6 +245,7 @@ A local build of one small scroll takes minutes. The whole bucket is a Hugging F
 
 ## History
 
+- 2027-01-01: the card and this page say that area totals count some papyrus more than once, and how much by name; no number in the tables changed (on top of `5a03ead`).
 - 2026-12-27: no longer refreshed every day: the daily Job is suspended, `hf_atlas.py schedule` has no default clock any more, and the dataset card says so from its next refresh (on top of `f6194bc`).
 - 2026-12-12: version 2: QA flags and quality tiers, `segment_date`, `first_seen` (backfilled once from the dataset's history), `license` and `source` columns; typed Parquet tables as the configs; the `representations` catalog; card standard 0.2 provenance (schema, flag rules, refresh, coverage); the Job installs pyarrow. Every earlier file, path and column is kept. (`d1d0430`)
 - 2026-11-27: the dataset card keeps an `atlas-15k` config and section, one row per ATLAS-15k community surface patch with its metadata, written by [atlascomm](atlascomm.md) when `OUT/atlas-15k/` holds its table; every existing file and column is unchanged (`d221373`).

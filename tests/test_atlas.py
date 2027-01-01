@@ -297,6 +297,13 @@ class TestTablesAndCard(unittest.TestCase):
             (Path(d) / "lens" / "b.slg.gz").write_bytes(b"new")          # a file added after sealing is caught
             self.assertEqual(datacard.check(datacard.Folder(d))["verdict"], "FAIL")
 
+    def test_the_card_says_the_area_total_repeats_papyrus(self):
+        text = atlas.card(atlas.summarize(self.ROWS))
+        self.assertNotIn("(each segment counted once)", text)
+        self.assertIn("The area is not papyrus covered.", text)
+        self.assertIn("13,297.1 of 56,573.1 cm2", text)
+        self.assertAlmostEqual(100 * 13297.1 / 56573.1, 23.5, places=1)
+
     @unittest.skipIf(np is None, "needs numpy")
     def test_the_cards_lens_reader_matches_kit(self):
         text = atlas.card(atlas.summarize(self.ROWS))
