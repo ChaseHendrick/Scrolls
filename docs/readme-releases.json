@@ -147,6 +147,7 @@
     {"name": "inkrender", "link": "docs/tools/inkrender.md", "text": "Makes Reader V3 ink maps faster on one graphics card, checked against the original."},
     {"name": "v8in ink model runner", "link": "docs/tools/v8in-run.md", "text": "Runs Youssef Nader's public v8in ink model on surface images."},
     {"name": "hecateprep", "link": "docs/tools/hecateprep.md", "text": "Prepares surface images for the public Hecate ink model."},
+    {"name": "canvasorient", "link": "docs/tools/canvasorient.md", "text": "Turns a traced surface's picture upright before ink detection, and the map back."},
     {"name": "Mac ink scripts", "link": "docs/tools/mac-w045.md", "text": "Runs and checks public ink models on an Apple computer."},
     {"name": "gpurender", "link": "docs/tools/gpurender.md", "text": "Cuts scan layers along a traced surface faster; graphics card part not yet tested."},
     {"name": "fasttiles", "link": "docs/tools/fasttiles.md", "text": "Reads surface tiles for an ink model without fetching anything twice."},

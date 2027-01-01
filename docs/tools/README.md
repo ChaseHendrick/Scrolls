@@ -129,6 +129,7 @@ The table below is generated from the pages by `python -m kit.tooldocs index`; e
 
 | Tool | Status | Run | Go-ahead | What it does |
 | --- | --- | --- | --- | --- |
+| [canvasorient](canvasorient.md) | Current | `python -m kit canvasorient measure` | Not needed | `python -m kit canvasorient` measures, from a mesh alone, the in-plane turn that puts a traced surface's render into the published layout (the scroll's axis down the rows), turns the rendered layers by it before ink detection, and takes the ink map back to the original canvas. |
 | [crackle-check](crackle-check.md) | Current | `Client("SharpMeow/crackle-check")` | Not needed | A public Gradio Space that runs an open ink model on a small stack of surface layers in your order and again reversed as the control, and answers Yes, Maybe or No signal found, with the kept signal shown in amber, in the browser, from code or as an MCP tool. |
 | [ensemble](ensemble.md) | Current | `python -m kit ensemble` | Not needed | `python -m kit ensemble` combines two or more ink maps of the same surface on the same grid into one map, by a weighted mean of their scores or of their pixel ranks, keeping out every pixel where any input made no prediction. |
 | [fasttiles](fasttiles.md) | Current | `python3 -m kit.fasttiles check` | Not needed | Reads the overlapping tiles of a surface volume for an ink model while fetching every stored chunk once, from a folder or over HTTP, and has a command that checks the tiles against a plain reader byte for byte. |

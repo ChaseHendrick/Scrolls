@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2026-12-27",
+      "released": "2027-01-01",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -1749,6 +1749,18 @@
           "line": "Measures how much a traced mesh must stretch in any flattening that does not fold, vertex by vertex (library).",
           "area": "Surfaces and tracing",
           "evidence": "[checks and controls](docs/tools/curvledger.md#checks-and-controls), `tests/test_curvledger.py`"
+        },
+        {
+          "id": "canvasorient",
+          "name": "canvasorient: turn a render upright before ink detection",
+          "released": "2027-01-01",
+          "version": "1.0",
+          "line": "Turns the render of a surface you traced yourself upright before ink detection, and takes the ink map back.",
+          "area": "Ink maps and models",
+          "summary": "Measures, from a tifxyz mesh alone, how far its render is turned away from the published layout, turns the rendered layers upright, and takes the ink map made on them back to the original canvas. On one trace of PHerc0841 the turn raised ink_9um's pixel AUC from 0.618 to 0.874 and beat a sham turned 45 degrees further; for Reader v2 the margin over the sham was unclear. One trace on one scroll, so compare your own model with and without it. An ink map is model output, not a reading.",
+          "command": "python -m kit canvasorient measure SURFACE.tifxyz --umbilicus UMBILICUS.json",
+          "page": "docs/tools/canvasorient.md",
+          "evidence": "[log](docs/logs/2026-10-14-upright-before-ink.md), `tests/test_canvasorient.py`"
         }
       ],
       "where": "main"
