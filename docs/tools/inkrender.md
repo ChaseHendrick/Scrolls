@@ -11,14 +11,14 @@ Two drop-ins for villa's flat ink inference: `gpunorm_infer.py` moves villa's pe
 | Run | `python scripts/inkrender/gpunorm_infer.py INPUT CHECKPOINT OUTPUT [villa flags]`, `python scripts/inkrender/gpunorm_infer.py --jobs JOBS.json`, `python scripts/inkrender/rv3blend.py INPUT CHECKPOINT OUTPUT [flags]`, `python scripts/inkrender/rv3blend.py --jobs JOBS.json --checkpoint-path CKPT`, `python scripts/inkrender/rv3blend_check.py parity\|blend\|harness\|fetch-villa ...` |
 | Code | `scripts/inkrender/rv3blend.py` (the engine), `scripts/inkrender/rv3gpunorm.py` (robust normalization of uint8 tiles on the GPU), `scripts/inkrender/gpunorm_infer.py` (villa's command with that normalization), `scripts/inkrender/rv3blend_check.py` (the parity check), `scripts/inkrender/safe_infer.py` and `scripts/inkrender/multi_infer.py` (villa's command with a weights-only checkpoint loader, one map or a job list) |
 | Tests | `tests/test_rv3blend.py` (17 tests: window grid, blend weights and normalization against villa's formulas on synthetic volumes, the CPU engine against a stand-in villa, refusals) |
-| Needs | Python 3.10 or newer, numpy, PyTorch, zarr and tifffile; villa's `vesuvius` package for `gpunorm_infer.py`, `safe_infer.py`, `multi_infer.py` and the parity check (checked on villa `6723ad15`); a Reader V3 checkpoint (`domenicor046/reader-v3`, MIT) or any checkpoint trained on its recipe with `tifxyz_robust` preprocessing |
+| Needs | Python 3.10 or newer, numpy, PyTorch, zarr and tifffile; villa's `vesuvius` package for `gpunorm_infer.py`, `safe_infer.py`, `multi_infer.py` and the parity check (checked on villa `6723ad15`; `rv3blend.py` and its parity check without GPU normalization also on `9ee16ebe`); a Reader V3 checkpoint (`domenicor046/reader-v3`, MIT) or any checkpoint trained on its recipe with `tifxyz_robust` preprocessing |
 | Runs on | A CUDA GPU (checked on one NVIDIA RTX PRO 6000 Blackwell, torch 2.14.1+cu132). Without CUDA `rv3blend.py` runs eager on the CPU, for tests and CPU checks; `gpunorm_infer.py` is off on a CPU unless `INK_GPU_NORM=1` |
 | Network | None of its own; villa reads whatever INPUT names. `rv3blend_check.py fetch-villa` reads villa's source at a commit from `raw.githubusercontent.com` |
 | Writes | villa's OUTPUT map(s) (`_reverse` for a two-direction run), each through a `.partial` file; `rv3blend_check.py`: its `--out` JSON and `--work` folder |
 | Go-ahead | Not needed to run |
 | Released | Public `main` (this page), 30 Nov 2026 |
 | License | This code: Apache 2.0 ([LICENSE](../../LICENSE)). It follows villa's model and map contract (villa: MIT) and the design of praveenperera's inkrs; it copies no villa file and ships no checkpoint. Reader V3: MIT (domenicor046) |
-| Checked | 2026-11-30 against commit `ca9a55e`; `gpunorm_infer.py` again on 2027-01-01 |
+| Checked | 2026-11-30 against commit `ca9a55e`; `gpunorm_infer.py` again on 2027-01-01; `rv3blend.py` against villa `9ee16ebe` with ink_9um on 2027-01-02 |
 
 ## What it does
 
@@ -35,12 +35,13 @@ Parity check, 13 Nov 2026, one RTX PRO 6000, villa `6723ad15`, Reader V3 (sha256
 - With GPU normalization: 0 pixels differ between the engine and villa's command on every map, forward and reverse (0 of 4,306,980 on w00, 0 of 4,794,930 on ag896, 0 of 67,108,864 on the timing volume); the engine's tiles equal villa's (224, 234 and 3,528).
 - With villa's own CPU normalization: 0 pixels differ on both boxes, forward and reverse.
 - Control: each forward map against its own reverse map fails the bar (2.3 %, 3.6 % and 2.4 % of pixels identical), so the comparison can tell different maps apart.
-- Seconds per map: villa's command with GPU normalization 18.1 s (w00), 18.6 s (ag896) and 29.2 s (timing volume), each a new process with its own load and compile; the engine warm 0.38 s, 0.40 s and 6.0 s (47.9, 46.2 and 4.87 times faster; first runs 2.0 s, 1.5 s and 7.0 s after one 7.3 s load).
+- A second model and today's villa, 2 January 2027, same GPU type: `scrollprize/ink_9um` (seed 42, step 75,000, sha256 `e635558a...`) on the public PHerc0841 box w00, against villa's own command at `9ee16ebe` (31 December 2026), rule fixed before the run. 0 of 4,306,980 pixels differ, forward and reverse, and both ran the same 1,008 tiles a direction. Control: villa's map against itself moved by one pixel fails the bar (25.1 % of pixels identical); this control was chosen after the made-up-volume run below and before this one. This holds for that box: on a made-up volume of the same size, tried before, 261 forward and 220 reverse pixels differed, each by 1 grey level, which also meets the bar.
+- Seconds per map, Reader V3: villa's command with GPU normalization 18.1 s (w00), 18.6 s (ag896) and 29.2 s (timing volume), each a new process with its own load and compile; the engine warm 0.38 s, 0.40 s and 6.0 s (47.9, 46.2 and 4.87 times faster; first runs 2.0 s, 1.5 s and 7.0 s after one 7.3 s load).
 - Round 5 (22 Oct 2026, one B300): GPU normalization alone made villa's command on Reader V3's real checkpoint 2.70 times faster than villa's eager path, with maps within 1 grey level.
 
 ## Limits
 
-- Checked on one GPU type, one model (Reader V3) and two boxes of one scroll; other GPUs and models were not measured. Run `rv3blend_check.py parity` on your own GPU before using the engine for maps you keep.
+- Checked on one GPU type, with Reader V3 on two boxes of one scroll and with one ink_9um checkpoint on one of them; other GPUs and models were not measured, and the speed was measured for Reader V3 only. Run `rv3blend_check.py parity` on your own GPU before using the engine for maps you keep.
 - Not here: villa's multi-GPU DataParallel (one device per engine), region-of-interest options, non-uint8 volumes (use `gpunorm_infer.py`), and Apple MPS.
 - The speed-up is largest for many small maps (the per-process cost dominates); for one large map it is about 5 times.
 
@@ -94,7 +95,7 @@ The bar of `rv3blend_check.py parity` was fixed in code on 13 Nov 2026, before a
 - Pass: `PARITY_DONE {"pass": true}` and exit 0; 0 pixels differed on every map in the recorded run. Fail: `pass` false and exit 1.
 - `harness` runs the same comparisons on a CPU with a stand-in `vesuvius` package built from villa's real files (`fetch-villa`) and a tiny random network; `test_bar_can_fail` in the tests shows the bar fails on a changed map.
 
-Scope: one GPU type, one model and two boxes of one scroll; the parity and speed numbers are our measured runs, not checked on other GPUs or models.
+Scope: one GPU type, two models (Reader V3 on two boxes of one scroll, ink_9um on one of them); the parity and speed numbers are our measured runs, not checked on other GPUs or models.
 
 Claim label: Model output (the maps).
 
@@ -287,6 +288,7 @@ Measured on 13 Nov 2026 on one NVIDIA RTX PRO 6000 Blackwell (torch 2.14.1+cu132
 
 ## History
 
+- 2027-01-02: Results gain a parity check with a second model, `scrollprize/ink_9um`, against villa `9ee16ebe`. No code changed.
 - 2027-01-01: On top of `5e8af8e`, mended `gpunorm_infer.py`, which could feed the model raw grey values in place of normalized ones and write a wrong map without an error. Two cases were hit, both only with the GPU normalization on (the default with CUDA):
   - a uint8 volume with villa's `--loader-threads` above 1 and more than one tile in a batch. villa's defaults are 0 threads and `--batch-size` 1 (times the number of GPUs), so only people who raised both, or who raised the threads on several GPUs, were hit. In a check on random data with 4 tiles in a batch, with villa's loader of 31 December 2026, 0 of 13 batches were wrong with 0 or 1 threads, 4 of 13 with 4 threads and 3 of 13 with 8; how many, and which ones, change from run to run. The mended script gave 0 of 13 each time.
   - a volume that is not uint8 and where some tiles, but not all, hold only whole numbers from 0 to 255, with more than one tile in a batch. This did not need threads.
