@@ -396,7 +396,10 @@ NO_VC_FLATTEN = ("this VC3D build has no vc_flatten: villa removed it on 29 Oct 
 MIN_KEPT = 0.95         # a flattened surface that holds less of the traced one than this stops the run
 _PIECES = re.compile(r"Inserted \d+ vertices across \d+ component\(s\)(?: \(selected largest of (\d+)\))?")
 _FACES = re.compile(r"Inserted (\d+) faces")
-_DROPPED = re.compile(r"Dropped (\d+) triangles from disconnected components")
+_LOST = re.compile(r"Dropped (\d+) triangles from disconnected components|"
+                   r"Skipped (\d+) (?:low-quality|hard-degenerate) triangles")
+_REJECTED = re.compile(r"Rejected (\d+) UV outlier triangle\(s\)")
+_COARSE = re.compile(r"Downsampling grid by factor (\d+)")
 
 
 def _number(value):
@@ -405,16 +408,25 @@ def _number(value):
 
 def _log_counts(text):
     """(share of the triangles flattened, connected pieces found) from a vc_flatten log (villa 7154682e1's wording),
-    None where it is silent. Triangles and not vertices: a ragged edge has points that belong to no triangle. A second
-    run into the same folder appends to the log, so only the text after the last command line counts."""
+    None where it is silent. The whole is every triangle between valid points: those flattened, those dropped with the
+    smaller pieces, and those skipped for their shape; what vc_flatten rejects before it draws the result counts as
+    lost too. Triangles and not vertices: a ragged edge has points that belong to no triangle. A second run into the
+    same folder appends to the log, so only the text after the last command line counts. A run that regridded the
+    surface first gives no share: its counts are those of the new grid, and what the regridding lost is not in them."""
     text = re.split(r"(?m)^\$ ", text or "")[-1]
-    found, faces, dropped = _PIECES.search(text), _FACES.search(text), _DROPPED.search(text)
-    if not found or not faces or not int(faces.group(1)):
+    tries = list(_PIECES.finditer(text))
+    if not tries:
         return None, None
-    pieces, n = int(found.group(1) or 1), int(faces.group(1))
-    if pieces > 1 and not dropped:
+    pieces, rest = int(tries[-1].group(1) or 1), text[tries[-1].start():]
+    faces, lost = _FACES.search(rest), sum(int(a or b) for a, b in _LOST.findall(rest))
+    n = int(faces.group(1)) if faces else 0
+    if not n or len(tries) > 1 or "Regridding surface" in text or (pieces > 1 and "Dropped" not in rest):
         return None, pieces
-    return n / (n + (int(dropped.group(1)) if dropped else 0)), pieces
+    rejected, coarse = _REJECTED.search(rest), _COARSE.search(text)
+    share = n / (n + lost)
+    if rejected:                        # counted on the full grid, also when the flattening ran on a coarse one
+        share -= int(rejected.group(1)) / ((n + lost) * (int(coarse.group(1)) if coarse else 1) ** 2)
+    return max(share, 0.0), pieces
 
 
 def _kept_share(agent, log, surf, res):

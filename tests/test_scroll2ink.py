@@ -255,6 +255,23 @@ class Scroll2InkTest(unittest.TestCase):
         self.assertEqual(scroll2ink._log_counts(many), (None, 4))      # pieces, but no count of what was dropped
         self.assertEqual(scroll2ink._log_counts("flatboi: done"), (None, None))
 
+    def test_every_way_of_losing_triangles_counts(self):
+        """Lines as villa 7154682e1 prints them: skipped and rejected triangles are lost, and a count of another grid
+        or of an earlier attempt is no count."""
+        one = "ABF++: Inserted 9385 vertices across 1 component(s)\nABF++: Inserted 6000 faces\n"
+        skipped = "ABF++: Skipped 4000 low-quality triangles\n"
+        for log, share in ((one, 1.0), (one + skipped, 0.6), (one + skipped.replace("low-quality", "hard-degenerate"), 0.6),
+                           (one + "ABF++: Skipped 1000 hard-degenerate triangles\nABF++: Skipped 1000 low-quality "
+                            "triangles\nABF++: Dropped 2000 triangles from disconnected components\n", 0.6),
+                           (one + "ABF++: Rejected 600 UV outlier triangle(s) before rasterization\n", 0.9),
+                           ("ABF++: Downsampling grid by factor 2 (100x120 -> 50x60)\n" + one
+                            + "ABF++: Rejected 2400 UV outlier triangle(s) before rasterization\n", 0.9),
+                           ("ABF++: Regridding surface before flatten (detected 3 degenerate triangles)\n" + one, None),
+                           (one + "ABF++: Flattening failed\n" + one + skipped, None)):
+            with self.subTest(log=log):
+                got, pieces = scroll2ink._log_counts(log)
+                self.assertEqual((got if got is None else round(got, 6), pieces), (share, 1))
+
     def test_missing_vc_flatten_says_why(self):
         p = self.kit(mode="noflatten")
         self.assertEqual(p.returncode, 1)
