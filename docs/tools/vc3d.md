@@ -17,7 +17,7 @@
 | Writes | `env`: nothing. With `VC_APPIMAGE` (or a `VC_BIN` or `PATH` folder inside an extracted AppImage), `which`, `run`, `selftest` and `app-mcp` unpack the AppImage once into `KIT_HOME/work/vc3d/appimage/LABEL/squashfs-root` and make links in `KIT_HOME/work/vc3d/appimage/LABEL/bin`. `selftest`: its fixture and outputs in `--work`, which must be new or empty (default a new `kit-vc3d-*` folder in the system temp folder, never removed). `run`: what the tool writes. `app-mcp`: what villa's server writes |
 | Go-ahead | Not needed |
 | Released | Public `main` from the change that adds this page (25 December 2026); earlier copies shipped inside the AutoPipeline releases and the vc3d-agent package |
-| Checked | 2026-12-25 against commit `c945984` |
+| Checked | 2026-12-25 against commit `c945984`; on 2027-01-01 the options it uses of `vc_render_tifxyz` and `vc_grow_seg_from_seed` were read in villa's source at `9ee16ebe` (31 December 2026), and all are still there; no VC3D build of that commit was run |
 
 ## What it does
 

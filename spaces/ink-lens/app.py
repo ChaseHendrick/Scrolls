@@ -462,7 +462,7 @@ api_name="/compare_sample")` returns the record, every map and a mosaic; `/compa
 `/list_models` names every model with its training exposure.
 Also `/lens_sample`, `/list_samples`, `/estimate`; every endpoint is an MCP tool at `/gradio_api/mcp/sse`."""
 
-COMPARE_INTRO = """Every released ink model on **the same pixels, scored against the same labels**. Each sample is read
+COMPARE_INTRO = """Twelve released ink models (up to early November 2026) on **the same pixels, scored against the same labels**. Each sample is read
 from its about 2.4 um scan, and each model reads it at its own scale (9 um models pooled 4x, as villa prepares their
 training data; Hecate 2.4 and canonical 2 um natively, their maps pooled onto the 9.6 um grid the labels use). Every
 map comes with its own control (the same layers reversed), passes ink-sdk's liveness check, and its row says whether

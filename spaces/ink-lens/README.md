@@ -11,7 +11,7 @@ pinned: false
 license: apache-2.0
 suggested_hardware: zero-a10g
 startup_duration_timeout: 1h
-short_description: Every ink model side by side, with controls, for VC3D
+short_description: Twelve ink models side by side, with controls, for VC3D
 models:
 - scrollprize/ink_9um
 - domenicor046/reader-v2
@@ -32,12 +32,13 @@ tags:
 
 # Ink Lens
 
-Every released ink model, 2.5D and 3D, **side by side on the same pixels**, each with its own control; and a
+Twelve released ink models (both seeds of ink_9um and both scales of Hecate counted), 2.5D and 3D, **side by side on the same pixels**, each with its own control (the list stops
+in early November 2026, and newer models are not in it); and a
 control-checked ink map of **your own region** of a segment, in one ZeroGPU call, written back into VC3D.
 
 ## Compare models
 
-Eleven openly licensed ink models, read on one canvas. Each public sample is read from its about 2.4 um scan and mesh,
+Twelve released ink models, eleven under the MIT license and one (TRACE v3B) for noncommercial use only, read on one canvas. Each public sample is read from its about 2.4 um scan and mesh,
 and each model reads it at its own scale: the 9 um models and Hecate 9.6 pooled 4x (villa's recipe for 9 um training
 inputs, and ink-sdk's scale rule), Hecate 2.4 and canonical 2 um natively, their maps mean-pooled onto the 9.6 um grid
 of the labels' level 2. The two scan-space 3D models read the CT around the sheet and are read onto the same mesh

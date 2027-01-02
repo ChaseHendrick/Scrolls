@@ -1,6 +1,6 @@
 # ink-lens: every ink model side by side with controls, and control-checked ink maps of your own region for VC3D
 
-Compares twelve open ink models, 2.5D and 3D, on the same pixels and labels, each with its own control, and maps one region of a VC3D segment with a 9 um model, keeping only ink above its own reverse-depth control, written back as VC3D's own files.
+Compares twelve released ink models, 2.5D and 3D, on the same pixels and labels, each with its own control, and maps one region of a VC3D segment with a 9 um model, keeping only ink above its own reverse-depth control, written back as VC3D's own files.
 
 | Field | Value |
 | --- | --- |
