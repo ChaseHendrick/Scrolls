@@ -237,7 +237,7 @@ Everything released so far, sorted by what you want to do; open a line to see it
 </details>
 
 <details>
-<summary><b>Command line tools: check surfaces</b> (25)</summary>
+<summary><b>Command line tools: check surfaces</b> (26)</summary>
 
 | Name | What it is |
 | --- | --- |
@@ -265,6 +265,7 @@ Everything released so far, sorted by what you want to do; open a line to see it
 | [Touching-sheets benchmark](docs/tools/hopbench.md) | Tests how often a check misses a jump between two touching layers. |
 | [SheetHug](docs/tools/sheethug.md) | Made-up pressed papyrus layers, and a score that notices when they get merged. *Still experimental.* |
 | [defectbench](docs/tools/defectbench.md) | Made-up surfaces with known faults, to test repair and warning tools. *Still experimental.* |
+| [joinbench](docs/tools/joinbench.md) | Made-up rolls with known layer numbers, to test ways of numbering joined surface patches. *Still experimental.* |
 | [Planted defect generator](docs/tools/planted.md) | Puts known faults into made-up surfaces, to test the checking tools. |
 
 </details>

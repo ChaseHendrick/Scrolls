@@ -142,7 +142,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Scoring and controls</b> (21)</summary>
+<summary><b>Scoring and controls</b> (22)</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -157,6 +157,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [Ink map agreement check](tools/verify.md) | Checks whether two ink maps of the same input agree while requiring a deliberately different control to fail. |
 | [Ink map self-check (neighbor-sheet test)](tools/sheetcheck.md) | Checks without labels whether an ink map reads the traced sheet, comparing it with the same model one and two sheets away. |
 | [Ink offset diagnostic (AUC against surface offsets along the normal)](tools/offsetdiag.md) | Measures how much an ink model's AUC changes when a segment's surface moves along its normal, and tests a lasagna sheet-center snap against same-size controls. |
+| [joinbench: made-up rolls to test the numbering of patches](tools/joinbench.md) | Scores ways of giving joined surface patches their sheet numbers, on made-up rolls where the numbers are known. |
 | [Letter-scale ink score](tools/hpscore.md) | Compares an ink map with published labels after removing broad brightness changes, with displaced-label and reverse-depth controls. |
 | [readerseen: every public surface Reader V3 trained on, and a site check](tools/readerseen.md) | Says whether a site is in Reader V3's published training data, by public segment id. |
 | [Research integrity checks for Vesuvius claims](tools/integrity.md) | Checks a claim before it goes out: controls on the same pixels, held-out status, number sources, preregistration and wording. |

@@ -12595,6 +12595,153 @@
    ]
   },
   {
+   "id": "joinbench",
+   "name": "joinbench",
+   "tagline": "made-up rolls with known sheet numbers, to test ways of numbering surface patches",
+   "summary": "Makes a rolled scroll whose sheet numbers are known, cuts its surface into overlapping patches, adds wrong joins and patches that cross onto the next sheet, and scores anybody's way of giving each patch its sheet number.",
+   "status": "Experimental",
+   "kind": [
+    "kit entry point",
+    "kit module"
+   ],
+   "area": "Scoring and controls",
+   "commands": [
+    "python -m kit.joinbench make",
+    "python -m kit.joinbench tree",
+    "python -m kit.joinbench score"
+   ],
+   "imports": [
+    "from kit import joinbench"
+   ],
+   "code": [
+    {
+     "path": "kit/joinbench.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_joinbench.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2027-01-02",
+    "commit": "05d8ccb"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`joinbench`",
+    "Status": "Experimental",
+    "Kind": "kit entry point, kit module",
+    "Area": "Scoring and controls",
+    "Run": "`python -m kit.joinbench make`, `python -m kit.joinbench tree`, `python -m kit.joinbench score`, `from kit import joinbench`",
+    "Code": "`kit/joinbench.py`",
+    "Tests": "`tests/test_joinbench.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy",
+    "Runs on": "Any CPU, about a second per command at the default shares (measured 2027-01-02, 4-core cloud container)",
+    "Network": "None",
+    "Writes": "`make`: `patches.npz`, `joins.json` and `key.json` in the folder of `--out`; `tree`: the file of `--out`; `score`: nothing (prints only)",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2027-01-02",
+    "Checked": "2027-01-02 against commit `05d8ccb`"
+   },
+   "page": "docs/tools/joinbench.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 41,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 42,
+     "end_line": 67,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 68,
+     "end_line": 94,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 95,
+     "end_line": 133,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 134,
+     "end_line": 144,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 145,
+     "end_line": 154,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 155,
+     "end_line": 187,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 188,
+     "end_line": 204,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 205,
+     "end_line": 217,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 218,
+     "end_line": 221,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 222,
+     "end_line": 231,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 232,
+     "end_line": 239,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 240,
+     "end_line": 243,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 244,
+     "end_line": 248,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "keepalive",
    "name": "keepalive",
    "tagline": "reuse HTTP connections for kit's remote zarr reads",
