@@ -61,6 +61,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ['3.10', '3.13']
+    env:
+      # This job's demo step ended twice with exit code 1 and no error message on Windows with Python 3.13 (2 January
+      # 2027). With this, Python prints where it stood on most crashes in native code.
+      PYTHONFAULTHANDLER: '1'
     defaults:
       run:
         shell: bash
