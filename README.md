@@ -143,7 +143,7 @@ Everything released so far, sorted by what you want to do; open a line to see it
 </details>
 
 <details>
-<summary><b>Command line tools: get data</b> (18)</summary>
+<summary><b>Command line tools: get data</b> (19)</summary>
 
 | Name | What it is |
 | --- | --- |
@@ -155,6 +155,7 @@ Everything released so far, sorted by what you want to do; open a line to see it
 | [vc3d-catalog](docs/tools/vc3d-catalog.md) | Gives links to public scans and surfaces, and downloads public ink models. |
 | [Published ink labels and model exposure](docs/tools/labels.md) | Lists published ink labels and which public models trained on them. |
 | [AFV fiber streaming](docs/tools/fibers.md) | Gets the papyrus fibers in one box without downloading the whole set. |
+| [vcobjread](docs/tools/vcobjread.md) | Reads VC3D project files without VC3D and writes their fibers as JSON files. *Still experimental.* |
 | [Layer extraction and shuffle control](docs/tools/layers.md) | Saves scan layers as images, also in shuffled order as a control. |
 | [VC3D false-404 fix](docs/vc3d-false-404.md) | Stops VC3D from showing empty holes where scan data does exist. [Tool page](docs/tools/vc3dfix.md) |
 | [False-404 test relay](docs/tools/false404-relay.md) | Imitates false missing-file answers from a server, to test programs against them. |

@@ -1775,6 +1775,18 @@
           "evidence": "[checks and controls](docs/tools/modelcard.md#checks-and-controls), `tests/test_modelcard.py`"
         },
         {
+          "id": "vcobjread",
+          "name": "vcobjread: read VC3D project files without VC3D",
+          "released": "2027-01-01",
+          "version": "1.0",
+          "line": "Lists what a VC3D project file (.vcobj) holds and writes its fibers as fiber JSON, without VC3D.",
+          "area": "Data and downloads",
+          "summary": "Reads VC3D's project files (.vcobj, villa's vc_object_store, one SQLite database) with the Python standard library only: schema, integrity check, objects and counts, and an export of the fibers as VC3D fiber JSON with a SHA-256 list. Every stored chunk is checked against its hash. It reads store schema 16, 17, 21 and 22 and refuses every other one, packed containers and directory stores. Tested on made-up stores; this version was never run on a real store. Villa's own package is the reference.",
+          "command": "python3 scripts/vcobjread/vcobjread.py info STORE.vcobj",
+          "page": "docs/tools/vcobjread.md",
+          "evidence": "[checks and controls](docs/tools/vcobjread.md#checks-and-controls), `tests/test_vcobjread.py`"
+        },
+        {
           "id": "planeorder",
           "name": "planeorder: the layer order of an ink map",
           "released": "2027-01-02",

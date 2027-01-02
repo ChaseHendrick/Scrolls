@@ -183,7 +183,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Data and downloads</b> (12)</summary>
+<summary><b>Data and downloads</b> (13)</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -196,6 +196,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [Published ink labels and model exposure](tools/labels.md) | Lists published ink label sets and the recorded training exposure of public ink models. |
 | [VC3D false-404 relay and cache repair](tools/vc3dfix.md) | Runs VC3D through a relay that retries false missing-file responses and checks its empty-chunk cache. |
 | [vc3d-catalog: links to the open data](tools/vc3d-catalog.md) | Turns the open-data catalog into links to scans, segments and meshes, and downloads public ink models with checked hashes. |
+| [vcobjread: read VC3D project files without VC3D](tools/vcobjread.md) | Lists what a VC3D project file (.vcobj) holds and writes its fibers as fiber JSON, without VC3D. |
 | [volcodec-compat: a volcomp encoder with a quality target per chunk](tools/volcodec-compat.md) | Writes volcomp chunks to a target per chunk, such as a largest error; it missed its goal of 20 % smaller files. |
 | [volcodec: VolCodec lossless CT chunk codec](tools/volcodec.md) | Compresses CT chunks losslessly to a fraction of zlib's size, with a format check anyone can rerun. |
 | [voltransform: move points between scan volumes with the revision 2 transforms](tools/voltransform.md) | Moves points between scan volumes with the organizers' revision 2 transforms and skips superseded data. |

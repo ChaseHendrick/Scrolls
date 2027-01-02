@@ -31495,6 +31495,145 @@
    ]
   },
   {
+   "id": "vcobjread",
+   "name": "vcobjread",
+   "tagline": "read VC3D project files without VC3D",
+   "summary": "Opens VC3D's project files (`.vcobj`, villa's `vc_object_store`, one SQLite database) in plain Python, lists and counts what they hold, and writes their fibers as VC3D fiber JSON; one file, standard library only.",
+   "status": "Experimental",
+   "kind": [
+    "script"
+   ],
+   "area": "Data and downloads",
+   "commands": [
+    "python3 scripts/vcobjread/vcobjread.py info",
+    "python3 scripts/vcobjread/vcobjread.py list",
+    "python3 scripts/vcobjread/vcobjread.py stats",
+    "python3 scripts/vcobjread/vcobjread.py export"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "scripts/vcobjread/vcobjread.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_vcobjread.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2027-01-01",
+    "commit": "6f97f6f"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`vcobjread`",
+    "Status": "Experimental",
+    "Kind": "script",
+    "Area": "Data and downloads",
+    "Run": "`python3 scripts/vcobjread/vcobjread.py info`, `python3 scripts/vcobjread/vcobjread.py list`, `python3 scripts/vcobjread/vcobjread.py stats`, `python3 scripts/vcobjread/vcobjread.py export`",
+    "Code": "`scripts/vcobjread/vcobjread.py`",
+    "Tests": "`tests/test_vcobjread.py`",
+    "Needs": "Python 3.10 or newer, standard library only. Only a geometry stored as a zstd delta needs more: Python 3.14, or the `zstandard` package. A plain `.vcobj` file of store schema 16, 17, 21 or 22",
+    "Runs on": "Any CPU. Time on a real store: not measured",
+    "Network": "None",
+    "Writes": "`export`: one JSON file per fiber and `export.sha256` in the `--out` folder. The other commands print only. Nothing is written to the store or beside it",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2027-01-01",
+    "Checked": "2027-01-01 against commit `6f97f6f`"
+   },
+   "page": "docs/tools/vcobjread.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 58,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 59,
+     "end_line": 71,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 72,
+     "end_line": 104,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 105,
+     "end_line": 115,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 116,
+     "end_line": 172,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 173,
+     "end_line": 178,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 179,
+     "end_line": 247,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 248,
+     "end_line": 317,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 318,
+     "end_line": 335,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 336,
+     "end_line": 339,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 340,
+     "end_line": 349,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 350,
+     "end_line": 353,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 354,
+     "end_line": 357,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 358,
+     "end_line": 363,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "verify",
    "name": "verify",
    "tagline": "check that two ink maps of the same input agree, with a control",
