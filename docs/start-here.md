@@ -42,8 +42,6 @@ Allow about ten minutes for this tour; no installation is needed.
 
 **Ready to move on:** explain why a flat surface is still needed before ordinary surface-based ink inference, and why an ink-colored pixel is not a decoded letter.
 
-Optional: [Scroll Lens](https://huggingface.co/spaces/SharpMeow/scroll-lens) compares the organizers' 3D models on small scan cubes. Start with a gallery cube and compare its scan and model layers. It uses hosted compute and may queue, be unavailable or fall back to CPU; a small cube is not a readable page. [Guide and requirements](tools/scroll-lens.md). Unroll's browser rendering and Scroll Lens's hosted model inference are different activities.
-
 ## 2. Try Scrolls Starter on your computer
 
 **No install for practice:** download [Scrolls-Starter.html](https://github.com/ChaseHendrick/Scrolls/releases/download/workbench-v0.4.1/Scrolls-Starter.html), then open the downloaded file in a modern browser. The page contains its exercise and works offline. It links to online tools when you choose to visit them. Start at **Try a check that can fail** and follow the practice steps below.

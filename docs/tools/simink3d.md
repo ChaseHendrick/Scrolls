@@ -25,6 +25,8 @@ Every crop comes from [scrollsim2](scrollsim2.md) with its ink writer on: rows o
 
 The crops follow the prize's crop format: 256 x 256 x 256 voxels at 9 um, plus two larger 256 x 512 x 512 volumes. Three tiers set how strongly the ink changes the density: easy (`ink_rho` 0.25), medium (0.12) and hard (0.05). Each crop is placed where its scroll's surface holds the most ink.
 
+**Known fault in the layout.** These crops were cut from rolls in which the sheet's radius jumps at one angle, where one turn joins the next, so every winding breaks along one line from the scroll's center. The jump differs by crop, from almost nothing to about 9 voxels. ScrollSim's default layout has had no such jump since 26 December 2026, but this benchmark keeps the old one (`seam_fix` 0) so that the published crops, manifest and scores still match. A model trained on the train split sees the same jump.
+
 Nothing in a crop comes from a real scan. The geometry, textures, scan model and glyphs are procedural and set in the module (`SCAN`, `INK`, `TIERS`, `SPEC`). `check_spec` refuses a texture library, a scan preset, phase-contrast settings, font glyphs or any parameter outside the benchmark's list, by reading the values. The scrollsim2 scan presets are not used: the synchrotron preset takes its beam settings from a published scan of a real scroll.
 
 Each voxel of a crop gets a class (`truth/classes.npy`):
@@ -240,6 +242,7 @@ Synthetic data, 1 Dec 2026, the published test set, Model output. The same table
 
 ## History
 
+- 2027-01-01: the page and the benchmark's README name the jump in the old layout (on top of `5a03ead`).
 - 2026-12-26: on `d9ff198`: `seam_fix` is pinned to 0, so the published crops, manifest and scores stand although ScrollSim's default layout changed.
 - 2026-12-01: first release (ScrollSim 3.1, `65cfd8c`): 9 test crops of 256^3 and 2 of 256 x 512 x 512 at 9 um in three tiers, train split, scorer with controls, four baselines, the board.
 - 2026-12-01: published baselines only (`c061cbd`): no submissions; `board` stays for building the same table locally.

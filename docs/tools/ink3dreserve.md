@@ -27,6 +27,8 @@ This tool turns that rule into data and checks crops against it. `kit/data/ink3d
 
 It fails closed. A crop is placed by the ids in the volume name, long id or store URL you pass, looked up in the open-data index; a scroll name you type is only compared with that answer. A name the index does not know (a copy in your own bucket, a local path, a typo) is UNKNOWN, never OK, so a renamed copy of a reserved volume cannot pass. The OME-Zarr level is read from the store path (`.../2`, `s2`, `-L2`, `_level2`), and a `--level` or voxel size that disagrees with it is refused.
 
+**The bundled list is of 1 December 2026.** Scans and rebuilt volumes published after that day are not in it, so their ids answer UNKNOWN, also for a scroll that is on the list. Rebuild it with `build` before you rely on it. An OK is also only as new as the list of 13 scrolls and volumes written in the code: if the prize page names another scroll or volume later, a region that reads OK here can be reserved, and `build` alone does not add it.
+
 It does not decide what the organizers accept. The margin is advice (default 3.0 mm, one 2.5 mm prize crop plus 0.5 mm, so a crop's footprint and a model's reach past it stay clear of the boundary); `--margin-mm 0` checks the bare rule. It cannot see what a pretrained model or a teacher trained on, which the rule also covers.
 
 ## When to use it
@@ -195,6 +197,7 @@ The bundled list (open-data metadata Last-Modified 1 Dec 2026 09:46:48 GMT): res
 
 ## History
 
+- 2027-01-01: the page says how old the bundled list is (on top of `5a03ead`).
 - 2026-12-01: first version, built from the open-data metadata of 1 Dec 2026, failing closed on unplaced stores, untrusted labels and levels named only in a path (`460c687`).
 
 ## Related

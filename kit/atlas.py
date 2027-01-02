@@ -484,7 +484,14 @@ SCROLL_COLUMNS = ("scroll", "segments", "meshes", "measured", "errors", "clean_m
                   "quality_a_segments", "quality_b_segments", "new_segments_30d", "first_seen")
 NEW_DAYS = 30                 # the card's "new" window
 FIRST_RELEASE = "2026-10-24"
+# Written on the card: the area total counts segments, and some papyrus is published as more than one segment.
+REPEATS = ("**The area is not papyrus covered.** By name alone, 34 labels (a turn, a group of turns or an older segment) "
+           "were published more than once as separate segments; the extra copies hold 23.5 percent of the area (13,297.1 of 56,573.1 cm2, counted on "
+           "the build of 27 December 2026). Overlap that the names do not show is not in that count.")
+
 CHANGELOG = (
+    ("2027-01-01", "The card says that the area total counts some papyrus more than once, and how much of it by name. No "
+                   "table, column or number changed."),
     ("2026-12-12", "Version 2, under the [scroll dataset card standard 0.2](" + "https://github.com/ChaseHendrick/Scrolls/blob/main/docs/standards/dataset-card.md" + "): "
                    "typed Parquet tables for every config (CSV and JSON lines kept beside them); new columns at the end "
                    "of `atlas` (`segment_date`, `first_seen`, `qa_flags`, `quality`, `license`, `source`), of "
@@ -595,7 +602,7 @@ SCROLL_DOCS = {
     "errors": ("integer", "", "meshes not measured"),
     "clean_meshes": ("integer", "", "measured meshes with no holes, folds or stretched nodes"),
     "clean_segments": ("integer", "", "segments whose standing mesh is clean"),
-    "area_cm2": ("number", "cm2", "traced area, each segment once (its standing mesh)"),
+    "area_cm2": ("number", "cm2", "traced area, each segment once (its standing mesh); a turn published as two segments counts twice"),
     "largest_segment_cm2": ("number", "cm2", "the largest segment's area"),
     "median_segment_cm2": ("number", "cm2", "the median segment's area"),
     "median_within_10pct": ("number", "0 to 1", "median `within_10pct` over top-level meshes"),
@@ -935,10 +942,12 @@ the open data, refreshes it and measures only new or changed meshes. Until 26 De
 {fig("hero")}
 **At a glance** (built {summary['built']}, kit commit `{summary['kit_commit']}`): {summary['meshes']:,} meshes of
 {summary['segments']:,} segments on {len(summary['scrolls'])} scrolls, {_num(total_area)} cm2 of traced surface
-(each segment counted once), {clean:,} meshes with no holes, folds or stretched nodes, {quality.get('A', 0):,} segments
+(each published segment counted once, which is not each piece of papyrus once; see below), {clean:,} meshes with no holes, folds or stretched nodes, {quality.get('A', 0):,} segments
 of quality A and {quality.get('B', 0):,} of quality B, {new.get('segments', 0):,} segments new in the last {NEW_DAYS}
 days, and {summary['errors']} not measured (the `error` column says why). The catalog lists
 {summary.get('representations', 0):,} published predicted surfaces, fibers and umbilici.
+
+{REPEATS}
 
 ## Quick start
 
@@ -1005,13 +1014,14 @@ is often much earlier.
 | `provenance.json` | | sources, kit commit, typed schema of every table, QA flag rules, coverage, caveats and the spent list, machine-readable ([standard 0.2](https://github.com/ChaseHendrick/Scrolls/blob/main/docs/standards/dataset-card.md)) |
 | `SHA256SUMS` | | the SHA-256 of every file but this card, written on every build |
 
-| Scroll | Segments | Meshes | Measured | Clean | Quality A / B segments | Area, cm2 (each segment once) | Largest segment, cm2 | Prize lists (kit snapshot) |
+| Scroll | Segments | Meshes | Measured | Clean | Quality A / B segments | Area, cm2 (each segment once, repeats included) | Largest segment, cm2 | Prize lists (kit snapshot) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 {chr(10).join(rows)}
 
 A segment often has several meshes: one per volume it was mapped to (different voxel sizes or scan energies), plus
 any intermediate meshes the publisher kept. Area per scroll counts each segment once, from its finest-voxel
-top-level mesh, the same mesh `segments.{ext}` uses.
+top-level mesh, the same mesh `segments.{ext}` uses. Where the same turns are published in more than one segment, their
+area is counted each time. This matters most for PHercParis4.
 {fig("by_scroll")}
 ## QA flags and quality
 

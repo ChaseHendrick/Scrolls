@@ -4,6 +4,8 @@ Synthetic scroll crops with exact voxel-level ink and sheet truth, for comparing
 
 **Synthetic only.** Every crop is made by [kit.scrollsim2](../../tools/scrollsim2.md) from fixed seeds and procedural settings: no texture, intensity statistic or scan setting from any real scroll. A score here ranks methods on this simulator; it is not evidence that a method finds ink in real scans.
 
+**Known fault in the layout.** These crops were cut from rolls in which the sheet's radius jumps at one angle, where one turn joins the next, so every winding breaks along one line from the scroll's center. The jump differs by crop, from almost nothing to about 9 voxels. ScrollSim's default layout has had no such jump since 26 December 2026, but this benchmark keeps the old one (`seam_fix` 0) so that the published crops, manifest and scores still match. A model trained on the train split sees the same jump.
+
 ## The test set
 
 | Crops | Size (z, y, x) | Voxel | Tiers (ink density change `ink_rho`) |

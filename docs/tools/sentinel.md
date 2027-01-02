@@ -16,7 +16,7 @@
 | Network | Hugging Face: the bucket API listing (anonymous) and the bucket's file URLs under `HF_ENDPOINT` (default `https://huggingface.co`), for `meta.json`, `x.tif`, `y.tif`, `z.tif`, zarr metadata and chunks. S3: `metadata.json` and `metadata.min.json` of `vesuvius-challenge-open-data`, and CT volume metadata and chunks. Plain HTTPS GETs; 429, 5xx and dropped connections are asked again up to 5 times |
 | Writes | `scan`: the state file (`work/sentinel/state.json` by default). `check --out DIR`: one JSON file per item. `table --out FILE`: the offset table. `controls --out DIR`: one base result per pool item and `controls.json` (or `controls-KofN.json`). Nothing is ever written to a bucket; planted copies live in memory |
 | Go-ahead | Not needed: it reads public open data and writes local files. A paid Hugging Face Job follows the launch rules of AGENTS.md rule 11 |
-| Released | Public branch `claude/bucket-sentinel` since 2026-11-04 (pull request open, not merged) |
+| Released | Public `main` since 2026-11-04 ([#322](https://github.com/ChaseHendrick/Scrolls/pull/322)) |
 | Checked | 2026-11-04 against commit `d4da5ec` |
 
 ## What it does
