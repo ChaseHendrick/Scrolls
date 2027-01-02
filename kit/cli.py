@@ -633,8 +633,8 @@ def cmd_view(args):
 
 
 # The packages by name: scrolls-workbench is not on PyPI, so "pip install scrolls-workbench[reader]" from a clone would
-# fetch whatever someone else published under that name
-READER_INSTALL = "python -m pip install numpy pillow tifffile imagecodecs (the reader extra's packages)"
+# fetch whatever someone else published under that name. numpy 2.6.0 can end the reader on Windows (docs/tools/letterread.md)
+READER_INSTALL = 'python -m pip install "numpy!=2.6.0" pillow tifffile imagecodecs (the reader extra\'s packages)'
 
 
 def import_advice(exc):
