@@ -99,7 +99,8 @@
     {"name": "volcodec", "link": "docs/tools/volcodec.md", "text": "Compresses scan data without losing anything."},
     {"name": "volcodec-compat", "link": "docs/tools/volcodec-compat.md", "text": "Compresses scan data to a set quality; it missed its size goal."},
     {"name": "Bucket Sentinel", "link": "docs/tools/sentinel.md", "text": "Checks new public scroll uploads for files that do not line up."},
-    {"name": "datacard", "link": "docs/tools/datacard.md", "text": "Checks that a scroll data set states its sources, license and checksums."}
+    {"name": "datacard", "link": "docs/tools/datacard.md", "text": "Checks that a scroll data set states its sources, license and checksums."},
+    {"name": "modelcard", "link": "docs/tools/modelcard.md", "text": "Says what the page of an ink or surface model is missing."}
    ]
   },
   {

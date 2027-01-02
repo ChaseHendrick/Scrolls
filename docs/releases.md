@@ -261,12 +261,13 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Records and provenance</b> (3)</summary>
+<summary><b>Records and provenance</b> (4)</summary>
 
 | Tool | What it does |
 | --- | --- |
 | [Experiment ledger](tools/run-ledger.md) | Keeps a run record with a fixed readout rule, status, costs, file fingerprints and checks. |
 | [freeze: freeze a run by hash, guard what it loads, keep review pins honest](tools/freeze.md) | Freezes a run by the hashes of the files it executes, guards what it loads, and keeps review verdicts tied to the reviewed code. |
+| [modelcard: what a model's page is missing](tools/modelcard.md) | Says what the Hugging Face card of an ink or surface model is missing or contradicts. |
 | [Run provenance records](tools/provenance.md) | Records run settings and file fingerprints, then checks the record and its files for changes. |
 
 </details>

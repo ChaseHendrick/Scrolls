@@ -143,7 +143,7 @@ Everything released so far, sorted by what you want to do; open a line to see it
 </details>
 
 <details>
-<summary><b>Command line tools: get data</b> (16)</summary>
+<summary><b>Command line tools: get data</b> (17)</summary>
 
 | Name | What it is |
 | --- | --- |
@@ -163,6 +163,7 @@ Everything released so far, sorted by what you want to do; open a line to see it
 | [volcodec-compat](docs/tools/volcodec-compat.md) | Compresses scan data to a set quality; it missed its size goal. *Still experimental.* |
 | [Bucket Sentinel](docs/tools/sentinel.md) | Checks new public scroll uploads for files that do not line up. *Still experimental.* |
 | [datacard](docs/tools/datacard.md) | Checks that a scroll data set states its sources, license and checksums. *Still experimental.* |
+| [modelcard](docs/tools/modelcard.md) | Says what the page of an ink or surface model is missing. *Still experimental.* |
 
 </details>
 

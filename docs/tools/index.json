@@ -16487,6 +16487,152 @@
    ]
   },
   {
+   "id": "modelcard",
+   "name": "modelcard",
+   "tagline": "say what an ink or surface model's card is missing",
+   "summary": "`python -m kit.modelcard` checks a Hugging Face model card against the [scroll model card standard](../standards/model-card.md): license, training scans, input layout, run command and known failures. It names each missing, wrong or contradictory field.",
+   "status": "Experimental",
+   "kind": [
+    "kit entry point"
+   ],
+   "area": "Records and provenance",
+   "commands": [
+    "python -m kit.modelcard check",
+    "python -m kit.modelcard template",
+    "python -m kit.modelcard selftest"
+   ],
+   "imports": [
+    "from kit import modelcard"
+   ],
+   "code": [
+    {
+     "path": "kit/modelcard.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_modelcard.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed to check a card. Publishing or changing a model page needs its owner's yes"
+   },
+   "checked": {
+    "date": "2027-01-01",
+    "commit": "5a03ead"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`modelcard`",
+    "Status": "Experimental",
+    "Kind": "kit entry point",
+    "Area": "Records and provenance",
+    "Run": "`python -m kit.modelcard check`, `python -m kit.modelcard template`, `python -m kit.modelcard selftest`, `from kit import modelcard`",
+    "Code": "`kit/modelcard.py`",
+    "Tests": "`tests/test_modelcard.py`",
+    "Needs": "Python 3.10 or newer; standard library only",
+    "Runs on": "Any CPU; the 37 tests take under a second (1 Jan 2027, cloud container). Hashing weights that lie beside the card takes as long as reading them",
+    "Network": "None",
+    "Writes": "Nothing",
+    "Go-ahead": "Not needed to check a card. Publishing or changing a model page needs its owner's yes",
+    "Released": "Public `main` since 2027-01-01",
+    "Checked": "2027-01-01 against commit `5a03ead`"
+   },
+   "page": "docs/tools/modelcard.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 30,
+     "end_line": 36,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 37,
+     "end_line": 56,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 57,
+     "end_line": 62,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 63,
+     "end_line": 79,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 80,
+     "end_line": 98,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 99,
+     "end_line": 102,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 103,
+     "end_line": 121,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 122,
+     "end_line": 149,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 150,
+     "end_line": 159,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 160,
+     "end_line": 163,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 164,
+     "end_line": 173,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 174,
+     "end_line": 177,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 178,
+     "end_line": 181,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 182,
+     "end_line": 185,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "mountsafe",
    "name": "mountsafe",
    "tagline": "wait out storage mounts that refuse reads",
