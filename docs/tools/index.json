@@ -23712,6 +23712,150 @@
    ]
   },
   {
+   "id": "sheetplate",
+   "name": "sheetplate",
+   "tagline": "one picture of a traced surface where it leans most against the papyrus sheets",
+   "summary": "`python3 -m kit.sheetplate` lays each traced surface of a region flat, and cuts through the CT at the place where that surface leans most against the sheets, with every surface as a line.",
+   "status": "Experimental",
+   "kind": [
+    "kit entry point",
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python3 -m kit.sheetplate VOL.npy --surface NAME=FOLDER --out PLATE.png",
+    "python3 -m kit.sheetplate --example FOLDER"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "kit/sheetplate.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_sheetplate.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed. Local files only"
+   },
+   "checked": {
+    "date": "2027-01-02",
+    "commit": "d86c626"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`sheetplate`",
+    "Status": "Experimental",
+    "Kind": "kit entry point, kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python3 -m kit.sheetplate VOL.npy --surface NAME=FOLDER --out PLATE.png`, `python3 -m kit.sheetplate --example FOLDER`",
+    "Code": "`kit/sheetplate.py`",
+    "Tests": "`tests/test_sheetplate.py`",
+    "Needs": "Python 3.10 or newer, numpy, scipy, tifffile and matplotlib; imagecodecs for compressed TIFF files. The `maps` extra of this package holds all of them but matplotlib",
+    "Runs on": "CPU. Five surfaces in a block of 112 x 300 x 300 voxels took 6 s and 0.6 GB (2 January 2027, 4-core cloud container)",
+    "Network": "None",
+    "Writes": "The picture named by `--out`. `--example`: `VOL.npy` and two surfaces in a new folder",
+    "Go-ahead": "Not needed. Local files only",
+    "Released": "Public `main` since 2027-01-02",
+    "Checked": "2027-01-02 against commit `d86c626`"
+   },
+   "page": "docs/tools/sheetplate.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 38,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 39,
+     "end_line": 49,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 50,
+     "end_line": 61,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 62,
+     "end_line": 85,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 86,
+     "end_line": 97,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 98,
+     "end_line": 114,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 115,
+     "end_line": 123,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 124,
+     "end_line": 132,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 133,
+     "end_line": 154,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 155,
+     "end_line": 158,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 159,
+     "end_line": 162,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 163,
+     "end_line": 172,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 173,
+     "end_line": 176,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 177,
+     "end_line": 180,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 181,
+     "end_line": 186,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "sheetview",
    "name": "sheetview",
    "tagline": "show a volume on a sheet's surface in Neuroglancer",

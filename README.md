@@ -237,7 +237,7 @@ Everything released so far, sorted by what you want to do; open a line to see it
 </details>
 
 <details>
-<summary><b>Command line tools: check surfaces</b> (24)</summary>
+<summary><b>Command line tools: check surfaces</b> (25)</summary>
 
 | Name | What it is |
 | --- | --- |
@@ -245,6 +245,7 @@ Everything released so far, sorted by what you want to do; open a line to see it
 | [traceqa](docs/tools/traceqa.md) | Checks a growing surface step by step and names the last good step. *Still experimental.* |
 | [certify](docs/tools/certify.md) | Marks the bad cells of a traced surface and finds its largest clean square. *Still experimental.* |
 | [vc3d-seat](docs/tools/vc3d-seat.md) | Scores whether a traced surface really lies on a papyrus layer. |
+| [sheetplate](docs/tools/sheetplate.md) | Draws a traced surface where it leans most, to check for layer changes there. *Still experimental.* |
 | [Segment stack check](docs/tools/stackcheck.md) | Checks the order, spacing and overlaps of neighboring traced surfaces. |
 | [Surface overlap and map comparison](docs/tools/overlap.md) | Checks whether two traced surfaces cover the same piece of papyrus. |
 | [Mesh and cross-scan audit](docs/tools/meshaudit.md) | Checks that surfaces and scans of the same scroll line up. |
