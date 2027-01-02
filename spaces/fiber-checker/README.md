@@ -53,4 +53,5 @@ The command line tool is `scripts/fibercheck/fibercheck.py` in
 `weights/fibercheck-local.pt`. See the How-to guides tab.
 
 Scans and meshes: Vesuvius Challenge open data, CC BY-NC 4.0, read live from its bucket and never copied here. Code and
-weights: Apache 2.0. Made by Chase Hendrick.
+weights: Apache 2.0. The free judge's weights were trained on pictures made from those CC BY-NC 4.0 scans. Made by Chase
+Hendrick.

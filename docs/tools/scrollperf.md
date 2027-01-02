@@ -18,7 +18,7 @@ A standalone package with fused Triton kernels for sliding-window 3D nnU-Net inf
 | Go-ahead | Not needed for local use. Benchmark runs rent HF Jobs or use Kaggle, which needs the user's own account and their yes to spend (the go-ahead rule, hard rule 8) |
 | Released | Public from the merge of branch scrollperf, December 2026 |
 | License | [Apache-2.0](../../scrollperf/LICENSE) |
-| Checked | 2026-12-20 against commit `6cf5899` |
+| Checked | 2026-12-20 against commit `6cf5899`; on 2027-01-01 the tests passed on a CPU with torch 2.16.0 and numpy 2.5.5 (82 pass, 1 skipped because Triton was not installed), without the kernels' GPU code |
 
 ## What it does
 

@@ -20,7 +20,7 @@ Inkfilter 0.1.0 makes a map from a local surface-volume window using fixed opera
 | License | Original code: [Apache-2.0](https://github.com/ChaseHendrick/Scrolls/blob/4953f17851aa9b2ffd3c26c86e85ecdabd659ca6/submissions/progress-2026-10-inkfilter/LICENSE). Referenced data and methods keep their own licenses; data and upstream implementations are not bundled |
 | Guide | [Package README](https://github.com/ChaseHendrick/Scrolls/blob/4953f17851aa9b2ffd3c26c86e85ecdabd659ca6/submissions/progress-2026-10-inkfilter/README.md), [evidence and limits](https://github.com/ChaseHendrick/Scrolls/blob/4953f17851aa9b2ffd3c26c86e85ecdabd659ca6/submissions/progress-2026-10-inkfilter/evidence/README.md) |
 | Branch | `submission/progress-2026-10-inkfilter` at `4953f17851aa9b2ffd3c26c86e85ecdabd659ca6` |
-| Checked | 2026-10-17 against commit `4953f17851aa9b2ffd3c26c86e85ecdabd659ca6` |
+| Checked | 2026-10-17 against commit `4953f17851aa9b2ffd3c26c86e85ecdabd659ca6`; on 2027-01-01 its 25 tests and the demo passed with numpy 2.5.5 and zarr 3.5.0 |
 
 ![Concept illustration of a stack of thin papyrus layers pierced by a copper sampling column, linked to an upright panel with a banded copper response and, behind it, a dimmer panel for the reversed-depth control.](../assets/inkfilter/inkfilter-hero.webp)
 

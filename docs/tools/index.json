@@ -10862,7 +10862,7 @@
    "id": "ink-lens",
    "name": "ink-lens",
    "tagline": "every ink model side by side with controls, and control-checked ink maps of your own region for VC3D",
-   "summary": "Compares twelve open ink models, 2.5D and 3D, on the same pixels and labels, each with its own control, and maps one region of a VC3D segment with a 9 um model, keeping only ink above its own reverse-depth control, written back as VC3D's own files.",
+   "summary": "Compares twelve released ink models, 2.5D and 3D, on the same pixels and labels, each with its own control, and maps one region of a VC3D segment with a 9 um model, keeping only ink above its own reverse-depth control, written back as VC3D's own files.",
    "status": "Experimental",
    "kind": [
     "app",
@@ -11922,7 +11922,7 @@
     "License": "Original code: [Apache-2.0](https://github.com/ChaseHendrick/Scrolls/blob/4953f17851aa9b2ffd3c26c86e85ecdabd659ca6/submissions/progress-2026-10-inkfilter/LICENSE). Referenced data and methods keep their own licenses; data and upstream implementations are not bundled",
     "Guide": "[Package README](https://github.com/ChaseHendrick/Scrolls/blob/4953f17851aa9b2ffd3c26c86e85ecdabd659ca6/submissions/progress-2026-10-inkfilter/README.md), [evidence and limits](https://github.com/ChaseHendrick/Scrolls/blob/4953f17851aa9b2ffd3c26c86e85ecdabd659ca6/submissions/progress-2026-10-inkfilter/evidence/README.md)",
     "Branch": "`submission/progress-2026-10-inkfilter` at `4953f17851aa9b2ffd3c26c86e85ecdabd659ca6`",
-    "Checked": "2026-10-17 against commit `4953f17851aa9b2ffd3c26c86e85ecdabd659ca6`"
+    "Checked": "2026-10-17 against commit `4953f17851aa9b2ffd3c26c86e85ecdabd659ca6`; on 2027-01-01 its 25 tests and the demo passed with numpy 2.5.5 and zarr 3.5.0"
    },
    "page": "docs/tools/inkfilter.md",
    "sections": [
@@ -21583,7 +21583,7 @@
     "Go-ahead": "Not needed for local use. Benchmark runs rent HF Jobs or use Kaggle, which needs the user's own account and their yes to spend (the go-ahead rule, hard rule 8)",
     "Released": "Public from the merge of branch scrollperf, December 2026",
     "License": "[Apache-2.0](../../scrollperf/LICENSE)",
-    "Checked": "2026-12-20 against commit `6cf5899`"
+    "Checked": "2026-12-20 against commit `6cf5899`; on 2027-01-01 the tests passed on a CPU with torch 2.16.0 and numpy 2.5.5 (82 pass, 1 skipped because Triton was not installed), without the kernels' GPU code"
    },
    "page": "docs/tools/scrollperf.md",
    "sections": [
@@ -29367,7 +29367,7 @@
     "Writes": "`env`: nothing. With `VC_APPIMAGE` (or a `VC_BIN` or `PATH` folder inside an extracted AppImage), `which`, `run`, `selftest` and `app-mcp` unpack the AppImage once into `KIT_HOME/work/vc3d/appimage/LABEL/squashfs-root` and make links in `KIT_HOME/work/vc3d/appimage/LABEL/bin`. `selftest`: its fixture and outputs in `--work`, which must be new or empty (default a new `kit-vc3d-*` folder in the system temp folder, never removed). `run`: what the tool writes. `app-mcp`: what villa's server writes",
     "Go-ahead": "Not needed",
     "Released": "Public `main` from the change that adds this page (25 December 2026); earlier copies shipped inside the AutoPipeline releases and the vc3d-agent package",
-    "Checked": "2026-12-25 against commit `c945984`"
+    "Checked": "2026-12-25 against commit `c945984`; on 2027-01-01 the options it uses of `vc_render_tifxyz` and `vc_grow_seg_from_seed` were read in villa's source at `9ee16ebe` (31 December 2026), and all are still there; no VC3D build of that commit was run"
    },
    "page": "docs/tools/vc3d.md",
    "sections": [
