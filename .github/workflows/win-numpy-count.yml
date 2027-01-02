@@ -1,0 +1,35 @@
+# A count, on this branch only and not for main: how often does a matrix product end the process on Windows?
+# The reader job of check.yml ended 4 times on Windows with Python 3.13 and numpy 2.6.0 (2 January 2027), once with
+# "Windows fatal exception: code 0x80000001" in kit/letterread.py _conv1d, a plain float32 matrix product.
+name: win-numpy-count
+on:
+  push:
+    branches: [win-numpy-count]
+permissions:
+  contents: read
+jobs:
+  count:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]       # twelve machines; each runs the three setups in turn
+    env:
+      PYTHONFAULTHANDLER: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install ".[reader]" "numpy==2.6.0"
+      - name: numpy 2.6.0
+        run: python scripts/ci/win_numpy_count.py --starts 45
+      - name: numpy 2.6.0 with one thread
+        run: python scripts/ci/win_numpy_count.py --starts 45 --threads 1
+      - run: python -m pip install "numpy==2.5.5"
+      - name: numpy 2.5.5
+        run: python scripts/ci/win_numpy_count.py --starts 45
