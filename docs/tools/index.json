@@ -12742,6 +12742,149 @@
    ]
   },
   {
+   "id": "jumpcount",
+   "name": "jumpcount",
+   "tagline": "how often did a traced sheet slide onto its neighbor?",
+   "summary": "Counts sheet jumps in traced sheet pieces against a reference that you trust, and keeps them apart from holes and from places where the reference itself is wrong. One file, numpy and scipy only. Tested on made-up data only.",
+   "status": "Experimental",
+   "kind": [
+    "script"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python3 scripts/jumpcount/jumpcount.py count",
+    "python3 scripts/jumpcount/jumpcount.py example"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "scripts/jumpcount/jumpcount.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_jumpcount.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2027-01-02",
+    "commit": "814a9bf"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`jumpcount`",
+    "Status": "Experimental",
+    "Kind": "script",
+    "Area": "Surfaces and tracing",
+    "Run": "`python3 scripts/jumpcount/jumpcount.py count`, `python3 scripts/jumpcount/jumpcount.py example`",
+    "Code": "`scripts/jumpcount/jumpcount.py`",
+    "Tests": "`tests/test_jumpcount.py`",
+    "Needs": "Python 3.10 or newer, numpy and scipy. Traced pieces and a reference as arrays in one `.npz` file",
+    "Runs on": "Any CPU, one core: the example 1 to 2 s, a cube of 256 voxels with 10 reference sheets about 3 s (measured 2027-01-02, busy cloud container)",
+    "Network": "None",
+    "Writes": "`example --out FILE` writes that file. Otherwise nothing: it prints only",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2027-01-02",
+    "Checked": "2027-01-02 against commit `814a9bf`"
+   },
+   "page": "docs/tools/jumpcount.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 38,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 39,
+     "end_line": 49,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 50,
+     "end_line": 75,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 76,
+     "end_line": 123,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 124,
+     "end_line": 144,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 145,
+     "end_line": 153,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 154,
+     "end_line": 173,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 174,
+     "end_line": 193,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 194,
+     "end_line": 213,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 214,
+     "end_line": 217,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 218,
+     "end_line": 221,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 222,
+     "end_line": 231,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 232,
+     "end_line": 239,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 240,
+     "end_line": 243,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 244,
+     "end_line": 248,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "keepalive",
    "name": "keepalive",
    "tagline": "reuse HTTP connections for kit's remote zarr reads",

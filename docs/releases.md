@@ -74,7 +74,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Surfaces and tracing</b> (41)</summary>
+<summary><b>Surfaces and tracing</b> (42)</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -86,6 +86,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [fiberqa: checks for VC3D fibers](tools/fiberqa.md) | Finds hairpins, retraces, jumps and duplicates in VC3D fibers before they reach training. |
 | [flatcheck: distortion of a flattened surface](tools/flatcheck.md) | Shows where a flattening stretches, squeezes or slants the sheet, as numbers and as a map on the render. |
 | [freshmap: where a scroll's papyrus is still untraced](tools/freshmap.md) | Maps a scroll's untraced m7 papyrus by band, angle and radius, ranks targets and checks new meshes against it. |
+| [jumpcount: sheets that slid onto their neighbor](tools/jumpcount.md) | Counts where a traced sheet slid onto its neighbor, against a reference you trust. |
 | [Label snap on a finer registered scan](tools/finesnap.md) | Snaps a label traced on a coarse scan onto the recto face seen in a finer, per-site registered scan of the same scroll. |
 | [Label snap onto the recto face](tools/labelsnap.md) | Moves a tifxyz surface label along its normals onto the recto face of its papyrus band, with an abstain mask and VC3D review points. |
 | [loopcert: what the loops can vouch for](tools/loopcert.md) | Checks every loop of stitched patches and says how many wrong stitches it would take to fool them. |

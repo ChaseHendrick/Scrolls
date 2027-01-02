@@ -183,6 +183,7 @@
     {"name": "Relative winding consistency check", "link": "docs/tools/windconsistency.md", "text": "Checks that a set of turn counts can all be true together."},
     {"name": "windchains", "link": "docs/tools/windchains.md", "text": "Checks that the turn numbers in an official unrolling file agree."},
     {"name": "loopcert", "link": "docs/tools/loopcert.md", "text": "Says which joins between surface patches the loops can vouch for."},
+    {"name": "jumpcount", "link": "docs/tools/jumpcount.md", "text": "Counts where a traced sheet slid onto its neighbor, against a reference you trust."},
     {"name": "Seam-aware winding switches", "link": "docs/tools/seamswitch.md", "text": "Counts how often an unrolling puts one sheet on two different turns."},
     {"name": "fiberqa", "link": "docs/tools/fiberqa.md", "text": "Finds jumps, doubles and other faults in drawn papyrus fibers."},
     {"name": "predaudit", "link": "docs/tools/predaudit.md", "text": "Checks a predicted papyrus surface against its own scan, with no labels."},

@@ -1799,6 +1799,18 @@
           "evidence": "[checks and controls](docs/tools/planeorder.md#checks-and-controls), `tests/test_planeorder.py`"
         },
         {
+          "id": "jumpcount",
+          "name": "jumpcount: sheets that slid onto their neighbor",
+          "released": "2027-01-02",
+          "version": "0.1",
+          "line": "Counts where a traced sheet slid onto its neighbor, against a reference you trust.",
+          "area": "Surfaces and tracing",
+          "summary": "Compares traced sheet pieces with a reference that you trust and counts sheet jumps, apart from holes and from places where the reference itself is wrong. On 30 made-up crops it found 0.84 of the jumps between inner sheets and invented 0.03 a crop in the worst of three sets; traded pieces, doubled surface or a wrong reference give more. It misses jumps across wide breaks, and a slide that takes more than half of a piece can count as none. It was never checked on a real scroll whose jumps are known. One file, numpy and scipy only.",
+          "command": "python3 scripts/jumpcount/jumpcount.py example",
+          "page": "docs/tools/jumpcount.md",
+          "evidence": "[checks and controls](docs/tools/jumpcount.md#checks-and-controls), `tests/test_jumpcount.py`"
+        },
+        {
           "id": "loopcert",
           "name": "loopcert: what the loops can vouch for",
           "released": "2027-01-02",

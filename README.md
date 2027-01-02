@@ -237,7 +237,7 @@ Everything released so far, sorted by what you want to do; open a line to see it
 </details>
 
 <details>
-<summary><b>Command line tools: check surfaces</b> (26)</summary>
+<summary><b>Command line tools: check surfaces</b> (27)</summary>
 
 | Name | What it is |
 | --- | --- |
@@ -258,6 +258,7 @@ Everything released so far, sorted by what you want to do; open a line to see it
 | [Relative winding consistency check](docs/tools/windconsistency.md) | Checks that a set of turn counts can all be true together. |
 | [windchains](docs/tools/windchains.md) | Checks that the turn numbers in an official unrolling file agree. *Still experimental.* |
 | [loopcert](docs/tools/loopcert.md) | Says which joins between surface patches the loops can vouch for. *Still experimental.* |
+| [jumpcount](docs/tools/jumpcount.md) | Counts where a traced sheet slid onto its neighbor, against a reference you trust. *Still experimental.* |
 | [Seam-aware winding switches](docs/tools/seamswitch.md) | Counts how often an unrolling puts one sheet on two different turns. *Still experimental.* |
 | [fiberqa](docs/tools/fiberqa.md) | Finds jumps, doubles and other faults in drawn papyrus fibers. |
 | [predaudit](docs/tools/predaudit.md) | Checks a predicted papyrus surface against its own scan, with no labels. *Still experimental.* |
