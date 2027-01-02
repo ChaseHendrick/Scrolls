@@ -62,8 +62,8 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ['3.10', '3.13']
     env:
-      # This job's demo step ended twice with exit code 1 and no error message on Windows with Python 3.13 (2 January
-      # 2027). With this, Python prints where it stood on most crashes in native code.
+      # Python prints where it stood on most crashes in native code. This found the crash of numpy 2.6.0 on Windows
+      # (2 January 2027, docs/tools/letterread.md#failure-modes).
       PYTHONFAULTHANDLER: '1'
     defaults:
       run:

@@ -48,13 +48,19 @@ class PyprojectTest(unittest.TestCase):
     def test_core_has_no_dependencies_and_extras_cover_the_tools(self):
         self.assertEqual(self.project["dependencies"], [])
         extras = self.project["optional-dependencies"]
-        self.assertTrue({"numpy", "pillow", "tifffile"} <= set(extras["reader"]))
+        self.assertTrue({"numpy", "pillow", "tifffile"} <= {req_name(r) for r in extras["reader"]})
         self.assertTrue({"numpy", "tifffile", "zarr"} <= {req_name(r) for r in extras["maps"]})
         self.assertEqual(set(extras["all"]), set(extras["reader"]) | set(extras["maps"]))
         # zarr 2 lacks create_array (kit shuffle, the zarr outputs): only zarr 3, which needs Python 3.11
         for extra in ("maps", "all"):
             (z,) = [r for r in extras[extra] if req_name(r) == "zarr"]
             self.assertEqual(z.replace(" ", ""), "zarr>=3,<3.5;python_version>='3.11'", extra)
+
+    def test_numpy_2_6_0_is_left_out_on_windows_only(self):
+        # it ended the letter reader in 31 of 540 starts there (docs/tools/letterread.md, Failure modes)
+        for extra, reqs in self.project["optional-dependencies"].items():
+            self.assertEqual([r for r in reqs if req_name(r) == "numpy"],
+                             ["numpy; sys_platform != 'win32'", "numpy!=2.6.0; sys_platform == 'win32'"], extra)
 
     def test_console_scripts_exist_and_do_not_clash_with_autopipeline(self):
         scripts = self.project["scripts"]

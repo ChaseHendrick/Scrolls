@@ -327,6 +327,16 @@ Without `--json` it prints the text summary (see Quick start): the model-output 
 
 ## Failure modes
 
+**On Windows with numpy 2.6.0 the reader can end without a word.** The process stops with exit code 2147483649 (0x80000001; our checks, which run in bash, saw 1) and no result; with `PYTHONFAULTHANDLER=1` Python prints `Windows fatal exception: code 0x80000001`. It happens inside numpy's matrix product, not in this code. Counted on 2 January 2027 on 12 Windows machines of GitHub, Python 3.13, the demo page read 540 times with each setup:
+
+| Setup | Starts that ended this way |
+| --- | --- |
+| numpy 2.6.0 | 31 of 540 |
+| numpy 2.6.0 with `OPENBLAS_NUM_THREADS=1` | 0 of 540 |
+| numpy 2.5.5 | 0 of 540 |
+
+All 31 were on the 10 machines with newer AMD processors (family 25 model 17 and family 26 model 2), none in the 90 starts on two with an older one (family 25 model 1). Intel was not tried. Every start that finished printed the same result. Why numpy's library fails is not known to us. The package's extras and the reader's own message for a missing package leave numpy 2.6.0 out since that day, the extras on Windows only. A plain `pip install numpy` still takes it there on Python 3.12 or newer. If you have it, run `python -m pip install "numpy==2.5.5"` or set `OPENBLAS_NUM_THREADS=1` before you start.
+
 Routing and weight selection can also fail before reading:
 
 | Message | Cause and action |
@@ -390,7 +400,7 @@ Tesseract's capability, language, input and timeout failures are on the [backend
 | `IMAGE: no array 'KEY' in this zarr (arrays: ...)` | A wrong `--key` | Use one of the listed arrays |
 | `IMAGE: 'KEY' is a zarr group, not an array; give its level, such as KEY/0` | `--key` names a group | Add the level |
 | `'KEY is not a file in the archive'` | `--key` names no array of the `.npz` | Use an array name of the file |
-| `No module named 'numpy'; python -m pip install numpy pillow tifffile imagecodecs (the reader extra's packages)` | numpy, Pillow, tifffile or imagecodecs is missing (`import_advice` adds the install line) | Install them, or the `reader` extra from a clone (`python -m pip install -e ".[reader]"`) |
+| `No module named 'numpy'; python -m pip install "numpy!=2.6.0" pillow tifffile imagecodecs (the reader extra's packages)` | numpy, Pillow, tifffile or imagecodecs is missing (`import_advice` adds the install line) | Install them, or the `reader` extra from a clone (`python -m pip install -e ".[reader]"`) |
 | `...; python -m pip install zarr (Python 3.11 or newer)` | zarr is missing for a zarr input | Install zarr |
 | `out of memory reading IMAGE. Give the letter size (--letter-px, or --letter-mm with --um-per-px) so a big image is block-averaged while it loads, lower the budget with --max-mpx, or read a window with --crop Y0 Y1 X0 X1.` | A big image without a letter size | Do what it says |
 | `out of memory reading IMAGE. Its letters (PX px tall) are too small to block-average (that needs letters at least 64 px tall), so the image is loaded whole: read a window with --crop Y0 Y1 X0 X1, or check the letter size.` | Letters under twice the network's height cannot be averaged | Crop a window, or check the size |
@@ -442,6 +452,7 @@ python -m unittest tests.test_letterread tests.test_letterexport -v
 
 ## History
 
+- 2027-01-02: the package's extras leave numpy 2.6.0 out on Windows, where it can end the reader (see [Failure modes](#failure-modes)). The reading code is unchanged; the message for a missing package names the version too.
 - 2026-10-17: working change against `869d621`, explicit local multilingual backend routing with word provenance and controls; task-aware Greek weight profiles while preserving explicit weights and released model hashes.
 
 - 2026-10-16: speed-ups with bit-identical output: LineNet's max pooling by strided slices (one 36 x 1200 band 148.2 ms to 77.8 ms, per the commit), `shear` by runs of columns (deskew of a 630 x 1200 image 384 ms to 40 ms, per the commit), and `normalize_info` skipping the median fill when every pixel is finite (`b48258d`, `4a31ee5`, `45269ca`, `9e2a16e`).

@@ -24,20 +24,22 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
+# Not numpy 2.6.0 on Windows: its matrix product ended the letter reader in 31 of 540 starts there, and 2.5.5 in none
+# (2 January 2027, docs/tools/letterread.md#failure-modes).
 # The letter reader: numpy reads; Pillow reads PNG and JPEG and draws overlays; tifffile and imagecodecs read
 # (compressed) TIFF maps. zarr, in "maps", also reads zarr and OME-Zarr maps and big tiled TIFFs band by band.
-reader = ["numpy", "pillow", "tifffile", "imagecodecs"]
+reader = ["numpy; sys_platform != 'win32'", "numpy!=2.6.0; sys_platform == 'win32'", "pillow", "tifffile", "imagecodecs"]
 # Map scoring and checks (auc, verify, rowscore, hpscore, overlap, layers): the set the CI's map job installs.
 # zarr 3 needs Python 3.11; on 3.10 pip would pick zarr 2.18, whose missing create_array breaks kit shuffle and the
 # zarr outputs, so on 3.10 these extras leave zarr out (the zarr inputs and outputs then need Python 3.11 or newer).
 # Below 3.5: zarr 3.5.0 cannot read some TIFF files through tifffile 2026.12.12 (letterread, strokenet).
-maps = ["numpy", "tifffile", "imagecodecs", "zarr>=3,<3.5; python_version >= '3.11'", "scipy"]
+maps = ["numpy; sys_platform != 'win32'", "numpy!=2.6.0; sys_platform == 'win32'", "tifffile", "imagecodecs", "zarr>=3,<3.5; python_version >= '3.11'", "scipy"]
 # Optional numba kernels for the ScrollSim renderer (kit.simjit); every path falls back to numpy without it.
-jit = ["numpy", "scipy", "numba"]
+jit = ["numpy; sys_platform != 'win32'", "numpy!=2.6.0; sys_platform == 'win32'", "scipy", "numba"]
 # Papyrus fibers in a box from the AFV Fibers datasets (python -m kit fibers): numpy, and pyarrow for the Parquet
 # stream shards.
-fibers = ["numpy", "pyarrow"]
-all = ["numpy", "pillow", "tifffile", "imagecodecs", "zarr>=3,<3.5; python_version >= '3.11'", "scipy"]
+fibers = ["numpy; sys_platform != 'win32'", "numpy!=2.6.0; sys_platform == 'win32'", "pyarrow"]
+all = ["numpy; sys_platform != 'win32'", "numpy!=2.6.0; sys_platform == 'win32'", "pillow", "tifffile", "imagecodecs", "zarr>=3,<3.5; python_version >= '3.11'", "scipy"]
 
 [project.scripts]
 scrolls-workbench = "kit.cli:workbench_main"     # every python -m kit command (gate and releases need a clone)
