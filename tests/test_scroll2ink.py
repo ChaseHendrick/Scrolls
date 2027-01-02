@@ -8,6 +8,7 @@ import tempfile
 import textwrap
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from kit import scroll2ink
 
@@ -216,7 +217,7 @@ class Scroll2InkTest(unittest.TestCase):
         p = self.kit("--force", mode="pieces", out=self.tmp / "run2")
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertEqual(self.state(self.tmp / "run2")["flatten"]["kept"],
-                         {"share": 0.6, "by": "triangles", "area_share": 0.58, "pieces": 2})
+                         {"share": 0.6, "by": "triangles", "area_share": 0.58, "pieces": 2, "dropped": 0.4})
         self.assertEqual(json.loads((self.tmp / "run2" / "summary.json").read_text())["flat_share"], 0.6)
         self.assertIn("left after flattening: 60.00%", (self.tmp / "run2" / "report.md").read_text())
 
@@ -248,12 +249,12 @@ class Scroll2InkTest(unittest.TestCase):
     def test_counts_of_a_vc_flatten_log(self):
         one = "ABF++: Inserted 9385 vertices across 1 component(s){}\nABF++: Inserted 17752 faces\n"
         many = one.format(" (selected largest of 4)")
-        self.assertEqual(scroll2ink._log_counts(one.format("")), (1.0, 1))
+        self.assertEqual(scroll2ink._log_counts(one.format("")), (1.0, 1, 0.0))
         # points of a ragged edge that no triangle holds count for nothing
-        share, pieces = scroll2ink._log_counts(many + "ABF++: Dropped 10 triangles from disconnected components\n")
+        share, pieces, _ = scroll2ink._log_counts(many + "ABF++: Dropped 10 triangles from disconnected components\n")
         self.assertEqual((round(share, 4), pieces), (0.9994, 4))
-        self.assertEqual(scroll2ink._log_counts(many), (None, 4))      # pieces, but no count of what was dropped
-        self.assertEqual(scroll2ink._log_counts("flatboi: done"), (None, None))
+        self.assertEqual(scroll2ink._log_counts(many), (None, 4, None))      # pieces, but no count of what was dropped
+        self.assertEqual(scroll2ink._log_counts("flatboi: done"), (None, None, None))
 
     def test_every_way_of_losing_triangles_counts(self):
         """Lines as villa 7154682e1 prints them: skipped and rejected triangles are lost, and a count of another grid
@@ -269,8 +270,29 @@ class Scroll2InkTest(unittest.TestCase):
                            ("ABF++: Regridding surface before flatten (detected 3 degenerate triangles)\n" + one, None),
                            (one + "ABF++: Flattening failed\n" + one + skipped, None)):
             with self.subTest(log=log):
-                got, pieces = scroll2ink._log_counts(log)
+                got, pieces, _ = scroll2ink._log_counts(log)
                 self.assertEqual((got if got is None else round(got, 6), pieces), (share, 1))
+
+    def test_a_refusal_names_what_was_lost(self):
+        """Advice to cut the surface into pieces only where the dropped pieces matter."""
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        run = mock.Mock(dir=Path(tmp.name), settings={})
+        for skipped, dropped, pieces, shape, cut in ((100, 0, 1, True, False), (99, 1, 2, True, False),
+                                                     (0, 100, 2, False, True), (50, 50, 2, True, True)):
+            log = Path(tmp.name) / f"flat-{skipped}-{dropped}.log"
+            log.write_text("ABF++: Inserted 500 vertices across 1 component(s)"
+                           + (f" (selected largest of {pieces})" if pieces > 1 else "") + "\nABF++: Inserted 900 faces\n"
+                           + (f"ABF++: Skipped {skipped} low-quality triangles\n" if skipped else "")
+                           + (f"ABF++: Dropped {dropped} triangles from disconnected components\n" if dropped else ""))
+            flat = {"log": str(log), "surface": {"path": "flat", "area_voxels2": 99.0, "area_cm2": 1.0}}
+            with self.subTest(skipped=skipped, dropped=dropped), \
+                    mock.patch.object(scroll2ink, "call", side_effect=[(0, flat), (0, {"area_voxels2": 100.0})]):
+                with self.assertRaises(scroll2ink.Scroll2InkError) as err:
+                    scroll2ink.stage_flatten(run, None, None, "surf")
+                self.assertIn("kept 90.00%", str(err.exception))
+                self.assertEqual(("for their shape" in str(err.exception), "on its own" in str(err.exception)),
+                                 (shape, cut), str(err.exception))
 
     def test_missing_vc_flatten_says_why(self):
         p = self.kit(mode="noflatten")

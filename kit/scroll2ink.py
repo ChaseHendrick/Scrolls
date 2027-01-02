@@ -407,26 +407,27 @@ def _number(value):
 
 
 def _log_counts(text):
-    """(share of the triangles flattened, connected pieces found) from a vc_flatten log (villa 7154682e1's wording),
-    None where it is silent. The whole is every triangle between valid points: those flattened, those dropped with the
-    smaller pieces, and those skipped for their shape; what vc_flatten rejects before it draws the result counts as
-    lost too. Triangles and not vertices: a ragged edge has points that belong to no triangle. A second run into the
-    same folder appends to the log, so only the text after the last command line counts. A run that regridded the
-    surface first gives no share: its counts are those of the new grid, and what the regridding lost is not in them."""
+    """(share of the triangles flattened, connected pieces found, share dropped with the smaller pieces) from a
+    vc_flatten log (villa 7154682e1's wording), None where it is silent. The whole is every triangle between valid
+    points: those flattened, those dropped with the smaller pieces, and those skipped for their shape; what vc_flatten
+    rejects before it draws the result counts as lost too. Triangles and not vertices: a ragged edge has points that
+    belong to no triangle. A second run into the same folder appends to the log, so only the text after the last
+    command line counts. A run that regridded the surface first gives no share: its counts are those of the new grid,
+    and what the regridding lost is not in them."""
     text = re.split(r"(?m)^\$ ", text or "")[-1]
     tries = list(_PIECES.finditer(text))
     if not tries:
-        return None, None
+        return None, None, None
     pieces, rest = int(tries[-1].group(1) or 1), text[tries[-1].start():]
     faces, lost = _FACES.search(rest), sum(int(a or b) for a, b in _LOST.findall(rest))
     n = int(faces.group(1)) if faces else 0
     if not n or len(tries) > 1 or "Regridding surface" in text or (pieces > 1 and "Dropped" not in rest):
-        return None, pieces
+        return None, pieces, None
     rejected, coarse = _REJECTED.search(rest), _COARSE.search(text)
     share = n / (n + lost)
     if rejected:                        # counted on the full grid, also when the flattening ran on a coarse one
         share -= int(rejected.group(1)) / ((n + lost) * (int(coarse.group(1)) if coarse else 1) ** 2)
-    return max(share, 0.0), pieces
+    return max(share, 0.0), pieces, sum(int(a) for a, _ in _LOST.findall(rest) if a) / (n + lost)
 
 
 def _kept_share(agent, log, surf, res):
@@ -443,9 +444,10 @@ def _kept_share(agent, log, surf, res):
         text = Path(res["log"]).read_text(errors="replace") if res.get("log") else ""
     except (OSError, TypeError):
         text = ""
-    counted, pieces = _log_counts(text)
+    counted, pieces, dropped = _log_counts(text)
     share, by = (round(counted, 4), "triangles") if counted is not None else (area, "area" if area else None)
-    out = {"share": share, "by": by, "area_share": area, "pieces": pieces}
+    out = {"share": share, "by": by, "area_share": area, "pieces": pieces,
+           "dropped": dropped if dropped is None else round(dropped, 4)}
     if share is None:
         out["error"] = str((was or {}).get("error") or "no area for the surface before or after")
     return out
@@ -455,7 +457,7 @@ def stage_flatten(run, agent, log, surf):
     rc, res = call(agent, "flatten", {"surface": surf, "out": str(run.dir / "flat" / "flat")}, log)
     path, area = _surface(res)
     if rc != 0 or not path:
-        why = res.get("error") or res.get("log_tail", "")[-500:]
+        why = res.get("error") or res.get("why") or res.get("log_tail", "")[-500:]
         if "vc_flatten is not in" in str(why):
             why = f"{why}. {NO_VC_FLATTEN}"
         raise Scroll2InkError(f"flatten: {why}")
@@ -467,7 +469,11 @@ def stage_flatten(run, agent, log, surf):
             what = f"could not measure how much of the surface {tool} kept ({kept['error']}; its log: {res.get('log')})"
         else:
             what = f"{tool} kept {kept['share']:.2%} of the surface (by {kept['by']}), under {MIN_KEPT:.0%}"
-        if (kept["pieces"] or 1) > 1:
+        shape = 1 - kept["share"] - kept["dropped"] if kept["by"] == "triangles" else 0.0
+        if shape >= 0.01:       # the causes stand side by side, so that the larger one is seen
+            what += (f"; {shape:.1%} of the triangles were skipped or rejected for their shape, so look for spikes, torn "
+                     "or folded cells in the surface")
+        if (kept["pieces"] or 1) > 1 and (kept["dropped"] is None or kept["dropped"] >= 0.01):
             what += (f"; it found {kept['pieces']} connected pieces and flattened the largest, so flatten each piece "
                      "on its own")
         elif kept["by"] == "area":
