@@ -1821,6 +1821,18 @@
           "command": "python3 -m kit.sheetplate --example toy",
           "page": "docs/tools/sheetplate.md",
           "evidence": "[checks and controls](docs/tools/sheetplate.md#checks-and-controls), `tests/test_sheetplate.py`"
+        },
+        {
+          "id": "joinbench",
+          "name": "joinbench: made-up rolls to test the numbering of patches",
+          "released": "2027-01-02",
+          "version": "0.1",
+          "line": "Scores ways of giving joined surface patches their sheet numbers, on made-up rolls where the numbers are known.",
+          "area": "Scoring and controls",
+          "summary": "Winds a made-up sheet round a core, cuts it into overlapping patches and joins them, with lost patches, planted wrong joins and patches that cross onto the next sheet. It scores a sheet number for each patch: the share that is wrong, and the share of the surface that hangs together. A maximum spanning tree is included as the baseline. Made-up geometry with chosen amounts of faults: a score is never a result on a scroll. Needs numpy and scipy.",
+          "command": "python -m kit.joinbench make --seed 2028 --out BENCH",
+          "page": "docs/tools/joinbench.md",
+          "evidence": "[checks and controls](docs/tools/joinbench.md#checks-and-controls), `tests/test_joinbench.py`"
         }
       ],
       "where": "main"

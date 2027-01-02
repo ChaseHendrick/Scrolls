@@ -190,6 +190,7 @@
     {"name": "Touching-sheets benchmark", "link": "docs/tools/hopbench.md", "text": "Tests how often a check misses a jump between two touching layers."},
     {"name": "SheetHug", "link": "docs/tools/sheethug.md", "text": "Made-up pressed papyrus layers, and a score that notices when they get merged."},
     {"name": "defectbench", "link": "docs/tools/defectbench.md", "text": "Made-up surfaces with known faults, to test repair and warning tools."},
+    {"name": "joinbench", "link": "docs/tools/joinbench.md", "text": "Made-up rolls with known layer numbers, to test ways of numbering joined surface patches."},
     {"name": "Planted defect generator", "link": "docs/tools/planted.md", "text": "Puts known faults into made-up surfaces, to test the checking tools."}
    ]
   },
