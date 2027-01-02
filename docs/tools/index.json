@@ -1432,7 +1432,7 @@
      "applicable": true
     },
     {
-     "name": "Known fault up to 0.1.11: a flattened surface can lose pieces",
+     "name": "Known fault up to 0.1.12: a flattened surface can lose pieces",
      "start_line": 177,
      "end_line": 182,
      "applicable": true
