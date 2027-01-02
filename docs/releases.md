@@ -74,7 +74,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Surfaces and tracing</b> (40)</summary>
+<summary><b>Surfaces and tracing</b> (41)</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -105,6 +105,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [Segment stack check](tools/stackcheck.md) | Checks a stack of consecutive tifxyz segments against the umbilicus from geometry alone: winding order, spacing, gaps and overlaps. |
 | [Segments without VC3D](tools/tifxyz.md) | Reads a tifxyz segment, local or from the open-data bucket, and reports its true area, grid, holes and folds, with numpy and tifffile only. |
 | [sheethug: fused-sheet blocks and a split score for pressed sheets](tools/sheethug.md) | Synthetic fused-contact sheet stacks and split recall, a score that sees when a model merges two touching sheets. |
+| [sheetplate: a surface where it leans most](tools/sheetplate.md) | Draws one picture of a traced surface with two cuts where it leans most, to see whether it changes sheet there. |
 | [Surface overlap and map comparison](tools/overlap.md) | Checks whether traced surfaces cover the same sheet and compares their labels or ink maps with controls. |
 | [tifxyzrescale: a tifxyz mesh's scale from its measured grid step](tools/tifxyzrescale.md) | Sets a tifxyz mesh's declared scale to its measured grid step, so renders are not stretched. |
 | [Touching-sheets benchmark](tools/hopbench.md) | Plants sheet hops at real contacts between PHerc0139's hand-traced windings and measures how often a one-sheet check misses them. |

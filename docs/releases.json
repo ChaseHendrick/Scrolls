@@ -1809,6 +1809,18 @@
           "command": "python -m kit.loopcert GRAPH.json",
           "page": "docs/tools/loopcert.md",
           "evidence": "[checks and controls](docs/tools/loopcert.md#checks-and-controls), `tests/test_loopcert.py`"
+        },
+        {
+          "id": "sheetplate",
+          "name": "sheetplate: a surface where it leans most",
+          "released": "2027-01-02",
+          "version": "0.1",
+          "line": "Draws one picture of a traced surface with two cuts where it leans most, to see whether it changes sheet there.",
+          "area": "Surfaces and tracing",
+          "summary": "Lays up to five tifxyz surfaces flat and cuts through the CT where each leans most against the sheets, with every surface as a line. On 20 made-up regions one reader, a language model that saw only the pictures, found 10 of 10 jumps with 0 of 10 false alarms, under a rule written before the plates were drawn. Made-up sheets only: nothing is shown for a real scan. A plate shows one place for each surface and is not a reading.",
+          "command": "python3 -m kit.sheetplate --example toy",
+          "page": "docs/tools/sheetplate.md",
+          "evidence": "[checks and controls](docs/tools/sheetplate.md#checks-and-controls), `tests/test_sheetplate.py`"
         }
       ],
       "where": "main"

@@ -170,6 +170,7 @@
     {"name": "traceqa", "link": "docs/tools/traceqa.md", "text": "Checks a growing surface step by step and names the last good step."},
     {"name": "certify", "link": "docs/tools/certify.md", "text": "Marks the bad cells of a traced surface and finds its largest clean square."},
     {"name": "vc3d-seat", "link": "docs/tools/vc3d-seat.md", "text": "Scores whether a traced surface really lies on a papyrus layer."},
+    {"name": "sheetplate", "link": "docs/tools/sheetplate.md", "text": "Draws a traced surface where it leans most, to check for layer changes there."},
     {"name": "Segment stack check", "link": "docs/tools/stackcheck.md", "text": "Checks the order, spacing and overlaps of neighboring traced surfaces."},
     {"name": "Surface overlap and map comparison", "link": "docs/tools/overlap.md", "text": "Checks whether two traced surfaces cover the same piece of papyrus."},
     {"name": "Mesh and cross-scan audit", "link": "docs/tools/meshaudit.md", "text": "Checks that surfaces and scans of the same scroll line up."},
