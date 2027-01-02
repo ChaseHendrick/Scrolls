@@ -14991,6 +14991,151 @@
    ]
   },
   {
+   "id": "loopcert",
+   "name": "loopcert",
+   "tagline": "which joins between surface patches the loops can vouch for",
+   "summary": "On a graph of surface patches joined by stitches that carry a sheet number difference, checks every loop and the edge connectivity, and says which regions are right as long as fewer than that many stitches are wrong and turns round the core are counted rightly, and which hang on a single stitch.",
+   "status": "Experimental",
+   "kind": [
+    "kit entry point",
+    "kit module"
+   ],
+   "area": "Surfaces and tracing",
+   "commands": [
+    "python -m kit.loopcert"
+   ],
+   "imports": [
+    "from kit import loopcert"
+   ],
+   "code": [
+    {
+     "path": "kit/loopcert.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_loopcert.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed"
+   },
+   "checked": {
+    "date": "2027-01-02",
+    "commit": "d86c626"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`loopcert`",
+    "Status": "Experimental",
+    "Kind": "kit entry point, kit module",
+    "Area": "Surfaces and tracing",
+    "Run": "`python -m kit.loopcert`, `from kit import loopcert`",
+    "Code": "`kit/loopcert.py`",
+    "Tests": "`tests/test_loopcert.py`",
+    "Needs": "Python 3.10 or newer, standard library only",
+    "Runs on": "Any CPU, under a second for 2,000 patches and 6,000 stitches (measured 2027-01-02, 4-core cloud container)",
+    "Network": "None",
+    "Writes": "Nothing (prints only)",
+    "Go-ahead": "Not needed",
+    "Released": "Public `main` since 2027-01-02",
+    "Checked": "2027-01-02 against commit `d86c626`"
+   },
+   "page": "docs/tools/loopcert.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 31,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 32,
+     "end_line": 41,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 42,
+     "end_line": 64,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 65,
+     "end_line": 73,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 74,
+     "end_line": 91,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 92,
+     "end_line": 108,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 109,
+     "end_line": 125,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 126,
+     "end_line": 164,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 165,
+     "end_line": 183,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 184,
+     "end_line": 204,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 205,
+     "end_line": 208,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 209,
+     "end_line": 218,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 219,
+     "end_line": 226,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 227,
+     "end_line": 230,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 231,
+     "end_line": 235,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "mac-phase0",
    "name": "mac-phase0",
    "tagline": "queue v8in and v8in-1447 on the three PHerc0841 crops on a Mac, then print Gate A",

@@ -74,7 +74,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 </details>
 
 <details>
-<summary><b>Surfaces and tracing</b> (39)</summary>
+<summary><b>Surfaces and tracing</b> (40)</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -88,6 +88,7 @@ Command-line tools, benchmarks and script folders that run from a clone of this 
 | [freshmap: where a scroll's papyrus is still untraced](tools/freshmap.md) | Maps a scroll's untraced m7 papyrus by band, angle and radius, ranks targets and checks new meshes against it. |
 | [Label snap on a finer registered scan](tools/finesnap.md) | Snaps a label traced on a coarse scan onto the recto face seen in a finer, per-site registered scan of the same scroll. |
 | [Label snap onto the recto face](tools/labelsnap.md) | Moves a tifxyz surface label along its normals onto the recto face of its papyrus band, with an abstain mask and VC3D review points. |
+| [loopcert: what the loops can vouch for](tools/loopcert.md) | Checks every loop of stitched patches and says how many wrong stitches it would take to fool them. |
 | [Mesh and cross-scan audit](tools/meshaudit.md) | Checks cross-scan transforms, mesh canvases and rendering depth against public catalog geometry. |
 | [mesh2tifxyz: a triangle mesh with no UV map to a tifxyz grid](tools/mesh2tifxyz.md) | Turns a triangle mesh with no UV map into a tifxyz grid for VC3D and villa's renderers. |
 | [meshqa: checks for traced surfaces and surface predictions](tools/meshqa.md) | Checks a traced surface for VC3D load faults and sheet switches, and a surface prediction for junk cubes. |
