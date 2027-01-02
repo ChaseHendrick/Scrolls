@@ -12190,14 +12190,14 @@
     "Run": "`python scripts/inkrender/gpunorm_infer.py INPUT CHECKPOINT OUTPUT [villa flags]`, `python scripts/inkrender/gpunorm_infer.py --jobs JOBS.json`, `python scripts/inkrender/rv3blend.py INPUT CHECKPOINT OUTPUT [flags]`, `python scripts/inkrender/rv3blend.py --jobs JOBS.json --checkpoint-path CKPT`, `python scripts/inkrender/rv3blend_check.py parity|blend|harness|fetch-villa ...`",
     "Code": "`scripts/inkrender/rv3blend.py` (the engine), `scripts/inkrender/rv3gpunorm.py` (robust normalization of uint8 tiles on the GPU), `scripts/inkrender/gpunorm_infer.py` (villa's command with that normalization), `scripts/inkrender/rv3blend_check.py` (the parity check), `scripts/inkrender/safe_infer.py` and `scripts/inkrender/multi_infer.py` (villa's command with a weights-only checkpoint loader, one map or a job list)",
     "Tests": "`tests/test_rv3blend.py` (17 tests: window grid, blend weights and normalization against villa's formulas on synthetic volumes, the CPU engine against a stand-in villa, refusals)",
-    "Needs": "Python 3.10 or newer, numpy, PyTorch, zarr and tifffile; villa's `vesuvius` package for `gpunorm_infer.py`, `safe_infer.py`, `multi_infer.py` and the parity check (checked on villa `6723ad15`); a Reader V3 checkpoint (`domenicor046/reader-v3`, MIT) or any checkpoint trained on its recipe with `tifxyz_robust` preprocessing",
+    "Needs": "Python 3.10 or newer, numpy, PyTorch, zarr and tifffile; villa's `vesuvius` package for `gpunorm_infer.py`, `safe_infer.py`, `multi_infer.py` and the parity check (checked on villa `6723ad15`; `rv3blend.py` and its parity check without GPU normalization also on `9ee16ebe`); a Reader V3 checkpoint (`domenicor046/reader-v3`, MIT) or any checkpoint trained on its recipe with `tifxyz_robust` preprocessing",
     "Runs on": "A CUDA GPU (checked on one NVIDIA RTX PRO 6000 Blackwell, torch 2.14.1+cu132). Without CUDA `rv3blend.py` runs eager on the CPU, for tests and CPU checks; `gpunorm_infer.py` is off on a CPU unless `INK_GPU_NORM=1`",
     "Network": "None of its own; villa reads whatever INPUT names. `rv3blend_check.py fetch-villa` reads villa's source at a commit from `raw.githubusercontent.com`",
     "Writes": "villa's OUTPUT map(s) (`_reverse` for a two-direction run), each through a `.partial` file; `rv3blend_check.py`: its `--out` JSON and `--work` folder",
     "Go-ahead": "Not needed to run",
     "Released": "Public `main` (this page), 30 Nov 2026",
     "License": "This code: Apache 2.0 ([LICENSE](../../LICENSE)). It follows villa's model and map contract (villa: MIT) and the design of praveenperera's inkrs; it copies no villa file and ships no checkpoint. Reader V3: MIT (domenicor046)",
-    "Checked": "2026-11-30 against commit `ca9a55e`; `gpunorm_infer.py` again on 2027-01-01"
+    "Checked": "2026-11-30 against commit `ca9a55e`; `gpunorm_infer.py` again on 2027-01-01; `rv3blend.py` against villa `9ee16ebe` with ink_9um on 2027-01-02"
    },
    "page": "docs/tools/inkrender.md",
    "sections": [
@@ -12210,91 +12210,91 @@
     {
      "name": "Results (our measured runs; the maps are model output, not readings)",
      "start_line": 31,
-     "end_line": 40,
+     "end_line": 41,
      "applicable": true
     },
     {
      "name": "Limits",
-     "start_line": 41,
-     "end_line": 46,
+     "start_line": 42,
+     "end_line": 47,
      "applicable": true
     },
     {
      "name": "When to use it",
-     "start_line": 47,
-     "end_line": 59,
+     "start_line": 48,
+     "end_line": 60,
      "applicable": true
     },
     {
      "name": "Quick start",
-     "start_line": 60,
-     "end_line": 86,
+     "start_line": 61,
+     "end_line": 87,
      "applicable": true
     },
     {
      "name": "Checks and controls",
-     "start_line": 87,
-     "end_line": 100,
+     "start_line": 88,
+     "end_line": 101,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 101,
-     "end_line": 184,
+     "start_line": 102,
+     "end_line": 185,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 185,
-     "end_line": 192,
+     "start_line": 186,
+     "end_line": 193,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 193,
-     "end_line": 224,
+     "start_line": 194,
+     "end_line": 225,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 225,
-     "end_line": 260,
+     "start_line": 226,
+     "end_line": 261,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 261,
-     "end_line": 267,
+     "start_line": 262,
+     "end_line": 268,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 268,
-     "end_line": 271,
+     "start_line": 269,
+     "end_line": 272,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 272,
-     "end_line": 281,
+     "start_line": 273,
+     "end_line": 282,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 282,
-     "end_line": 287,
+     "start_line": 283,
+     "end_line": 288,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 288,
-     "end_line": 296,
+     "start_line": 289,
+     "end_line": 298,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 297,
-     "end_line": 300,
+     "start_line": 299,
+     "end_line": 302,
      "applicable": true
     }
    ]
