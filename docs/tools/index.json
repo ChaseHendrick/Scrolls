@@ -17873,6 +17873,151 @@
    ]
   },
   {
+   "id": "planeorder",
+   "name": "planeorder",
+   "tagline": "record which layer order an ink map was made in, and check how that order was chosen",
+   "summary": "`python -m kit.planeorder` writes and checks the `plane_order` block of the [plane order standard](../standards/plane-order.md): in a segment folder's `ink-detections.json` records and in sidecars beside villa prediction files.",
+   "status": "Experimental",
+   "kind": [
+    "kit entry point",
+    "kit module"
+   ],
+   "area": "Records and provenance",
+   "commands": [
+    "python -m kit.planeorder check",
+    "python -m kit.planeorder set",
+    "python -m kit.planeorder template"
+   ],
+   "imports": [],
+   "code": [
+    {
+     "path": "kit/planeorder.py",
+     "symbols": []
+    }
+   ],
+   "tests": [
+    "tests/test_planeorder.py"
+   ],
+   "go_ahead": {
+    "needed": false,
+    "text": "Not needed. Local files only"
+   },
+   "checked": {
+    "date": "2027-01-02",
+    "commit": "6f97f6f"
+   },
+   "license": null,
+   "fields": {
+    "Id": "`planeorder`",
+    "Status": "Experimental",
+    "Kind": "kit entry point, kit module",
+    "Area": "Records and provenance",
+    "Run": "`python -m kit.planeorder check`, `python -m kit.planeorder set`, `python -m kit.planeorder template`",
+    "Code": "`kit/planeorder.py`",
+    "Tests": "`tests/test_planeorder.py`",
+    "Needs": "Python 3.10 or newer; standard library only (`kit.villafmt` for its file write and its reading of villa names)",
+    "Runs on": "Any CPU; the 28 tests take under a second (2 Jan 2027, cloud container)",
+    "Network": "None",
+    "Writes": "`check`, `template`: nothing. `set`: the `plane_order` key of the matching record in `SEGDIR/ink-detections.json`, and `SEGDIR/preds/NAME.tif.json` for a villa prediction file or with `--sidecar`",
+    "Go-ahead": "Not needed. Local files only",
+    "Released": "Public `main` since 2027-01-02",
+    "Checked": "2027-01-02 against commit `6f97f6f`"
+   },
+   "page": "docs/tools/planeorder.md",
+   "sections": [
+    {
+     "name": "What it does",
+     "start_line": 22,
+     "end_line": 25,
+     "applicable": true
+    },
+    {
+     "name": "When to use it",
+     "start_line": 26,
+     "end_line": 29,
+     "applicable": true
+    },
+    {
+     "name": "Quick start",
+     "start_line": 30,
+     "end_line": 43,
+     "applicable": true
+    },
+    {
+     "name": "Checks and controls",
+     "start_line": 44,
+     "end_line": 49,
+     "applicable": true
+    },
+    {
+     "name": "Commands and options",
+     "start_line": 50,
+     "end_line": 63,
+     "applicable": true
+    },
+    {
+     "name": "Python API",
+     "start_line": 64,
+     "end_line": 74,
+     "applicable": true
+    },
+    {
+     "name": "Inputs",
+     "start_line": 75,
+     "end_line": 78,
+     "applicable": true
+    },
+    {
+     "name": "Outputs",
+     "start_line": 79,
+     "end_line": 86,
+     "applicable": true
+    },
+    {
+     "name": "Failure modes",
+     "start_line": 87,
+     "end_line": 101,
+     "applicable": true
+    },
+    {
+     "name": "How it works",
+     "start_line": 102,
+     "end_line": 105,
+     "applicable": true
+    },
+    {
+     "name": "Cost and time",
+     "start_line": 106,
+     "end_line": 109,
+     "applicable": true
+    },
+    {
+     "name": "For agents",
+     "start_line": 110,
+     "end_line": 119,
+     "applicable": true
+    },
+    {
+     "name": "Tests",
+     "start_line": 120,
+     "end_line": 123,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 124,
+     "end_line": 127,
+     "applicable": true
+    },
+    {
+     "name": "Related",
+     "start_line": 128,
+     "end_line": 131,
+     "applicable": true
+    }
+   ]
+  },
+  {
    "id": "planted",
    "name": "planted",
    "tagline": "planted sheet switches, holes and mergers with known answers",
