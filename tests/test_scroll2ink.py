@@ -14,7 +14,8 @@ from kit import scroll2ink
 ROOT = Path(__file__).resolve().parents[1]
 
 # A stand-in for `vc3d-agent`: `vc3d call TOOL JSON` appends the call to $FAKE_LOG and answers like the real tool.
-# $FAKE_MODE changes one answer: badseed, badcheck, badextend, noextend, noflatten, flatboi, inkfail, inward.
+# $FAKE_MODE changes one answer: badseed, badcheck, badextend, noextend, noflatten, flatboi, inkfail, inward, pieces,
+# smallflat, noarea.
 FAKE = textwrap.dedent('''
     import json, os, sys
     from pathlib import Path
@@ -58,6 +59,8 @@ FAKE = textwrap.dedent('''
         out({"verdict": "look closer" if bad else "ok", "findings": ["seating: not seated"] if bad else [],
              "seating": {"verdict": "not seated" if bad else "seated", "seated_windows": "0 of 5" if bad else "5 of 5"},
              "selfcross": {"transverse": 0}})
+    if tool == "inspect":
+        out({} if mode == "noarea" else {"path": a["path"], "area_voxels2": 1000.0})
     if tool == "extend":
         if mode == "noextend":
             out({"error": "vc_extend_edge is not in /opt/bin (build it from the VC3D fork branch)"}, 1)
@@ -66,6 +69,15 @@ FAKE = textwrap.dedent('''
         if mode == "noflatten":   # Headless VC3D 1.1.1 on a villa build after #2358
             out({"error": "vc_flatten is not in /opt/bin"}, 1)
         res = {"exit": 0, "out": a["out"], "surface": surf(a["out"], 6.1)}
+        res["surface"]["area_voxels2"] = {"pieces": 580.0, "smallflat": 949.0}.get(mode, 985.0)
+        if mode == "pieces":      # villa 7154682e1's vc_flatten on a surface in two pieces: it exits 0
+            res["log"] = os.path.join(os.path.dirname(a["out"]), "flat.log")
+            # an older run's lines stay in the log: only those after the last command line count
+            Path(res["log"]).write_text("$ vc_flatten\\n  Valid points: 50\\n"
+                "ABF++: Inserted 50 vertices across 1 component(s)\\nABF++: Inserted 90 faces\\n"
+                "$ vc_flatten\\n  Valid points: 11700\\n"
+                "ABF++: Inserted 7000 vertices across 1 component(s) (selected largest of 2)\\n"
+                "ABF++: Inserted 13662 faces\\nABF++: Dropped 9108 triangles from disconnected components\\n")
         if mode == "flatboi":     # a Headless VC3D that falls back to villa's flatboi names the tool it ran
             res["tool"] = "flatboi"
         out(res)
@@ -120,8 +132,8 @@ class Scroll2InkTest(unittest.TestCase):
         self.assertEqual([st[k]["status"] for k in scroll2ink.STAGES], ["done"] * 10)
         tools = [c["tool"] for c in self.calls()]
         self.assertEqual(tools, ["catalog", "catalog", "seed_check", "trace", "check_surface", "extend", "check_surface",
-                                 "flatten", "render", "models", "fetch_model", "ink", "preview", "preview", "preview",
-                                 "preview"])
+                                 "flatten", "inspect", "render", "models", "fetch_model", "ink",
+                                 "preview", "preview", "preview", "preview"])
         by = {c["tool"]: c["args"] for c in self.calls()}
         # the volume with a prediction that has normal grids, and that prediction (not the first listed)
         self.assertEqual(by["trace"]["volume"], "https://bucket/PHerc0139/m7.zarr/")
@@ -193,6 +205,55 @@ class Scroll2InkTest(unittest.TestCase):
         p = self.kit("--until", "flatten", mode="flatboi", out=self.tmp / "run2")
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertEqual(self.state(self.tmp / "run2")["flatten"]["flattener"], "flatboi")
+
+    def test_a_flat_surface_that_lost_a_piece_stops_the_run(self):
+        p = self.kit(mode="pieces")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("vc_flatten kept 60.00% of the surface (by triangles), under 95%; it found 2 connected pieces",
+                      p.stderr)
+        self.assertEqual(self.state()["flatten"]["status"], "failed")
+        self.assertNotIn("render", [c["tool"] for c in self.calls()])
+        p = self.kit("--force", mode="pieces", out=self.tmp / "run2")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(self.state(self.tmp / "run2")["flatten"]["kept"],
+                         {"share": 0.6, "by": "triangles", "area_share": 0.58, "pieces": 2})
+        self.assertEqual(json.loads((self.tmp / "run2" / "summary.json").read_text())["flat_share"], 0.6)
+        self.assertIn("left after flattening: 60.00%", (self.tmp / "run2" / "report.md").read_text())
+
+    def test_area_decides_where_the_log_counts_nothing(self):
+        p = self.kit(mode="smallflat")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("kept 94.90% of the surface (by area), under 95%; a whole surface with a ragged edge", p.stderr)
+        p = self.kit("--until", "flatten", out=self.tmp / "run2")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("98.5% of the surface kept", p.stdout)
+        self.assertEqual(self.state(self.tmp / "run2")["flatten"]["kept"]["by"], "area")
+
+    def test_an_unmeasured_flat_surface_stops_the_run(self):
+        p = self.kit(mode="noarea")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("could not measure how much of the surface vc_flatten kept (no area for", p.stderr)
+
+    def test_an_older_flat_surface_is_compared_before_the_render(self):
+        run = self.tmp / "run"
+        self.kit("--until", "flatten")
+        state = json.loads((run / "state.json").read_text())
+        del state["stages"]["flatten"]["kept"]
+        (run / "state.json").write_text(json.dumps(state))
+        p = self.kit(mode="pieces")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("under 95%", p.stderr)
+        self.assertNotIn("render", [c["tool"] for c in self.calls()])
+
+    def test_counts_of_a_vc_flatten_log(self):
+        one = "ABF++: Inserted 9385 vertices across 1 component(s){}\nABF++: Inserted 17752 faces\n"
+        many = one.format(" (selected largest of 4)")
+        self.assertEqual(scroll2ink._log_counts(one.format("")), (1.0, 1))
+        # points of a ragged edge that no triangle holds count for nothing
+        share, pieces = scroll2ink._log_counts(many + "ABF++: Dropped 10 triangles from disconnected components\n")
+        self.assertEqual((round(share, 4), pieces), (0.9994, 4))
+        self.assertEqual(scroll2ink._log_counts(many), (None, 4))      # pieces, but no count of what was dropped
+        self.assertEqual(scroll2ink._log_counts("flatboi: done"), (None, None))
 
     def test_missing_vc_flatten_says_why(self):
         p = self.kit(mode="noflatten")

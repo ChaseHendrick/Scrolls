@@ -86,6 +86,12 @@ Inputs are each tool's JSON arguments, checked against the schema `vc3d-agent vc
 
 Its `kit` package is a different, narrowed copy of the source repository's kit, and it would collide with this repository's own `kit` on `main`. Like AutoPipeline it ships as its own package on a branch with no parent.
 
+## Known fault in 1.1.1: a flattened surface can lose pieces
+
+Found on 2 January 2027. The `flatten` tool runs villa's `vc_flatten`, which flattens only the largest connected piece of a surface, drops the others, and ends without an error. The tool then reports success. On a made-up sheet cut in two it kept 60 percent of the triangles. What is left is also drawn too large, because it is scaled to the area of the whole surface.
+
+To see it, look in the log that the result names: `selected largest of 2` means that there were two pieces, and `Dropped 9108 triangles`, next to `Inserted 13662 faces`, says how much went. A few dropped triangles are only crumbs at a ragged edge. Cut a surface into its connected pieces before flattening it. [`scroll2ink`](scroll2ink.md) on `main` makes this check itself.
+
 ## For agents
 
 - **Revive:** clone the branch as under "Where the code is", then `python -m pip install -e ".[maps]"` and `python -m unittest discover -s tests` in the package folder.

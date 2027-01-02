@@ -1432,27 +1432,33 @@
      "applicable": true
     },
     {
-     "name": "Why it is not on the default branch",
+     "name": "Known fault up to 0.1.12: a flattened surface can lose pieces",
      "start_line": 177,
-     "end_line": 180,
+     "end_line": 182,
      "applicable": true
     },
     {
-     "name": "For agents",
-     "start_line": 181,
+     "name": "Why it is not on the default branch",
+     "start_line": 183,
      "end_line": 186,
      "applicable": true
     },
     {
-     "name": "History",
+     "name": "For agents",
      "start_line": 187,
-     "end_line": 198,
+     "end_line": 192,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 193,
+     "end_line": 204,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 199,
-     "end_line": 206,
+     "start_line": 205,
+     "end_line": 212,
      "applicable": true
     }
    ]
@@ -21743,73 +21749,73 @@
     {
      "name": "Checks and controls",
      "start_line": 80,
-     "end_line": 91,
+     "end_line": 92,
      "applicable": true
     },
     {
      "name": "Commands and options",
-     "start_line": 92,
-     "end_line": 177,
+     "start_line": 93,
+     "end_line": 178,
      "applicable": true
     },
     {
      "name": "Python API",
-     "start_line": 178,
-     "end_line": 202,
+     "start_line": 179,
+     "end_line": 203,
      "applicable": true
     },
     {
      "name": "Inputs",
-     "start_line": 203,
-     "end_line": 208,
+     "start_line": 204,
+     "end_line": 209,
      "applicable": true
     },
     {
      "name": "Outputs",
-     "start_line": 209,
-     "end_line": 232,
+     "start_line": 210,
+     "end_line": 234,
      "applicable": true
     },
     {
      "name": "Failure modes",
-     "start_line": 233,
-     "end_line": 263,
+     "start_line": 235,
+     "end_line": 266,
      "applicable": true
     },
     {
      "name": "How it works",
-     "start_line": 264,
-     "end_line": 276,
+     "start_line": 267,
+     "end_line": 279,
      "applicable": true
     },
     {
      "name": "Cost and time",
-     "start_line": 277,
-     "end_line": 297,
+     "start_line": 280,
+     "end_line": 300,
      "applicable": true
     },
     {
      "name": "For agents",
-     "start_line": 298,
-     "end_line": 307,
+     "start_line": 301,
+     "end_line": 310,
      "applicable": true
     },
     {
      "name": "Tests",
-     "start_line": 308,
-     "end_line": 313,
+     "start_line": 311,
+     "end_line": 316,
      "applicable": true
     },
     {
      "name": "History",
-     "start_line": 314,
-     "end_line": 320,
+     "start_line": 317,
+     "end_line": 324,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 321,
-     "end_line": 326,
+     "start_line": 325,
+     "end_line": 330,
      "applicable": true
     }
    ]
@@ -30475,21 +30481,27 @@
      "applicable": true
     },
     {
-     "name": "For agents",
+     "name": "Known fault in 1.1.1: a flattened surface can lose pieces",
      "start_line": 89,
      "end_line": 94,
      "applicable": true
     },
     {
-     "name": "History",
+     "name": "For agents",
      "start_line": 95,
-     "end_line": 101,
+     "end_line": 100,
+     "applicable": true
+    },
+    {
+     "name": "History",
+     "start_line": 101,
+     "end_line": 107,
      "applicable": true
     },
     {
      "name": "Related",
-     "start_line": 102,
-     "end_line": 106,
+     "start_line": 108,
+     "end_line": 112,
      "applicable": true
     }
    ]

@@ -111,7 +111,7 @@
   "each-step-is-a-stage-of-autopipeline-0": {
    "line": 23,
    "sources": {
-    "docs/tools/autopipeline.md": "1d43e08ea204fde431b012179724694ae48e49ff9a45596bc8671ce1a942243d"
+    "docs/tools/autopipeline.md": "434b66b50479ddb9242f7799e73bf49f305f1134fa61421b2789c286f1c2d3ae"
    },
    "doc": "docs/pipeline-october-2026.md",
    "reasons": {
@@ -131,7 +131,7 @@
   "fibers-along-the-surface-are-not-a-step": {
    "line": 167,
    "sources": {
-    "docs/tools/autopipeline.md": "1d43e08ea204fde431b012179724694ae48e49ff9a45596bc8671ce1a942243d"
+    "docs/tools/autopipeline.md": "434b66b50479ddb9242f7799e73bf49f305f1134fa61421b2789c286f1c2d3ae"
    },
    "doc": "docs/pipeline-october-2026.md",
    "reasons": {
@@ -147,7 +147,7 @@
   "glued-sheet-joins-kollesis-are-not-a-step": {
    "line": 168,
    "sources": {
-    "docs/tools/autopipeline.md": "1d43e08ea204fde431b012179724694ae48e49ff9a45596bc8671ce1a942243d"
+    "docs/tools/autopipeline.md": "434b66b50479ddb9242f7799e73bf49f305f1134fa61421b2789c286f1c2d3ae"
    },
    "doc": "docs/pipeline-october-2026.md",
    "reasons": {
@@ -164,7 +164,7 @@
   "ink-detection-runs-inside-the-same-autopipeline-run": {
    "line": 74,
    "sources": {
-    "docs/tools/autopipeline.md": "1d43e08ea204fde431b012179724694ae48e49ff9a45596bc8671ce1a942243d"
+    "docs/tools/autopipeline.md": "434b66b50479ddb9242f7799e73bf49f305f1134fa61421b2789c286f1c2d3ae"
    },
    "doc": "docs/pipeline-october-2026.md",
    "reasons": {
@@ -418,7 +418,7 @@
   "the-pipeline-runs-from-the-autopipeline-0-1": {
    "line": 34,
    "sources": {
-    "docs/tools/autopipeline.md": "1d43e08ea204fde431b012179724694ae48e49ff9a45596bc8671ce1a942243d"
+    "docs/tools/autopipeline.md": "434b66b50479ddb9242f7799e73bf49f305f1134fa61421b2789c286f1c2d3ae"
    },
    "doc": "docs/pipeline-october-2026.md",
    "reasons": {
