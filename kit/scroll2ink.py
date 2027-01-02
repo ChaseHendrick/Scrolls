@@ -32,6 +32,7 @@ reading. On a prize-eligible scan the ink stage needs a preregistered experiment
 
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -392,6 +393,52 @@ NO_VC_FLATTEN = ("this VC3D build has no vc_flatten: villa removed it on 29 Oct 
                  "as the one in AutoPipeline 0.1.11 (--agent scrolls-kit; not yet run with scroll2ink)")
 
 
+MIN_KEPT = 0.95         # a flattened surface that holds less of the traced one than this stops the run
+_PIECES = re.compile(r"Inserted \d+ vertices across \d+ component\(s\)(?: \(selected largest of (\d+)\))?")
+_FACES = re.compile(r"Inserted (\d+) faces")
+_DROPPED = re.compile(r"Dropped (\d+) triangles from disconnected components")
+
+
+def _number(value):
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0 else None
+
+
+def _log_counts(text):
+    """(share of the triangles flattened, connected pieces found) from a vc_flatten log (villa 7154682e1's wording),
+    None where it is silent. Triangles and not vertices: a ragged edge has points that belong to no triangle. A second
+    run into the same folder appends to the log, so only the text after the last command line counts."""
+    text = re.split(r"(?m)^\$ ", text or "")[-1]
+    found, faces, dropped = _PIECES.search(text), _FACES.search(text), _DROPPED.search(text)
+    if not found or not faces or not int(faces.group(1)):
+        return None, None
+    pieces, n = int(found.group(1) or 1), int(faces.group(1))
+    if pieces > 1 and not dropped:
+        return None, pieces
+    return n / (n + (int(dropped.group(1)) if dropped else 0)), pieces
+
+
+def _kept_share(agent, log, surf, res):
+    """How much of the surface `surf` its flattened copy (a flatten result) still holds: {share, by, area_share,
+    pieces, error}. vc_flatten flattens the largest connected piece, drops the others and exits 0. by is "triangles"
+    when its log counts them, else "area", the two surfaces' areas in voxels; a whole surface loses area at its rim
+    and round its holes, so area decides only where no count does. share is None when neither could be read, and
+    error then says why."""
+    _, was = call(agent, "inspect", {"path": surf}, log)
+    flat = res.get("surface")
+    before, after = (_number(d.get("area_voxels2")) if isinstance(d, dict) else None for d in (was, flat))
+    area = round(after / before, 4) if before and after else None
+    try:
+        text = Path(res["log"]).read_text(errors="replace") if res.get("log") else ""
+    except (OSError, TypeError):
+        text = ""
+    counted, pieces = _log_counts(text)
+    share, by = (round(counted, 4), "triangles") if counted is not None else (area, "area" if area else None)
+    out = {"share": share, "by": by, "area_share": area, "pieces": pieces}
+    if share is None:
+        out["error"] = str((was or {}).get("error") or "no area for the surface before or after")
+    return out
+
+
 def stage_flatten(run, agent, log, surf):
     rc, res = call(agent, "flatten", {"surface": surf, "out": str(run.dir / "flat" / "flat")}, log)
     path, area = _surface(res)
@@ -401,7 +448,21 @@ def stage_flatten(run, agent, log, surf):
             why = f"{why}. {NO_VC_FLATTEN}"
         raise Scroll2InkError(f"flatten: {why}")
     # Headless VC3D releases before the fallback name no tool: they ran vc_flatten (ABF++)
-    return {"surface": path, "area_cm2": area, "flattener": res.get("tool") or "vc_flatten"}
+    tool = res.get("tool") or "vc_flatten"
+    kept = _kept_share(agent, log, surf, res)
+    if (kept["share"] is None or kept["share"] < MIN_KEPT) and not run.settings.get("force"):
+        if kept["share"] is None:
+            what = f"could not measure how much of the surface {tool} kept ({kept['error']}; its log: {res.get('log')})"
+        else:
+            what = f"{tool} kept {kept['share']:.2%} of the surface (by {kept['by']}), under {MIN_KEPT:.0%}"
+        if (kept["pieces"] or 1) > 1:
+            what += (f"; it found {kept['pieces']} connected pieces and flattened the largest, so flatten each piece "
+                     "on its own")
+        elif kept["by"] == "area":
+            what += "; a whole surface with a ragged edge or many holes can lose that much too, so look at it"
+        raise Scroll2InkError(f"flatten: {what}. Not rendered, so that no part is missing unseen; --force with a new "
+                              "--out goes on")
+    return {"surface": path, "area_cm2": area, "flattener": tool, "kept": kept}
 
 
 def stage_render(run, agent, log, inp, flat):
@@ -473,6 +534,7 @@ def summary(run):
     return {"sample": s["sample"], "volume": inp.get("volume"), "voxel_um": inp.get("voxel_um"), "seed": s["seed"],
             "surface": final.get("surface"), "area_cm2": final.get("area_cm2"),
             "extension_kept": st.get("extend", {}).get("kept"),
+            "flat_share": ((st.get("flatten") or {}).get("kept") or {}).get("share"),
             "check": (st.get("check") or {}).get("verdict"), "render": (st.get("render") or {}).get("zarr"),
             "ink_maps": (st.get("ink") or {}).get("maps"), "ink_comparison": (st.get("ink") or {}).get("comparison"),
             "previews": (st.get("preview") or {}).get("pngs"),
@@ -482,13 +544,16 @@ def summary(run):
 
 
 def report_md(sm):
+    share = sm.get("flat_share")
     lines = [f"# scroll2ink: {sm['sample']} {sm['volume']}, seed {sm['seed']}", "",
              "| Stage | Status | Seconds |", "| --- | --- | --- |"]
     for k in STAGES:
         if k in sm["stages"]:
             lines.append(f"| {k} | {sm['stages'][k]} | {sm['seconds'].get(k)} |")
     lines += ["", f"Surface: `{sm['surface']}`, {sm['area_cm2']} cm2; check_surface: {sm['check']}; extension kept: "
-              f"{sm['extension_kept']}.", f"Render: `{sm['render']}`.", f"Ink maps: {sm['ink_maps']}.",
+              f"{sm['extension_kept']}.",
+              f"Share of the surface left after flattening: {'not measured' if share is None else f'{share:.2%}'}.",
+              f"Render: `{sm['render']}`.", f"Ink maps: {sm['ink_maps']}.",
               f"Forward against reverse: {json.dumps(sm['ink_comparison'])}.", "", sm["note"], ""]
     return "\n".join(lines)
 
@@ -499,7 +564,9 @@ def execute(run, agent, until=None, say=print, log=None):
     st = run.state["stages"]
     last = STAGES.index(until) if until else len(STAGES) - 1
     for i, name in enumerate(STAGES[:last + 1]):
-        if run.done(name):
+        # a flat surface from before 2 January 2027 was never compared: do it again while nothing is rendered from it
+        again = name == "flatten" and "kept" not in run.stage(name) and not run.done("render")
+        if run.done(name) and not again:
             say(f"[{i + 1}/{len(STAGES)}] {name:8} already {run.stage(name)['status']}")
             continue
         say(f"[{i + 1}/{len(STAGES)}] {name:8} running")
@@ -543,7 +610,11 @@ def _brief(name, out):
         return f": {out['long_id']}, {out['voxel_um']} um; umbilicus: {out.get('umbilicus_from')}"
     if name == "extend" and out.get("why"):
         return f": {out['why'][:160]}"
-    if name in ("trace", "flatten", "extend") and out.get("area_cm2") is not None:
+    if name == "flatten":
+        share = (out.get("kept") or {}).get("share")
+        return ": " + (f"{out['area_cm2']} cm2, " if out.get("area_cm2") is not None else "") + (
+            "share kept not measured" if share is None else f"{share:.1%} of the surface kept")
+    if name in ("trace", "extend") and out.get("area_cm2") is not None:
         return f": {out.get('area_cm2')} cm2" + ("" if name != "extend" or out.get("kept", True) else " (not kept)")
     if name == "check":
         return f": {out['verdict']}, {out['seated_windows']} windows seated"
@@ -612,7 +683,9 @@ def add_arguments(p):
     r.add_argument("--umbilicus", help="umbilicus file or URL in this scan's frame, for the layer order (default: "
                    "the catalog's, else another scan's mapped through the catalog transform)")
     r.add_argument("--snap-seed", action="store_true", help="move a seed off the prediction to the nearest point on it")
-    r.add_argument("--force", action="store_true", help="go on when check_surface does not say ok")
+    r.add_argument("--force", action="store_true", help="go on when check_surface does not say ok, or when "
+                   "the flat surface holds under 95%% of the traced one or cannot be "
+                   "compared with it")
     r.add_argument("--experiment", help="preregistered experiment slug: required for ink on a prize-eligible scan")
     r.add_argument("--agent", help="command that runs Headless VC3D (default $SCROLL2INK_AGENT or vc3d-agent)")
     r.add_argument("--dry-run", action="store_true", help="print the run folder and settings; run nothing")
