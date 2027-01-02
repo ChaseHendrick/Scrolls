@@ -1797,6 +1797,18 @@
           "command": "python -m kit.planeorder check SEGDIR",
           "page": "docs/tools/planeorder.md",
           "evidence": "[checks and controls](docs/tools/planeorder.md#checks-and-controls), `tests/test_planeorder.py`"
+        },
+        {
+          "id": "loopcert",
+          "name": "loopcert: what the loops can vouch for",
+          "released": "2027-01-02",
+          "version": "0.1",
+          "line": "Checks every loop of stitched patches and says how many wrong stitches it would take to fool them.",
+          "area": "Surfaces and tracing",
+          "summary": "Reads a graph of surface patches joined by stitches that carry a sheet number difference. It checks that every loop adds up and finds the fewest stitches whose removal splits a region. If loops round the core are accounted for rightly, a region that passes is right, or at least that many of its stitches are wrong. It lists the single stitches that a region hangs on. It does not find or repair a wrong stitch. Tested on made-up graphs only. Standard library only.",
+          "command": "python -m kit.loopcert GRAPH.json",
+          "page": "docs/tools/loopcert.md",
+          "evidence": "[checks and controls](docs/tools/loopcert.md#checks-and-controls), `tests/test_loopcert.py`"
         }
       ],
       "where": "main"
