@@ -114,7 +114,7 @@
       "line": "Command-line tools, benchmarks and script folders that run from a clone of this repository.",
       "area": "Releases and repository",
       "page": "docs/tools/cli.md",
-      "released": "2027-01-01",
+      "released": "2027-01-02",
       "summary": "Command-line tools, benchmarks and script folders that run from a clone of this repository. Each line gives the tool's release date, its weights where it has them, one command to start with, its tool page and its evidence; each page lists the tool's own needs. Their outputs are model output or geometry measurements for a person to check, not readings.",
       "commands": [
         "git clone --depth 1 https://github.com/ChaseHendrick/Scrolls.git",
@@ -1773,6 +1773,18 @@
           "command": "python -m kit.modelcard check README.md",
           "page": "docs/tools/modelcard.md",
           "evidence": "[checks and controls](docs/tools/modelcard.md#checks-and-controls), `tests/test_modelcard.py`"
+        },
+        {
+          "id": "planeorder",
+          "name": "planeorder: the layer order of an ink map",
+          "released": "2027-01-02",
+          "version": "0.1",
+          "line": "Records which layer order an ink map was made in and how it was chosen, and checks that record.",
+          "area": "Records and provenance",
+          "summary": "Keeps a small record beside an ink map: the layer order, forward or reversed, and the evidence it was chosen by. It refuses a record whose own evidence prefers the other order and reports each map without one. It does not open a map or compute a score. VC3D does not show the record. Standard library only.",
+          "command": "python -m kit.planeorder check SEGDIR",
+          "page": "docs/tools/planeorder.md",
+          "evidence": "[checks and controls](docs/tools/planeorder.md#checks-and-controls), `tests/test_planeorder.py`"
         }
       ],
       "where": "main"
